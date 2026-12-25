@@ -10,8 +10,8 @@ const groups=[
         "time-series-process-forecast-optimization",
         "多步预测与约束优化",
         "Multi-step forecasting and constrained optimization",
-        "将 171 组试验按轨迹拆分，留出 35 组验证预测效果，并在模拟环境中比较受约束的决策方案。",
-        "Split 171 trials by trajectory, held out 35 for validation and compared constrained decisions in simulation."
+        "按完整试验轨迹划分 171 组数据，留出 35 组验证多步预测效果，并在仿真中比较满足运行约束的策略。",
+        "Held out 35 of 171 complete trials to validate multi-step forecasts and compared strategies under operating constraints in simulation."
       ],
       [
         "employee-attrition-prediction",
@@ -80,17 +80,17 @@ const groups=[
     [
       [
         "ENLP_Project_Group3",
-        "法律文本实体识别",
-        "Legal entity recognition",
-        "与团队对照 RoBERTa 和 LegalBERT，分别加入回译增强，按实体类别分析四组实验结果。",
-        "Our team compared RoBERTa and LegalBERT with and without back-translation, breaking down the four results by entity type."
+        "法律文本命名实体识别",
+        "Named entity recognition in legal texts",
+        "与团队分别测试 RoBERTa 和 LegalBERT 在使用与不使用回译增强时的表现，按实体类别比较四组结果。",
+        "Our team tested RoBERTa and LegalBERT with and without back-translation and compared all four runs by entity type."
       ],
       [
         "TripWeaverAgent",
         "多约束规划",
         "Constraint-based planning",
-        "将规划、规则校验和中断恢复拆开测试，30 个固定离线用例均满足所实现的硬约束。",
-        "Tested planning, rule checks and recovery separately. All 30 deterministic offline cases met the implemented hard constraints."
+        "分别测试规划、规则校验和中断恢复。30 个固定离线用例的结果均满足已实现的硬约束。",
+        "Tested planning, rule checks and recovery independently. All 30 fixed offline cases satisfied the hard constraints in the implementation."
       ],
       [
         "JobPilotAgent",
@@ -103,7 +103,7 @@ const groups=[
         "text-mining-tfidf-pipeline",
         "文本挖掘与稀疏表示",
         "Text mining and sparse representations",
-        "从文本清洗、词形归一化到 TF-IDF 稀疏矩阵导出，保留可重复使用的特征处理流程。",
+        "搭建可复用的文本处理流程，清洗数据、提取词干并导出 TF-IDF 稀疏矩阵。",
         "Built a reusable pipeline for text cleaning, stemming and sparse TF-IDF feature export."
       ]
     ]
@@ -146,8 +146,8 @@ const groups=[
         "reservation",
         "资源预约系统",
         "Resource booking system",
-        "采用 Java MVC 与 DAO 分离界面和数据访问，在 MySQL 中按第三范式组织预约数据。",
-        "Separated presentation and data access with Java MVC and DAO, using a normalized MySQL schema for classroom bookings."
+        "用 Java MVC 和 DAO 分离界面与数据访问逻辑，按第三范式设计 MySQL 教室预约数据库。",
+        "Separated the interface from data access with Java MVC and DAO, and designed a MySQL schema in third normal form for classroom bookings."
       ],
       [
         "Java_Data_Structure",

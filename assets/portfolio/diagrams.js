@@ -6,7 +6,7 @@ function studies(t) {
     {
       name:t('大模型平台','LLM workspace'),
       title:t('从资料检索到版本复核','Reviewing a generated draft'),
-      body:t('我把资料、模型输出和修改记录放进同一工作区。工程师选定参考资料后，可以在生成过程中跟踪任务，完成后逐项核对出处，决定保留哪些修改。','I built a workspace that keeps source material, generated drafts and revisions together. Engineers choose references, track an active task and check individual changes against their sources.'),
+      body:t('工程师选好参考资料后，可以在工作区跟踪生成进度。草稿、原文和修改记录并排呈现，方便逐项核对出处，决定保留哪些修改。','Engineers select references and follow the draft as it takes shape. They can compare the draft with the source text and earlier versions, check each citation and decide which edits to keep.'),
       modes:t(['选取资料','生成草稿','复核修改'],['Sources','Draft','Review']),
       caption:t(['选取与当前任务相关的段落，保留来源。','生成内容随任务进度显示，原稿始终保留。','逐处对照修改与引文，再确认新版本。'],['The selected passages retain their source references.','The draft streams in alongside the original.','Check the changes and citations before accepting a revision.']),
       note:t('工作流程示意','Workflow illustration')
@@ -14,7 +14,7 @@ function studies(t) {
     {
       name:t('时序预测','Forecasting'),
       title:t('回放一次多步预测','Forecasting without hindsight'),
-      body:t('我按独立试验划分训练集和验证集，避免同一条轨迹同时出现在两边。回放时先停在预测时刻，再揭示后续观测，检查偏差从何时开始扩大。','I split the data by trial so that no trajectory appears in both training and validation. In replay, I freeze the history at the forecast point, then reveal later readings to see where the two paths diverge.'),
+      body:t('我按完整试验划分训练集和验证集，避免同一条轨迹出现在两边。回放时先只看预测时刻之前的数据，再叠加后续实测值，找出误差开始扩大的位置。','I reserve entire trials for validation so that no trajectory also appears in training. During replay, I show only what was known at forecast time, then reveal the measurements to see where the curves diverge.'),
       modes:t(['查看预测','叠加实测'],['Forecast','Reveal observations']),
       caption:t(['虚线为多步预测，竖线右侧的数据暂时隐藏。','对照后续观测，可以看出模型对转折的响应偏晚。'],['The dashed line forecasts several steps from the cutoff.','The observed turn comes earlier than the forecast suggests.']),
       note:t('模拟曲线，仅演示回放方法','Illustrative curves · simulated data'),
@@ -23,7 +23,7 @@ function studies(t) {
     {
       name:t('视觉语言检索','Vision–language retrieval'),
       title:t('从候选描述中找到正确匹配','Ranking candidate captions'),
-      body:t('我在同一批视频帧上比较原始 CLIP 和领域适配后的模型。Top-1 只看第一名，Top-5 则统计正确描述进入前五名的比例。','I compared CLIP before and after domain adaptation on the same video frames. Top-1 counts a match only at the first rank. Top-5 counts a match anywhere in the first five.'),
+      body:t('我用同一批视频帧比较 CLIP 适配前后的检索效果。Top-1 统计正确描述排在第一位的帧占比，Top-5 则统计它进入前五位的帧占比。','I compared CLIP before and after adaptation on the same frames. Top-1 measures how often the correct description ranks first. Top-5 measures how often it ranks in the first five.'),
       modes:['Top-1','Top-5'],
       caption:t(['首位命中率提高 33.78 个百分点。','前五位命中率提高 12.22 个百分点。'],['First-rank accuracy rose by 33.78 percentage points.','Top-five accuracy rose by 12.22 percentage points.']),
       note:t('184,578 帧与 7 个候选文本，包含训练数据。','184,578 frames including training data · 7 candidate captions.'),
@@ -32,7 +32,7 @@ function studies(t) {
     {
       name:t('推理效率','Inference efficiency'),
       title:t('量化之后，再测一次延迟','Measuring the cost of quantization'),
-      body:t('在 CIFAR-10 实验中，我对剪枝 50% 的 ResNet-18 做对照，只对全连接层应用动态 INT8 量化。分类准确率持平，CPU 推理耗时略有上升。','I compared a 50% pruned ResNet-18 with a version that also used dynamic INT8 quantization on the fully connected layer. On CIFAR-10, accuracy held steady while CPU latency rose slightly.'),
+      body:t('我在 CIFAR-10 上测试剪枝 50% 的 ResNet-18，再只对全连接层做动态 INT8 量化并复测。分类准确率保持不变，CPU 推理耗时略有上升。','I tested a 50% pruned ResNet-18 on CIFAR-10, then repeated the test after applying dynamic INT8 quantization only to the fully connected layer. Accuracy held steady while CPU latency rose slightly.'),
       modes:t(['推理延迟','分类准确率'],['CPU latency','Accuracy']),
       caption:t(['量化后，单次推理耗时增加 0.167 毫秒。','两种模型的分类准确率均为 81.6%。'],['Quantization added 0.167 ms per inference.','Both models reached 81.6% accuracy.']),
       note:t('公开实验结果，耗时与测试环境有关。','Public benchmark · latency depends on the test system.'),

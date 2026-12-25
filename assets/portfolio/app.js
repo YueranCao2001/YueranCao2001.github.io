@@ -35,13 +35,13 @@ function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t('相邻手术阶段往往共用器械，单帧画面很难区分。我在 CLIP 上训练轻量适配器，比较七条阶段描述的检索排名，并实测量化与向量压缩对准确率、存储和推理耗时的影响。','Adjacent surgical phases often share the same instruments. I trained a lightweight CLIP adapter to rank seven phase descriptions, then measured how compression affected accuracy, storage and latency.')}</p>
+    <p class="project-description">${t('同一件器械可能出现在多个手术阶段。为了让模型分辨相似画面，我训练了轻量适配器，让 CLIP 为每帧的七条候选描述排序，再分别评估检索准确率、存储开销和推理延迟。','The same instrument can appear in several phases of surgery. I trained a lightweight CLIP adapter to rank seven phase descriptions for each frame, then evaluated retrieval accuracy, storage requirements and inference latency.')}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
    <div><span>CLIP</span><i style="--score:17.77%"></i><b>17.77%</b></div>
    <div><span>SurgClip</span><i style="--score:51.55%"></i><b>51.55%</b></div>
-   <small>${t('全量索引包含训练数据，结果仅用于同条件对照。','The full index includes training data. Compare only within this evaluation.')}</small>
+   <small>${t('全量索引包含训练数据，仅用于同条件比较。','The index includes training data. These scores compare models on the same frames.')}</small>
   </figure></a>`;
 }
 function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(noteLabel(n,lang))+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
@@ -65,7 +65,7 @@ function home(){
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工作与研究成果','Selected accomplishments')}">
       <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('工程大模型工作台','LLM workspace')}</strong><p>${t('Web 与桌面端 · 检索、生成与复核','Web and desktop · Retrieval, drafting and review')}</p></a>
-      <a href="#surgclip"><span>${t('第一作者','First author')}</span><strong>CSCWD 2026</strong><p>${t('SurgClip 论文与开源实现','SurgClip research paper and public code')}</p></a>
+      <a href="#surgclip"><span>${t('第一作者','First author')}</span><strong>CSCWD 2026</strong><p>${t('SurgClip 论文与开源实现','SurgClip paper and open-source code')}</p></a>
       <a href="#projects/experiments"><span>${t('公开实验','Open experiments')}</span><strong id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</strong><p>${t('多模态微调、检索核验与推理压测','Fine-tuning, retrieval and load tests')}</p></a>
       <a href="#experience/teaching"><span>${t('授课与指导','Teaching')}</span><strong>${t('两次优秀助教奖','Two teaching awards')}</strong><p>${t('自然语言处理与大语言模型课程','NLP and large language model courses')}</p></a>
     </section>
@@ -90,22 +90,22 @@ function projects(){
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2></div>
       <div class="benchmarks">
       <a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
-        <h3>${t('法律文本实体识别 · 知识蒸馏','Named entity recognition · Distillation')} ↗</h3>
-        <p>${t('比较多种蒸馏策略后，最佳学生模型的参数量减少约 39%。测试集 F1 从 0.7807 降至 0.6361。','The best student used 39% fewer parameters than the teacher. Test F1 fell from 0.7807 to 0.6361.')}</p>
+        <h3>${t('法律文本实体识别 · 知识蒸馏','Legal NER · Knowledge distillation')} ↗</h3>
+        <p>${t('我比较了多种知识蒸馏方法。表现最好的学生模型比教师模型少约 39% 的参数，测试集 F1 从 0.7807 降至 0.6361。','I compared several distillation methods. The best student model used about 39% fewer parameters than its teacher, with a test F1 of 0.6361 versus 0.7807.')}</p>
         <div class="bench-measure"><span>LegalBERT</span><i style="--rate:100%"></i><b>108M</b></div>
         <div class="bench-measure"><span>${t('学生模型','Student')}</span><i style="--rate:61.48%"></i><b>66.4M</b></div>
         <small>${t('模型参数量','Model parameters')}</small>
       </a>
       <a href="https://github.com/YueranCao2001/Kaggle-EV-Purchase-Prediction" target="_blank" rel="noopener noreferrer">
         <h3>${t('表格预测 · 模型集成','Tabular prediction · Model ensemble')} ↗</h3>
-        <p>${t('以 CatBoost 为基线，融合多组树模型的预测概率。公开榜 ROC-AUC 提升了 0.00328。','I combined predictions from several tree models. The ensemble gained 0.00328 ROC-AUC over the CatBoost baseline on the public leaderboard.')}</p>
+        <p>${t('融合多组树模型的预测概率后，公开榜 ROC-AUC 比 CatBoost 基线高出 0.00328。','I combined the probabilities from several tree models. The ensemble improved public leaderboard ROC-AUC by 0.00328 over the CatBoost baseline.')}</p>
         <div class="bench-measure"><span>CatBoost</span><i style="--rate:94.111%"></i><b>0.94111</b></div>
         <div class="bench-measure"><span>${t('集成模型','Ensemble')}</span><i style="--rate:94.439%"></i><b>0.94439</b></div>
         <small>${t('公开榜 ROC-AUC · 0 至 1','Public ROC-AUC · 0 to 1')}</small>
       </a>
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t('我用固定样本对照基座模型与微调版本，再按错误类型复查结果。在 48 道独立图表题中，统一答案格式后，LoRA 微调使答对的题数从 35 道提高到 44 道。将读数和计算拆开测试，还能定位数值读取正确但计算出错的样例。','I compare base and fine-tuned models on fixed examples, then inspect each category of error. On 48 held-out chart questions with a standardized answer format, LoRA tuning raised the number of correct answers from 35 to 44. Testing value extraction separately exposed arithmetic errors even when both values were read correctly.')}</p>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t('我用同一批样本比较基座模型和微调模型，再逐题分析错因。以 48 道独立的图表题为例，统一答案格式后，基座模型答对 35 道，LoRA 微调后答对 44 道。把读数和计算分开测试后，我发现有些题两项数值都读对了，错误出在计算。','I compare base and fine-tuned models on the same examples, then examine where each answer went wrong. On 48 held-out chart questions with a fixed answer format, the base model answered 35 correctly and the model fine-tuned with LoRA answered 44 correctly. Testing each step separately revealed cases where the model read both values correctly but made an arithmetic error.')}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     ${archive(t)}
@@ -117,10 +117,10 @@ function studyLinks(){
 
 function historyExtras(t){
  const pieces=[
-  ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','将 CLIP 适配到手术视频，在同一批关键帧上比较领域适配、INT8 量化和向量压缩的影响。论文、代码和评估范围均已公开。','I adapted CLIP for surgical video and compared domain adaptation, INT8 quantization and vector compression on a common frame index. The paper, code and evaluation protocol are public.','#surgclip'],
-  ['大模型训练与评测','LLM training and evaluation',t('独立实验','Independent experiments'),'围绕多模态微调、意图路由、信息抽取、跨领域迁移、检索问答和本地推理设计对照实验。分开衡量任务准确率、错误类型和服务延迟。','I designed experiments in multimodal fine-tuning, routing, extraction, domain transfer, retrieval and local inference. I tracked task accuracy, failure modes and service latency separately.','#projects/experiments'],
-  ['机器学习与模型效率','Applied machine learning',t('竞赛与模型实验','Competitions and benchmarks'),'在表格预测中比较树模型与概率集成，在法律文本识别中评估知识蒸馏，在卷积网络上测量剪枝和量化后的精度与 CPU 延迟。','I compared tree ensembles for tabular prediction, evaluated distillation in legal entity recognition and measured how pruning and quantization affected CNN accuracy and CPU latency.','#projects/evaluation'],
-  ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'实现支持断线续传的多线程文件传输服务，用 OpenGL 实现层级建模与视点控制，并在 Unity 中开发面向 VR 头显的交互原型。','I built a multithreaded transfer service that resumes interrupted downloads, implemented hierarchical models and camera controls in OpenGL, and developed a VR interaction prototype in Unity.','#projects/archive']
+  ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','我在相同的视频帧上比较 CLIP 适配前后的阶段检索结果，另测 INT8 适配器的推理延迟，估算乘积量化后的向量存储量。论文、代码和评估方法均已公开。','I compared phase retrieval on the same video frames before and after adapting CLIP. I also measured INT8 adapter latency and estimated vector storage after product quantization. The paper, code and evaluation protocol are public.','#surgclip'],
+  ['大模型训练与评测','LLM training and evaluation',t('独立实验','Independent experiments'),'我设计了多模态微调、意图路由、信息抽取、跨领域迁移、检索问答和本地推理的对照实验，分别评估任务准确率和服务延迟，并按类型分析错误。','I designed controlled experiments on multimodal fine-tuning, intent routing, information extraction, domain transfer, retrieval-based question answering and local inference. I measured accuracy and latency separately and analyzed errors by type.','#projects/experiments'],
+  ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'我在表格数据上比较树模型与概率集成，在法律文本的命名实体识别任务中评估知识蒸馏，并测量剪枝和量化对卷积网络精度与 CPU 延迟的影响。','I compared tree models and ensembles on tabular data, evaluated knowledge distillation for named entity recognition in legal texts and measured how pruning and quantization affected CNN accuracy and CPU latency.','#projects/evaluation'],
+  ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'我开发了支持断点续传的多线程文件传输服务，在 OpenGL 中实现层级建模和视点控制，还用 Unity 制作了可在 VR 头显上操作的交互原型。','I built a multithreaded service that resumes interrupted file transfers, implemented hierarchical models and camera controls in OpenGL and developed a VR prototype in Unity.','#projects/archive']
  ];
  const awards=[
   ['Kaggle',t('两枚竞赛铜牌','Two competition bronze medals')],

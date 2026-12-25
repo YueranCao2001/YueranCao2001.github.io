@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "我将资料、会话与任务状态分别管理，用异步队列调度耗时操作，通过事件流同步进度。工作区在重连后恢复上下文，使用者可以核对引用、版本和执行历史。",
-      "I manage source material, conversations and job state separately. A queue schedules long tasks, server-sent events carry progress, and the workspace restores context on reconnect so users can review sources and revisions."
+      "我把项目资料、会话和任务状态分开管理。耗时任务在后台排队执行，进度通过事件流推送。即使连接中断，重新进入工作区也能接着上次的进度，核对引用、版本和执行记录。",
+      "I store project files, conversations and job state separately. A queue handles long tasks, and server-sent events report progress. After reconnecting, users can pick up where they left off and review citations, revisions and past runs."
     ],
     [
       "组织上下文",
@@ -44,8 +44,8 @@ const tracks = [
       "Generative AI"
     ],
     [
-      "技术写作需要能追溯的引文，结构化抽取要区分缺失与误填，代码生成需要可重放的测试用例。我根据错误类型选择上下文示例、指令微调或输出约束，并用相同样本复核改进。",
-      "I check technical drafts against their sources, score missing and invented fields separately, and test generated code on repeatable cases. The failure pattern guides my choice of examples, instruction tuning or output constraints."
+      "技术文稿要能追溯到原文，生成的代码要经得起重复测试。抽取结构化数据时，我分别统计漏填和误填。根据错因调整上下文示例、做指令微调或约束输出，再用同一批样本验证效果。",
+      "I check technical drafts against their sources, test generated code on repeatable cases and count missing and incorrect fields separately. The errors guide my choice of examples, instruction tuning or output constraints. I retest each change on the same samples."
     ],
     [
       "上下文设计",
@@ -77,8 +77,8 @@ const tracks = [
       "Language model engineering"
     ],
     [
-      "将版面解析、OCR、关键词与语义检索、重排串成可追溯的流程。以 BM25 为基线，分别评估召回、路由和证据不足时的拒答，在同一批样本上比较基座模型和微调版本。",
-      "I preserve source locations from OCR and layout parsing through search and reranking. With BM25 as a baseline, I evaluate recall, routing and abstention separately and compare base and tuned models on matched samples."
+      "我在版面解析和 OCR 阶段保留原文位置，方便从检索结果回查依据。以 BM25 为基线，比较语义检索和重排的效果，再用相同样本评估基座模型与微调版本的召回、路由和证据不足时的拒答表现。",
+      "I preserve source locations during layout analysis and OCR so readers can trace results back to the text. I compare semantic retrieval and reranking against BM25. I compare base and fine-tuned models on the same examples, checking recall, query routing and whether they decline to answer when evidence is weak."
     ],
     [
       "文档解析",
@@ -110,8 +110,8 @@ const tracks = [
       "Data & machine learning"
     ],
     [
-      "从原始采样记录重建每个预测时刻可用的输入，结合时滞、滚动窗口和运行约束建模。按时间或独立试验拆分数据，分预测跨度与工况检查表现。",
-      "I reconstruct the inputs available at each prediction point and build features from process lags and rolling windows. I split data by time or trial, then compare forecasts across horizons and operating regimes."
+      "我从原始记录中还原预测时刻可用的数据，用时滞和滚动窗口构建特征，结合运行约束建模。按时间或独立试验划分数据，分别检查不同预测跨度和工况下的误差。",
+      "I reconstruct the inputs available at forecast time and model process lags, rolling windows and operating constraints. I split the data by time or trial, then compare errors across forecast horizons and operating conditions."
     ],
     [
       "多源对齐",
@@ -143,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "将业务目标转化为可计算的目标函数与运行约束。在历史回放、仿真和只读评估中比较候选策略和现行做法，检查可行性、失效边界与人工介入条件。",
-      "I express operational goals as objectives and constraints. Replay, simulation and read-only evaluation let me compare a candidate strategy with current practice and test when to withhold a recommendation."
+      "我把生产目标和运行限制写成目标函数与约束条件。通过历史回放、仿真和只读并行评估，比较候选策略与现行做法，检查方案在哪些条件下可行，何时需要暂停建议或转交人工判断。",
+      "I translate production goals and operating limits into objectives and constraints. Historical replay, simulation and shadow runs let me compare proposals with current practice and identify when to withhold a recommendation or involve an operator."
     ],
     [
       "定义约束",
@@ -209,7 +209,7 @@ const tracks = [
       "Simulation & data generation"
     ],
     [
-      "用参数化几何与交互式预览表达尺寸、装配和空间关系。在仿真方案中，结合数字孪生和合成数据设计少见工况的测试，检查模型对输入变化的响应。",
+      "我用参数化三维模型预览尺寸变化，检查装配配合和空间关系。针对实测数据中少见的工况，结合数字孪生和合成数据设计仿真测试，观察模型对输入变化的响应。",
       "I use parametric geometry and interactive previews to inspect dimensions, assembly fit and clearances. For simulation studies, I design tests with digital twins and synthetic inputs to explore conditions rarely seen in recorded data."
     ],
     [
@@ -275,8 +275,8 @@ const tracks = [
       "Software delivery"
     ],
     [
-      "开发 Web 与桌面应用、后端服务和推理接口。用权限管理、幂等处理和状态恢复保证跨组件协作，结合接口与浏览器回归测试、离线打包和回滚检查完成交付。",
-      "I build web and desktop applications, backend services and inference APIs. Access controls, idempotent requests and state recovery keep components in sync. I test the release through API checks, browser regression tests and rollback drills."
+      "我开发 Web 和桌面应用、后端服务与推理接口。用权限控制限定操作范围，用幂等处理和状态恢复应对重复请求和意外中断。交付前检查离线安装包和回滚流程，运行接口测试与浏览器回归测试。",
+      "I build web and desktop applications, backend services and inference APIs. Access controls define who can act, while idempotent requests and state recovery protect against retries and interruptions. Before release, I run API and browser tests and check offline installers and rollback procedures."
     ],
     [
       "界面与服务",
