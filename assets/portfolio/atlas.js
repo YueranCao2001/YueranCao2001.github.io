@@ -190,7 +190,7 @@ const tracks = [
       "Simulate",
       "Assess"
     ],
-    "Digital twins · Parametric 3D · Generative modeling · Synthetic data",
+    "Digital twins · Parametric 3D · Generative modeling · Synthetic data · OpenGL · Unity · VR",
     [
       21,
       18,
@@ -223,7 +223,7 @@ const tracks = [
       "Compress",
       "Analyze"
     ],
-    "CLIP · Transformers · INT8 · PQ · Distillation · SFT / DPO",
+    "CLIP · Transformers · INT8 · PQ · Pruning · Distillation · SFT / DPO · LoRA · PEFT",
     [
       20,
       21,
