@@ -1,0 +1,111 @@
+import {cloudViewer} from './particles.js?v=studio-4';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function jump(node){
+  node.tabIndex=-1;node.focus({preventScroll:true});
+  node.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+}
+function timeline(main,t){
+  const positions=[...main.querySelectorAll('.experience-list>.experience')],schools=[...main.querySelectorAll('.education-item')];
+  const dates=[
+    [t('工程与产品','Engineering'),[[2021,10,2022,5,positions[4],t('产品经理实习','Product')],[2023,5,2024,8,positions[3],t('软件与游戏开发','Software')],[2026,8,0,0,positions[0],'FDE']]],
+    [t('研究','Research'),[[2021,6,2022,9,positions[1].querySelectorAll('.research-role')[1],t('金融 NLP','Financial NLP')],[2026,1,2026,6,positions[1].querySelector('.research-role'),t('医疗 AI','Medical AI')]]],
+    [t('教学','Teaching'),[[2025,1,2025,6,positions[2],'NLP'],[2025,8,2026,1,positions[2],'LLMs']]],
+    [t('教育','Education'),[[2019,9,2023,7,schools[1],t('本科','BSc')],[2024,8,2026,5,schools[0],t('硕士','MSc')]]]
+  ];
+  const chart=document.createElement('nav'),first=2019,last=Math.max(2026,new Date().getFullYear());
+  const years=last-first+1,end=Math.max(94,(new Date().getFullYear()-first)*12+new Date().getMonth()+1),span=years*12;
+  chart.setAttribute('aria-label',t('按时间跳转到具体经历','Jump to an experience by date'));
+  chart.className='career-chart';
+  const tick=years;
+  chart.style.setProperty('--years',tick);
+  chart.innerHTML='<div class="career-ticks">'+Array.from({length:tick},(_,i)=>'<span><em>20</em>'+String(first+i).slice(-2)+'</span>').join('')+'</div>';
+  for(const [label,ranges] of dates){
+    const title=document.createElement('span'),track=document.createElement('div');
+    title.textContent=label;track.className='career-lane';chart.append(title,track);
+    for(const [a,b,c,d,node,what] of ranges){
+      if(!node)continue;
+      const start=(a-first)*12+b-1,finish=c?(c-first)*12+d:end;
+      const btn=document.createElement('button');btn.type='button';
+      btn.style.left=100*start/span+'%';btn.style.width=100*(finish-start)/span+'%';
+      const stamp=(year,month)=>t(year+'.'+String(month).padStart(2,'0'),new Date(year,month-1).toLocaleDateString('en-US',{month:'short',year:'numeric'}));
+      btn.title=what+' · '+stamp(a,b)+' – '+(c?stamp(c,d):t('至今','Present'));
+      btn.setAttribute('aria-label',btn.title);
+      btn.innerHTML='<i></i>';
+      if(!c)btn.classList.add('now');
+      const short=node===positions[4]?'PM':node===positions[2]?(what==='NLP'?'NLP':'LLM'):node===positions[0]?'FDE':t('医疗','CV');
+      btn.firstChild.textContent=finish-start>=14?what:short;
+      btn.onclick=()=>jump(node);
+      track.append(btn);
+    }
+  }
+  main.querySelector('.history-page .page-heading').after(chart);
+}
+function results(main,t){
+  for(const cell of main.querySelectorAll('#results td:not(:first-child)')){
+    const v=parseFloat(cell.textContent);
+    if(!Number.isFinite(v)||v<0||v>100)continue;
+    cell.style.setProperty('--rate',v+'%');cell.classList.add('score-cell');
+  }
+  const values=[[2.006,.507],[180.252,1.204]];
+  main.querySelectorAll('#results .metrics .metric').forEach((el,i)=>{
+    if(!values[i])return;
+    const fig=document.createElement('figure');fig.className='size-chart';
+    fig.setAttribute('aria-label',t('文件大小对比，单位 MiB','Size comparison in MiB'));
+    const [a,b]=values[i];
+    fig.innerHTML=values[i].map((n,j)=>'<div><span>'+(i?(j?'PQ':t('原始','Raw')):(j?'INT8':'FP32'))+'</span><i style="--bar:'+(100*n/a)+'%"></i><b>'+n.toFixed(3)+' MiB</b></div>').join('');
+    el.querySelector('h3').after(fig);
+  });
+  const menu=document.createElement('nav');menu.className='paper-nav';
+  menu.setAttribute('aria-label',t('跳到研究章节','Jump to a section'));
+  for(const id of ['overview','method','results','publication']){
+    const h=main.querySelector('#'+id+' h2');if(!h)continue;
+    const a=document.createElement('a');a.textContent=h.textContent;a.href='#'+id;
+    menu.append(a);
+  }
+  main.querySelector('.project-meta')?.after(menu);
+}
+function correspondence(main,t){
+  const block=main.querySelector('.contact-section');
+  const figure=document.createElement('aside');
+  figure.className='contact-orbit work-plate';
+  figure.innerHTML=`<div class="work-drawing"><div class="artboard" role="img" aria-label="${t('环绕地球的纸飞机','Paper plane orbiting a globe')}"></div>
+    <button type="button" class="work-motion"></button>
+    <button type="button" class="reform" aria-label="${t('重播','Replay')}">↻</button>
+    </div><div class="zone-pair"><span>${t('上海','Shanghai')}<time></time></span><span>${t('华盛顿特区','Washington, DC')}<time></time></span></div>`;
+  block.append(figure);
+  const board=figure.querySelector('.artboard'),button=figure.querySelector('.work-motion'),replay=figure.querySelector('.reform');
+  const field=cloudViewer(board,()=>{button.hidden=true},['contact']);
+  const clocks=Array.from(figure.querySelectorAll('time'));
+  const formatters=['Asia/Shanghai','America/New_York'].map(timeZone=>new Intl.DateTimeFormat('en-GB',{timeZone,hourCycle:'h23',hour:'2-digit',minute:'2-digit'}));
+  function update(){const now=new Date();clocks.forEach((el,i)=>el.textContent=formatters[i].format(now))}
+  update();const timer=setInterval(update,15000);
+  let paused=reduce.matches;
+  function set(v){
+    paused=v;field.pause(v);button.hidden=replay.hidden=reduce.matches;
+    button.textContent=v?'▶':'Ⅱ';button.setAttribute('aria-label',v?t('播放','Play'):t('暂停','Pause'));
+  }
+  function load(){set(reduce.matches);field.show('contact',true,reduce.matches)}
+  button.onclick=()=>set(!paused);replay.onclick=load;
+  board.onpointermove=board.onpointerdown=field.touch;board.onpointerleave=field.leave;
+  const io=new IntersectionObserver(([e])=>field.visible(e.isIntersecting));io.observe(board);
+  const visibility=()=>field.visible(!document.hidden&&board.getBoundingClientRect().bottom>0);
+  document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',load);
+  load();
+  return ()=>{clearInterval(timer);io.disconnect();field.destroy();document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',load)};
+}
+export function mountViews(main,view,t){
+  let close;
+  if(view==='experience')timeline(main,t);
+  if(view==='surgclip')results(main,t);
+  if(view==='contact')close=correspondence(main,t);
+  const io=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting){
+      io.unobserve(e.target);
+      if(!reduce.matches&&!e.target.contains(document.activeElement))e.target.classList.add('enter-section');
+    }
+  },{rootMargin:'0px 0px 32px 0px'});
+  for(const el of main.querySelectorAll('.home-section,.education-item,.experience:not(.current),.method-list li,.metric,.guide-row,.contact-email-row')){
+    if(el.getBoundingClientRect().top>innerHeight)io.observe(el);
+  }
+  return ()=>{io.disconnect();close?.()};
+}

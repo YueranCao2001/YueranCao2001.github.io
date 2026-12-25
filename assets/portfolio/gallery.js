@@ -1,14 +1,14 @@
-import {miniature} from './workshop.js?v=foundry-3';
+import {cloudViewer} from './particles.js?v=studio-4';
 export const stories=[
   [
     "workspace",
     [
       "工程大模型工作台",
-      "Engineering LLM workspace"
+      "LLM workspace"
     ],
     [
       "工程平台",
-      "LLM tools"
+      "Workspace"
     ],
     [
       "把项目资料、对话和工具放在同一个工作区，便于工程师核对每次修改。",
@@ -29,6 +29,37 @@ export const stories=[
       "Queue",
       "Compare",
       "Review"
+    ]
+  ],
+  [
+    "generation",
+    [
+      "大模型生成",
+      "LLM generation"
+    ],
+    [
+      "大模型生成",
+      "Generation"
+    ],
+    [
+      "从一份资料生成摘要、代码或结构化结果，再按用途核对。",
+      "Turn source material into a summary, code or structured data, then check the result."
+    ],
+    [
+      "大模型能读对两个数字，却仍然算错差值。在图表问答实验中，我把读数和计算分开测，定位错误发生在哪一步。生成文本时，我检查结论有没有原文支持。生成结构化数据时，我逐字段核对取值与缺失项。对生成的代码，则用测试样例验证行为。",
+      "A model can read two numbers correctly and still get their difference wrong. In my chart experiments, I tested reading and arithmetic separately to locate the error. I check generated claims against sources, validate structured fields and missing values, and test generated code against examples."
+    ],
+    [
+      "组织输入",
+      "生成草稿",
+      "核验结果",
+      "修订输出"
+    ],
+    [
+      "Context",
+      "Generate",
+      "Verify",
+      "Revise"
     ]
   ],
   [
@@ -96,8 +127,8 @@ export const stories=[
   [
     "decisions",
     [
-      "约束优化与决策",
-      "Constrained decisions"
+      "过程优化与控制",
+      "Process optimization"
     ],
     [
       "控制优化",
@@ -158,8 +189,8 @@ export const stories=[
   [
     "efficiency",
     [
-      "模型压缩与生成",
-      "Efficiency & generation"
+      "模型压缩与推理",
+      "Compression & inference"
     ],
     [
       "模型效率",
@@ -232,8 +263,8 @@ export const stories=[
       "Explore the structure of a 3D scene through layers, section views and real-time rendering."
     ],
     [
-      "在游戏开发实习中，我参与交互逻辑开发与调试。课程和团队原型涉及 OpenGL 渲染、Unity 交互与 VR，也做过基于模拟数据的可视化界面。我在这些工作中关注同一件事，画面反馈能否准确反映程序状态。",
-      "I implemented and debugged interactions during a game development internship. Course and team projects included OpenGL rendering, Unity and VR prototypes, and dashboards built on simulated data. In each case I checked whether the screen reflected the underlying state."
+      "我用三维可视化展示工业车间的空间布局。切换图层或剖开局部结构，可以从整体视图看到被遮挡的细节。此前参与过游戏开发，也在课程和团队项目中做过 OpenGL 渲染、Unity 交互与 VR 原型。",
+      "I use 3D visualization to explore shop floor layouts. Layers and section views reveal details hidden in an overview. Earlier work includes game development, OpenGL rendering and interactive prototypes in Unity and VR."
     ],
     [
       "输入处理",
@@ -252,7 +283,8 @@ export const stories=[
 
 // The drawings are conceptual illustrations, never client diagrams.
 const descriptions=[
- ['装配单元旁的工作台显示资料和执行进度','A workbench shows source documents and job progress beside an assembly cell'],
+ ['工作台中的文件列表、模型预览与任务进度','Workspace with a file list, model preview and task progress'],
+ ['资料通过分层模型，生成代码与文本','A document passes through model layers to produce code and text'],
  ['文档高亮段落连接到立体装配图中的零件','A highlighted passage links to an exploded assembly'],
  ['圆形水池的运行趋势与预测区间','Circular basins with a time series and forecast band'],
  ['相连的过程单元与调节面板','Linked process units and controls'],
@@ -261,49 +293,94 @@ const descriptions=[
  ['本地服务器与操作终端','Local servers and operator terminal'],
  ['三维厂房的剖切面与线框','Cutaway and wireframe of a 3D structure']
 ];
-export function gallery(t){
- return `<figure class="work-plate" translate="no" aria-label="${t('按技术方向浏览作品','Browse work by topic')}" aria-roledescription="${t('轮播图','carousel')}">
+const captions=[
+ ['文件、模型预览与任务进度','Files, model preview and task progress'],
+ ['输入文档、模型层与生成结果','Source document, model layers and output'],
+ ['从引文定位装配图中的零件','Tracing a reference to an assembly part'],
+ ['水处理池组与预测区间','Water basins with a forecast interval'],
+ ['过程单元与控制回路','Process equipment and control loops'],
+ ['视频帧与候选描述匹配','Matching a frame to a caption'],
+ ['计算模块分层示意','Exploded view of a compute module'],
+ ['服务器集群与运行监控','Server racks and a monitoring terminal'],
+ ['车间结构剖视图','Cutaway of a workshop']
+];
+export function gallery(t,detail=false){
+  const tabs=stories.map((x,i)=>`<button type="button" data-work="${i}" title="${t(...x[1])}"><span>0${i+1}</span>${t(...x[2])}</button>`).join('');
+  return `<figure id="showcase" class="work-plate" translate="no" aria-label="${t('按技术方向浏览作品','Browse work by topic')}" aria-roledescription="${t('轮播图','carousel')}">
     <div class="work-drawing">
       <div class="artboard" role="img"></div>
       <div class="plate-heading"><span class="work-number"></span></div>
       <button class="work-motion" type="button"></button>
+      <button class="reform" type="button" title="${t('重播粒子成形','Replay formation')}" aria-label="${t('重播粒子成形','Replay formation')}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 .3 6"/></svg></button>
     </div>
     <figcaption aria-live="polite" aria-atomic="true">
       <div class="work-control">
       <button class="previous-work" type="button" aria-label="${t('上一组','Previous topic')}">←</button>
-      <a class="piece-title" href="#projects"></a>
+      ${detail?'<span class="scene-title"></span>':'<a class="piece-title" href="#projects"></a>'}
       <button class="next-work" type="button" aria-label="${t('下一组','Next topic')}">→</button></div>
-      <p></p>
     </figcaption>
   </figure>
-  <div class="topic-strip" role="group" aria-label="${t('切换场景','Change scene')}">${stories.map((x,i)=>`<button type="button" data-work="${i}" title="${t(...x[1])}"><span>0${i+1}</span>${t(...x[2])}</button>`).join('')}</div>`;
+  <div class="topic-strip" role="group" aria-label="${t('切换场景','Change scene')}">${tabs}</div>`;
 }
-let chapter=0,halted=null;
-export function mountGallery(root,t){
-  const $=s=>root.querySelector(s),area=$('.artboard'),motion=$('.work-motion');
-  const buttons=Array.from(root.parentElement.querySelectorAll('[data-work]'));
+let homeChapter=0,halted=null;
+export function mountGallery(root,t,initial='',detail=false){
+  const requested=stories.findIndex(s=>s[0]===initial);
+  let chapter=requested!==-1?requested:detail?0:homeChapter;
+  const $=s=>root.querySelector(s),area=$('.artboard'),motion=$('.work-motion'),replay=$('.reform');
+  const parent=root.parentElement,buttons=Array.from(parent.querySelectorAll('[data-work]'));
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  let stopped=halted??reduce.matches,start=null;
-  function choose(n){
-    chapter=(n+stories.length)%stories.length;
-    const entry=stories[chapter],link=$('.piece-title');
-    $('.work-number').textContent='0'+(chapter+1)+' / 08';
-    link.textContent=t(...entry[1])+' ↗';
-    link.href=entry[0]==='vision'?'#surgclip':'#projects/'+entry[0];
-    $('figcaption p').textContent=t(...entry[3]);
-    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)));
-    area.setAttribute('aria-label',t(...descriptions[chapter])+t('，概念插图',', conceptual illustration'));
-    area.innerHTML=miniature(chapter);
+  let stopped=reduce.matches||Boolean(halted),start=null,timer,ready=false,visible=true;
+  let automatic=!detail&&!initial&&!stopped;
+  function schedule(){
+    clearTimeout(timer);
+    if(automatic&&!stopped&&visible&&ready&&!document.hidden&&chapter<stories.length-1){
+      timer=setTimeout(()=>{
+        if(root.matches(':hover,:focus-within')||parent.querySelector('.topic-strip:is(:hover,:focus-within)'))schedule();
+        else choose(chapter+1,false);
+      },4700);
+    }
   }
-  function reset(){area.style.removeProperty('transform')}
+  const field=cloudViewer(area,()=>{ready=true;schedule()});
+  function choose(n,manual=true,init=false){
+    chapter=(n+stories.length)%stories.length;
+    if(!detail)homeChapter=chapter;
+    if(manual)automatic=false;
+    ready=false;clearTimeout(timer);
+    const entry=stories[chapter],id=entry[0];
+    if(!init&&(detail||location.hash.startsWith('#showcase/'))){
+      const hash=(detail?'#projects/':'#showcase/')+id;
+      if(location.hash!==hash)history.replaceState(history.state,'',hash);
+    }
+    $('.work-number').textContent=String(chapter+1).padStart(2,'0')+' / '+String(stories.length).padStart(2,'0');
+    if(detail){
+      const article=parent.querySelector('.case-current');
+      article.id='case-'+id;
+      article.querySelector('h2').textContent=t(...entry[1]);
+      article.querySelector('p').textContent=t(...entry[4]);
+      article.querySelector('ol').innerHTML=t(entry[5],entry[6]).map(step=>'<li>'+step+'</li>').join('');
+      const deep=article.querySelector('a');
+      deep.hidden=id!=='vision';
+      $('.scene-title').textContent=t(...captions[chapter]);
+    }else{
+      const link=$('.piece-title');
+      link.textContent=t(...entry[1])+' ↗';
+      link.href=id==='vision'?'#surgclip':'#projects/'+id;
+    }
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)));
+    area.setAttribute('aria-label',t(...descriptions[chapter])+t('，概念示意',', conceptual illustration'));
+    field.show(id,false,stopped);
+  }
   function pause(value){
-    stopped=value;reset();root.classList.toggle('paused',value);
+    stopped=value;
+    root.classList.toggle('paused',value);
     motion.title=value?t('播放动效','Play motion'):t('暂停动效','Pause motion');
     motion.setAttribute('aria-label',motion.title);
     motion.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="${value?'M4 2L14 8 4 14Z':'M4 3h2.5v10H4zM9.5 3H12v10H9.5z'}"/></svg>`;
+    motion.hidden=replay.hidden=reduce.matches;
+    field.pause(value);schedule();
   }
   buttons.forEach((el,i)=>{
-    el.onclick=()=>choose(i);
+    el.onclick=()=>{if(i===chapter&&!stopped)replay.click();else choose(i)};
     el.onkeydown=e=>{
       const n={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:buttons.length-1}[e.key];
       if(n===undefined)return;
@@ -312,28 +389,25 @@ export function mountGallery(root,t){
   });
   $('.next-work').onclick=()=>choose(chapter+1);
   $('.previous-work').onclick=()=>choose(chapter-1);
-  motion.onclick=()=>{halted=!stopped;pause(halted);};
+  motion.onclick=()=>{halted=!stopped;pause(halted);if(!halted&&ready&&!detail){automatic=true;schedule()}};
+  replay.onclick=()=>{if(reduce.matches)return;automatic=false;ready=false;halted=false;pause(false);field.show(stories[chapter][0],true)};
   root.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();choose(chapter+(e.key==='ArrowRight'?1:-1));
   };
-  area.onpointerdown=e=>{start=[e.clientX,e.clientY];area.setPointerCapture(e.pointerId)};
+  area.onpointerdown=e=>{start=[e.clientX,e.clientY];area.setPointerCapture(e.pointerId);field.touch(e)};
   area.onpointerup=e=>{
     if(start){
       const x=e.clientX-start[0],y=e.clientY-start[1];
       if(Math.abs(x)>35&&Math.abs(x)>Math.abs(y)*1.3)choose(chapter+(x<0?1:-1));
     }start=null;
   };
-  area.onpointercancel=()=>{start=null;reset()};
-  area.onpointermove=e=>{
-    if(stopped||e.pointerType!=='mouse')return;
-    const b=root.getBoundingClientRect();
-    const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/area.clientHeight-.5;
-    area.style.transform='perspective(1000px) rotateX('+(-6*y)+'deg) rotateY('+(9*x)+'deg) scale(1.025)';
-  };
-  area.onpointerleave=reset;
-  const change=()=>{halted=null;pause(reduce.matches)};
-  const io=new IntersectionObserver(([e])=>root.classList.toggle('offstage',!e.isIntersecting));
-  io.observe(root);reduce.addEventListener('change',change);pause(stopped);choose(chapter);
-  return ()=>{io.disconnect();reduce.removeEventListener('change',change)};
+  area.onpointercancel=()=>{start=null;field.leave()};
+  area.onpointermove=field.touch;area.onpointerleave=field.leave;
+  const change=()=>{halted=null;pause(reduce.matches);choose(chapter,false,true)};
+  const visibility=()=>{field.visible(visible&&!document.hidden);schedule()};
+  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;visibility()});
+  io.observe(root);document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',change);
+  pause(stopped);choose(chapter,false,true);
+  return ()=>{clearTimeout(timer);field.destroy();io.disconnect();document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',change)};
 }

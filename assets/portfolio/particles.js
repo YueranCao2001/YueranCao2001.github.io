@@ -1,0 +1,307 @@
+// Portfolio adaptation of the authorized WebGL particle renderer.
+// Geometry, camera framing, theme and gallery integration are specific to this site.
+import {cloud} from './workshop.js?v=studio-4';
+const galleryIds=["workspace","generation","retrieval","forecast","decisions","vision","efficiency","systems","graphics"];
+export function cloudViewer(viewport,onRest,ids=galleryIds){
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  viewport.replaceChildren(canvas);
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let disposed=false,initialized=false,reported=false;
+  const lowPower=innerWidth<600||(navigator.hardwareConcurrency||8)<=4||navigator.connection?.saveData;
+  const fps=lowPower?30:60,dprLimit=lowPower?1.75:2;
+  let width=0,height=0,dpr=1,clock=reduceMotion.matches?10:0,lastFrame=0,lastPaint=0,frameId=0,paused=false,visible=false,finished=reduceMotion.matches,fallback=false;
+  
+  const pointer={x:0,y:0,targetX:0,targetY:0,amount:0,until:0};
+  let seed=1207;
+  const random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296;};
+  const mix=(a,b,t)=>a+(b-a)*t;
+  let points=[],lines=[],detail=0;
+  function point(x,y,z,accent=false,tank=0){points.push({x,y,z,accent,tank,detail,signal:-1,sx:(random()-.5)*690,sy:(random()-.5)*450,sz:(random()-.5)*330,phase:random()*Math.PI*2,delay:random()*.7,size:.6+random()*.6});return points.length-1;}
+
+  const forms=ids.map(id=>{
+    const model=cloud(id);
+    points=[];lines=model.edges;
+    for(const [u,v,d,c] of model.pts){
+      // Undo camera foreshortening so technical drawings keep their measured proportions.
+      const depth=-.51*d,zoom=1+depth/900,rx=u*zoom,ry=v*zoom;
+      const rz=(depth*.955-ry*.22)/.960425,y=(ry*.955+depth*.22)/.960425;
+      const x=rx*.98558477-rz*.16918235,z=rx*.16918235+rz*.98558477;
+      detail=c===0?1:c===3?.5:0;
+      const index=point(x,y,z,c===2,u< -94?1:u>94?2:0),p=points[index];
+      p.size*=c===0?.64:c===2?1.13:.9;
+      if(c===2||c===3)p.signal=Math.min(1,Math.max(0,(u+310)/620));
+    }
+    return {points,lines,id,model};
+  });
+  points=forms[0].points;lines=forms[0].lines;
+  const pointCount=Math.max(...forms.map(form=>form.points.length));
+  const fromData=new Float32Array(pointCount*4);
+  let selected=0,morph=1,morphing=false,signalClock=1.8;
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10);};
+
+  // A position snapshot is computed only when the visitor switches scenes,
+  // including mid-intro or mid-morph. No particle positions are updated per frame.
+  function positionAt(p,t){
+    if(t>=10)return[p.x,p.y,p.z];
+    const side=p.tank>=.5?1:0,right=p.tank>=1.5?1:0,center=[side?(right?147:-137):0,0,side?(right?104:100):-44];
+    const local=[p.x-center[0],p.y,p.z-center[2]],azimuth=Math.atan2(local[2],local[0]),ribbon=p.tank-1;
+    const flow=ease((t-.35-p.delay*.2)/3.1),heightDelay=Math.max(0,Math.min(1,(p.y+215)/450))*.45;
+    const converge=ease((t-3.35-p.tank*.42-heightDelay-p.detail*.55)/3.6),settle=ease((t-5.6-p.tank*.26-p.detail*.18)/2.6);
+    const theta=azimuth+local[1]*.012+t*.24+ribbon*.38,radius=181+ribbon*24+local[1]*.1+22*Math.sin(theta*2+t*.16+ribbon),fx=Math.cos(theta)*radius;
+    const current=[fx+22*Math.sin(theta*2)+p.sx*.017,Math.sin(theta)*82+Math.sin(theta*2+ribbon*.32)*34-fx*.24+ribbon*19+local[1]*.075+p.sy*.017+Math.sin(p.phase*3+t*.38)*3,Math.sin(theta)*91+Math.cos(theta*2+ribbon)*42+p.sz*.017];
+    const chaotic=[p.sx+Math.sin(t*.4+p.phase)*30,p.sy+Math.cos(t*.32+p.phase)*27,p.sz+Math.sin(t*.28+p.phase)*32];
+    const turn=(1-settle)*(.82+side*.16),ct=Math.cos(turn),st=Math.sin(turn),spread=1+(1-settle)*.38;
+    const contour=[center[0]+(local[0]*ct-local[2]*st)*spread,local[1],center[2]+(local[0]*st+local[2]*ct)*spread];
+    return contour.map((v,i)=>mix(mix(chaotic[i],current[i],flow),v,converge));
+  }
+
+  function report(){
+    const ready=finished&&!morphing;
+    canvas.dataset.scene=ids[selected];
+    canvas.dataset.phase=ready?'ready':morphing?'morph':clock<1.8?'scatter':clock<6.3?'flow':'assembly';
+    canvas.dataset.interaction=pointer.amount>0?'active':'idle';
+    if(ready)canvas.dataset.ready=ids[selected];else delete canvas.dataset.ready;
+  }
+  function scheduleAuto(){
+    if(!reported&&finished&&!morphing&&signalClock>=1.8&&!paused&&!fallback&&!reduceMotion.matches){
+      reported=true;onRest();
+    }
+  }
+  function changeForm(index){
+    if(disposed||!Number.isInteger(index)||index<0||index>=forms.length)return;
+    reported=false;
+    if(index===selected)return;
+    const progress=ease(morph),arc=Math.sin(progress*Math.PI)*18;
+    for(let i=0;i<pointCount;i++){
+      const p=points[i],pos=positionAt(p||points[i%points.length],clock),offset=i*4;
+      for(let axis=0;axis<3;axis++)fromData[offset+axis]=mix(fromData[offset+axis],pos[axis],progress)+(p?Math.sin(p.phase+axis*2.1)*arc:0);
+      fromData[offset+3]=mix(fromData[offset+3],p?1:0,progress);
+    }
+    resetPointer();stop();selected=index;points=forms[index].points;lines=forms[index].lines;
+    clock=10;finished=true;morph=0;morphing=true;signalClock=1.8;report();
+    if(fallback){morph=1;morphing=false;staticFallback();return;}
+    bindForm();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
+    if(paused||reduceMotion.matches){morph=1;morphing=false;}
+    draw();start();
+  }
+  function stop(){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;lastPaint=0;report();}
+
+  // A non-animated rendering of the selected scene survives hardware or context loss.
+  function staticFallback(){
+    fallback=true;finished=true;clock=10;morph=1;morphing=false;stop();
+    canvas.hidden=true;
+    viewport.closest('.work-plate').classList.add('static-scene');
+    viewport.querySelector('svg')?.remove();
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 720 442');svg.setAttribute('aria-hidden','true');
+    const a=forms[selected].model.pts,xy=a.map(([x,y])=>(x+360).toFixed(1)+' '+(y+221).toFixed(1));
+    for(const accent of [false,true]){
+      const node=document.createElementNS(ns,'path');
+      node.setAttribute('d',lines.filter(l=>l[2]===accent).map(([a,b])=>'M'+xy[a]+'L'+xy[b]).join(''));
+      node.setAttribute('fill','none');node.setAttribute('stroke',accent?'var(--accent)':'var(--sea)');
+      node.setAttribute('stroke-width',accent?'2.1':'1.3');svg.append(node);
+    }
+    const dots=document.createElementNS(ns,'path');
+    dots.setAttribute('d',xy.map(coord=>'M'+coord+'h.1').join(''));
+    dots.setAttribute('stroke','var(--sea)');dots.setAttribute('stroke-width','1.8');dots.setAttribute('stroke-linecap','round');
+    svg.append(dots);viewport.prepend(svg);report();
+  }
+  let gl,program,sourceBuffer,uniforms,attributes;
+  function bindForm(){
+    gl.bindBuffer(gl.ARRAY_BUFFER,forms[selected].vertexBuffer);
+    for(const[name,size,offset]of[['a_target',3,0],['a_scatter',3,12],['a_seed',4,24],['a_meta',4,40]])gl.vertexAttribPointer(attributes[name],size,gl.FLOAT,false,56,offset);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,forms[selected].indexBuffer);
+  }
+  try{
+    gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
+    if(!gl)throw new Error('GPU acceleration unavailable');
+    const vertexSource=`
+      precision highp float;
+      attribute vec3 a_target;
+      attribute vec3 a_scatter;
+      attribute vec4 a_seed;
+      attribute vec4 a_meta;
+      attribute vec4 a_from;
+      uniform vec4 u_layout;
+      uniform vec4 u_pointer;
+      uniform float u_time;
+      uniform float u_night;
+      uniform float u_morph;
+      uniform float u_signal;
+      uniform mediump float u_lines;
+      varying vec4 v_color;
+      // Zero velocity and acceleration at each boundary keep the overlapping stages soft.
+      float ease(float x){x=clamp(x,0.0,1.0);return x*x*x*(x*(x*6.0-15.0)+10.0);}
+      void main(){
+        float phase=a_seed.x,delay=a_seed.y,pointSize=a_seed.z,azimuth=a_seed.w;
+        float accent=a_meta.x,tank=a_meta.y,detail=a_meta.z,signal=a_meta.w,t=min(u_time,10.0);
+        float side=step(.5,tank),right=step(1.5,tank),ribbon=tank-1.0;
+        vec3 center=vec3(mix(0.0,mix(-137.0,147.0,right),side),0.0,mix(-44.0,mix(100.0,104.0,right),side));
+        vec3 local=a_target-center;
+        float flow=ease((t-.35-delay*.2)/3.1);
+        float heightDelay=clamp((a_target.y+215.0)/450.0,0.0,1.0)*.45;
+        float converge=ease((t-3.35-tank*.42-heightDelay-detail*.55)/3.6);
+        float settle=ease((t-5.6-tank*.26-detail*.18)/2.6);
+
+        // Broad, folded ribbons share a slow current, with depth and a soft irregular edge.
+        // No fixed rows: the current continues moving while the model starts to emerge.
+        float theta=azimuth+local.y*.012+t*.24+ribbon*.38;
+        float radius=181.0+ribbon*24.0+local.y*.1+22.0*sin(theta*2.0+t*.16+ribbon);
+        float fx=cos(theta)*radius;
+        vec3 current=vec3(
+          fx+22.0*sin(theta*2.0),
+          sin(theta)*82.0+sin(theta*2.0+ribbon*.32)*34.0-fx*.24+ribbon*19.0+local.y*.075,
+          sin(theta)*91.0+cos(theta*2.0+ribbon)*42.0
+        );
+        current+=a_scatter*.017+vec3(0.0,sin(phase*3.0+t*.38)*3.0,0.0);
+        vec3 chaotic=a_scatter+vec3(sin(t*.4+phase)*30.0,cos(t*.32+phase)*27.0,sin(t*.28+phase)*32.0);
+
+        // Capture follows a curved, slowly unwinding path around each model, not a straight snap.
+        float release=1.0-settle,turn=release*(.82+side*.16);
+        float ct=cos(turn),st=sin(turn),spread=1.0+release*.38;
+        vec3 contour=center+vec3((local.x*ct-local.z*st)*spread,local.y,(local.x*st+local.z*ct)*spread);
+        vec3 p=mix(mix(chaotic,current,flow),contour,converge);
+        float morph=ease(u_morph);
+        p=mix(a_from.xyz,p,morph)+vec3(sin(phase),sin(phase+2.1),sin(phase+4.2))*sin(morph*3.14159265)*18.0;
+        float c=.98558477,s=-.16918235;
+        float rx=p.x*c-p.z*s,rz=p.x*s+p.z*c,ry=p.y*.955-rz*.22,depth=p.y*.22+rz*.955;
+        float perspective=900.0/(900.0+depth);
+        vec2 pixel=vec2(u_layout.x*.5,u_layout.y*.5)+vec2(rx,ry)*u_layout.z*perspective;
+        // The pointer field is evaluated in the same two GPU batches, never per point on the CPU.
+        vec2 delta=pixel-u_pointer.xy;
+        float distance=max(length(delta),1.0),field=1.0-smoothstep(0.0,u_pointer.w,distance);
+        // A light surface response: preserve structural lines and most of the silhouette.
+        float responsive=step(.36,delay)*(1.0-step(.5,u_lines))*(1.0-side*.4);
+        float touch=field*field*u_pointer.z*responsive;
+        pixel+=delta/distance*7.0*touch;
+        gl_Position=vec4(pixel.x/u_layout.x*2.0-1.0,1.0-pixel.y/u_layout.y*2.0,0.0,1.0);
+        float pulse=(1.0-smoothstep(.025,.16,abs(signal-(t-8.7)/1.08)))*step(0.0,signal)*ease((t-8.7)/.15)*(1.0-ease((t-9.7)/.3));
+        pulse=max(pulse,(1.0-smoothstep(.02,.14,abs(signal-u_signal/1.5)))*step(0.0,signal)*ease(u_signal/.18)*(1.0-ease((u_signal-1.5)/.3)));
+        gl_PointSize=max(1.25,abs(pointSize)*3.1*u_layout.w*perspective*mix(.74,1.0,converge)*(1.0+touch*.025+pulse*.2));
+        float surface=mix(.64,1.0,ease((65.0-local.z)/130.0));
+        float alpha=mix(1.0,.55,side)*(.3+.7*converge)*clamp(1.0-depth/680.0,.45,1.0)*mix(1.0,surface,converge);
+        vec3 ink=mix(vec3(.13,.20,.34),vec3(.14,.32,.67),accent);
+        ink=mix(ink,vec3(.2,.48,.95),max(pulse,touch*.12));
+        vec3 night=mix(vec3(.74,.86,.99),vec3(.34,.87,1.),accent);
+        ink=mix(ink,mix(night,vec3(.94,.99,1.),pulse),u_night);
+        // Reveal connections only when their particles have arrived; avoid flying diagonal wires.
+        if(u_lines>.5){alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.86)/.14)*settle*ease((morph-.84)/.16);}
+        alpha=min(1.0,alpha*(1.0+pulse*.65));
+        alpha*=mix(a_from.w,step(0.0,pointSize),morph);
+        v_color=vec4(ink,alpha);
+      }`;
+    const fragmentSource=`
+      precision mediump float;
+      uniform mediump float u_lines;
+      varying vec4 v_color;
+      void main(){
+        float edge=1.0;
+        if(u_lines<.5)edge=1.0-smoothstep(.32,.5,length(gl_PointCoord-vec2(.5)));
+        gl_FragColor=vec4(v_color.rgb,v_color.a*edge);
+      }`;
+    function shader(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const error=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw new Error(error);}return sh;}
+    const vs=shader(gl.VERTEX_SHADER,vertexSource),fs=shader(gl.FRAGMENT_SHADER,fragmentSource);
+    program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    // Derive the flow coordinate from the model, so neighbouring shell points travel together.
+    const centers=[[0,-44],[-137,100],[147,104]];
+    if(pointCount>10000)throw new Error('Geometry exceeds particle budget');
+    for(const form of forms){
+      const data=new Float32Array(pointCount*14);
+      for(let i=0;i<pointCount;i++){
+        const present=Boolean(form.points[i]),p=form.points[i]||form.points[i%form.points.length];
+        const[cx,cz]=centers[p.tank],azimuth=Math.atan2(p.z-cz,p.x-cx);
+        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-1,azimuth,Number(p.accent),p.tank,p.detail,p.signal],i*14);
+      }
+      form.vertexBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,form.vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+      const indices=new Uint16Array(form.lines.length*2);form.lines.forEach(([a,b],i)=>indices.set([a,b],i*2));
+      form.indexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,form.indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+    }
+    attributes={};
+    for(const name of['a_target','a_scatter','a_seed','a_meta','a_from']){attributes[name]=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(attributes[name]);}
+    sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,16,0);
+    bindForm();
+    uniforms={night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
+    // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
+    gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
+  }catch{staticFallback();}
+  function draw(){
+    if(fallback||!width||!height)return;
+    report();
+    gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
+    gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.57,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
+    gl.uniform1f(uniforms.signal,signalClock);
+    gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
+    gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);
+    if(clock>6.8&&morph>.72){gl.uniform1f(uniforms.lines,1);gl.drawElements(gl.LINES,lines.length*2,gl.UNSIGNED_SHORT,0);}
+  }
+  function resize(){
+    if(fallback)return;
+    const r=viewport.getBoundingClientRect(),nextDpr=Math.min(Math.max(1.5,devicePixelRatio||1),dprLimit);
+    if(width===r.width&&height===r.height&&dpr===nextDpr)return;
+    width=r.width;height=r.height;dpr=nextDpr;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);gl.viewport(0,0,canvas.width,canvas.height);draw();
+  }
+  function frame(now){
+    frameId=0;if(paused||!visible||document.hidden||fallback)return;
+    const delta=lastFrame?Math.min(100,now-lastFrame):16;
+    if(lastFrame&&!finished)clock=Math.min(10,clock+(now-lastFrame)/1000);lastFrame=now;
+    if(morphing)morph=Math.min(1,morph+delta/2600);
+    else if(signalClock<1.8)signalClock=Math.min(1.8,signalClock+delta/1000);
+    const target=finished&&!morphing&&now<pointer.until?1:0,approach=1-Math.exp(-delta*.016);
+    pointer.amount+=(target-pointer.amount)*approach;
+    pointer.x+=(pointer.targetX-pointer.x)*approach;pointer.y+=(pointer.targetY-pointer.y)*approach;
+    if(!target&&pointer.amount<.004)pointer.amount=0;
+    const resting=finished&&!morphing&&signalClock>=1.8&&!pointer.amount&&now>=pointer.until;
+    if(now-lastPaint>=1000/fps||(!finished&&clock>=10)||resting){draw();lastPaint=now;}
+    if(!finished&&clock>=10){finished=true;stop();report();scheduleAuto();return;}
+    if(morphing&&morph>=1){morphing=false;signalClock=0;report();}
+    if(resting){stop();report();scheduleAuto();return;}
+    frameId=requestAnimationFrame(frame);
+  }
+  function start(){if(!disposed&&!frameId&&!paused&&visible&&!document.hidden&&(!finished||morphing||signalClock<1.8||pointer.amount>0||pointer.until>performance.now())&&!fallback){lastFrame=0;lastPaint=0;frameId=requestAnimationFrame(frame);}scheduleAuto();report();}
+  function resetPointer(){const active=pointer.amount>0;pointer.amount=0;pointer.until=0;if(active)draw();}
+  function disturb(x,y){
+    if(!finished||morphing||reduceMotion.matches||fallback||!visible||document.hidden)return;
+    pointer.targetX=Math.max(0,Math.min(width,x));pointer.targetY=Math.max(0,Math.min(height,y));
+    if(!pointer.amount){pointer.x=pointer.targetX;pointer.y=pointer.targetY;}
+    pointer.until=performance.now()+110;if(!frameId)start();
+  }
+
+  const resizer=new ResizeObserver(resize);resizer.observe(viewport);
+  const observer=new MutationObserver(()=>draw());
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  const lost=event=>{event.preventDefault();staticFallback()};
+  canvas.addEventListener('webglcontextlost',lost);
+  return {
+    show(key,replay=false,snap=false){
+      const i=ids.indexOf(key);if(i<0)return;
+      if(initialized&&i!==selected&&!snap&&!fallback&&!replay){changeForm(i);return}
+      initialized=true;resetPointer();stop();selected=i;
+      ({points,lines}=forms[i]);morph=1;morphing=false;signalClock=1.8;reported=false;
+      finished=paused||snap||reduceMotion.matches;clock=finished?10:0;
+      if(fallback){staticFallback();return}
+      bindForm();resize();draw();start();
+    },
+    pause(v){paused=v;if(v)stop();else if(initialized)start()},
+    visible(v){visible=v;if(v)start();else{resetPointer();stop()}},
+    touch(e){
+      if(paused)return;
+      const r=viewport.getBoundingClientRect();disturb(e.clientX-r.left,e.clientY-r.top);
+      if(e.pointerType==='touch')pointer.until=performance.now()+300;
+    },
+    leave(){pointer.until=0},
+    destroy(){
+      disposed=true;stop();observer.disconnect();resizer.disconnect();
+      canvas.removeEventListener('webglcontextlost',lost);
+      if(gl&&!gl.isContextLost()){
+        for(const form of forms){
+          if(form.vertexBuffer)gl.deleteBuffer(form.vertexBuffer);
+          if(form.indexBuffer)gl.deleteBuffer(form.indexBuffer);
+        }
+        if(sourceBuffer)gl.deleteBuffer(sourceBuffer);if(program)gl.deleteProgram(program);
+      }
+    }
+  };
+}

@@ -35,6 +35,39 @@ const tracks = [
   ],
   [
     [
+      "大模型生成与验证",
+      "LLM generation & validation"
+    ],
+    [
+      "生成式 AI",
+      "Generative AI"
+    ],
+    [
+      "根据用途选择生成方式。技术写作重视引文与事实一致，结构化抽取需要明确字段类型和缺失值，代码生成则需要能复现的测试用例。结合上下文示例、指令微调与约束输出，比较不同方法下的错误类型。",
+      "I match generation to the task. Technical writing needs verifiable citations, extraction needs explicit field types and missing values, and code needs reproducible tests. I compare how examples, instruction tuning and constrained output affect the errors a model makes."
+    ],
+    [
+      "上下文设计",
+      "指令微调",
+      "约束生成",
+      "结果验证"
+    ],
+    [
+      "Context",
+      "Tune",
+      "Generate",
+      "Validate"
+    ],
+    "LLMs · Multimodal generation · SFT · LoRA · Structured outputs · Code generation",
+    [
+      8,
+      9,
+      18,
+      23
+    ]
+  ],
+  [
+    [
       "知识检索与模型评测",
       "Retrieval & LLM evaluation"
     ],
@@ -76,8 +109,8 @@ const tracks = [
       "Data & machine learning"
     ],
     [
-      "处理采样频率、时间基准和记录质量不一致的多源数据。用滞后特征与滚动窗口建立多步预测模型，沿时间轴切分训练与验证数据，按预测跨度和运行状态分析误差。",
-      "I align sources with different sampling rates, time bases and data quality. Lagged features and rolling windows support multi-step forecasts. I validate on later periods and break down error by forecast horizon and operating state."
+      "处理采样频率、时间基准和记录质量不一致的多源数据。结合机理约束、滞后特征与滚动窗口建立多步预测模型。按时间和工况拆分验证集，检查不同预测跨度下的误差。",
+      "I align sources with different sampling rates and timestamps. I combine physical constraints with lagged features and rolling windows, then test forecasts across horizons and operating conditions."
     ],
     [
       "多源对齐",
@@ -91,7 +124,7 @@ const tracks = [
       "Predict",
       "Backtest"
     ],
-    "Python · SQL · NumPy · Pandas · scikit-learn · PyTorch",
+    "Python · SQL · NumPy · SciPy · pandas · scikit-learn · PyTorch",
     [
       1,
       4,
@@ -175,8 +208,8 @@ const tracks = [
       "Simulation & data generation"
     ],
     [
-      "结合参数化三维建模、数字孪生与多模态生成方法，组织可控的场景变化。通过图像生成、合成数据与仿真对照扩展边界条件，检查数据覆盖度与模型适用范围。",
-      "I combine parametric 3D models, digital twins and generative methods to vary conditions in a controlled way. Image synthesis, synthetic data and simulation help examine coverage gaps and model behavior at the boundaries."
+      "用参数化建模表达几何、尺寸和装配关系，通过三维预览检查空间约束。结合数字孪生、仿真与合成数据，测试实际样本中较少出现的工况。",
+      "I use parametric models and interactive previews to check geometry, clearances and assembly relationships. Digital twins, simulation and synthetic data help test operating conditions that are rare in recorded samples."
     ],
     [
       "参数建模",
@@ -190,7 +223,7 @@ const tracks = [
       "Simulate",
       "Assess"
     ],
-    "Digital twins · Parametric 3D · Generative modeling · Synthetic data · OpenGL · Unity · VR",
+    "Digital twins · Parametric 3D · Generative modeling · Synthetic data · Three.js · WebGL · OpenGL · Unity · VR",
     [
       21,
       18,
@@ -223,7 +256,7 @@ const tracks = [
       "Compress",
       "Analyze"
     ],
-    "CLIP · Transformers · INT8 · PQ · Pruning · Distillation · SFT / DPO · LoRA · PEFT",
+    "CLIP · Transformers · ONNX Runtime · INT8 · PQ · Pruning · Distillation · SFT / DPO · LoRA · PEFT",
     [
       20,
       21,

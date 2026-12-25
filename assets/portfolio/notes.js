@@ -1,7 +1,7 @@
 const REPO = 'YueranCao2001/learning-record';
 const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
 const GIT = 'https://github.com/' + REPO + '/blob/main/';
-const CACHE_KEY = 'evren-notes-index-v3';
+const CACHE_KEY = 'evren-notes-index-v4';
 const PREF_KEY = 'evren-notes-view-v1';
 const TTL = 300000;
 export const topics = [
@@ -12,461 +12,593 @@ export const topics = [
   {id:'inference-tools',zh:'推理部署与工具执行',en:'Inference Systems & Tool Execution',description:{zh:'从服务调度到解码与可靠执行，理解模型走向应用的系统约束。',en:'Serving, scheduling, decoding, and reliable execution under real systems constraints.'}},
   {id:'rag',zh:'RAG 检索与应用工程',en:'Retrieval & RAG Engineering',description:{zh:'检索排序、证据核对、引用评估与拒答测试。',en:'Retrieval ranking, evidence checks, citation quality and abstention tests.'}}
 ];
+
+const foundationChapters=['模型结构','训练系统','后训练','评估方法','推理与工具','检索与问答'];
+const studies=[
+  {
+    "id": "chart-vlm",
+    "zh": "中文图表问答",
+    "en": "Chart question answering",
+    "description": {
+      "zh": "两个数都读对了，为什么差值会算错？",
+      "en": "Why can a model read both values but get the difference wrong?"
+    }
+  },
+  {
+    "id": "intent-routing",
+    "zh": "英语客服意图路由",
+    "en": "Intent routing",
+    "description": {
+      "zh": "路由更准之后，哪些请求反而被误接？",
+      "en": "Which requests get misrouted when overall accuracy improves?"
+    }
+  },
+  {
+    "id": "sft-extraction",
+    "zh": "中文通知信息抽取",
+    "en": "Structured extraction",
+    "description": {
+      "zh": "补回遗漏的地点，会让空字段被误填吗？",
+      "en": "Does recovering missing locations introduce false positives?"
+    }
+  },
+  {
+    "id": "industrial-maintenance",
+    "zh": "领域适配与迁移",
+    "en": "Domain adaptation",
+    "description": {
+      "zh": "怎样区分计划、执行记录和手册要求？",
+      "en": "How do we distinguish plans, completed work and instructions?"
+    }
+  },
+  {
+    "id": "rag-baseline",
+    "zh": "政策检索问答",
+    "en": "Retrieval and citations",
+    "description": {
+      "zh": "引文确实存在，为什么仍会用错政策？",
+      "en": "How can a real citation still lead to the wrong policy?"
+    }
+  },
+  {
+    "id": "local-inference",
+    "zh": "本地推理服务压测",
+    "en": "Inference under load",
+    "description": {
+      "zh": "平均速度相同，排队时间为什么相差悬殊？",
+      "en": "What explains long queues at the same average throughput?"
+    }
+  }
+];
+topics.push(...studies);
+const sources=['topics/foundations.md',...studies.map(p=>'practice/'+p.id+'/engineering.md')];
+const topicPage=t=>{
+  const pos=topics.indexOf(t);
+  return pos<foundationChapters.length?'topics/foundations.md#'+foundationChapters[pos]:primary(t);
+};
+const validStudy=new Set(['practice/README.md',...studies.flatMap(p=>['overview','engineering'].map(k=>'practice/'+p.id+'/'+k+'.md'))]);
+function guideTitle(file,lang){
+  const names={'topics/README.md':['学习地图','Learning map'],'topics/foundations.md':['基础与方法','Foundations and methods'],'practice/README.md':['项目总览','Project overview']};
+  if(names[file])return names[file][lang==='en'?1:0];
+  const item=studies.find(p=>file.startsWith('practice/'+p.id+'/'));
+  if(item)return item[lang]+(file.endsWith('engineering.md')?(lang==='en'?' · Engineering notes':' · 工程文档'):'');
+}
+const defaultStudies=studies.slice();
+const baseTopics=topics.slice(0,6);
+const coreChapters=foundationChapters.slice();
+const practicePath=/^practice\/([a-zA-Z0-9][a-zA-Z0-9_-]*)\/(engineering|overview|README)\.md$/;
+const primary=study=>'practice/'+study.id+'/'+(study.main||'engineering.md');
+export function projectIndex(){return studies.map(p=>({...p,page:primary(p)}))}
+function applyDirectory(list,chapters){
+  if(!Array.isArray(list)||!Array.isArray(chapters))return;
+  const known=new Set(baseTopics.map(t=>t.id)),next=[];
+  for(const entry of list){
+    if(!entry||typeof entry.id!=='string'||!/^[\w-]+$/.test(entry.id)||known.has(entry.id)||!['engineering.md','overview.md','README.md'].includes(entry.main))continue;
+    if(!['en','zh'].every(k=>typeof entry[k]==='string'&&typeof entry.description?.[k]==='string'))continue;
+    known.add(entry.id);next.push(entry);
+  }
+  if(!next.length)return;
+  studies.splice(0,studies.length,...next);
+  foundationChapters.splice(0,foundationChapters.length,...coreChapters);
+  const extra=[];
+  for(const title of chapters){
+    if(typeof title!=='string'||!title.trim()||title.length>95||foundationChapters.includes(title))continue;
+    foundationChapters.push(title);extra.push({id:'section-'+title,zh:title,en:title});
+  }
+  topics.splice(0,topics.length,...baseTopics,...extra,...studies);
+  topicMap.clear();topics.forEach(item=>topicMap.set(item.id,item));
+  sources.splice(1,sources.length-1,...studies.map(primary));
+  if(!topicMap.has(preferences.topic)&&preferences.topic!=='other')preferences.topic='all';
+}
+function catalog(paths,guide){
+  const files=new Set(paths);
+  const groups=new Map();
+  for(const path of files){
+    const m=practicePath.exec(path);if(!m)continue;
+    if(!groups.has(m[1]))groups.set(m[1],new Set());
+    groups.get(m[1]).add(m[2]+'.md');
+  }
+  const rows=new Map();
+  for(const line of guide.split('\n')){
+    const m=line.match(/^\|\s*\[([^\]]+)\]\((?:\.\.\/)?practice\/([\w-]+)\/[^)]+\)\s*\|\s*([^|]*)/);
+    if(m&&groups.has(m[2]))rows.set(m[2],[m[1].trim(),m[3].trim()]);
+  }
+  const keys=new Set([...rows.keys(),...defaultStudies.map(p=>p.id),...groups.keys()]);
+  return [...keys].filter(id=>groups.has(id)).map(id=>{
+    const group=groups.get(id),known=defaultStudies.find(s=>s.id===id),row=rows.get(id);
+    const name=id.split(/[-_]/).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(' ');
+    const main=group.has('engineering.md')?'engineering.md':group.has('overview.md')?'overview.md':'README.md';
+    return {id,main,overview:group.has('overview.md'),zh:known?.zh||row?.[0]||name,en:known?.en||name,
+      description:known?.description||{zh:row?.[1]||'查看项目记录',en:'Read the project notes.'}};
+  });
+}
+function guideSources(rows,answers){
+  const base=answers[2].value;
+  const chapters=base.split(/^##\s+/m).slice(1).filter(block=>block.includes('daily/')).map(block=>block.split('\n')[0].trim());
+  for(const [i,row] of rows.entries()){
+    const doc=answers[i+3].value;
+    const name=doc.match(/^#\s+(.+)$/m)?.[1]?.trim();
+    if(name&&row.zh===row.en&&!defaultStudies.some(p=>p.id===row.id))row.zh=name;
+    row.indexed=/^##\s+实验索引\s*$/m.test(doc);
+  }
+  applyDirectory(rows,chapters);
+}
+
 const SEED_REVISION = 'bac2357d8eebf0e7c6d1deafe08dd92feff4d3bc';
 const SEED = [
   {
     "path": "daily/2026/12/2026-12-22-chart-vlm-closeout.md",
     "title": "图表 LoRA 单点移动实验与独立验收",
     "date": "2026-12-22",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "723b2ff7a61a81322a57ef02280dfd51c0bea23f"
   },
   {
     "path": "daily/2026/12/2026-12-22-extraction-closeout.md",
     "title": "中文通知抽取 LoRA 的缺失字段修复与独立验收",
     "date": "2026-12-22",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "1902a2e79c2ab2ff50a62c7b4d56a1bf3d14bd90"
   },
   {
     "path": "daily/2026/12/2026-12-22-rag-closeout.md",
     "title": "离线 RAG 的日期选版、引用补全与拒答验收",
     "date": "2026-12-22",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "667ea1e91a596cec6eb30f1f6b8720b9d1a9e8d3"
   },
   {
     "path": "daily/2026/12/2026-12-21-chart-vlm-adjacent.md",
     "title": "图表 LoRA 小差值求差、密集刻度读数与联合训练",
     "date": "2026-12-21",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "cf2fa24d08c8b55c7f3b7ea28a1096ddbe2fcecb"
   },
   {
     "path": "daily/2026/12/2026-12-18-chart-vlm-paired.md",
     "title": "图表 LoRA 无标注读数与配色一致性",
     "date": "2026-12-18",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "b751efb4323ca718660968e5a8e37c96cd135d90"
   },
   {
     "path": "daily/2026/12/2026-12-17-chart-vlm-transfer.md",
     "title": "图表 LoRA 分层缩放与新数列迁移验收",
     "date": "2026-12-17",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "586cb2d596036369a6731dd3061eaf3d03fa4dc3"
   },
   {
     "path": "daily/2026/12/2026-12-16-chart-vlm-development-gates.md",
     "title": "图表 LoRA 开发筛选 7/7 与相邻差值复核",
     "date": "2026-12-16",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "aba4cd134a3b1efe1628032e18ca710b419f2975"
   },
   {
     "path": "daily/2026/12/2026-12-15-chart-vlm-tick-spacing.md",
     "title": "图表 LoRA 刻度密度与读数误差对照",
     "date": "2026-12-15",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "936d85ca8f1318ff2a54860ff9d70023fc5ac736"
   },
   {
     "path": "daily/2026/12/2026-12-14-chart-vlm-difference-v2.md",
     "title": "图表 LoRA 差值退化复盘与独立验收",
     "date": "2026-12-14",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "8bfc5587174807b759d589b88956b89b0bc022e3"
   },
   {
     "path": "daily/2026/12/2026-12-11-chart-vlm-closure.md",
     "title": "中文图表理解阶段验收与发布复验",
     "date": "2026-12-11",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "3744a1e5bc40ca0613472751015a6d70b11382ec"
   },
   {
     "path": "daily/2026/12/2026-12-10-chart-vlm-offgrid-difference.md",
     "title": "刻度间读数与程序差值对照",
     "date": "2026-12-10",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "80326d00b0c556cbd8408a27c36d0b59d88b1e68"
   },
   {
     "path": "daily/2026/12/2026-12-09-chart-vlm-value-label-ablation.md",
     "title": "中文图表数值标注对照与差值诊断",
     "date": "2026-12-09",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "edf3c2959e2cbb842749182efc783a300056860d"
   },
   {
     "path": "daily/2026/12/2026-12-08-chart-vlm-baseline.md",
     "title": "中文柱状图与折线图问答的本地基线",
     "date": "2026-12-08",
-    "topic": "post-training",
+    "topic": "chart-vlm",
     "sha": "1fa43e14792432a8d15a8343236a4ce5e1b29a32"
   },
   {
     "path": "daily/2026/12/2026-12-08-industrial-work-order-weight-release.md",
     "title": "工业维修工单 QLoRA 验收与发布",
     "date": "2026-12-08",
-    "topic": "post-training",
+    "topic": "industrial-maintenance",
     "sha": "6c8506feac0353e2f5f7dddc1f2e0e22c9a94da4"
   },
   {
     "path": "daily/2026/12/2026-12-07-industrial-maintenance-manual-qa-evidence.md",
     "title": "工业设备手册问答逐项引用与现场记录拒答",
     "date": "2026-12-07",
-    "topic": "rag",
+    "topic": "industrial-maintenance",
     "sha": "9bee2c09436d97af831bc57fe72366f15578359c"
   },
   {
     "path": "daily/2026/12/2026-12-04-industrial-maintenance-manual-qa-refusal.md",
     "title": "工业设备手册问答：拒答格式与批次复现",
     "date": "2026-12-04",
-    "topic": "rag",
+    "topic": "industrial-maintenance",
     "sha": "c99b87e7924020c9fb4002ab6653b9e3c0394f49"
   },
   {
     "path": "daily/2026/12/2026-12-03-industrial-maintenance-manual-qa-baseline.md",
     "title": "工业设备手册问答：BM25 检索、引用与拒答基线",
     "date": "2026-12-03",
-    "topic": "rag",
+    "topic": "industrial-maintenance",
     "sha": "da82b5391ecca383d47de407024e7d07f520ea3c"
   },
   {
     "path": "daily/2026/12/2026-12-02-industrial-maintenance-work-order-baseline.md",
     "title": "工业设备维修工单：字段协议、设备切分与 Qwen3-4B 基线",
     "date": "2026-12-02",
-    "topic": "post-training",
+    "topic": "industrial-maintenance",
     "sha": "bfc028681ed55f7c9e9d82863c74b332b64de086"
   },
   {
     "path": "daily/2026/12/2026-12-01-intent-routing-qlora-smoke-and-reload.md",
     "title": "客服意图路由微调：一步 QLoRA 与独立进程重载",
     "date": "2026-12-01",
-    "topic": "post-training",
+    "topic": "intent-routing",
     "sha": "9716fb9124473749aa9c28482858547f252e5bdf"
   },
   {
     "path": "daily/2026/11/2026-11-30-intent-routing-data-and-base.md",
     "title": "客服意图路由微调：冻结数据清单与 4-bit 基座",
     "date": "2026-11-30",
-    "topic": "post-training",
+    "topic": "intent-routing",
     "sha": "b4620a4444ad774ac7eab67511640f03c1981211"
   },
   {
     "path": "daily/2026/11/2026-11-28-intent-routing-judge-preflight.md",
     "title": "客服意图路由微调：严格 JSON 逐条判分预检",
     "date": "2026-11-28",
-    "topic": "post-training",
+    "topic": "intent-routing",
     "sha": "254a0d0bcdfdb1eb965955990f5a7fcc6dcff2d6"
   },
   {
     "path": "daily/2026/11/2026-11-27-local-inference-stage-acceptance.md",
     "title": "本地推理实作：容量与过载恢复阶段验收",
     "date": "2026-11-27",
-    "topic": "inference-tools",
+    "topic": "local-inference",
     "sha": "f509518103a8ed9698091668192b3a6d9262e8a0"
   },
   {
     "path": "daily/2026/11/2026-11-26-local-inference-recovery.md",
     "title": "本地推理实作：流量回落后的队列恢复",
     "date": "2026-11-26",
-    "topic": "inference-tools",
+    "topic": "local-inference",
     "sha": "65d4d619b85a355d3babf05baee425cbb1dd373b"
   },
   {
     "path": "daily/2026/11/2026-11-25-local-inference-admission.md",
     "title": "本地推理实作：突发到达下的有限队列与放行预算",
     "date": "2026-11-25",
-    "topic": "inference-tools",
+    "topic": "local-inference",
     "sha": "0b1d31f54ed8ea4e606d537d931d377ff287a303"
   },
   {
     "path": "daily/2026/11/2026-11-24-local-inference-capacity.md",
     "title": "本地推理实作：缩小可持续到达速率范围",
     "date": "2026-11-24",
-    "topic": "inference-tools",
+    "topic": "local-inference",
     "sha": "010c1c2f435f8f3c7f10cd02324e7c81e5768d21"
   },
   {
     "path": "daily/2026/11/2026-11-23-local-inference-http-smoke.md",
     "title": "本地推理实作：跑通第一条 HTTP 回复",
     "date": "2026-11-23",
-    "topic": "inference-tools",
+    "topic": "local-inference",
     "sha": "43f04be4054b11f0128ac565235f4feb9c9a0f13"
   },
   {
     "path": "daily/2026/11/2026-11-22-dpo-fixed-regression.md",
     "title": "DPO 实作：开发集与固定回归验收",
     "date": "2026-11-22",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "0b0d90839e5b56ccc373d18bbd88c8f06fbfe48c"
   },
   {
     "path": "daily/2026/11/2026-11-21-dpo-short-training.md",
     "title": "DPO 实作：三步训练与 adapter 重载",
     "date": "2026-11-21",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "56be6ce904aff7dbbaf7b467ac085990fff67cd6"
   },
   {
     "path": "daily/2026/11/2026-11-20-dpo-loss-preflight.md",
     "title": "DPO 实作：核对四项对数概率与初始损失",
     "date": "2026-11-20",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "40b4759faa9a602528de439267eef0ada703aed1"
   },
   {
     "path": "daily/2026/11/2026-11-19-dpo-preference-pair-preflight.md",
     "title": "DPO 实作：构造并校验第一批偏好对",
     "date": "2026-11-19",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "634968be48aa542388d1e30f520f0e0e1d116c3c"
   },
   {
     "path": "daily/2026/11/2026-11-18-sft-venue-cache-scope.md",
     "title": "中文信息抽取微调：KV cache 对地点漏抽的影响范围",
     "date": "2026-11-18",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "45f90827bf23b6dea63ff11f2506bd53d2e23be5"
   },
   {
     "path": "daily/2026/11/2026-11-17-sft-venue-location-token-trace.md",
     "title": "中文信息抽取微调：白榆印制室漏抽的首个分歧",
     "date": "2026-11-17",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "d2f8ac6f5d88e28eca63f34c4f452c08b95959bd"
   },
   {
     "path": "daily/2026/11/2026-11-16-sft-venue-clause-order.md",
     "title": "中文信息抽取微调：地点分句换序对照",
     "date": "2026-11-16",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "f6e3fbf922a1a78468ac0cb0f86cc2a9bfe689f0"
   },
   {
     "path": "daily/2026/11/2026-11-13-sft-venue-time-wording.md",
     "title": "中文信息抽取微调：未定时间措辞与地点漏抽",
     "date": "2026-11-13",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "b7e7c702878837f963eb690e25f06a5271c3a8b7"
   },
   {
     "path": "daily/2026/11/2026-11-12-sft-venue-title-confirmation.md",
     "title": "中文信息抽取微调：标题式通知的地点漏抽复验",
     "date": "2026-11-12",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "d75f2e2f4bb59a7fc9767147335b72371fdec23e"
   },
   {
     "path": "daily/2026/11/2026-11-11-sft-venue-omission-confirmation.md",
     "title": "中文信息抽取微调：未定时间与地点漏抽的跨来源确认",
     "date": "2026-11-11",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "aa62b97c09b3a82221c1ee198cf458dfef286360"
   },
   {
     "path": "daily/2026/11/2026-11-09-sft-venue-omission-diagnostic.md",
     "title": "中文信息抽取微调：地点漏抽与首个分歧 token",
     "date": "2026-11-09",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "dcce4cd26d5ffcf9ed288caf3075a4c5d6cac64d"
   },
   {
     "path": "daily/2026/11/2026-11-06-sft-time-template-confirmation.md",
     "title": "中文信息抽取微调：跨模板的时间与地点确认",
     "date": "2026-11-06",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "5a44233acb7d3e5fe8f9456619da939f4a2a555b"
   },
   {
     "path": "daily/2026/11/2026-11-05-sft-time-regression-diagnostic.md",
     "title": "中文信息抽取微调：时间漏抽的同源诊断",
     "date": "2026-11-05",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "53045d7d87fab28642b1b38dccdcf16b4e52de8b"
   },
   {
     "path": "daily/2026/11/2026-11-04-sft-venue-cue-comparison.md",
     "title": "中文信息抽取微调：地点称谓的等步数训练对照",
     "date": "2026-11-04",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "f634a931fb39085112e50d037547db81cc04702a"
   },
   {
     "path": "daily/2026/11/2026-11-03-sft-venue-pair-coverage.md",
     "title": "中文信息抽取微调：地点配对数据与边界诊断",
     "date": "2026-11-03",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "ffb71416e4eab21ef5ccbcdeaf58fcc4136c7d3a"
   },
   {
     "path": "daily/2026/11/2026-11-02-sft-optimization-budget-comparison.md",
     "title": "中文信息抽取微调：训练预算对照与拟合回归",
     "date": "2026-11-02",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "1c2f859b2a9a53bfc1d167b27a6ec6eaea96e288"
   },
   {
     "path": "daily/2026/11/2026-11-01-sft-training-fit-diagnostic.md",
     "title": "中文信息抽取微调：训练样例拟合与逐token诊断",
     "date": "2026-11-01",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "c9fcfe5abf41adc7e4f64e1c529466f5bd973af7"
   },
   {
     "path": "daily/2026/10/2026-10-30-sft-repair-training-comparison.md",
     "title": "中文信息抽取微调：修正数据的双组训练与逐题回归",
     "date": "2026-10-30",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "3379f646f95e4f9cde0f9c35e998de582e758e35"
   },
   {
     "path": "daily/2026/10/2026-10-29-sft-repair-data-and-frozen-baseline.md",
     "title": "中文信息抽取微调：修正数据分组与训练前基线",
     "date": "2026-10-29",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "48ba498daf57db8af85dd381eaa53acd9f8d6344"
   },
   {
     "path": "daily/2026/10/2026-10-28-sft-missing-field-confirmation.md",
     "title": "中文信息抽取微调：新表达上的缺失字段确认",
     "date": "2026-10-28",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "cfc0d672174380fcf636f3082f4807e310704d00"
   },
   {
     "path": "daily/2026/10/2026-10-27-sft-prompt-sensitivity-and-stage-review.md",
     "title": "中文信息抽取微调：字段遗漏的提示对照与阶段验收",
     "date": "2026-10-27",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "2b626d8676418c67e61a3fbf5d7b615e2a81e4b7"
   },
   {
     "path": "daily/2026/10/2026-10-26-sft-exact-training-resume.md",
     "title": "中文信息抽取微调：训练中断后的精确续训对照",
     "date": "2026-10-26",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "f2ce9a62832765d27d4633c9472d09140cefa66c"
   },
   {
     "path": "daily/2026/10/2026-10-25-sft-location-minimal-pairs.md",
     "title": "中文信息抽取微调：地点遗漏的最小对照",
     "date": "2026-10-25",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "103fa18855c051b0bc7985ed5e98b1c85fdcbd24"
   },
   {
     "path": "daily/2026/10/2026-10-24-sft-annotation-rules-open-audit.md",
     "title": "中文信息抽取微调：冻结标注规则与开放审计",
     "date": "2026-10-24",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "aa4db57d4a3992f1e4d91c0efe215a3121be9cc7"
   },
   {
     "path": "daily/2026/10/2026-10-23-sft-boundary-data-comparison.md",
     "title": "中文信息抽取微调：边界样例的固定预算对照",
     "date": "2026-10-23",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "19eaf34dbda18aad2fc4f0f58332d636ae42da7f"
   },
   {
     "path": "daily/2026/10/2026-10-22-sft-extraction-contract-and-preflight.md",
     "title": "中文信息抽取微调：首个 LoRA 训练与 HF 同步",
     "date": "2026-10-22",
-    "topic": "post-training",
+    "topic": "sft-extraction",
     "sha": "c09e7606427625459b866ba1225b8111afb91841"
   },
   {
     "path": "daily/2026/10/2026-10-21-repeatability-review-and-sft-handoff.md",
     "title": "日期回归重复检查与微调阶段衔接",
     "date": "2026-10-21",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "e84fe5ce4cadd613f451f0d9c31f2f043f01fe6a"
   },
   {
     "path": "daily/2026/10/2026-10-20-citation-prompt-date-regression.md",
     "title": "引用候选提示的日期题退化",
     "date": "2026-10-20",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "30c78155a7a9a514f4c772c7ad0d51d457331717"
   },
   {
     "path": "daily/2026/10/2026-10-19-citation-prompt-single-factor-comparison.md",
     "title": "引用充分性提示的单因素对照",
     "date": "2026-10-19",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "5fad677920104ff8307b18ac66ee44897660ef65"
   },
   {
     "path": "daily/2026/10/2026-10-18-policy-version-first-pass-review.md",
     "title": "验证日期版本并冻结五题首次基线",
     "date": "2026-10-18",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "a01c29f649e33dd671ed7ce0a6019e7573b688a3"
   },
   {
     "path": "daily/2026/10/2026-10-17-exceptions-and-insufficient-evidence.md",
     "title": "验证定制例外与证据不足响应",
     "date": "2026-10-17",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "e26419d4e72ed3e955f21cbd98355f551e7dd058"
   },
   {
     "path": "daily/2026/10/2026-10-16-ollama-first-local-generation.md",
     "title": "使用 Ollama 完成第一道本地生成测试",
     "date": "2026-10-16",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "918fa867018758db8a7209bd3f564868440710c5"
   },
   {
     "path": "daily/2026/10/2026-10-15-pilot-sources-and-scoring-rubric.md",
     "title": "补齐生成试跑来源与评分依据",
     "date": "2026-10-15",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "59547dfd8c85a810c051b0418bddb143c633f6a9"
   },
   {
     "path": "daily/2026/10/2026-10-14-generation-contract-review-draft.md",
     "title": "固定生成协议与待审查问题集",
     "date": "2026-10-14",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "1ff1973e30994d025a21f9054b3f687835e54319"
   },
   {
     "path": "daily/2026/10/2026-10-13-source-citation-checks.md",
     "title": "将原文引用检查接入共享检索项目",
     "date": "2026-10-13",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "8354262de48706386b68678215ad025c39446208"
   },
   {
     "path": "daily/2026/10/2026-10-12-retrieval-ranking-diagnostic-cases.md",
     "title": "用诊断案例区分检索表示与排序",
     "date": "2026-10-12",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "92005c55b06f1ccfafc389d2d3dd233f05a044e7"
   },
   {
     "path": "daily/2026/10/2026-10-11-reusable-retrieval-baseline.md",
     "title": "将文本检索练习整理为共享基线",
     "date": "2026-10-11",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "bf584d04e2848b93cafe70cc680af4c9c791f98a"
   },
   {
     "path": "daily/2026/10/2026-10-10-chinese-tokenization-bm25-experiment.md",
     "title": "中文文本检索与 BM25 对照实验",
     "date": "2026-10-10",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "1fbc21dc4294a360be8740fcc7e59327146bdb05"
   },
   {
     "path": "daily/2026/10/2026-10-09-offline-rag-retrieval-evidence-experiment.md",
     "title": "最小离线 RAG 检索与证据实验",
     "date": "2026-10-09",
-    "topic": "rag",
+    "topic": "rag-baseline",
     "sha": "870d93d83416094e24a937dc16cceddc922f19ba"
   },
   {
@@ -804,7 +936,7 @@ let preferences = {mode:'date',query:'',topic:'all'};
 const enc = p=>p.split('/').map(encodeURIComponent).join('/');
 const route = p=>'#learning/' + encodeURIComponent(p);
 const dateOf = p=>(p.match(/(?:^|\/)(\d{4}-\d{2}-\d{2})/)||[])[1]||'';
-const validPath = p=>typeof p==='string' && p.length<600 && /^(daily|topics)\/[\w\u0080-\uffff/ .()-]+\.md$/i.test(p) && !p.split('/').some(s=>s==='..'||s==='.'||!s);
+const validPath = p=>typeof p==='string'&&practicePath.test(p)||validStudy.has(p)||typeof p==='string' && p.length<600 && /^(daily|topics)\/[\w\u0080-\uffff/ .()-]+\.md$/i.test(p) && !p.split('/').some(s=>s==='..'||s==='.'||!s);
 const validDaily = p=>validPath(p)&&/^daily\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}[^/]*\.md$/i.test(p);
 const titleOf = p=>p.split('/').pop().replace(/\.md$/i,'').replace(/^\d{4}-\d{2}-\d{2}-?/,'').replace(/-/g,' ');
 const label = (id,lang)=>topicMap.get(id)?.[lang]||(lang==='en'?'Other notes':'其他记录');
@@ -831,6 +963,7 @@ function cleanEntries(entries) {
 try {
   const saved=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
   if(saved&&Array.isArray(saved.entries)&&saved.entries.length&&Number.isFinite(saved.time)) {
+    applyDirectory(saved.studies,saved.chapters);
     const clean=cleanEntries(saved.entries);
     if (clean.length && saved.revision === SEED_REVISION) {
       index = clean;
@@ -890,18 +1023,21 @@ async function request(url,json=false,signal) {
     return json?JSON.parse(content):content;
   } finally {clearTimeout(timer);signal?.removeEventListener('abort',abort);}
 }
-function topicMembership(markdown,id,allowed) {
-  const result=[];let active=false;
-  for(const line of markdown.replace(/\r\n?/g,'\n').split('\n')) {
-    if(/^##\s+日期笔记\s*$/.test(line)){active=true;continue;}
-    if(active&&/^##\s/.test(line))break;
-    if(!active)continue;
-    for(const match of line.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
-      try {
-        const url=new URL(match[2],'https://notes.invalid/topics/'+id+'.md');
+function topicMembership(markdown,file,allowed) {
+  const result=[];
+  let group=null;
+  for(const line of markdown.replace(/\r\n?/g,'\n').split('\n')){
+    if(/^##\s+/.test(line)){
+      const chapter=line.replace(/^##\s+/,'').trim();
+      group=file===sources[0]?topics[foundationChapters.indexOf(chapter)]:chapter==='实验索引'?studies.find(p=>file===primary(p)):null;
+    }
+    if(!group)continue;
+    for(const match of line.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)){
+      try{
+        const url=new URL(match[2],'https://notes.invalid/'+file);
         if(url.origin!=='https://notes.invalid')continue;
         const path=decodeURIComponent(url.pathname.slice(1));
-        if(allowed.has(path))result.push({path,topic:id,title:match[1]});
+        if(allowed.has(path))result.push({path,topic:group.id,title:match[1]});
       }catch{}
     }
   }
@@ -925,7 +1061,10 @@ async function syncIndex(force=false) {
       const allowed=new Set(files.map(e=>e.path));
       const previous = new Map(index.map(entry => [entry.path, entry]));
       // Limit concurrent document requests and keep source order stable.
-      const docs=['README.md',...topics.map(t=>'topics/'+t.id+'.md')];
+      const filesByName=new Set(tree.tree.filter(e=>e.type==='blob').map(e=>e.path));
+      const guide=filesByName.has('topics/README.md')?await request(RAW+'topics/README.md'):'';
+      const rows=catalog(filesByName,guide);
+      const docs=['README.md',sources[0],...rows.map(primary)];
       const requests=[null];
       for(let i=0;i<docs.length;i+=2){
         requests.push(...await Promise.allSettled(docs.slice(i,i+2).map(path=>request(RAW+path))));
@@ -939,13 +1078,15 @@ async function syncIndex(force=false) {
           }catch{}
         }
       }
+      if(!rows.length||requests.slice(2).some(r=>r.status!=='fulfilled')){syncState='topics-partial';return}
+      guideSources(rows,requests);
       const membership=new Map();
       let incompleteTopics=requests[1].status!=='fulfilled';
-      for(let i=0;i<topics.length;i++) {
-        const id=topics[i].id,res=requests[i+2];
+      for(let i=0;i<sources.length;i++) {
+        const id=sources[i],res=requests[i+2];
         if(res.status==='fulfilled') {
           for(const item of topicMembership(res.value,id,allowed)){
-            if(!membership.has(item.path))membership.set(item.path,id);
+            if(!membership.has(item.path))membership.set(item.path,item.topic);
             if (!names.has(item.path)) names.set(item.path, item.title);
           }
         } else {
@@ -960,7 +1101,7 @@ async function syncIndex(force=false) {
       }));
       loadedTree=incompleteTopics?null:tree.sha;
       indexTime=Date.now();syncState=incompleteTopics?'topics-partial':'ready';
-      try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:indexTime,entries:index,tree:loadedTree,revision:SEED_REVISION}));}catch{}
+      try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:indexTime,entries:index,tree:loadedTree,revision:SEED_REVISION,studies,chapters:foundationChapters}));}catch{}
     } catch {syncState='error';}
     finally {syncPromise=null;notify();}
   })();
@@ -1168,13 +1309,17 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   container.replaceChildren();
   let normalizedPath=path||'';
   if(normalizedPath&&!validPath(normalizedPath)){try{normalizedPath=decodeURIComponent(normalizedPath);}catch{}}
+  let [file,sectionID]=normalizedPath.split('#');
+  normalizedPath=file;
+  const oldGuide=topics.slice(0,6).find(t=>'topics/'+t.id+'.md'===file);
+  if(oldGuide)[normalizedPath,sectionID]=topicPage(oldGuide).split('#');
   const header=element('header','page-heading');
   const title=element('h1','',t('学习笔记','Learning notes'));header.append(title);
-  const intro=element('p','lede',t('这里收录了我读论文、写代码和做对照实验时的笔记。可以按日期查看，也可以选一个话题接着读。','Notes from reading papers, writing code and running experiments. Browse by date or follow a topic.'));
+  const intro=element('p','lede',t('论文阅读、代码实现与对照实验。','Reading papers, writing code and testing ideas.'));
   header.append(intro);
   const languageNote=element('p','notes-language',t('笔记按仓库原文展示，持续同步自 GitHub。','English titles, original Chinese notes. Synced from GitHub.'));
   header.append(languageNote);
-  container.append(header);
+  container.append(header); if(!normalizedPath){intro.remove();header.classList.add('map-heading')}
 
   function cleanup(){
     if(!normalizedPath)listSnapshot.scroll=window.scrollY;
@@ -1204,7 +1349,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
       original.remove();article.setAttribute('aria-busy','false');return cleanup;
     }
     const entry=index.find(e=>e.path===normalizedPath);
-    title.textContent=(entry&&noteLabel(entry,lang))||topicMap.get(normalizedPath.replace(/^topics\/|\.md$/g,''))?.[lang]||titleOf(normalizedPath);
+    title.textContent=guideTitle(normalizedPath,lang)||(entry&&noteLabel(entry,lang))||topicMap.get(normalizedPath.replace(/^topics\/|\.md$/g,''))?.[lang]||titleOf(normalizedPath);
     async function showNote(force=false) {
       const own=++readerVersion,current=()=>!disposed&&readerVersion===own;
       const cacheId=normalizedPath+':'+(entry?.sha||'latest');
@@ -1225,22 +1370,53 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
         }else{
           article.innerHTML=md.render(content);
           const firstHeading=article.querySelector('h1');
-          if(firstHeading){if(lang!=='en'||!entry||!englishTitles.has(entry.path))title.textContent=firstHeading.textContent;firstHeading.remove();}
+          if(firstHeading){if(!guideTitle(normalizedPath,lang)&&(lang!=='en'||!entry||!englishTitles.has(entry.path)))title.textContent=firstHeading.textContent;firstHeading.remove();}
           readerStatus.textContent=entry?[entry.date,label(entry.topic,lang)].join(' · '):t('主题概览','Topic overview');
           prepareArticle(article,toc,normalizedPath,lang,navigate,current);
+          if(sectionID){
+            const images=Array.from(article.querySelectorAll('img'));
+            for(const img of images)img.loading='eager';
+            await Promise.race([Promise.allSettled(images.map(img=>img.decode())),new Promise(resolve=>setTimeout(resolve,2600))]);
+          }
           renderMath(article,current);
         }
       }catch(error){
         if(!current())return;
         readerStatus.textContent=t('暂时无法读取笔记。可以重试，或通过 GitHub 查看原文。','The note could not be loaded. Retry or read the original on GitHub.');
         controls.append(retry);
-      }finally{if(current()){article.setAttribute('aria-busy','false');if(typeof onReady==='function')requestAnimationFrame(()=>{if(current())onReady();});}}
+      }finally{if(current()){article.setAttribute('aria-busy','false');if(typeof onReady==='function')requestAnimationFrame(()=>{if(current())onReady(sectionID?document.getElementById('note-'+sectionID):null);});}}
     }
     retry.addEventListener('click',()=>showNote(true),events);
     showNote();
     return cleanup;
   }
 
+  const guide=element('section','study-guide');
+  const paths=element('div','guide-paths');
+  function openGuide(label,file,cls){
+    const link=element('a',cls,label);link.href=route(file);return link;
+  }
+  const head=openGuide(t('学习地图','Learning map')+' ↗','topics/README.md','guide-lead');
+  paths.append(head,openGuide(t('基础与方法','Foundations')+' ↗','topics/foundations.md',''),openGuide(t('项目总览','All projects')+' ↗','practice/README.md',''));
+  guide.append(paths);
+  const studiesGrid=element('div','guides');
+  function renderGuide(){
+  studiesGrid.replaceChildren();
+  for(const [i,p] of studies.entries()){
+    const folder='practice/'+p.id+'/';
+    const row=element('article','guide-row');
+    const page=openGuide('',primary(p),'guide-doc');
+    const heading=element('h2','',p[lang]);
+    heading.prepend(element('small','',String(i+1).padStart(2,'0')));
+    page.append(heading,element('p','',p.description[lang]));
+    const related=element('div','related');
+    if(p.overview!==false&&p.main!=='overview.md')related.append(openGuide(t('项目图解','Overview')+' ↗',folder+'overview.md',''));
+    if(p.indexed!==false)related.append(openGuide(t('实验索引','Experiment index')+' ↓',primary(p)+'#实验索引',''));
+    if(!related.childElementCount)related.append(openGuide(t('项目笔记','Project notes')+' ↗',primary(p),''));
+    row.append(page,related);studiesGrid.append(row);
+  }
+  }
+  renderGuide();guide.append(studiesGrid);container.append(guide);
   const toolbar=element('div','notes-toolbar');
   const segmented=element('div','segmented');segmented.setAttribute('role','group');segmented.setAttribute('aria-label',t('笔记显示方式','Note view'));
   const dateButton=button(t('按日期','By date'),'');
@@ -1260,7 +1436,33 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   actions.append(external(t('GitHub 仓库 ↗','GitHub repository ↗'),'https://github.com/'+REPO),refresh);
   const status=element('p','notes-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const results=element('div','notes-results');
-  container.append(toolbar,actions,status,results);
+  const distribution=element('nav','note-map');
+  distribution.setAttribute('aria-label',t('跳到月份或话题','Jump to a month or topic'));
+  const access=element('div','note-access');access.append(status,actions);
+  container.append(toolbar,distribution,access,results);
+
+  function mapGroups(){
+    const sections=Array.from(results.querySelectorAll('.topic-section'));
+    const counts=sections.map(el=>Number(el.querySelector('.topic-count').textContent.trim()));
+    const high=Math.max(1,...counts);
+    distribution.classList.toggle('map-topics',preferences.mode==='topic');
+    distribution.hidden=sections.length<2;
+    distribution.replaceChildren();
+    if(distribution.hidden)return;
+    for(const [i,section] of sections.entries()){
+      const value=counts[i],label=section.querySelector('h2').firstChild.textContent.trim();
+      const b=button('','map-item');
+      b.title=label+t('，共 '+value+' 篇',' · '+value+(value===1?' note':' notes'));
+      b.setAttribute('aria-label',b.title);
+      b.style.setProperty('--portion',(100*value/high)+'%');
+      b.append(element('span','map-label',label),element('i','map-fill'),element('strong','map-count',String(value)));
+      b.onclick=()=>{
+        const h=section.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});
+        section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+      };
+      distribution.append(b);
+    }
+  }
 
   function filteredEntries(){
     const query=normalizedSearch(preferences.query);
@@ -1284,7 +1486,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
     heading.append(element('span','topic-count',' '+count));
     header.append(heading);
     if(topic){
-      const link=element('a','text-link',t('主题概览 ↗','Topic overview ↗'));link.href=route('topics/'+topic.id+'.md');
+      const link=element('a','text-link',t('主题概览 ↗','Topic overview ↗'));link.href=route(topicPage(topic));
       link.addEventListener('click',event=>{if(event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();event.stopPropagation();savePosition();navigate(link.getAttribute('href'));}});
       header.append(link);
     }
@@ -1326,7 +1528,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
         frag.append(section);
       }
     }
-    results.replaceChildren(frag);renderStatus(entries.length);
+    results.replaceChildren(frag);renderStatus(entries.length);mapGroups();
     if(reset)listSnapshot.scroll=0;
   }
   function setMode(mode){if(preferences.mode===mode)return;preferences.mode=mode;rememberPreferences();renderResults(true);}
@@ -1335,7 +1537,14 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   search.addEventListener('input',()=>{preferences.query=search.value;rememberPreferences();renderResults(true);},events);
   select.addEventListener('change',()=>{preferences.topic=select.value;rememberPreferences();renderResults(true);},events);
   refresh.addEventListener('click',()=>syncIndex(true),events);
-  onIndexUpdate=()=>renderResults(false);subscribers.add(onIndexUpdate);
+  onIndexUpdate=()=>{
+    if(syncState==='ready'){
+      renderGuide();select.replaceChildren(all);
+      for(const item of topics){const option=element('option','',item[lang]);option.value=item.id;select.append(option)}
+      select.append(other);select.value=preferences.topic;
+    }
+    renderResults(false);
+  };subscribers.add(onIndexUpdate);
   renderResults();
   later(()=>window.scrollTo({top:listSnapshot.scroll,behavior:'instant'}),0);
   syncIndex();
@@ -1381,7 +1590,7 @@ function prepareArticle(body,toc,path,lang,navigate,current){
       if(url.origin==='https://raw.githubusercontent.com'&&url.pathname.startsWith('/'+REPO+'/main/'))target=decodeURIComponent(url.pathname.slice(('/'+REPO+'/main/').length));
       else if(url.origin==='https://github.com'&&url.pathname.startsWith('/'+REPO+'/blob/main/'))target=decodeURIComponent(url.pathname.slice(('/'+REPO+'/blob/main/').length));
       if(target&&validPath(target)){
-        a.href=route(target);
+        a.href=route(target+(url.hash?decodeURIComponent(url.hash):''));
         a.addEventListener('click',event=>{if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();event.stopPropagation();navigate(a.getAttribute('href'));});
       }else{
         a.href=target?GIT+enc(target)+url.hash:url.href;a.target='_blank';a.rel='noopener noreferrer';
