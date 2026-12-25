@@ -20,8 +20,8 @@ const studies=[
     "zh": "中文图表问答",
     "en": "Chart question answering",
     "description": {
-      "zh": "两个数都读对了，为什么差值会算错？",
-      "en": "Why can a model read both values but get the difference wrong?"
+      "zh": "把读数与计算分开评估，比较多模态微调前后的错误分布。",
+      "en": "Separate value extraction from arithmetic to isolate the effects of multimodal fine-tuning."
     }
   },
   {
@@ -29,8 +29,8 @@ const studies=[
     "zh": "英语客服意图路由",
     "en": "Intent routing",
     "description": {
-      "zh": "路由更准之后，哪些请求反而被误接？",
-      "en": "Which requests get misrouted when overall accuracy improves?"
+      "zh": "比较路由准确率、误接和拒答，检查阈值变化对边界样本的影响。",
+      "en": "Compare routing accuracy, false acceptance and abstention on borderline requests."
     }
   },
   {
@@ -38,8 +38,8 @@ const studies=[
     "zh": "中文通知信息抽取",
     "en": "Structured extraction",
     "description": {
-      "zh": "补回遗漏的地点，会让空字段被误填吗？",
-      "en": "Does recovering missing locations introduce false positives?"
+      "zh": "同时检查字段召回与误填，记录模型对缺失信息的处理。",
+      "en": "Measure field recall and false positives when source documents omit information."
     }
   },
   {
@@ -47,8 +47,8 @@ const studies=[
     "zh": "领域适配与迁移",
     "en": "Domain adaptation",
     "description": {
-      "zh": "怎样区分计划、执行记录和手册要求？",
-      "en": "How do we distinguish plans, completed work and instructions?"
+      "zh": "对照计划、执行记录与操作规范，检查适配后能否区分文本用途。",
+      "en": "Test whether adaptation helps distinguish plans from execution records and operating instructions."
     }
   },
   {
@@ -56,8 +56,8 @@ const studies=[
     "zh": "政策检索问答",
     "en": "Retrieval and citations",
     "description": {
-      "zh": "引文确实存在，为什么仍会用错政策？",
-      "en": "How can a real citation still lead to the wrong policy?"
+      "zh": "核对引文来源、适用范围和时效，分析检索命中后仍然答错的原因。",
+      "en": "Check the source, scope and timing of citations to diagnose errors after successful retrieval."
     }
   },
   {
@@ -65,8 +65,8 @@ const studies=[
     "zh": "本地推理服务压测",
     "en": "Inference under load",
     "description": {
-      "zh": "平均速度相同，排队时间为什么相差悬殊？",
-      "en": "What explains long queues at the same average throughput?"
+      "zh": "分别测量排队、首字响应与生成耗时，比较并发负载下的延迟。",
+      "en": "Break latency down into queueing, time to first token and generation under concurrent load."
     }
   }
 ];
@@ -1317,7 +1317,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   const title=element('h1','',t('学习笔记','Learning notes'));header.append(title);
   const intro=element('p','lede',t('论文阅读、代码实现与对照实验。','Reading papers, writing code and testing ideas.'));
   header.append(intro);
-  const languageNote=element('p','notes-language',t('笔记按仓库原文展示，持续同步自 GitHub。','English titles, original Chinese notes. Synced from GitHub.'));
+  const languageNote=element('p','notes-language',t('按主题阅读系列笔记，或按日期查看更新。正文与 GitHub 仓库同步。','Browse by topic or date. Titles are in English and the original notes sync from GitHub in Chinese.'));
   header.append(languageNote);
   container.append(header); if(!normalizedPath){intro.remove();header.classList.add('map-heading')}
 

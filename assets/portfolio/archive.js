@@ -65,10 +65,10 @@ const groups=[
       ],
       [
         "hybrid-3d-human-reconstruction",
-        "动态人体重建 · 研究提案",
-        "Dynamic human reconstruction · Research proposal",
-        "设计单视角 RGB-D 重建方案，探讨利用图网络与时间信息处理遮挡的可行性。",
-        "Proposed using graph networks and temporal information to handle occlusion in single-view RGB-D reconstruction."
+        "动态人体重建 · 毕业设计",
+        "Dynamic human reconstruction · Undergraduate thesis",
+        "使用图神经网络与时序编码估计遮挡区域的运动，结合非刚性融合评估重建稳定性。公开仓库收录了研究方案。",
+        "Estimated motion under occlusion with graph networks and a temporal encoder, then evaluated non-rigid fusion. The public repository contains the research proposal."
       ]
     ]
   ],

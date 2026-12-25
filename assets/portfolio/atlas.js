@@ -1,3 +1,4 @@
+import {stack,mountStack} from './stack.js?v=prism-7';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -10,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "搭建跨浏览器和桌面端的大模型工作台。以项目和会话组织上下文，用异步队列调度长任务，持续回传执行状态。使用者可以比对结果与历史快照，核对每次修改。",
-      "I built an LLM workspace for web and desktop. Project context and conversation history travel with each task. A job queue streams progress back to the interface. Reviewers can compare outputs with earlier snapshots."
+      "我将资料、会话与任务状态分别管理，用异步队列调度耗时操作，通过事件流同步进度。工作区在重连后恢复上下文，使用者可以核对引用、版本和执行历史。",
+      "I manage source material, conversations and job state separately. A queue schedules long tasks, server-sent events carry progress, and the workspace restores context on reconnect so users can review sources and revisions."
     ],
     [
       "组织上下文",
@@ -43,8 +44,8 @@ const tracks = [
       "Generative AI"
     ],
     [
-      "根据用途选择生成方式。技术写作重视引文与事实一致，结构化抽取需要明确字段类型和缺失值，代码生成则需要能复现的测试用例。结合上下文示例、指令微调与约束输出，比较不同方法下的错误类型。",
-      "I match generation to the task. Technical writing needs verifiable citations, extraction needs explicit field types and missing values, and code needs reproducible tests. I compare how examples, instruction tuning and constrained output affect the errors a model makes."
+      "技术写作需要能追溯的引文，结构化抽取要区分缺失与误填，代码生成需要可重放的测试用例。我根据错误类型选择上下文示例、指令微调或输出约束，并用相同样本复核改进。",
+      "I check technical drafts against their sources, score missing and invented fields separately, and test generated code on repeatable cases. The failure pattern guides my choice of examples, instruction tuning or output constraints."
     ],
     [
       "上下文设计",
@@ -76,8 +77,8 @@ const tracks = [
       "Language model engineering"
     ],
     [
-      "衔接版面解析、OCR、语义检索与重排，保留引文到原始片段的对应关系。以 BM25 为检索基线，在固定样本上分别评估召回、路由和拒答，并对照基座模型与微调适配器。",
-      "I connect layout parsing, OCR, semantic search and reranking while keeping citations traceable. Using BM25 as a retrieval baseline, I test recall, routing and abstention separately and compare base models with adapters on the same examples."
+      "将版面解析、OCR、关键词与语义检索、重排串成可追溯的流程。以 BM25 为基线，分别评估召回、路由和证据不足时的拒答，在同一批样本上比较基座模型和微调版本。",
+      "I preserve source locations from OCR and layout parsing through search and reranking. With BM25 as a baseline, I evaluate recall, routing and abstention separately and compare base and tuned models on matched samples."
     ],
     [
       "文档解析",
@@ -109,8 +110,8 @@ const tracks = [
       "Data & machine learning"
     ],
     [
-      "处理采样频率、时间基准和记录质量不一致的多源数据。结合机理约束、滞后特征与滚动窗口建立多步预测模型。按时间和工况拆分验证集，检查不同预测跨度下的误差。",
-      "I align sources with different sampling rates and timestamps. I combine physical constraints with lagged features and rolling windows, then test forecasts across horizons and operating conditions."
+      "从原始采样记录重建每个预测时刻可用的输入，结合时滞、滚动窗口和运行约束建模。按时间或独立试验拆分数据，分预测跨度与工况检查表现。",
+      "I reconstruct the inputs available at each prediction point and build features from process lags and rolling windows. I split data by time or trial, then compare forecasts across horizons and operating regimes."
     ],
     [
       "多源对齐",
@@ -142,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "把目标、可行域与运行约束转化为可比较的策略。通过历史回放、仿真和只读影子评估对照基线，检查候选方案的适用边界，设计异常回退和人工介入条件。",
-      "I turn objectives and operating limits into constraints on candidate strategies. Replay, simulation and read-only shadow runs show where they differ from a baseline and where fallback or human review is warranted."
+      "将业务目标转化为可计算的目标函数与运行约束。在历史回放、仿真和只读评估中比较候选策略和现行做法，检查可行性、失效边界与人工介入条件。",
+      "I express operational goals as objectives and constraints. Replay, simulation and read-only evaluation let me compare a candidate strategy with current practice and test when to withhold a recommendation."
     ],
     [
       "定义约束",
@@ -175,8 +176,8 @@ const tracks = [
       "Perception & inference"
     ],
     [
-      "将视觉检测、目标跟踪与传感时序放在统一时间轴上，结合事件关联、意图识别与规则约束进行多模态推理。按实时性与资源预算选择轻量化方法，支持风险判断与调度优化。",
-      "I combine visual detection and tracking with time-aligned sensor streams. Event association, intent recognition and rule constraints support multimodal reasoning. Latency and memory budgets inform model selection for risk assessment and scheduling."
+      "以事件为单位对齐视频与传感时序，将检测、跟踪和状态变化关联起来。评估融合方案时，重点检查遮挡、信号延迟和缺失对推断的影响，并考虑现场算力与响应时间。",
+      "I align video and sensor streams around events and relate object tracks to changes in operating state. I assess how occlusion, delays and missing signals affect a design within the available latency and computing budget."
     ],
     [
       "感知跟踪",
@@ -208,8 +209,8 @@ const tracks = [
       "Simulation & data generation"
     ],
     [
-      "用参数化建模表达几何、尺寸和装配关系，通过三维预览检查空间约束。结合数字孪生、仿真与合成数据，测试实际样本中较少出现的工况。",
-      "I use parametric models and interactive previews to check geometry, clearances and assembly relationships. Digital twins, simulation and synthetic data help test operating conditions that are rare in recorded samples."
+      "用参数化几何与交互式预览表达尺寸、装配和空间关系。在仿真方案中，结合数字孪生和合成数据设计少见工况的测试，检查模型对输入变化的响应。",
+      "I use parametric geometry and interactive previews to inspect dimensions, assembly fit and clearances. For simulation studies, I design tests with digital twins and synthetic inputs to explore conditions rarely seen in recorded data."
     ],
     [
       "参数建模",
@@ -241,8 +242,8 @@ const tracks = [
       "Research & experiments"
     ],
     [
-      "研究图像与文本表征如何迁移到专业领域。对照轻量适配、量化与向量压缩前后的检索效果、索引体积和推理开销。在独立实验中进一步比较蒸馏、微调与偏好优化方法。",
-      "I study how image and text representations transfer across domains. I measure retrieval quality, index size and inference cost after adaptation, quantization and compression. Separate experiments cover distillation, fine-tuning and preference optimization."
+      "对照视觉语言模型在领域适配前后的检索排名，按样本类型复查误匹配。比较量化、剪枝、蒸馏和向量压缩时，分别记录任务指标、参数规模、存储占用与推理延迟。",
+      "I compare retrieval rankings before and after domain adaptation and inspect errors by example type. I benchmark quantization, pruning, distillation and vector compression against separate measures of quality, size, storage and latency."
     ],
     [
       "表征对齐",
@@ -274,8 +275,8 @@ const tracks = [
       "Software delivery"
     ],
     [
-      "贯通前端交互、后端服务、数据存储与离线推理。通过接口契约、幂等处理和断线恢复管理跨组件状态，用接口及浏览器回归测试、版本追溯和回滚检查支持发布与交接。",
-      "I build interfaces, services, storage and offline inference across web and desktop. API contracts, idempotent operations and reconnection logic keep state consistent. Browser tests, version tracking and rollback checks support release and handover."
+      "开发 Web 与桌面应用、后端服务和推理接口。用权限管理、幂等处理和状态恢复保证跨组件协作，结合接口与浏览器回归测试、离线打包和回滚检查完成交付。",
+      "I build web and desktop applications, backend services and inference APIs. Access controls, idempotent requests and state recovery keep components in sync. I test the release through API checks, browser regression tests and rollback drills."
     ],
     [
       "界面与服务",
@@ -289,7 +290,7 @@ const tracks = [
       "Test",
       "Release"
     ],
-    "React · Vue · Electron · FastAPI · PostgreSQL · MySQL · Docker · Linux · pytest · Playwright · GitHub Actions",
+    "React · Vue · Electron · FastAPI · PostgreSQL · MySQL · Redis · Docker · Linux · pytest · Playwright · GitHub Actions",
     [
       12,
       13,
@@ -331,8 +332,9 @@ function glyph(id){
 
 export function atlas(t){
   const choose=pair=>t(...pair);
-  return `<section id="skills" class="home-section atlas" translate="no" aria-labelledby="atlas-title">
-   <div class="section-heading"><h2 id="atlas-title">${t('技术图谱','Technical practice')}</h2><span class="folio-index">${t('方法与工具','Methods & tools')}</span></div>
+  return `<section id="skills" class="home-section atlas" translate="no" aria-labelledby="stack-title">
+   ${stack(t)}
+   <div class="section-heading method-head"><h2 id="atlas-title">${t('技术方向','Engineering practice')}</h2><span class="folio-index">${t('方法与工具','Methods & tools')}</span></div>
    <div class="atlas-body">
     <div class="track-nav" role="tablist" aria-label="${t('技术方向','Practice areas')}">
     ${tracks.map(([name],i)=>`<button role="tab" type="button" id="topic-${i}" aria-selected="${i===0}" aria-controls="track-${i}" tabindex="${i===0?0:-1}"><small>0${i+1}</small>${choose(name)}<span aria-hidden="true">↗</span></button>`).join('')}
@@ -343,23 +345,11 @@ export function atlas(t){
       <ol class="sequence">${t(zh,en).map((step,j)=>`<li>${glyph(icons[j])}${step}</li>`).join('')}</ol>
       <p>${choose(copy)}</p><div class="toolchain">${stack}</div></article>`).join('')}</div>
     </div>
-    <div class="tech-stack">
-      <h3>${t('技术栈','Technology stack')}</h3>
-      <dl>${[
-       ['大模型与视觉','Language & vision','PyTorch · Transformers · OpenCLIP · LoRA · ONNX Runtime'],
-       ['预测与优化','Forecasting & optimization','NumPy · pandas · SciPy · scikit-learn · XGBoost · LightGBM · CatBoost'],
-       ['应用与服务','Applications & services','React · Vue · Electron · FastAPI · REST · SSE'],
-       ['数据与存储','Data & storage','SQL · PostgreSQL · MySQL · SQLite'],
-       ['图形与交互','Graphics & interaction','Three.js · WebGL · OpenGL · Unity · VR'],
-       ['测试与部署','Testing & deployment','pytest · Playwright · Docker · Linux · GitHub Actions'],
-       ['开发语言','Languages','Python · TypeScript · JavaScript · C++ · C# · Java']
-      ].map(([zh,en,tools])=>`<div><dt>${t(zh,en)}</dt><dd>${tools}</dd></div>`).join('')}</dl>
-    </div>
     </section>`;
 }
 
 let selectedTrack=0;
-export function mountAtlas(scope){
+export function mountAtlas(scope,t){
   const tabs=[...scope.querySelectorAll('[role=tab]')];
   function activate(n){
     selectedTrack=n;
@@ -379,5 +369,5 @@ export function mountAtlas(scope){
       activate(next);tabs[next].focus();
     };
   });
+  return mountStack(scope.querySelector(".stack-map"),t);
 }
-

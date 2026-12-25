@@ -1,10 +1,10 @@
-import {archive} from '/assets/portfolio/archive.js?v=folio-6';
-import {mountViews} from '/assets/portfolio/views.js?v=folio-6';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=folio-6';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=folio-6';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=folio-6';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=folio-6';
-import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=folio-6';
+import {archive} from '/assets/portfolio/archive.js?v=prism-7';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-7';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-7';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-7';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-7';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-7';
+import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-7';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -18,9 +18,10 @@ const t=(zh,en)=>lang==='en'?en:zh;
 const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+({sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',moon:'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>'}[name]||'')+'</svg>';
 const routes=[['home','首页','Home'],['projects','作品','Projects'],['experience','经历','Experience'],['learning','笔记','Notes'],['contact','联系','Contact']];
 function translate(scope){if(lang!=='en')return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest('script,style,pre,[translate="no"]'))continue;const raw=node.nodeValue,key=raw.trim();if(words[key])node.nodeValue=raw.replace(key,words[key]);}for(const el of scope.querySelectorAll('*'))for(const attr of ['aria-label','title','alt','placeholder']){const value=el.getAttribute(attr);if(words[value])el.setAttribute(attr,words[value]);else if(attr==='aria-label'&&value?.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));}}
-function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
+function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='experience/practice'||raw==='experience/honors')return{view:'experience',path:'',anchor:raw.slice(11)};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
 if(raw==='projects/archive')return {view:'projects',path:'',anchor:'project-archive'};
 if(raw==='projects/studies')return {view:'projects',path:'',anchor:'project-studies'};
+if(raw==='projects/evaluation')return {view:'projects',path:'',anchor:'public-evaluation'};
 if(raw==='projects/experiments')return {view:'projects',path:'',anchor:'public-experiments'};
 if(view==='projects'&&slash>0){const slug=raw.slice(slash+1);if(stories.some(x=>x[0]===slug))return{view:'projects',path:slug,anchor:null};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
 function basePath(view){return view==='surgclip'?'/projects/surgclip/'+(lang==='en'?'en/':''):(lang==='en'?'/en/':'/');}
@@ -34,7 +35,7 @@ function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t('相邻的手术阶段看起来很像。我用轻量适配器调整 CLIP，观察正确描述在候选列表里的排名，并分别测量压缩后的存储和推理开销。','Adjacent surgical phases can look alike. I trained a lightweight adapter for CLIP and measured how often it ranked the correct phase first. I also tested the cost of compressing the model and its index.')}</p>
+    <p class="project-description">${t('相邻手术阶段往往共用器械，单帧画面很难区分。我在 CLIP 上训练轻量适配器，比较七条阶段描述的检索排名，并实测量化与向量压缩对准确率、存储和推理耗时的影响。','Adjacent surgical phases often share the same instruments. I trained a lightweight CLIP adapter to rank seven phase descriptions, then measured how compression affected accuracy, storage and latency.')}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
@@ -53,7 +54,7 @@ function hero(){
       <div class="identity"><img decoding="async" width="56" height="56" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
       <div><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海闵行','Jincheng Technology · Minhang, Shanghai')}</span></div></div>
       <p class="folio-bio">${esc(bio[lang].intro)}</p>
-      <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术图谱','Skills')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
+      <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术栈','Tech stack')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
     ${gallery(t)}
   </section>`;
@@ -63,7 +64,7 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工作与研究成果','Selected accomplishments')}">
-      <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('工程大模型工作台','LLM workspace')}</strong><p>${t('Web 与桌面端 · 检索、生成与复核','Web and desktop · Retrieval and generation')}</p></a>
+      <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('工程大模型工作台','LLM workspace')}</strong><p>${t('Web 与桌面端 · 检索、生成与复核','Web and desktop · Retrieval, drafting and review')}</p></a>
       <a href="#surgclip"><span>${t('第一作者','First author')}</span><strong>CSCWD 2026</strong><p>${t('SurgClip 论文与开源实现','SurgClip research paper and public code')}</p></a>
       <a href="#projects/experiments"><span>${t('公开实验','Open experiments')}</span><strong id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</strong><p>${t('多模态微调、检索核验与推理压测','Fine-tuning, retrieval and load tests')}</p></a>
       <a href="#experience/teaching"><span>${t('授课与指导','Teaching')}</span><strong>${t('两次优秀助教奖','Two teaching awards')}</strong><p>${t('自然语言处理与大语言模型课程','NLP and large language model courses')}</p></a>
@@ -85,7 +86,7 @@ function projects(){
     </section>
     ${diagrams(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
-    <section class="home-section evidence" translate="no">
+    <section id="public-evaluation" class="home-section evidence" translate="no">
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2></div>
       <div class="benchmarks">
       <a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
@@ -104,7 +105,7 @@ function projects(){
       </a>
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('个人实验','Independent experiments')}</h2><p>${t('用 LoRA 微调视觉语言模型后，在统一答案格式的 48 道独立图表题中，答对的题目从 35 道增加到 44 道。把问题拆开追问，才发现有些错误发生在读数之后的计算环节。项目记录中保留了对照组和失败样例。','With answer formats standardized, LoRA tuning raised the score on 48 independent chart questions from 35 to 44 correct. Asking for each value separately revealed that some errors came from arithmetic after both values had been read correctly. The study notes include baselines and failure cases.')}</p>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t('我用固定样本对照基座模型与微调版本，再按错误类型复查结果。在 48 道独立图表题中，统一答案格式后，LoRA 微调使答对的题数从 35 道提高到 44 道。将读数和计算拆开测试，还能定位数值读取正确但计算出错的样例。','I compare base and fine-tuned models on fixed examples, then inspect each category of error. On 48 held-out chart questions with a standardized answer format, LoRA tuning raised the number of correct answers from 35 to 44. Testing value extraction separately exposed arithmetic errors even when both values were read correctly.')}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     ${archive(t)}
@@ -114,12 +115,31 @@ function studyLinks(){
   return projectIndex().map((p,i)=>`<a href="#learning/${encodeURIComponent(p.page)}"><small>${String(1+i).padStart(2,'0')}</small>${esc(p[lang])}<span>↗</span></a>`).join('');
 }
 
+function historyExtras(t){
+ const pieces=[
+  ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','将 CLIP 适配到手术视频，在同一批关键帧上比较领域适配、INT8 量化和向量压缩的影响。论文、代码和评估范围均已公开。','I adapted CLIP for surgical video and compared domain adaptation, INT8 quantization and vector compression on a common frame index. The paper, code and evaluation protocol are public.','#surgclip'],
+  ['大模型训练与评测','LLM training and evaluation',t('独立实验','Independent experiments'),'围绕多模态微调、意图路由、信息抽取、跨领域迁移、检索问答和本地推理设计对照实验。分开衡量任务准确率、错误类型和服务延迟。','I designed experiments in multimodal fine-tuning, routing, extraction, domain transfer, retrieval and local inference. I tracked task accuracy, failure modes and service latency separately.','#projects/experiments'],
+  ['机器学习与模型效率','Applied machine learning',t('竞赛与模型实验','Competitions and benchmarks'),'在表格预测中比较树模型与概率集成，在法律文本识别中评估知识蒸馏，在卷积网络上测量剪枝和量化后的精度与 CPU 延迟。','I compared tree ensembles for tabular prediction, evaluated distillation in legal entity recognition and measured how pruning and quantization affected CNN accuracy and CPU latency.','#projects/evaluation'],
+  ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'实现支持断线续传的多线程文件传输服务，用 OpenGL 实现层级建模与视点控制，并在 Unity 中开发面向 VR 头显的交互原型。','I built a multithreaded transfer service that resumes interrupted downloads, implemented hierarchical models and camera controls in OpenGL, and developed a VR interaction prototype in Unity.','#projects/archive']
+ ];
+ const awards=[
+  ['Kaggle',t('两枚竞赛铜牌','Two competition bronze medals')],
+  ['MCM/ICM 2021',t('美国大学生数学建模竞赛 · Meritorious Winner','Meritorious Winner')],
+  ['MCM/ICM 2022',t('美国大学生数学建模竞赛 · Honorable Mention','Honorable Mention')],
+  [t('西交利物浦大学','Xi’an Jiaotong-Liverpool University'),t('暑期本科优秀研究项目奖','Outstanding Undergraduate Summer Research Award')],
+  [t('乔治城大学','Georgetown University'),t('两次优秀助教奖 · 自然语言处理与大语言模型','Two Outstanding Teaching Assistant Awards · NLP and LLMs')]
+ ];
+ return `<section class="section career-extra" id="practice" aria-labelledby="practice-title" translate="no">
+  <div class="section-mark"><h2 id="practice-title">${t('论文与项目实践','Research & projects')}</h2></div>
+  <div class="section-body">${pieces.map(([z,e,k,zh,en,href])=>`<a href="${href}"><span>${k}</span><h3>${t(z,e)} <i aria-hidden="true">↗</i></h3><p>${t(zh,en)}</p></a>`).join('')}</div></section>
+  <section class="section career-extra" id="honors" aria-labelledby="honors-title" translate="no"><div class="section-mark"><h2 id="honors-title">${t('荣誉与竞赛','Honors & awards')}</h2></div><dl class="section-body">${awards.map(([name,desc])=>`<div><dt>${name}</dt><dd>${desc}</dd></div>`).join('')}</dl></section>`
+}
 function experience(){
-  return `<div class="container history-page"><div class="page-heading"><h1>${t('个人经历','Experience')}</h1></div>${fragments.experience}${fragments.education}</div>`;
+  return `<div class="container history-page"><div class="page-heading"><h1>${t('个人经历','Experience')}</h1><nav class="catalog-jumps" aria-label="${t('经历章节','Experience sections')}"><a href="#experience/practice">${t('论文与项目','Research & projects')} ↓</a><a href="#experience/honors">${t('荣誉与竞赛','Honors')} ↓</a><a href="#education">${t('教育背景','Education')} ↓</a></nav></div>${fragments.experience}${historyExtras(t)}${fragments.education}</div>`;
 }
 
 function meta(){
-  const titles={home:t('AI 与软件工程','AI & software engineering'),projects:t('研究与工程','Research & engineering'),experience:t('工作与经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('联系','Contact'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
+  const titles={home:t('AI 与软件工程','AI & software engineering'),projects:t('研究与工程','Research & engineering'),experience:t('工作与经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }
@@ -133,7 +153,7 @@ function render({focus=false,scroll=0,animate=true}={}){
     case 'home':main.innerHTML=home();break;
     case 'projects':main.innerHTML=projects();break;
     case 'experience':main.innerHTML=experience();break;
-    case 'contact':main.innerHTML='<div class="container">'+'<div class="page-heading"><h1>'+t('联系我','Get in touch')+'</h1></div>'+fragments.contact+'</div>';break;
+    case 'contact':main.innerHTML='<div class="container">'+'<div class="page-heading"><h1>'+t('合作与工作机会','Collaboration & job opportunities')+'</h1></div>'+fragments.contact+'</div>';break;
     case 'surgclip':main.innerHTML='<div class="container project-page"><a class="back-link" href="#projects">← '+t('研究与工程','Research & engineering')+'</a>'+fragments.project+'</div>';break;
     case 'learning':main.innerHTML='<div class="container" id="notes-mount"></div>';break;
   }
@@ -161,10 +181,10 @@ function render({focus=false,scroll=0,animate=true}={}){
       updateProgress();
     })});
   }else if(current.view==='home'){
-    mountAtlas($('#skills'));
+    const stopStack=mountAtlas($('#skills'),t);
     const unsubscribe=subscribeNotes(()=>{const list=$('#latest-notes');if(list)list.innerHTML=latestNotes();const count=$('#study-count');if(count)count.textContent=t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies');});
     const stop=mountGallery($('.work-plate'),t,current.path);
-    cleanup=()=>{stop();unsubscribe?.();};
+    cleanup=()=>{stop();stopStack?.();unsubscribe?.();};
   }
   const stopViews=mountViews(main,current.view,t),stopPage=cleanup;
   cleanup=()=>{stopViews();stopPage?.()};
@@ -175,7 +195,7 @@ function render({focus=false,scroll=0,animate=true}={}){
       const title=(current.anchor&&document.getElementById(current.anchor)?.querySelector('h2,summary'))||$('h1',main);
       if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
     }
-    if(current.anchor){
+    if(current.anchor&&(focus||!scroll)){
       const anchor=document.getElementById(current.anchor);
       anchor?.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
     }else if(current.view!=='learning'){scrollTo({top:scroll||0,behavior:'instant'});}

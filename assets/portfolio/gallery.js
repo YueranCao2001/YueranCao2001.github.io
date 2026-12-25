@@ -15,8 +15,8 @@ export const stories=[
    "A shared workspace for project files, conversations and tools helps engineers review each change."
   ],
   [
-   "我搭建了浏览器和桌面端都能用的大模型工作台。用户可以从已有会话继续工作，在长任务运行时跟踪进度，完成后对照不同版本，核对依据再导出。实现中，任务状态和会话分开维护，方便回看一次执行的完整过程。",
-   "I built an LLM workbench for web and desktop. Users can resume a conversation, follow a long-running job, compare revisions and check the sources before export. Keeping job state separate from conversation history lets reviewers reconstruct a run."
+   "工程大模型工作台运行在浏览器和桌面端。项目保存资料和版本，会话保留上下文，独立任务队列负责长时间运行的操作。工程师可以在生成过程中查看进度，完成后核对原文、比较修改并选择导出版本。",
+   "I built a web and desktop workspace where project files, conversation history and long-running jobs have separate lifecycles. Engineers can monitor generation, verify a passage against its source and compare revisions before exporting a draft."
   ],
   [
    "项目上下文",
@@ -46,8 +46,8 @@ export const stories=[
    "Turn source material into a summary, code or structured data, then check the result."
   ],
   [
-   "我把大模型接入技术写作、代码生成和结构化抽取流程。生成技术文档时，保留能回到原文的引用。生成代码时，用测试样例检查行为。输出结构化记录时，逐字段核对取值，并单独检查模型有没有凭空补齐缺失信息。",
-   "I use language models to draft technical documents, generate code and extract structured records. I trace claims back to their sources, test generated code against examples and check whether a model has filled in values that the source never supplied."
+   "技术写作、代码生成和结构化抽取需要不同的检验方式。我让技术文档保留可核对的引文，用可复现的用例验证生成代码，并在抽取流程里分别统计漏填和误填，避免总分掩盖错误类型。",
+   "I use different checks for different outputs. Technical drafts retain verifiable citations, generated code runs against repeatable tests, and extraction is scored separately for omitted values and unsupported additions."
   ],
   [
    "组织输入",
@@ -77,8 +77,8 @@ export const stories=[
    "Trace an answer to the right passage, drawing and document revision."
   ],
   [
-   "我做过实体识别、文本分类和检索问答。评估问答系统时，我先用固定样本对照关键词检索与语义检索，再检查引用是否支持结论。个人实验还覆盖难负例、指令微调、偏好优化和证据不足时的拒答。",
-   "My work spans entity recognition, text classification and retrieval. I compare lexical and semantic search on fixed examples, then check whether each citation supports the answer. Independent experiments cover hard negatives, instruction tuning, preference optimization and abstention."
+   "我把金融文本分析、实体识别和检索问答中的经验用于文档处理。以关键词召回为基线，在同一批查询上比较语义检索与重排，再回到原文核对引用的适用范围。评估时区分检索遗漏、路由错误和生成偏差。",
+   "My work in financial NLP, entity recognition and retrieval informs how I process documents. I compare semantic search and reranking against a lexical baseline, verify the scope of citations and distinguish retrieval failures from routing and generation errors."
   ],
   [
    "文本解析",
@@ -108,8 +108,8 @@ export const stories=[
    "Find the frames that match a description."
   ],
   [
-   "我把视频帧和文字描述映射到同一特征空间，按相似度对候选结果排序。面对画面相近、语义不同的片段，我逐类检查误匹配，分别评估领域适配、量化和向量压缩对检索结果的影响。",
-   "I map video frames and text into a shared embedding space and rank matches by similarity. I review errors on visually similar scenes, then isolate the effects of domain adaptation, quantization and vector compression on retrieval."
+   "我把图像和文字映射到同一特征空间，按相似度排列候选结果。分析误匹配时，重点检查外观相近但含义不同的画面。再固定候选集，分别比较领域适配、量化与向量压缩对排名和运行开销的影响。",
+   "I embed images and text in a shared space and rank candidates by similarity. I inspect visually similar frames with different meanings, then keep the candidates fixed to isolate how adaptation, quantization and vector compression affect ranking and cost."
   ],
   [
    "关键帧",
@@ -139,8 +139,8 @@ export const stories=[
    "Measure the effects of compression on accuracy, memory use and inference latency separately."
   ],
   [
-   "我比较过卷积网络的架构取舍、压缩与知识蒸馏，也和同学做过生成模型微调。测量时分别记录任务效果、文件大小、运行延迟和资源占用。模型文件变小，推理耗时仍可能增加。",
-   "I compared CNN architectures, compression methods and knowledge distillation, and worked with teammates on generative fine-tuning. I measure quality, file size, latency and resource use separately. A smaller model can still take longer to run."
+   "我从网络结构、剪枝、量化和知识蒸馏四个角度比较模型效率。在卷积网络和语言模型实验中，分别记录参数量、存储体积、任务指标和推理延迟，检验压缩是否真正改善了目标环境的运行表现。",
+   "I compare architecture changes, pruning, quantization and knowledge distillation. Across CNN and language model experiments, I track parameter count, storage, task quality and inference latency separately to see which changes benefit the target runtime."
   ],
   [
    "建立基线",
@@ -170,8 +170,8 @@ export const stories=[
    "Align signals and reconstruct what was available at each point in time."
   ],
   [
-   "生产数据来自不同系统，采样频率和记录时间往往不一致。我先统一时间基准，标出缺测、重复与滞后，再按预测时刻重建输入。这样可以区分数据质量问题和真正的模型误差。",
-   "Production systems sample and record data at different times. I align the clocks, flag gaps, duplicates and delays, and reconstruct the inputs available at each prediction time. That lets me distinguish a data issue from a model error."
+   "采样时间、写入时间和业务事件发生时间并不总是一致。我按统一时间基准合并记录，标记重复、缺测与回填，保留从模型输入到原始数据的对应关系，便于复现预测偏差。",
+   "Sampling, logging and operational events can follow different clocks. I align streams to a common timeline, flag duplicates, gaps and late arrivals, and preserve a path from each feature back to the source record."
   ],
   [
    "核对时间",
@@ -201,8 +201,8 @@ export const stories=[
    "Replay the moment a prediction was made. What could the model know then, and how far ahead did it remain useful?"
   ],
   [
-   "我按时间切分数据，比较不同预测跨度下的误差。回放异常片段时，先核对输入的采样时间、缺失和滞后，再检查模型。做表格建模和竞赛实验时，我也会逐组移除特征，判断改进究竟来自哪里。",
-   "I validate on later time periods and compare errors across forecast horizons. On difficult segments I check sampling, data gaps and lag before changing the model. In tabular modeling and competition experiments, I remove feature groups to isolate their contribution."
+   "我根据过程时滞和滚动窗口构建多步预测模型，按时间或独立试验留出验证数据。回放误差较大的片段时，先还原预测当时能够取得的信息，再按预测跨度和运行状态查找偏差。",
+   "I model several steps ahead using process lags and rolling windows. I hold out later periods or entire trials, reconstruct what was known at the forecast point and analyze errors by horizon and operating state."
   ],
   [
    "对齐数据",
@@ -232,8 +232,8 @@ export const stories=[
    "Compare strategies under constraints and examine how a local adjustment affects the whole system."
   ],
   [
-   "我把目标、运行限制和必须由人确认的条件分别写清楚。通过仿真、历史回放和只读评估比较基线与候选策略，记录约束冲突或输入失效时系统该如何回退。",
-   "I formalize the objective, operational limits and decisions that need human review. Simulation, replay and read-only evaluation let me compare candidate strategies against a baseline and specify a fallback when inputs fail or constraints conflict."
+   "我把生产目标、操作限制与人工确认条件写进策略评估流程。先用历史回放和仿真对照现行策略，再通过只读评估检查分歧，明确输入失效、约束冲突或超出适用范围时的回退条件。",
+   "I evaluate candidate strategies against operating goals, limits and review requirements. Historical replay and simulation establish a baseline. Read-only comparisons show when a recommendation conflicts with a constraint or needs a fallback."
   ],
   [
    "目标建模",
@@ -263,8 +263,8 @@ export const stories=[
    "Check geometry and fit as dimensions change."
   ],
   [
-   "我把尺寸和装配关系写成可调整的参数，让几何模型能随输入更新。通过分解视图和交互预览核对零件的相对位置、配合关系与空间约束，再回到参数层定位偏差。",
-   "I translate dimensions and assembly relationships into parameters so the geometry updates when an input changes. Exploded views and interactive previews help me check alignment, fit and clearances, then trace a discrepancy back to the parameter that caused it."
+   "我将尺寸、相对位置与装配关系写入几何模型，让参数调整同步反映到三维视图。通过分解、剖切与局部预览检查配合和间隙，沿着参数依赖定位偏差。",
+   "I encode dimensions and assembly relationships in geometry so a parameter change updates the 3D view. Exploded views, sections and close-ups help reviewers inspect fit and trace discrepancies to the inputs."
   ],
   [
    "参数定义",
@@ -294,8 +294,8 @@ export const stories=[
    "Explore the structure of a 3D scene through layers, section views and real-time rendering."
   ],
   [
-   "我用交互式三维模型展示车间结构、设备布局和空间关系。评审方案时，可以切换图层、隐藏外壳或剖开局部结构，让不同专业的同事对照同一视角检查遮挡和空间冲突。",
-   "I build interactive 3D views of workshops and equipment layouts. During design reviews, teams can isolate a layer, hide an enclosure or cut through a structure to inspect clearances and conflicts from the same viewpoint."
+   "车间布局评审需要不同专业的同事对照同一处空间。我构建可切换图层与视角的三维场景，支持隐藏外壳、局部剖切和空间关系检查，方便团队在讨论时直接定位遮挡与冲突。",
+   "I build interactive 3D workshop views for design reviews. Teams can isolate layers, hide enclosures and cut sections through the model to inspect the same obstruction or clearance from different angles."
   ],
   [
    "空间建模",
@@ -325,8 +325,8 @@ export const stories=[
    "From data ingestion to monitoring, I test how software handles interruptions, retries and upgrades."
   ],
   [
-   "我开发过服务接口、数据处理流程与交互界面，也在课程和个人实验中研究过文件处理、网络传输、并发访问与统计隐私。做系统集成时，我会重放断线和重复请求，检查状态能否恢复、同一次操作会不会被处理两遍。",
-   "I build APIs, data pipelines and interfaces. Coursework and experiments also covered file processing, network transport, concurrency and statistical privacy. In integration tests I replay interruptions and retries to check for stale state and duplicate operations."
+   "我开发业务接口、数据服务和交互界面，用权限控制限定操作范围，用缓存和异步处理承接重复查询与长任务。系统联调时，重点验证重试、重连和并发访问下的数据一致性。",
+   "I build APIs, data services and interfaces with role-based access, caching and background jobs. During integration, I test whether retries, reconnects and concurrent requests preserve a consistent state."
   ],
   [
    "接口约定",
@@ -356,8 +356,8 @@ export const stories=[
    "Trace a request through acknowledgment and state feedback."
   ],
   [
-   "我参与生产系统与控制软件的集成测试，和现场团队核对信号含义、接口约定与状态反馈。遇到界面显示和实际状态不一致时，我按时间还原请求和回读记录，在模拟环境中复现后再联调验证。",
-   "I work with site teams to test how production systems and control software exchange data. When a display disagrees with the reported state, I trace requests and readbacks in time order, reproduce the discrepancy in simulation and retest the integration."
+   "我与现场团队核对信号含义、接口约定和操作反馈。界面状态与现场读数不一致时，按时间还原请求和回读过程，在模拟工具中重现问题，再通过联调与试运行验证修复。",
+   "I work with site teams to check signals, interface contracts and operator feedback. When a display and field reading disagree, I reconstruct the request and readback sequence, reproduce it in a simulator and verify the fix in integration tests and trial runs."
   ],
   [
    "接口定义",
@@ -387,8 +387,8 @@ export const stories=[
    "Resume a transfer after a lost connection."
   ],
   [
-   "在网络课程项目中，我用 Python、TCP 和多线程实现文件共享与断点续传。在两台 Linux 虚拟机之间，我分别测试了大文件和多文件目录，主动中断连接，再检查恢复后的文件是否完整。",
-   "For a networking course, I implemented file sharing and resumable transfers with Python, TCP and threads. I tested large files and multi-file directories between two Linux virtual machines, deliberately interrupting transfers and checking the recovered files."
+   "我用 Python 和多线程 TCP 实现文件共享与断点续传。在两台 Linux 虚拟机之间，分别测试 500 MB 文件和包含 50 个文件的目录。主动中断连接，验证恢复传输后文件内容是否完整。",
+   "I implemented resumable transfers with Python and multithreaded TCP. Between two Linux virtual machines I tested a 500 MB file and a directory of 50 files, interrupted connections deliberately and checked the recovered files for integrity."
   ],
   [
    "建立连接",
@@ -418,8 +418,8 @@ export const stories=[
    "Prepare a build for local deployment and acceptance testing."
   ],
   [
-   "我根据现场网络、算力和运行环境安排本地推理与离线打包。交付时，我和使用方按约定样例验证核心流程和异常处理，记录依赖、适用范围和维护方法，并跟进反馈与复测。",
-   "I package software for local inference and offline installation around the available hardware and connectivity. During handover, I walk users through agreed test cases and recovery steps, document dependencies and limitations, and follow up on reported issues."
+   "现场网络、硬件和软件依赖决定了部署方式。我准备本地推理服务与离线安装包，和使用方按共同选定的样例复测。在交接文档中记录版本、操作方法和未关闭的问题，跟进整改与复验。",
+   "I package local inference services for the available hardware and connectivity. I test the installation with users, document versions, operating procedures and unresolved issues, and follow up on fixes and retests."
   ],
   [
    "环境评估",
@@ -449,8 +449,8 @@ export const stories=[
    "Connect player input, scene state and visual feedback."
   ],
   [
-   "我参与过游戏功能开发，也用 OpenGL 实现层次建模、纹理映射和交互动画。在 Unity 的虚拟现实原型中，我把手柄输入与物品交互、资源合成和场景导航联系起来，在头显中检查操作与反馈是否一致。",
-   "I have worked on game features and used OpenGL for hierarchical modeling, textures and interactive animation. In a Unity VR prototype, I connected controller input with object interactions, crafting and navigation, then checked the feedback in a headset."
+   "我参与游戏功能开发，在 OpenGL 中实现层级建模、纹理映射与视点控制。在 Unity 的 VR 原型中，将手柄操作与物品交互、合成和场景导航结合起来，在头显中核验输入与反馈。",
+   "My graphics work spans gameplay logic, OpenGL scene hierarchies, texture mapping and camera control. In a Unity VR prototype, I connected controller input to object manipulation, crafting and navigation, then checked the feedback in a headset."
   ],
   [
    "捕捉输入",

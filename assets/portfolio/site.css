@@ -913,19 +913,11 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 }
 @media(max-width:340px){.topic-strip .topic-choices{gap:2px}.topic-strip .topic-choices button{font-size:11px}}
 
-.tech-stack{margin-top:36px;display:grid;grid-template-columns:minmax(180px,1fr) 3fr;gap:12px 36px;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}
-.tech-stack h3{font:600 clamp(22px,2.35vw,30px)/1.3 var(--display)}
-.tech-stack dl{margin:0}
-.tech-stack dl>div{display:grid;grid-template-columns:28% 1fr;gap:5px 16px;align-items:baseline;padding:12px 0}
-.tech-stack dl>div+div{border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
-.tech-stack dt{font-size:14px;font-weight:600}
-.tech-stack dd{margin:0;color:var(--muted);font-size:14px;line-height:1.65;text-wrap:pretty}
 .work-catalog .page-heading{display:flex;align-items:baseline;justify-content:space-between;gap:14px 20px;flex-wrap:wrap}
 .catalog-jumps{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
 .catalog-jumps a{text-decoration:none}
 .catalog-jumps a:hover{text-decoration:underline}
-@media(max-width:900px){.tech-stack{grid-template-columns:1fr;padding-top:24px;gap:6px}}
-@media(max-width:620px){.tech-stack dl>div{grid-template-columns:1fr;gap:2px}.catalog-jumps{font-size:13px}}
+@media(max-width:620px){.catalog-jumps{font-size:13px}}
 
 
 .study-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 30px}
@@ -1007,4 +999,131 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 @media(max-width:760px){
  #project-archive,#project-studies{scroll-margin-top:-30px}
  .case-current .case-jump :is(a,button){font-size:13px;margin-top:3px}
+}
+
+
+/* Live technology map. The DOM buttons and canvas use the same coordinates. */
+.stack-map {container-type:inline-size}
+.stack-head,.method-head{align-items:center}
+.stack-map .stack-head{margin:0 0 10px}
+.net-controls,.net-controls [role=group]{display:flex;align-items:center;gap:4px}
+.net-controls [role=group]{border:1px solid var(--line);border-radius:24px;padding:3px}
+.net-controls button{border:0;min-height:34px;padding:5px 16px;background:transparent;color:var(--muted);font-size:14px;border-radius:22px;line-height:1.4}
+.net-controls button[aria-pressed=true]{color:var(--bg);background:var(--text)}
+.net-controls button:hover{box-shadow:inset 0 0 0 1px var(--sea)}
+.net-controls .net-motion{height:40px;width:40px;padding:0;margin-right:6px;color:var(--sea)}
+.stack-map [hidden]{display:none!important}
+.net-board{background:radial-gradient(ellipse closest-side at 50% 39%,var(--wash),transparent 115%)}
+.net-drawing{height:clamp(464px,45cqw,540px);position:relative;isolation:isolate}
+.net-drawing canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
+.net-node{position:absolute;display:flex;gap:8px;align-items:center;justify-content:flex-start;border:0;background:none;color:var(--text);padding:0;height:auto;min-height:50px;text-align:left;line-height:1.4;touch-action:manipulation}
+.net-node i{display:block;width:48px;height:48px;flex:none;position:relative}
+.net-node i:after{content:'';position:absolute;inset:1px;border:1px solid transparent;border-radius:50%;transition:border-color .3s}
+.net-node:is(:hover,[aria-pressed=true],:focus-visible) i:after{border-color:var(--soft-ring,color-mix(in srgb,var(--accent) 50%,transparent))}
+.net-node span{display:block;position:relative}
+.net-node strong,.net-node small{display:block}
+.net-node strong{letter-spacing:-.015em;font-size:clamp(16px,1.58cqw,20px);font-weight:570}
+.net-node small{color:var(--muted);margin-top:4px;font:clamp(11px,1.09cqw,13px)/1.45 var(--mono)}
+.net-node:is(:hover,[aria-pressed=true],:focus-visible) strong{color:var(--accent)}
+.net-node[aria-pressed=true] strong{text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px}
+.net-node[data-side=left]{width:calc(var(--space) + 22px);transform:translate(calc(-100% + 24px),-50%);flex-direction:row-reverse;text-align:right}
+.net-node[data-side=right]{width:calc(var(--space) + 22px);transform:translate(-24px,-50%)}
+.net-node[data-side=north],.net-node[data-side=south]{flex-direction:column;text-align:center;gap:4px;transform:translate(-50%,-24px)}
+.net-node[data-side=north]{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 24px))}
+#branch-readout{display:flex;align-items:center;gap:8%;justify-content:space-between;min-height:148px;padding:22px 0 24px;border-block:1px solid var(--line)}
+#branch-readout h3{font:600 clamp(19px,1.8vw,24px)/1.35 var(--display);letter-spacing:-.01em}
+#branch-readout p{font-size:15px;color:var(--muted);line-height:1.7;margin:6px 0 10px;text-wrap:pretty}
+.net-tools{font:13px/1.65 var(--mono);color:var(--sea);text-wrap:pretty}
+#branch-readout a,.net-list a{display:inline-flex;align-items:center;min-height:42px;text-decoration:none;font-size:14px;color:var(--accent)}
+#branch-readout a{flex:none}
+#branch-readout a:hover,.net-list a:hover{text-decoration:underline}
+.net-list{margin:20px 0;border-bottom:1px solid var(--line)}
+.net-list>div{display:grid;grid-template-columns:minmax(150px,23%) 1fr;align-items:baseline;gap:4px 16px;border-top:1px solid var(--line);padding:8px 0}
+.net-list a{font-weight:600}
+.net-list dd{margin:0;color:var(--muted);font:13px/1.65 var(--mono)}
+.section-heading.method-head{margin-top:clamp(30px,4vw,54px)}
+@container(max-width:759.99px){
+ .net-drawing{height:clamp(400px,88cqw,475px)}
+ .net-node i{width:36px;height:36px}
+ .net-node{gap:5px}
+ .net-node[data-side=left]{transform:translate(calc(-100% + 18px),-50%);width:calc(var(--space) + 18px)}
+ .net-node[data-side=right]{transform:translate(-18px,-50%);width:calc(var(--space) + 18px)}
+ .net-node strong{font-size:clamp(13px,3.65cqw,17px)}
+ .net-node small{font-size:11px}
+ #branch-readout{display:block;min-height:204px;padding:16px 0 10px}
+ #branch-readout p{font-size:14px}
+ #branch-readout a{margin-top:6px}
+ .net-tools,.net-list dd{font-size:12px}
+}
+@container(max-width:530px){
+ .net-controls button{padding-inline:12px;font-size:13px}
+ .net-controls .net-motion{margin-right:0}
+ .net-node small{display:none}
+ .net-list>div{grid-template-columns:1fr;gap:0;padding:4px 0 14px}
+ .net-drawing{height:clamp(350px,100cqw,420px)}
+}
+@container(max-width:355px){.stack-head h2{font-size:23px}.net-controls button{padding-inline:9px}.net-node strong{font-size:12px}.net-node{gap:2px}.net-controls .net-motion{width:33px}.net-node span{overflow-wrap:anywhere}}
+@media print{.net-controls,.net-board{display:none!important}.stack-map .net-list[hidden]{display:block!important}.net-list>div{break-inside:avoid}}
+
+
+.history-page .page-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.history-page .catalog-jumps{row-gap:4px}
+.history-page .catalog-jumps a{padding-block:6px}
+.history-page .experience-body>.research-role{margin-top:18px}
+.history-page .research-role h4{font-size:16px;line-height:1.45}
+.history-page .research-role>p{margin:10px 0 0;line-height:1.85}
+.history-page .history-credit{border-left:2px solid var(--sea);padding-inline-start:14px;color:var(--sea);margin-top:18px;font-weight:550;font-size:14px}
+.history-page .role-breakdown summary span{display:flex;align-items:baseline}
+.history-page .role-breakdown .fde-responsibilities h4{margin-bottom:7px}
+.history-page .role-breakdown .fde-responsibilities p{margin:0}
+.career-extra .section-body>a{display:block;color:var(--text);text-decoration:none;padding-block:23px;border-bottom:1px solid var(--line)}
+.career-extra .section-body>a:first-child{padding-top:0}
+.career-extra .section-body>a:last-child{border-bottom:0;padding-bottom:0}
+.career-extra a span{font:12px/1.5 var(--mono);color:var(--sea)}
+.career-extra a h3{font-size:18px;margin:7px 0 10px}
+.career-extra a p{font-size:15px;color:var(--muted);line-height:1.82;text-wrap:pretty}
+.career-extra a i{font:16px var(--sans);color:var(--sea)}
+.career-extra a:hover h3{color:var(--accent)}
+.career-extra dl{margin:0}
+.career-extra dl>div{display:grid;grid-template-columns:30% 1fr;align-items:baseline;gap:5px 22px;padding-block:17px;border-bottom:1px solid var(--line);line-height:1.6}
+.career-extra dl>div:first-child{padding-top:0}
+.career-extra dl>div:last-child{padding-bottom:0;border:0}
+.career-extra dt{font-weight:600;font-size:14px}
+.career-extra dd{margin:0;color:var(--muted);font-size:15px}
+#practice,#honors,#education-section,#public-evaluation,#skills{scroll-margin-top:-32px}
+main h2[tabindex="-1"]:focus{outline:none}
+main h2[tabindex="-1"]:focus-visible{outline-offset:7px}
+@media(max-width:760px){
+ .history-page .catalog-jumps{column-gap:16px}
+ .career-extra dl>div{grid-template-columns:1fr}
+ .career-extra a p,.career-extra dd{font-size:14px}
+ .history-page .research-role h4{font-size:15px}
+ .history-page .research-role>p{font-size:14px}
+ .history-page .experience.current .experience-body>p{font-size:14.5px}
+ .career-chart{font-size:11px}
+}
+
+
+.history-page :is(.experience,.research-role,.education-item):focus:not(:focus-visible){outline:none}
+.history-page :is(.experience,.research-role,.education-item):focus-visible{outline:1px solid var(--line);outline-offset:6px}
+.history-page .experience-body>p,.history-page .research-role>p{ text-wrap:pretty }
+@media(max-width:760px){
+ .career-lane button.now i{min-width:0;font-size:0}
+ .net-controls .net-motion{padding-inline:0}
+ .net-head h2{margin-bottom:0}
+}
+@media(min-width:761px) and (max-width:1040px){.career-lane i{font-size:9px}}
+@media(max-width:405px){.stack-map .stack-head{align-items:center;gap:6px}.stack-map .stack-head h2{font-size:clamp(21px,5.85vw,24px)}.net-controls .net-motion{width:30px;height:34px}.net-controls button{font-size:12px;min-height:33px;padding:5px 8px}.net-controls,.net-controls [role=group]{gap:2px}}
+@media(max-width:352px){.stack-map .stack-head h2{font-size:20px}.net-controls .net-motion{width:27px}.net-controls button{padding-inline:6px}}
+
+@container(max-width:340px){
+ .stack-head{flex-wrap:nowrap}
+ .net-node span{overflow-wrap:normal}
+ .net-node strong{font-size:11.7px}
+}
+@media(max-width:480px){
+ .history-page .page-heading{gap:8px}
+ .history-page .catalog-jumps{column-gap:12px}
+ .history-page .catalog-jumps a{font-size:12px}
+ .net-controls [role=group] button{min-height:36px}
 }

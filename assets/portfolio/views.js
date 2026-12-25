@@ -9,7 +9,7 @@ function timeline(main,t){
   const dates=[
     [t('工程与产品','Engineering'),[[2021,10,2022,5,positions[4],t('产品经理实习','Product')],[2023,5,2024,8,positions[3],t('软件与游戏开发','Software')],[2026,8,0,0,positions[0],'FDE']]],
     [t('研究','Research'),[[2021,6,2022,9,positions[1].querySelectorAll('.research-role')[1],t('金融 NLP','Financial NLP')],[2026,1,2026,6,positions[1].querySelector('.research-role'),t('医疗 AI','Medical AI')]]],
-    [t('教学','Teaching'),[[2025,1,2025,6,positions[2],'NLP'],[2025,8,2026,1,positions[2],'LLMs']]],
+    [t('教学','Teaching'),[[2025,1,2025,6,main.querySelector('#teaching-nlp'),'NLP'],[2025,8,2026,1,main.querySelector('#teaching-llms'),'LLMs']]],
     [t('教育','Education'),[[2019,9,2023,7,schools[1],t('本科','BSc')],[2024,8,2026,5,schools[0],t('硕士','MSc')]]]
   ];
   const chart=document.createElement('nav'),first=2019,last=Math.max(2026,new Date().getFullYear());
@@ -32,7 +32,7 @@ function timeline(main,t){
       btn.setAttribute('aria-label',btn.title);
       btn.innerHTML='<i></i>';
       if(!c)btn.classList.add('now');
-      const short=node===positions[4]?'PM':node===positions[2]?(what==='NLP'?'NLP':'LLM'):node===positions[0]?'FDE':t('医疗','CV');
+      const short=node===positions[4]?'PM':node.closest('#teaching')?(what==='NLP'?'NLP':'LLM'):node===positions[0]?'FDE':t('医疗','CV');
       btn.firstChild.textContent=finish-start>=14?what:short;
       btn.onclick=()=>jump(node);
       track.append(btn);
