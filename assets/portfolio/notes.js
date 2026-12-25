@@ -10,14 +10,794 @@ export const topics = [
   {id:'post-training',zh:'后训练与偏好优化',en:'Post-training & Preference Optimization',description:{zh:'微调、偏好学习与强化学习，梳理训练目标、方法和验证边界。',en:'Fine-tuning, preference learning, and reinforcement learning: objectives, methods, and validation.'}},
   {id:'evaluation-experiments',zh:'评估与实验方法',en:'Evaluation & Experiment Design',description:{zh:'对照、统计解释与错误分析，让结论有依据、过程可复查。',en:'Controls, statistical interpretation, and error analysis for evidence-based, reproducible conclusions.'}},
   {id:'inference-tools',zh:'推理部署与工具执行',en:'Inference Systems & Tool Execution',description:{zh:'从服务调度到解码与可靠执行，理解模型走向应用的系统约束。',en:'Serving, scheduling, decoding, and reliable execution under real systems constraints.'}},
-  {id:'rag',zh:'RAG 检索与应用工程',en:'Retrieval & RAG Engineering',description:{zh:'检索、证据、引用与回归验证，持续打磨一个可运行的学习项目。',en:'Retrieval, evidence, citations, and regression testing in an evolving hands-on project.'}}
+  {id:'rag',zh:'RAG 检索与应用工程',en:'Retrieval & RAG Engineering',description:{zh:'检索排序、证据核对、引用评估与拒答测试。',en:'Retrieval ranking, evidence checks, citation quality and abstention tests.'}}
 ];
-const SEED = [{"path":"daily/2026/10/2026-10-20-citation-prompt-date-regression.md","title":"引用候选提示的日期题退化","date":"2026-10-20","topic":"rag","sha":"30c78155a7a9a514f4c772c7ad0d51d457331717"},{"path":"daily/2026/10/2026-10-19-citation-prompt-single-factor-comparison.md","title":"引用充分性提示的单因素对照","date":"2026-10-19","topic":"rag","sha":"5fad677920104ff8307b18ac66ee44897660ef65"},{"path":"daily/2026/10/2026-10-18-policy-version-first-pass-review.md","title":"验证日期版本并冻结五题首次基线","date":"2026-10-18","topic":"rag","sha":"a01c29f649e33dd671ed7ce0a6019e7573b688a3"},{"path":"daily/2026/10/2026-10-17-exceptions-and-insufficient-evidence.md","title":"验证定制例外与证据不足响应","date":"2026-10-17","topic":"rag","sha":"e26419d4e72ed3e955f21cbd98355f551e7dd058"},{"path":"daily/2026/10/2026-10-16-ollama-first-local-generation.md","title":"使用 Ollama 完成第一道本地生成测试","date":"2026-10-16","topic":"rag","sha":"918fa867018758db8a7209bd3f564868440710c5"},{"path":"daily/2026/10/2026-10-15-pilot-sources-and-scoring-rubric.md","title":"补齐生成试跑来源与评分依据","date":"2026-10-15","topic":"rag","sha":"59547dfd8c85a810c051b0418bddb143c633f6a9"},{"path":"daily/2026/10/2026-10-14-generation-contract-review-draft.md","title":"固定生成协议与待审查问题集","date":"2026-10-14","topic":"rag","sha":"1ff1973e30994d025a21f9054b3f687835e54319"},{"path":"daily/2026/10/2026-10-13-source-citation-checks.md","title":"将原文引用检查接入共享检索项目","date":"2026-10-13","topic":"rag","sha":"8354262de48706386b68678215ad025c39446208"},{"path":"daily/2026/10/2026-10-12-retrieval-ranking-diagnostic-cases.md","title":"用诊断案例区分检索表示与排序","date":"2026-10-12","topic":"rag","sha":"92005c55b06f1ccfafc389d2d3dd233f05a044e7"},{"path":"daily/2026/10/2026-10-11-reusable-retrieval-baseline.md","title":"将文本检索练习整理为共享基线","date":"2026-10-11","topic":"rag","sha":"bf584d04e2848b93cafe70cc680af4c9c791f98a"},{"path":"daily/2026/10/2026-10-10-chinese-tokenization-bm25-experiment.md","title":"中文文本检索与 BM25 对照实验","date":"2026-10-10","topic":"rag","sha":"1fbc21dc4294a360be8740fcc7e59327146bdb05"},{"path":"daily/2026/10/2026-10-09-offline-rag-retrieval-evidence-experiment.md","title":"最小离线 RAG 检索与证据实验","date":"2026-10-09","topic":"rag","sha":"870d93d83416094e24a937dc16cceddc922f19ba"},{"path":"daily/2026/10/2026-10-08-rag-end-to-end-acceptance-review.md","title":"RAG 工程端到端复盘与统一验收","date":"2026-10-08","topic":"rag","sha":"079838154f4d6df247c74f51e4a077d7203b3471"},{"path":"daily/2026/10/2026-10-07-rag-admission-overload-protection.md","title":"RAG 流量控制与过载保护","date":"2026-10-07","topic":"rag","sha":"0c9b31fd9e73ab588c4ae47d053ad19827a435f4"},{"path":"daily/2026/10/2026-10-06-rag-deadlines-retries-fallbacks.md","title":"RAG 超时预算与降级策略","date":"2026-10-06","topic":"rag","sha":"b51c7f54473f63a8cf16d3a7577483b060a6ab5c"},{"path":"daily/2026/10/2026-10-05-rag-observability-trace-diagnostics.md","title":"RAG 可观测性与故障定位","date":"2026-10-05","topic":"rag","sha":"d7fb2a4b63ee45ff82a5678ea90811b661212b5f"},{"path":"daily/2026/10/2026-10-04-rag-incremental-index-publication.md","title":"RAG 增量索引与版本发布","date":"2026-10-04","topic":"rag","sha":"5e40ab0e7412d795ac9404d39fef8ce912ec77c0"},{"path":"daily/2026/10/2026-10-03-rag-cache-invalidation.md","title":"RAG 缓存与失效策略","date":"2026-10-03","topic":"rag","sha":"2227d936d2d0604edba8c3127f3355c1bef3b375"},{"path":"daily/2026/10/2026-10-02-rag-prompt-injection-trust-boundaries.md","title":"RAG 提示注入与信任边界","date":"2026-10-02","topic":"rag","sha":"d8665a52ba5c15cf77eee5930f3935c86779836a"},{"path":"daily/2026/10/2026-10-01-long-context-evidence-compression.md","title":"长上下文与上下文压缩","date":"2026-10-01","topic":"rag","sha":"1d6eece439902a87bb95de296e3358c4c062a3fb"},{"path":"daily/2026/09/2026-09-30-rag-evaluation-regression-tests.md","title":"RAG 端到端评估与回归测试","date":"2026-09-30","topic":"rag","sha":"2667f1d8146603ccdfb5a1576e43be7ed5dffcaf"},{"path":"daily/2026/09/2026-09-29-query-rewriting-multi-hop-retrieval.md","title":"查询改写与多跳检索：意图保留、证据依赖和停止条件","date":"2026-09-29","topic":"rag","sha":"c7758e6a62eef3d23dc7ebfac7ff8b3ad4a99f25"},{"path":"daily/2026/09/2026-09-28-retrieval-ranking-bm25-rrf-evaluation.md","title":"检索排序：BM25、向量检索、RRF 与评估","date":"2026-09-28","topic":"rag","sha":"f5512df110ce5e66cb331668d65536f495f3729e"},{"path":"daily/2026/09/2026-09-27-rag-retrieval-evidence-citations.md","title":"检索增强生成：检索、证据组织与引用核验","date":"2026-09-27","topic":"rag","sha":"c3bba616e1cc2d6fca4ca4ad46289c45c56d2499"},{"path":"daily/2026/09/2026-09-26-reliable-tool-execution-idempotency.md","title":"工具调用的可靠执行：权限、幂等键、重试与结果回传","date":"2026-09-26","topic":"inference-tools","sha":"08d544460ef9eddb6f89a13b56cec3775864a9ce"},{"path":"daily/2026/09/2026-09-25-structured-output-constrained-decoding.md","title":"结构化输出与约束解码：Schema、语法状态和 Token Mask","date":"2026-09-25","topic":"inference-tools","sha":"a226a419e5c19b3fe66fca2c328d0dd55ac442ef"},{"path":"daily/2026/09/2026-09-24-speculative-decoding-rejection-sampling.md","title":"投机解码：草稿、目标验证与拒绝采样","date":"2026-09-24","topic":"inference-tools","sha":"76bb2ae9e4fdde5251286b7c5da52c02fe17502c"},{"path":"daily/2026/09/2026-09-23-inference-weight-kv-quantization.md","title":"推理量化：权重、KV Cache、Scale 与质量验收","date":"2026-09-23","topic":"inference-tools","sha":"3d2694edc8d58a7ef1f3a0c69e9c0cf899656bba"},{"path":"daily/2026/09/2026-09-22-paged-attention-kv-block-management.md","title":"PagedAttention 与 KV 块管理：映射、共享、写时复制和释放","date":"2026-09-22","topic":"inference-tools","sha":"3f14e7665d6be3e30d3636c84365464f57cc716a"},{"path":"daily/2026/09/2026-09-21-continuous-batching-request-scheduling.md","title":"连续批处理与请求调度：Prefill、Decode 和 KV 容量","date":"2026-09-21","topic":"inference-tools","sha":"d13b69dfaade30ba6d01c8b8c87e9bf2ed9a910f"},{"path":"daily/2026/09/2026-09-20-inference-serving-acceptance.md","title":"推理部署验收：延迟、吞吐、显存与失败率","date":"2026-09-20","topic":"inference-tools","sha":"e0bced16a34d940eab1a888371e0a5cc97dbaa90"},{"path":"daily/2026/09/2026-09-18-experiment-tracking-reproducible-reports.md","title":"实验追踪与可复现报告：Run Manifest、内容指纹与结果重算","date":"2026-09-18","topic":"evaluation-experiments","sha":"3721a55eae3893a21daf25b891a055e6a5057699"},{"path":"daily/2026/09/2026-09-17-error-analysis-ablation-experiments.md","title":"错误分析与消融实验：从失败案例到可检验的改进假设","date":"2026-09-17","topic":"evaluation-experiments","sha":"46b1e801d21c906373668ebb0cee20d3d1950a0f"},{"path":"daily/2026/09/2026-09-16-paired-evaluation-group-bootstrap.md","title":"评估结果的统计解释：配对比较、分组 Bootstrap 与选择偏差","date":"2026-09-16","topic":"evaluation-experiments","sha":"ea5969a0f91174674bb14b12e56827bc76e6db6e"},{"path":"daily/2026/09/2026-09-15-small-model-experiment-design.md","title":"小模型后训练实验设计：固定 Baseline、数据切分、一步训练与恢复对照","date":"2026-09-15","topic":"evaluation-experiments","sha":"a4de0ce03ed7238f7e011f22978cb15a9aa7489f"},{"path":"daily/2026/09/2026-09-14-post-training-end-to-end-review.md","title":"后训练链路复盘：SFT、DPO、PPO/GRPO 的统一实验协议与验收","date":"2026-09-14","topic":"post-training","sha":"c7e8cadd158a7a470be5580df99c72ca87995d61"},{"path":"daily/2026/09/2026-09-11-verifiable-rewards-evaluator.md","title":"可验证奖励与评估器工程：答案抽取、容差、失败分类与 Reward Hacking","date":"2026-09-11","topic":"post-training","sha":"5689e22c9e33c03fa17405aa126d83846148959d"},{"path":"daily/2026/09/2026-09-10-rl-rollout-engineering.md","title":"RL Rollout 工程：权重同步、采样 Log Probability、异步队列与 Policy Staleness","date":"2026-09-10","topic":"post-training","sha":"f48351c035b10a479d0f56af38b32e26f34d3e1e"},{"path":"daily/2026/09/2026-09-09-online-rl-ppo-grpo.md","title":"在线强化学习后训练：Rollout、Advantage、PPO 与 GRPO","date":"2026-09-09","topic":"post-training","sha":"136c0eb14636c81d5e3e8355cfd861dab532720b"},{"path":"daily/2026/09/2026-09-08-direct-preference-optimization.md","title":"Direct Preference Optimization：偏好对、Reference Model、DPO Loss 与长度偏差","date":"2026-09-08","topic":"post-training","sha":"aaccbd6175e47a9f8c43ba1cce661fe7296e70cc"},{"path":"daily/2026/09/2026-09-07-supervised-fine-tuning-chat-template-lora.md","title":"Supervised Fine-Tuning：Chat Template、Assistant-only Loss、Packing 与 LoRA","date":"2026-09-07","topic":"post-training","sha":"3d1b97c873b3545dd778ffa8a9d956aad605599d"},{"path":"daily/2026/09/2026-09-04-checkpoint-evaluation-harness.md","title":"Checkpoint 评估：Validation Loss、任务指标、Calibration 与 Evaluation Harness","date":"2026-09-04","topic":"evaluation-experiments","sha":"d5cb9d3edaf6ef1f5fa4a2f7a230bce29171da19"},{"path":"daily/2026/09/2026-09-03-training-instability-loss-spike-nan-recovery.md","title":"训练异常诊断：Loss Spike、梯度范数、NaN/Inf 与 Checkpoint Rollback","date":"2026-09-03","topic":"training-engineering","sha":"9650602c770c0d8b62a5c158ea0bdde6236c88eb"},{"path":"daily/2026/09/2026-09-02-data-quality-dedup-contamination.md","title":"训练数据治理：质量过滤、去重、污染检测、Provenance 与数据混合","date":"2026-09-02","topic":"training-engineering","sha":"6b35f71f60316346eb1b051ff935f040fa152210"},{"path":"daily/2026/09/2026-09-01-training-data-pipeline.md","title":"训练数据流水线：Packing、Shuffling、Prefetch 与可恢复采样","date":"2026-09-01","topic":"training-engineering","sha":"58988f55b082529eda66862bb4e2fd7408181453"},{"path":"daily/2026/08/2026-08-31-training-performance-roofline-mfu.md","title":"训练性能诊断：FLOPs、MFU、Roofline 与 Profiling","date":"2026-08-31","topic":"training-engineering","sha":"cea3a6c767a0791b62601f41666a4c06ed55ab3a"},{"path":"daily/2026/08/2026-08-28-distributed-parallelism-collectives.md","title":"大模型并行全景：DP、TP、PP、SP 与 EP","date":"2026-08-28","topic":"training-engineering","sha":"9bfc5bb23c4c10618ceba309ef998564b46e1ad0"},{"path":"daily/2026/08/2026-08-27-training-memory-fsdp-zero.md","title":"训练显存拆解：Activation Checkpointing、ZeRO 与 FSDP","date":"2026-08-27","topic":"training-engineering","sha":"67b0142fe4132803544958d468b44452caa25cd4"},{"path":"daily/2026/08/2026-08-26-backprop-adamw-training-step.md","title":"稳定训练一步：反向传播、AdamW、梯度裁剪与 Warmup","date":"2026-08-26","topic":"training-engineering","sha":"eafb7b691b2efdd92ad45f8ed403c4c76c0a1f50"},{"path":"daily/2026/08/2026-08-25-next-token-training.md","title":"语言模型训练目标：Label Shift、Cross-Entropy 与 Perplexity","date":"2026-08-25","topic":"training-engineering","sha":"37b6dad66a4afa35f2c06a9c7372beb0f4adae7e"},{"path":"daily/2026/08/2026-08-24-logits-sampling.md","title":"从 Logits 到 Token：Temperature、Top-k 与 Top-p","date":"2026-08-24","topic":"transformer-foundations","sha":"a826adc02f5a9b77a8bec04ca1dbbee12c6700e7"},{"path":"daily/2026/08/2026-08-18-kv-cache-mqa-gqa.md","title":"KV Cache：从显存公式到 MQA 与 GQA","date":"2026-08-18","topic":"transformer-foundations","sha":"d6aace4c8434c15a1a38eaffcdd9ea99321303fd"},{"path":"daily/2026/08/2026-08-12-transformer-decoder-block.md","title":"Transformer 解码器块：串起完整前向传播","date":"2026-08-12","topic":"transformer-foundations","sha":"79145d2b5338ec41f66cf0a3c10065096ca509d9"},{"path":"daily/2026/08/2026-08-11-rope.md","title":"RoPE：用旋转编码相对位置","date":"2026-08-11","topic":"transformer-foundations","sha":"4e976ddf23d5e0388102643c989993c09aab1745"},{"path":"daily/2026/08/2026-08-10-positional-encoding.md","title":"位置编码：让 Attention 理解顺序","date":"2026-08-10","topic":"transformer-foundations","sha":"e4b3b5f175dc351db548ab17f4f2239d91a7f01d"},{"path":"daily/2026/08/2026-08-05-multi-head-attention.md","title":"Multi-Head Attention：多头拆分、计算与合并","date":"2026-08-05","topic":"transformer-foundations","sha":"068bca97dc022c49dad851c30e303c58c62e4a69"},{"path":"daily/2026/08/2026-08-04-attention-implementation.md","title":"Attention：从公式到最小实现","date":"2026-08-04","topic":"transformer-foundations","sha":"a083af815e35a80cc977ec4f0f85e52e240dddc1"},{"path":"daily/2026/08/2026-08-03-attention.md","title":"Attention：从直觉到公式","date":"2026-08-03","topic":"transformer-foundations","sha":"2f475c2480148f522ef773f3c973bd54d0859d80"}];
+const SEED_REVISION = 'bac2357d8eebf0e7c6d1deafe08dd92feff4d3bc';
+const SEED = [
+  {
+    "path": "daily/2026/12/2026-12-22-chart-vlm-closeout.md",
+    "title": "图表 LoRA 单点移动实验与独立验收",
+    "date": "2026-12-22",
+    "topic": "post-training",
+    "sha": "723b2ff7a61a81322a57ef02280dfd51c0bea23f"
+  },
+  {
+    "path": "daily/2026/12/2026-12-22-extraction-closeout.md",
+    "title": "中文通知抽取 LoRA 的缺失字段修复与独立验收",
+    "date": "2026-12-22",
+    "topic": "post-training",
+    "sha": "1902a2e79c2ab2ff50a62c7b4d56a1bf3d14bd90"
+  },
+  {
+    "path": "daily/2026/12/2026-12-22-rag-closeout.md",
+    "title": "离线 RAG 的日期选版、引用补全与拒答验收",
+    "date": "2026-12-22",
+    "topic": "rag",
+    "sha": "667ea1e91a596cec6eb30f1f6b8720b9d1a9e8d3"
+  },
+  {
+    "path": "daily/2026/12/2026-12-21-chart-vlm-adjacent.md",
+    "title": "图表 LoRA 小差值求差、密集刻度读数与联合训练",
+    "date": "2026-12-21",
+    "topic": "post-training",
+    "sha": "cf2fa24d08c8b55c7f3b7ea28a1096ddbe2fcecb"
+  },
+  {
+    "path": "daily/2026/12/2026-12-18-chart-vlm-paired.md",
+    "title": "图表 LoRA 无标注读数与配色一致性",
+    "date": "2026-12-18",
+    "topic": "post-training",
+    "sha": "b751efb4323ca718660968e5a8e37c96cd135d90"
+  },
+  {
+    "path": "daily/2026/12/2026-12-17-chart-vlm-transfer.md",
+    "title": "图表 LoRA 分层缩放与新数列迁移验收",
+    "date": "2026-12-17",
+    "topic": "post-training",
+    "sha": "586cb2d596036369a6731dd3061eaf3d03fa4dc3"
+  },
+  {
+    "path": "daily/2026/12/2026-12-16-chart-vlm-development-gates.md",
+    "title": "图表 LoRA 开发筛选 7/7 与相邻差值复核",
+    "date": "2026-12-16",
+    "topic": "post-training",
+    "sha": "aba4cd134a3b1efe1628032e18ca710b419f2975"
+  },
+  {
+    "path": "daily/2026/12/2026-12-15-chart-vlm-tick-spacing.md",
+    "title": "图表 LoRA 刻度密度与读数误差对照",
+    "date": "2026-12-15",
+    "topic": "post-training",
+    "sha": "936d85ca8f1318ff2a54860ff9d70023fc5ac736"
+  },
+  {
+    "path": "daily/2026/12/2026-12-14-chart-vlm-difference-v2.md",
+    "title": "图表 LoRA 差值退化复盘与独立验收",
+    "date": "2026-12-14",
+    "topic": "post-training",
+    "sha": "8bfc5587174807b759d589b88956b89b0bc022e3"
+  },
+  {
+    "path": "daily/2026/12/2026-12-11-chart-vlm-closure.md",
+    "title": "中文图表理解阶段验收与发布复验",
+    "date": "2026-12-11",
+    "topic": "post-training",
+    "sha": "3744a1e5bc40ca0613472751015a6d70b11382ec"
+  },
+  {
+    "path": "daily/2026/12/2026-12-10-chart-vlm-offgrid-difference.md",
+    "title": "刻度间读数与程序差值对照",
+    "date": "2026-12-10",
+    "topic": "post-training",
+    "sha": "80326d00b0c556cbd8408a27c36d0b59d88b1e68"
+  },
+  {
+    "path": "daily/2026/12/2026-12-09-chart-vlm-value-label-ablation.md",
+    "title": "中文图表数值标注对照与差值诊断",
+    "date": "2026-12-09",
+    "topic": "post-training",
+    "sha": "edf3c2959e2cbb842749182efc783a300056860d"
+  },
+  {
+    "path": "daily/2026/12/2026-12-08-chart-vlm-baseline.md",
+    "title": "中文柱状图与折线图问答的本地基线",
+    "date": "2026-12-08",
+    "topic": "post-training",
+    "sha": "1fa43e14792432a8d15a8343236a4ce5e1b29a32"
+  },
+  {
+    "path": "daily/2026/12/2026-12-08-industrial-work-order-weight-release.md",
+    "title": "工业维修工单 QLoRA 验收与发布",
+    "date": "2026-12-08",
+    "topic": "post-training",
+    "sha": "6c8506feac0353e2f5f7dddc1f2e0e22c9a94da4"
+  },
+  {
+    "path": "daily/2026/12/2026-12-07-industrial-maintenance-manual-qa-evidence.md",
+    "title": "工业设备手册问答逐项引用与现场记录拒答",
+    "date": "2026-12-07",
+    "topic": "rag",
+    "sha": "9bee2c09436d97af831bc57fe72366f15578359c"
+  },
+  {
+    "path": "daily/2026/12/2026-12-04-industrial-maintenance-manual-qa-refusal.md",
+    "title": "工业设备手册问答：拒答格式与批次复现",
+    "date": "2026-12-04",
+    "topic": "rag",
+    "sha": "c99b87e7924020c9fb4002ab6653b9e3c0394f49"
+  },
+  {
+    "path": "daily/2026/12/2026-12-03-industrial-maintenance-manual-qa-baseline.md",
+    "title": "工业设备手册问答：BM25 检索、引用与拒答基线",
+    "date": "2026-12-03",
+    "topic": "rag",
+    "sha": "da82b5391ecca383d47de407024e7d07f520ea3c"
+  },
+  {
+    "path": "daily/2026/12/2026-12-02-industrial-maintenance-work-order-baseline.md",
+    "title": "工业设备维修工单：字段协议、设备切分与 Qwen3-4B 基线",
+    "date": "2026-12-02",
+    "topic": "post-training",
+    "sha": "bfc028681ed55f7c9e9d82863c74b332b64de086"
+  },
+  {
+    "path": "daily/2026/12/2026-12-01-intent-routing-qlora-smoke-and-reload.md",
+    "title": "客服意图路由微调：一步 QLoRA 与独立进程重载",
+    "date": "2026-12-01",
+    "topic": "post-training",
+    "sha": "9716fb9124473749aa9c28482858547f252e5bdf"
+  },
+  {
+    "path": "daily/2026/11/2026-11-30-intent-routing-data-and-base.md",
+    "title": "客服意图路由微调：冻结数据清单与 4-bit 基座",
+    "date": "2026-11-30",
+    "topic": "post-training",
+    "sha": "b4620a4444ad774ac7eab67511640f03c1981211"
+  },
+  {
+    "path": "daily/2026/11/2026-11-28-intent-routing-judge-preflight.md",
+    "title": "客服意图路由微调：严格 JSON 逐条判分预检",
+    "date": "2026-11-28",
+    "topic": "post-training",
+    "sha": "254a0d0bcdfdb1eb965955990f5a7fcc6dcff2d6"
+  },
+  {
+    "path": "daily/2026/11/2026-11-27-local-inference-stage-acceptance.md",
+    "title": "本地推理实作：容量与过载恢复阶段验收",
+    "date": "2026-11-27",
+    "topic": "inference-tools",
+    "sha": "f509518103a8ed9698091668192b3a6d9262e8a0"
+  },
+  {
+    "path": "daily/2026/11/2026-11-26-local-inference-recovery.md",
+    "title": "本地推理实作：流量回落后的队列恢复",
+    "date": "2026-11-26",
+    "topic": "inference-tools",
+    "sha": "65d4d619b85a355d3babf05baee425cbb1dd373b"
+  },
+  {
+    "path": "daily/2026/11/2026-11-25-local-inference-admission.md",
+    "title": "本地推理实作：突发到达下的有限队列与放行预算",
+    "date": "2026-11-25",
+    "topic": "inference-tools",
+    "sha": "0b1d31f54ed8ea4e606d537d931d377ff287a303"
+  },
+  {
+    "path": "daily/2026/11/2026-11-24-local-inference-capacity.md",
+    "title": "本地推理实作：缩小可持续到达速率范围",
+    "date": "2026-11-24",
+    "topic": "inference-tools",
+    "sha": "010c1c2f435f8f3c7f10cd02324e7c81e5768d21"
+  },
+  {
+    "path": "daily/2026/11/2026-11-23-local-inference-http-smoke.md",
+    "title": "本地推理实作：跑通第一条 HTTP 回复",
+    "date": "2026-11-23",
+    "topic": "inference-tools",
+    "sha": "43f04be4054b11f0128ac565235f4feb9c9a0f13"
+  },
+  {
+    "path": "daily/2026/11/2026-11-22-dpo-fixed-regression.md",
+    "title": "DPO 实作：开发集与固定回归验收",
+    "date": "2026-11-22",
+    "topic": "post-training",
+    "sha": "0b0d90839e5b56ccc373d18bbd88c8f06fbfe48c"
+  },
+  {
+    "path": "daily/2026/11/2026-11-21-dpo-short-training.md",
+    "title": "DPO 实作：三步训练与 adapter 重载",
+    "date": "2026-11-21",
+    "topic": "post-training",
+    "sha": "56be6ce904aff7dbbaf7b467ac085990fff67cd6"
+  },
+  {
+    "path": "daily/2026/11/2026-11-20-dpo-loss-preflight.md",
+    "title": "DPO 实作：核对四项对数概率与初始损失",
+    "date": "2026-11-20",
+    "topic": "post-training",
+    "sha": "40b4759faa9a602528de439267eef0ada703aed1"
+  },
+  {
+    "path": "daily/2026/11/2026-11-19-dpo-preference-pair-preflight.md",
+    "title": "DPO 实作：构造并校验第一批偏好对",
+    "date": "2026-11-19",
+    "topic": "post-training",
+    "sha": "634968be48aa542388d1e30f520f0e0e1d116c3c"
+  },
+  {
+    "path": "daily/2026/11/2026-11-18-sft-venue-cache-scope.md",
+    "title": "中文信息抽取微调：KV cache 对地点漏抽的影响范围",
+    "date": "2026-11-18",
+    "topic": "post-training",
+    "sha": "45f90827bf23b6dea63ff11f2506bd53d2e23be5"
+  },
+  {
+    "path": "daily/2026/11/2026-11-17-sft-venue-location-token-trace.md",
+    "title": "中文信息抽取微调：白榆印制室漏抽的首个分歧",
+    "date": "2026-11-17",
+    "topic": "post-training",
+    "sha": "d2f8ac6f5d88e28eca63f34c4f452c08b95959bd"
+  },
+  {
+    "path": "daily/2026/11/2026-11-16-sft-venue-clause-order.md",
+    "title": "中文信息抽取微调：地点分句换序对照",
+    "date": "2026-11-16",
+    "topic": "post-training",
+    "sha": "f6e3fbf922a1a78468ac0cb0f86cc2a9bfe689f0"
+  },
+  {
+    "path": "daily/2026/11/2026-11-13-sft-venue-time-wording.md",
+    "title": "中文信息抽取微调：未定时间措辞与地点漏抽",
+    "date": "2026-11-13",
+    "topic": "post-training",
+    "sha": "b7e7c702878837f963eb690e25f06a5271c3a8b7"
+  },
+  {
+    "path": "daily/2026/11/2026-11-12-sft-venue-title-confirmation.md",
+    "title": "中文信息抽取微调：标题式通知的地点漏抽复验",
+    "date": "2026-11-12",
+    "topic": "post-training",
+    "sha": "d75f2e2f4bb59a7fc9767147335b72371fdec23e"
+  },
+  {
+    "path": "daily/2026/11/2026-11-11-sft-venue-omission-confirmation.md",
+    "title": "中文信息抽取微调：未定时间与地点漏抽的跨来源确认",
+    "date": "2026-11-11",
+    "topic": "post-training",
+    "sha": "aa62b97c09b3a82221c1ee198cf458dfef286360"
+  },
+  {
+    "path": "daily/2026/11/2026-11-09-sft-venue-omission-diagnostic.md",
+    "title": "中文信息抽取微调：地点漏抽与首个分歧 token",
+    "date": "2026-11-09",
+    "topic": "post-training",
+    "sha": "dcce4cd26d5ffcf9ed288caf3075a4c5d6cac64d"
+  },
+  {
+    "path": "daily/2026/11/2026-11-06-sft-time-template-confirmation.md",
+    "title": "中文信息抽取微调：跨模板的时间与地点确认",
+    "date": "2026-11-06",
+    "topic": "post-training",
+    "sha": "5a44233acb7d3e5fe8f9456619da939f4a2a555b"
+  },
+  {
+    "path": "daily/2026/11/2026-11-05-sft-time-regression-diagnostic.md",
+    "title": "中文信息抽取微调：时间漏抽的同源诊断",
+    "date": "2026-11-05",
+    "topic": "post-training",
+    "sha": "53045d7d87fab28642b1b38dccdcf16b4e52de8b"
+  },
+  {
+    "path": "daily/2026/11/2026-11-04-sft-venue-cue-comparison.md",
+    "title": "中文信息抽取微调：地点称谓的等步数训练对照",
+    "date": "2026-11-04",
+    "topic": "post-training",
+    "sha": "f634a931fb39085112e50d037547db81cc04702a"
+  },
+  {
+    "path": "daily/2026/11/2026-11-03-sft-venue-pair-coverage.md",
+    "title": "中文信息抽取微调：地点配对数据与边界诊断",
+    "date": "2026-11-03",
+    "topic": "post-training",
+    "sha": "ffb71416e4eab21ef5ccbcdeaf58fcc4136c7d3a"
+  },
+  {
+    "path": "daily/2026/11/2026-11-02-sft-optimization-budget-comparison.md",
+    "title": "中文信息抽取微调：训练预算对照与拟合回归",
+    "date": "2026-11-02",
+    "topic": "post-training",
+    "sha": "1c2f859b2a9a53bfc1d167b27a6ec6eaea96e288"
+  },
+  {
+    "path": "daily/2026/11/2026-11-01-sft-training-fit-diagnostic.md",
+    "title": "中文信息抽取微调：训练样例拟合与逐token诊断",
+    "date": "2026-11-01",
+    "topic": "post-training",
+    "sha": "c9fcfe5abf41adc7e4f64e1c529466f5bd973af7"
+  },
+  {
+    "path": "daily/2026/10/2026-10-30-sft-repair-training-comparison.md",
+    "title": "中文信息抽取微调：修正数据的双组训练与逐题回归",
+    "date": "2026-10-30",
+    "topic": "post-training",
+    "sha": "3379f646f95e4f9cde0f9c35e998de582e758e35"
+  },
+  {
+    "path": "daily/2026/10/2026-10-29-sft-repair-data-and-frozen-baseline.md",
+    "title": "中文信息抽取微调：修正数据分组与训练前基线",
+    "date": "2026-10-29",
+    "topic": "post-training",
+    "sha": "48ba498daf57db8af85dd381eaa53acd9f8d6344"
+  },
+  {
+    "path": "daily/2026/10/2026-10-28-sft-missing-field-confirmation.md",
+    "title": "中文信息抽取微调：新表达上的缺失字段确认",
+    "date": "2026-10-28",
+    "topic": "post-training",
+    "sha": "cfc0d672174380fcf636f3082f4807e310704d00"
+  },
+  {
+    "path": "daily/2026/10/2026-10-27-sft-prompt-sensitivity-and-stage-review.md",
+    "title": "中文信息抽取微调：字段遗漏的提示对照与阶段验收",
+    "date": "2026-10-27",
+    "topic": "post-training",
+    "sha": "2b626d8676418c67e61a3fbf5d7b615e2a81e4b7"
+  },
+  {
+    "path": "daily/2026/10/2026-10-26-sft-exact-training-resume.md",
+    "title": "中文信息抽取微调：训练中断后的精确续训对照",
+    "date": "2026-10-26",
+    "topic": "post-training",
+    "sha": "f2ce9a62832765d27d4633c9472d09140cefa66c"
+  },
+  {
+    "path": "daily/2026/10/2026-10-25-sft-location-minimal-pairs.md",
+    "title": "中文信息抽取微调：地点遗漏的最小对照",
+    "date": "2026-10-25",
+    "topic": "post-training",
+    "sha": "103fa18855c051b0bc7985ed5e98b1c85fdcbd24"
+  },
+  {
+    "path": "daily/2026/10/2026-10-24-sft-annotation-rules-open-audit.md",
+    "title": "中文信息抽取微调：冻结标注规则与开放审计",
+    "date": "2026-10-24",
+    "topic": "post-training",
+    "sha": "aa4db57d4a3992f1e4d91c0efe215a3121be9cc7"
+  },
+  {
+    "path": "daily/2026/10/2026-10-23-sft-boundary-data-comparison.md",
+    "title": "中文信息抽取微调：边界样例的固定预算对照",
+    "date": "2026-10-23",
+    "topic": "post-training",
+    "sha": "19eaf34dbda18aad2fc4f0f58332d636ae42da7f"
+  },
+  {
+    "path": "daily/2026/10/2026-10-22-sft-extraction-contract-and-preflight.md",
+    "title": "中文信息抽取微调：首个 LoRA 训练与 HF 同步",
+    "date": "2026-10-22",
+    "topic": "post-training",
+    "sha": "c09e7606427625459b866ba1225b8111afb91841"
+  },
+  {
+    "path": "daily/2026/10/2026-10-21-repeatability-review-and-sft-handoff.md",
+    "title": "日期回归重复检查与微调阶段衔接",
+    "date": "2026-10-21",
+    "topic": "rag",
+    "sha": "e84fe5ce4cadd613f451f0d9c31f2f043f01fe6a"
+  },
+  {
+    "path": "daily/2026/10/2026-10-20-citation-prompt-date-regression.md",
+    "title": "引用候选提示的日期题退化",
+    "date": "2026-10-20",
+    "topic": "rag",
+    "sha": "30c78155a7a9a514f4c772c7ad0d51d457331717"
+  },
+  {
+    "path": "daily/2026/10/2026-10-19-citation-prompt-single-factor-comparison.md",
+    "title": "引用充分性提示的单因素对照",
+    "date": "2026-10-19",
+    "topic": "rag",
+    "sha": "5fad677920104ff8307b18ac66ee44897660ef65"
+  },
+  {
+    "path": "daily/2026/10/2026-10-18-policy-version-first-pass-review.md",
+    "title": "验证日期版本并冻结五题首次基线",
+    "date": "2026-10-18",
+    "topic": "rag",
+    "sha": "a01c29f649e33dd671ed7ce0a6019e7573b688a3"
+  },
+  {
+    "path": "daily/2026/10/2026-10-17-exceptions-and-insufficient-evidence.md",
+    "title": "验证定制例外与证据不足响应",
+    "date": "2026-10-17",
+    "topic": "rag",
+    "sha": "e26419d4e72ed3e955f21cbd98355f551e7dd058"
+  },
+  {
+    "path": "daily/2026/10/2026-10-16-ollama-first-local-generation.md",
+    "title": "使用 Ollama 完成第一道本地生成测试",
+    "date": "2026-10-16",
+    "topic": "rag",
+    "sha": "918fa867018758db8a7209bd3f564868440710c5"
+  },
+  {
+    "path": "daily/2026/10/2026-10-15-pilot-sources-and-scoring-rubric.md",
+    "title": "补齐生成试跑来源与评分依据",
+    "date": "2026-10-15",
+    "topic": "rag",
+    "sha": "59547dfd8c85a810c051b0418bddb143c633f6a9"
+  },
+  {
+    "path": "daily/2026/10/2026-10-14-generation-contract-review-draft.md",
+    "title": "固定生成协议与待审查问题集",
+    "date": "2026-10-14",
+    "topic": "rag",
+    "sha": "1ff1973e30994d025a21f9054b3f687835e54319"
+  },
+  {
+    "path": "daily/2026/10/2026-10-13-source-citation-checks.md",
+    "title": "将原文引用检查接入共享检索项目",
+    "date": "2026-10-13",
+    "topic": "rag",
+    "sha": "8354262de48706386b68678215ad025c39446208"
+  },
+  {
+    "path": "daily/2026/10/2026-10-12-retrieval-ranking-diagnostic-cases.md",
+    "title": "用诊断案例区分检索表示与排序",
+    "date": "2026-10-12",
+    "topic": "rag",
+    "sha": "92005c55b06f1ccfafc389d2d3dd233f05a044e7"
+  },
+  {
+    "path": "daily/2026/10/2026-10-11-reusable-retrieval-baseline.md",
+    "title": "将文本检索练习整理为共享基线",
+    "date": "2026-10-11",
+    "topic": "rag",
+    "sha": "bf584d04e2848b93cafe70cc680af4c9c791f98a"
+  },
+  {
+    "path": "daily/2026/10/2026-10-10-chinese-tokenization-bm25-experiment.md",
+    "title": "中文文本检索与 BM25 对照实验",
+    "date": "2026-10-10",
+    "topic": "rag",
+    "sha": "1fbc21dc4294a360be8740fcc7e59327146bdb05"
+  },
+  {
+    "path": "daily/2026/10/2026-10-09-offline-rag-retrieval-evidence-experiment.md",
+    "title": "最小离线 RAG 检索与证据实验",
+    "date": "2026-10-09",
+    "topic": "rag",
+    "sha": "870d93d83416094e24a937dc16cceddc922f19ba"
+  },
+  {
+    "path": "daily/2026/10/2026-10-08-rag-end-to-end-acceptance-review.md",
+    "title": "RAG 工程端到端复盘与统一验收",
+    "date": "2026-10-08",
+    "topic": "rag",
+    "sha": "079838154f4d6df247c74f51e4a077d7203b3471"
+  },
+  {
+    "path": "daily/2026/10/2026-10-07-rag-admission-overload-protection.md",
+    "title": "RAG 流量控制与过载保护",
+    "date": "2026-10-07",
+    "topic": "rag",
+    "sha": "0c9b31fd9e73ab588c4ae47d053ad19827a435f4"
+  },
+  {
+    "path": "daily/2026/10/2026-10-06-rag-deadlines-retries-fallbacks.md",
+    "title": "RAG 超时预算与降级策略",
+    "date": "2026-10-06",
+    "topic": "rag",
+    "sha": "b51c7f54473f63a8cf16d3a7577483b060a6ab5c"
+  },
+  {
+    "path": "daily/2026/10/2026-10-05-rag-observability-trace-diagnostics.md",
+    "title": "RAG 可观测性与故障定位",
+    "date": "2026-10-05",
+    "topic": "rag",
+    "sha": "d7fb2a4b63ee45ff82a5678ea90811b661212b5f"
+  },
+  {
+    "path": "daily/2026/10/2026-10-04-rag-incremental-index-publication.md",
+    "title": "RAG 增量索引与版本发布",
+    "date": "2026-10-04",
+    "topic": "rag",
+    "sha": "5e40ab0e7412d795ac9404d39fef8ce912ec77c0"
+  },
+  {
+    "path": "daily/2026/10/2026-10-03-rag-cache-invalidation.md",
+    "title": "RAG 缓存与失效策略",
+    "date": "2026-10-03",
+    "topic": "rag",
+    "sha": "2227d936d2d0604edba8c3127f3355c1bef3b375"
+  },
+  {
+    "path": "daily/2026/10/2026-10-02-rag-prompt-injection-trust-boundaries.md",
+    "title": "RAG 提示注入与信任边界",
+    "date": "2026-10-02",
+    "topic": "rag",
+    "sha": "d8665a52ba5c15cf77eee5930f3935c86779836a"
+  },
+  {
+    "path": "daily/2026/10/2026-10-01-long-context-evidence-compression.md",
+    "title": "长上下文与上下文压缩",
+    "date": "2026-10-01",
+    "topic": "rag",
+    "sha": "1d6eece439902a87bb95de296e3358c4c062a3fb"
+  },
+  {
+    "path": "daily/2026/09/2026-09-30-rag-evaluation-regression-tests.md",
+    "title": "RAG 端到端评估与回归测试",
+    "date": "2026-09-30",
+    "topic": "rag",
+    "sha": "2667f1d8146603ccdfb5a1576e43be7ed5dffcaf"
+  },
+  {
+    "path": "daily/2026/09/2026-09-29-query-rewriting-multi-hop-retrieval.md",
+    "title": "查询改写与多跳检索——意图保留、证据依赖和停止条件",
+    "date": "2026-09-29",
+    "topic": "rag",
+    "sha": "c7758e6a62eef3d23dc7ebfac7ff8b3ad4a99f25"
+  },
+  {
+    "path": "daily/2026/09/2026-09-28-retrieval-ranking-bm25-rrf-evaluation.md",
+    "title": "检索排序——BM25、向量检索、RRF 与评估",
+    "date": "2026-09-28",
+    "topic": "rag",
+    "sha": "f5512df110ce5e66cb331668d65536f495f3729e"
+  },
+  {
+    "path": "daily/2026/09/2026-09-27-rag-retrieval-evidence-citations.md",
+    "title": "检索增强生成——检索、证据组织与引用核验",
+    "date": "2026-09-27",
+    "topic": "rag",
+    "sha": "c3bba616e1cc2d6fca4ca4ad46289c45c56d2499"
+  },
+  {
+    "path": "daily/2026/09/2026-09-26-reliable-tool-execution-idempotency.md",
+    "title": "工具调用的可靠执行——权限、幂等键、重试与结果回传",
+    "date": "2026-09-26",
+    "topic": "inference-tools",
+    "sha": "08d544460ef9eddb6f89a13b56cec3775864a9ce"
+  },
+  {
+    "path": "daily/2026/09/2026-09-25-structured-output-constrained-decoding.md",
+    "title": "结构化输出与约束解码——Schema、语法状态和 Token Mask",
+    "date": "2026-09-25",
+    "topic": "inference-tools",
+    "sha": "a226a419e5c19b3fe66fca2c328d0dd55ac442ef"
+  },
+  {
+    "path": "daily/2026/09/2026-09-24-speculative-decoding-rejection-sampling.md",
+    "title": "投机解码——草稿、目标验证与拒绝采样",
+    "date": "2026-09-24",
+    "topic": "inference-tools",
+    "sha": "76bb2ae9e4fdde5251286b7c5da52c02fe17502c"
+  },
+  {
+    "path": "daily/2026/09/2026-09-23-inference-weight-kv-quantization.md",
+    "title": "推理量化——权重、KV Cache、Scale 与质量验收",
+    "date": "2026-09-23",
+    "topic": "inference-tools",
+    "sha": "3d2694edc8d58a7ef1f3a0c69e9c0cf899656bba"
+  },
+  {
+    "path": "daily/2026/09/2026-09-22-paged-attention-kv-block-management.md",
+    "title": "PagedAttention 与 KV 块管理——映射、共享、写时复制和释放",
+    "date": "2026-09-22",
+    "topic": "inference-tools",
+    "sha": "3f14e7665d6be3e30d3636c84365464f57cc716a"
+  },
+  {
+    "path": "daily/2026/09/2026-09-21-continuous-batching-request-scheduling.md",
+    "title": "连续批处理与请求调度——Prefill、Decode 和 KV 容量",
+    "date": "2026-09-21",
+    "topic": "inference-tools",
+    "sha": "d13b69dfaade30ba6d01c8b8c87e9bf2ed9a910f"
+  },
+  {
+    "path": "daily/2026/09/2026-09-20-inference-serving-acceptance.md",
+    "title": "推理部署验收——延迟、吞吐、显存与失败率",
+    "date": "2026-09-20",
+    "topic": "inference-tools",
+    "sha": "e0bced16a34d940eab1a888371e0a5cc97dbaa90"
+  },
+  {
+    "path": "daily/2026/09/2026-09-18-experiment-tracking-reproducible-reports.md",
+    "title": "实验追踪与可复现报告——Run Manifest、内容指纹与结果重算",
+    "date": "2026-09-18",
+    "topic": "evaluation-experiments",
+    "sha": "3721a55eae3893a21daf25b891a055e6a5057699"
+  },
+  {
+    "path": "daily/2026/09/2026-09-17-error-analysis-ablation-experiments.md",
+    "title": "错误分析与消融实验——从失败案例到可检验的改进假设",
+    "date": "2026-09-17",
+    "topic": "evaluation-experiments",
+    "sha": "46b1e801d21c906373668ebb0cee20d3d1950a0f"
+  },
+  {
+    "path": "daily/2026/09/2026-09-16-paired-evaluation-group-bootstrap.md",
+    "title": "评估结果的统计解释——配对比较、分组 Bootstrap 与选择偏差",
+    "date": "2026-09-16",
+    "topic": "evaluation-experiments",
+    "sha": "ea5969a0f91174674bb14b12e56827bc76e6db6e"
+  },
+  {
+    "path": "daily/2026/09/2026-09-15-small-model-experiment-design.md",
+    "title": "小模型后训练实验设计——固定 Baseline、数据切分、一步训练与恢复对照",
+    "date": "2026-09-15",
+    "topic": "evaluation-experiments",
+    "sha": "a4de0ce03ed7238f7e011f22978cb15a9aa7489f"
+  },
+  {
+    "path": "daily/2026/09/2026-09-14-post-training-end-to-end-review.md",
+    "title": "后训练链路复盘——SFT、DPO、PPO/GRPO 的统一实验协议与验收",
+    "date": "2026-09-14",
+    "topic": "post-training",
+    "sha": "c7e8cadd158a7a470be5580df99c72ca87995d61"
+  },
+  {
+    "path": "daily/2026/09/2026-09-11-verifiable-rewards-evaluator.md",
+    "title": "可验证奖励与评估器工程——答案抽取、容差、失败分类与 Reward Hacking",
+    "date": "2026-09-11",
+    "topic": "post-training",
+    "sha": "5689e22c9e33c03fa17405aa126d83846148959d"
+  },
+  {
+    "path": "daily/2026/09/2026-09-10-rl-rollout-engineering.md",
+    "title": "RL Rollout 工程——权重同步、采样 Log Probability、异步队列与 Policy Staleness",
+    "date": "2026-09-10",
+    "topic": "post-training",
+    "sha": "f48351c035b10a479d0f56af38b32e26f34d3e1e"
+  },
+  {
+    "path": "daily/2026/09/2026-09-09-online-rl-ppo-grpo.md",
+    "title": "在线强化学习后训练——Rollout、Advantage、PPO 与 GRPO",
+    "date": "2026-09-09",
+    "topic": "post-training",
+    "sha": "136c0eb14636c81d5e3e8355cfd861dab532720b"
+  },
+  {
+    "path": "daily/2026/09/2026-09-08-direct-preference-optimization.md",
+    "title": "Direct Preference Optimization——偏好对、Reference Model、DPO Loss 与长度偏差",
+    "date": "2026-09-08",
+    "topic": "post-training",
+    "sha": "aaccbd6175e47a9f8c43ba1cce661fe7296e70cc"
+  },
+  {
+    "path": "daily/2026/09/2026-09-07-supervised-fine-tuning-chat-template-lora.md",
+    "title": "Supervised Fine-Tuning——Chat Template、Assistant-only Loss、Packing 与 LoRA",
+    "date": "2026-09-07",
+    "topic": "post-training",
+    "sha": "3d1b97c873b3545dd778ffa8a9d956aad605599d"
+  },
+  {
+    "path": "daily/2026/09/2026-09-04-checkpoint-evaluation-harness.md",
+    "title": "Checkpoint 评估——Validation Loss、任务指标、Calibration 与 Evaluation Harness",
+    "date": "2026-09-04",
+    "topic": "evaluation-experiments",
+    "sha": "d5cb9d3edaf6ef1f5fa4a2f7a230bce29171da19"
+  },
+  {
+    "path": "daily/2026/09/2026-09-03-training-instability-loss-spike-nan-recovery.md",
+    "title": "训练异常诊断——Loss Spike、梯度范数、NaN/Inf 与 Checkpoint Rollback",
+    "date": "2026-09-03",
+    "topic": "training-engineering",
+    "sha": "9650602c770c0d8b62a5c158ea0bdde6236c88eb"
+  },
+  {
+    "path": "daily/2026/09/2026-09-02-data-quality-dedup-contamination.md",
+    "title": "训练数据治理——质量过滤、去重、污染检测、Provenance 与数据混合",
+    "date": "2026-09-02",
+    "topic": "training-engineering",
+    "sha": "6b35f71f60316346eb1b051ff935f040fa152210"
+  },
+  {
+    "path": "daily/2026/09/2026-09-01-training-data-pipeline.md",
+    "title": "训练数据流水线——Packing、Shuffling、Prefetch 与可恢复采样",
+    "date": "2026-09-01",
+    "topic": "training-engineering",
+    "sha": "58988f55b082529eda66862bb4e2fd7408181453"
+  },
+  {
+    "path": "daily/2026/08/2026-08-31-training-performance-roofline-mfu.md",
+    "title": "训练性能诊断——FLOPs、MFU、Roofline 与 Profiling",
+    "date": "2026-08-31",
+    "topic": "training-engineering",
+    "sha": "cea3a6c767a0791b62601f41666a4c06ed55ab3a"
+  },
+  {
+    "path": "daily/2026/08/2026-08-28-distributed-parallelism-collectives.md",
+    "title": "大模型并行全景——DP、TP、PP、SP 与 EP",
+    "date": "2026-08-28",
+    "topic": "training-engineering",
+    "sha": "9bfc5bb23c4c10618ceba309ef998564b46e1ad0"
+  },
+  {
+    "path": "daily/2026/08/2026-08-27-training-memory-fsdp-zero.md",
+    "title": "训练显存拆解——Activation Checkpointing、ZeRO 与 FSDP",
+    "date": "2026-08-27",
+    "topic": "training-engineering",
+    "sha": "67b0142fe4132803544958d468b44452caa25cd4"
+  },
+  {
+    "path": "daily/2026/08/2026-08-26-backprop-adamw-training-step.md",
+    "title": "稳定训练一步——反向传播、AdamW、梯度裁剪与 Warmup",
+    "date": "2026-08-26",
+    "topic": "training-engineering",
+    "sha": "eafb7b691b2efdd92ad45f8ed403c4c76c0a1f50"
+  },
+  {
+    "path": "daily/2026/08/2026-08-25-next-token-training.md",
+    "title": "语言模型训练目标——Label Shift、Cross-Entropy 与 Perplexity",
+    "date": "2026-08-25",
+    "topic": "training-engineering",
+    "sha": "37b6dad66a4afa35f2c06a9c7372beb0f4adae7e"
+  },
+  {
+    "path": "daily/2026/08/2026-08-24-logits-sampling.md",
+    "title": "从 Logits 到 Token——Temperature、Top-k 与 Top-p",
+    "date": "2026-08-24",
+    "topic": "transformer-foundations",
+    "sha": "a826adc02f5a9b77a8bec04ca1dbbee12c6700e7"
+  },
+  {
+    "path": "daily/2026/08/2026-08-18-kv-cache-mqa-gqa.md",
+    "title": "KV Cache——从显存公式到 MQA 与 GQA",
+    "date": "2026-08-18",
+    "topic": "transformer-foundations",
+    "sha": "d6aace4c8434c15a1a38eaffcdd9ea99321303fd"
+  },
+  {
+    "path": "daily/2026/08/2026-08-12-transformer-decoder-block.md",
+    "title": "Transformer 解码器块——串起完整前向传播",
+    "date": "2026-08-12",
+    "topic": "transformer-foundations",
+    "sha": "79145d2b5338ec41f66cf0a3c10065096ca509d9"
+  },
+  {
+    "path": "daily/2026/08/2026-08-11-rope.md",
+    "title": "RoPE——用旋转编码相对位置",
+    "date": "2026-08-11",
+    "topic": "transformer-foundations",
+    "sha": "4e976ddf23d5e0388102643c989993c09aab1745"
+  },
+  {
+    "path": "daily/2026/08/2026-08-10-positional-encoding.md",
+    "title": "位置编码——让 Attention 理解顺序",
+    "date": "2026-08-10",
+    "topic": "transformer-foundations",
+    "sha": "e4b3b5f175dc351db548ab17f4f2239d91a7f01d"
+  },
+  {
+    "path": "daily/2026/08/2026-08-05-multi-head-attention.md",
+    "title": "Multi-Head Attention",
+    "date": "2026-08-05",
+    "topic": "transformer-foundations",
+    "sha": "068bca97dc022c49dad851c30e303c58c62e4a69"
+  },
+  {
+    "path": "daily/2026/08/2026-08-04-attention-implementation.md",
+    "title": "Attention 从公式到最小实现",
+    "date": "2026-08-04",
+    "topic": "transformer-foundations",
+    "sha": "a083af815e35a80cc977ec4f0f85e52e240dddc1"
+  },
+  {
+    "path": "daily/2026/08/2026-08-03-attention.md",
+    "title": "Attention（注意力机制）",
+    "date": "2026-08-03",
+    "topic": "transformer-foundations",
+    "sha": "2f475c2480148f522ef773f3c973bd54d0859d80"
+  }
+];
 const topicMap = new Map(topics.map(t=>[t.id,t]));
 const subscribers = new Set();
 const noteCache = new Map();
 const libraries = new Map();
 let index = SEED.map(e=>({...e}));
+let loadedTree=SEED_REVISION;
 let indexTime = 0, syncState = 'seed', syncPromise = null;
 let listSnapshot = {scroll:0};
 let preferences = {mode:'date',query:'',topic:'all'};
@@ -52,8 +832,20 @@ try {
   const saved=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
   if(saved&&Array.isArray(saved.entries)&&saved.entries.length&&Number.isFinite(saved.time)) {
     const clean=cleanEntries(saved.entries);
-    if(clean.length) {index=clean;indexTime=saved.time;syncState='cached';}
+    if (clean.length && saved.revision === SEED_REVISION) {
+      index = clean;
+      indexTime = saved.time;
+      loadedTree = saved.tree || null;
+      syncState = 'cached';
+    } else if (clean.length) {
+      // Prefer the bundled catalog over legacy titles and classifications.
+      // Keep entries published after the snapshot, including same-day additions.
+      const newer = clean.filter(entry => entry.date >= SEED[0].date);
+      index = cleanEntries([...newer, ...SEED]);
+    }
   }
+} catch {}
+try {
   const pref=JSON.parse(localStorage.getItem(PREF_KEY)||'null');
   if(pref) preferences={mode:pref.mode==='topic'?'topic':'date',query:typeof pref.query==='string'?pref.query.slice(0,200):'',topic:topicMap.has(pref.topic)||pref.topic==='other'?pref.topic:'all'};
 } catch {}
@@ -79,7 +871,19 @@ async function request(url,json=false,signal) {
   if(signal?.aborted)controller.abort();else signal?.addEventListener('abort',abort,{once:true});
   const timer=setTimeout(abort,14000);
   try {
-    const response=await fetch(url,{signal:controller.signal,credentials:'omit',cache:'no-cache'});
+    const options={signal:controller.signal,credentials:'omit',cache:'no-cache'};
+    let response;
+    try {
+      response=await fetch(url,options);
+    } catch(error) {
+      if(controller.signal.aborted || !url.startsWith(RAW))throw error;
+    }
+    if(url.startsWith(RAW) && (!response || response.status>=500 || response.status===429)){
+      const path=url.slice(RAW.length).split('?')[0];
+      response=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path+'?ref=main',{
+        ...options,headers:{Accept:'application/vnd.github.raw+json'}
+      });
+    }
     if(!response.ok)throw new Error('HTTP '+response.status);
     const content=await response.text();
     if(content.length>8000000)throw new Error('Response too large');
@@ -109,18 +913,24 @@ async function syncIndex(force=false) {
   syncState='loading';notify();
   syncPromise=(async()=>{
     try {
-      const requests=await Promise.allSettled([
-        request('https://api.github.com/repos/'+REPO+'/git/trees/main?recursive=1',true),
-        request(RAW+'README.md'),
-        ...topics.map(t=>request(RAW+'topics/'+t.id+'.md'))
-      ]);
-      if(requests[0].status!=='fulfilled')throw new Error('Index unavailable');
-      const tree=requests[0].value;
+      const tree=await request('https://api.github.com/repos/'+REPO+'/git/trees/main?recursive=1',true);
+      if(!force && tree.sha && tree.sha===loadedTree){
+        indexTime=Date.now();
+        syncState='ready';
+        return;
+      }
       if(!Array.isArray(tree.tree))throw new Error('Invalid index');
       if(tree.truncated){syncState='partial';return;}
       const files=tree.tree.filter(e=>e.type==='blob'&&/^100(644|755)$/.test(e.mode)&&validDaily(e.path));
       const allowed=new Set(files.map(e=>e.path));
-      const names=new Map(index.map(e=>[e.path,e.title]));
+      const previous = new Map(index.map(entry => [entry.path, entry]));
+      // Limit concurrent document requests and keep source order stable.
+      const docs=['README.md',...topics.map(t=>'topics/'+t.id+'.md')];
+      const requests=[null];
+      for(let i=0;i<docs.length;i+=2){
+        requests.push(...await Promise.allSettled(docs.slice(i,i+2).map(path=>request(RAW+path))));
+      }
+      const names = new Map();
       if(requests[1].status==='fulfilled') {
         for(const match of requests[1].value.matchAll(/\[([^\]]+)\]\(([^)\s]+\.md)\)/g)) {
           try {
@@ -130,25 +940,27 @@ async function syncIndex(force=false) {
         }
       }
       const membership=new Map();
-      let incompleteTopics=false;
+      let incompleteTopics=requests[1].status!=='fulfilled';
       for(let i=0;i<topics.length;i++) {
         const id=topics[i].id,res=requests[i+2];
         if(res.status==='fulfilled') {
           for(const item of topicMembership(res.value,id,allowed)){
             if(!membership.has(item.path))membership.set(item.path,id);
-            names.set(item.path,item.title);
+            if (!names.has(item.path)) names.set(item.path, item.title);
           }
         } else {
           incompleteTopics=true;
-          for(const item of index)if(item.topic===id&&allowed.has(item.path)&&!membership.has(item.path))membership.set(item.path,id);
         }
       }
       index=cleanEntries(files.map(e=>{
-        const entry={path:e.path,title:names.get(e.path)||titleOf(e.path),sha:e.sha};
-        return {...entry,topic:membership.get(e.path)||guessTopic(entry)};
+        const prior = previous.get(e.path);
+        const entry = {path:e.path, title:names.get(e.path) || prior?.title || titleOf(e.path), sha:e.sha};
+        const topic = membership.get(e.path) || prior?.topic || guessTopic(entry);
+        return {...entry, topic};
       }));
+      loadedTree=incompleteTopics?null:tree.sha;
       indexTime=Date.now();syncState=incompleteTopics?'topics-partial':'ready';
-      try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:indexTime,entries:index}));}catch{}
+      try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:indexTime,entries:index,tree:loadedTree,revision:SEED_REVISION}));}catch{}
     } catch {syncState='error';}
     finally {syncPromise=null;notify();}
   })();

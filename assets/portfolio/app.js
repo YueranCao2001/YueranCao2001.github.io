@@ -1,5 +1,7 @@
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=teaching-terms-1';
-import { mountNotes, getLatestNotes, topics, subscribeNotes } from '/assets/portfolio/notes.js?v=folio-20261118';
+import {landscape,mountLandscape} from '/assets/portfolio/landscape.js?v=ridge-1';
+import {atlas,mountAtlas,proposals} from '/assets/portfolio/atlas.js?v=ridge-1';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=ridge-1';
+import { mountNotes, getLatestNotes, topics, subscribeNotes } from '/assets/portfolio/notes.js?v=ridge-1';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -19,47 +21,109 @@ function routeURL(hash){const r=parseRoute(hash);const params=new URLSearchParam
 function savePosition(){try{history.replaceState({...history.state,portfolioScroll:scrollY},'',location.href)}catch{}}
 function navigate(hash){if(!hash.startsWith('#'))return;savePosition();if(location.hash!==hash||location.pathname!==basePath(parseRoute(hash).view))history.pushState({portfolioScroll:0},'',routeURL(hash));render({focus:true,scroll:0});}
 window.orbitNavigate=navigate;
-function applyTheme(){root.dataset.theme=theme==='system'?(systemDark.matches?'dark':'light'):theme;const button=$('[data-theme-toggle]');if(button){const dark=root.dataset.theme==='dark';button.innerHTML=icon(dark?'sun':'moon');button.setAttribute('aria-label',dark?t('切换为浅色外观','Switch to light appearance'):t('切换为深色外观','Switch to dark appearance'));button.title=button.getAttribute('aria-label');}}
-function chrome(){header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><span class="wordmark">Evren Cao</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Yueran Cao · '+t('研究与工程','Research & engineering')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
-function projectCard() {
-  return `<a class="project-feature" href="#surgclip"><div class="project-feature-copy">
+function applyTheme(){root.dataset.theme=theme==='system'?(systemDark.matches?'dark':'light'):theme;$('meta[name="theme-color"]').content=root.dataset.theme==='dark'?'#101f23':'#f7f5ee';const button=$('[data-theme-toggle]');if(button){const dark=root.dataset.theme==='dark';button.innerHTML=icon(dark?'sun':'moon');button.setAttribute('aria-label',dark?t('切换为浅色外观','Switch to light appearance'):t('切换为深色外观','Switch to dark appearance'));button.title=button.getAttribute('aria-label');}}
+function chrome(){header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('研究与工程','Research & engineering')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
+function projectCard(){
+  return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t('面向手术视频的视觉语言检索。通过轻量 CLIP 适配与压缩实验，评估匹配效果、存储和推理开销之间的取舍。','Vision–language retrieval for surgical video. Lightweight CLIP adaptation and compression experiments examine the trade-offs between retrieval quality, storage and runtime.')}</p>
-    <span class="project-feature-footer">${t('阅读项目','Read the case study')} <span aria-hidden="true">→</span></span>
-  </div><figure class="project-plate"><img src="https://raw.githubusercontent.com/YueranCao2001/surgclip/911f06532c9aa7230585f664a9a306ba7bcb3e04/surgclip_architecture.png" width="1940" height="540" loading="lazy" alt="${t('SurgClip 的图像与文本编码器和阶段适配器架构','SurgClip architecture with image and text encoders and a phase adapter')}"><figcaption>${t('SurgClip 模型架构','SurgClip model architecture')}</figcaption></figure></a>`;
+    <p class="project-description">${t('给定一帧手术视频，模型能找到对应的阶段描述吗？我用轻量适配器调整 CLIP，比较检索质量、索引体积和推理开销。','Can a model match a surgical video frame to the right phase description? I adapted CLIP with a lightweight module and compared retrieval quality, index size and inference cost.')}</p>
+    <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
+  </div><figure class="comparison">
+   <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
+   <div><span>CLIP</span><i style="--score:17.77%"></i><b>17.77%</b></div>
+   <div><span>SurgClip</span><i style="--score:51.55%"></i><b>51.55%</b></div>
+   <small>${t('全量索引包含训练数据，结果仅用于同条件对照。','The full index includes training data. Compare only within this evaluation.')}</small>
+  </figure></a>`;
 }
 function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(n.title)+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
-function hero() {
-  const portrait = 'https://avatars.githubusercontent.com/u/88085354?v=4&s=460';
-  const name = t('曹越然', 'Evren Cao');
-  const alternateName = t('Yueran (Evren) Cao', 'Yueran Cao · <span lang="zh-CN" translate="no">曹越然</span>');
-  return `<section class="portrait-intro" aria-labelledby="home-title">
-    <div class="intro-name"><h1 id="home-title">${name}</h1><p class="alternate-name">${alternateName}</p></div>
-    <div class="intro-bio">
-      <p class="job-line">Forward Deployed Engineer <span>· ${t('金珵科技，上海闵行','Jincheng Technology, Minhang, Shanghai')}</span></p>
-      <p class="hero-copy">${esc(bio[lang].intro)}</p>
-      <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">→</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">→</span></a></div>
+function hero(){
+  const name=t('曹越然','Evren Cao');
+  const alternate=t('Yueran (Evren) Cao','Yueran Cao · <span lang="zh-CN">曹越然</span>');
+  return `<section class="ridge-intro" aria-labelledby="home-title" translate="no">
+    <div class="ridge-words">
+      <div class="intro-name"><h1 id="home-title">${name}</h1><p class="alternate-name">${alternate}</p></div>
+      <div class="identity"><img decoding="async" width="56" height="56" alt="" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
+      <div><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海闵行','Jincheng Technology · Minhang, Shanghai')}</span></div></div>
+      <p class="ridge-bio">${esc(bio[lang].intro)}</p>
+      <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术图谱','Practice')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
-    <div class="portrait-print"><img width="460" height="460" alt="${t('曹越然在山上的背影','Yueran Cao looking out from a mountain overlook')}" fetchpriority="high" src="${portrait}"></div>
+    ${landscape(t)}
   </section>`;
 }
 
-function home() {
+function home(){
   return `<div class="container home-page">
     ${hero()}
-    ${fragments.skills}
-    <section class="home-section"><div class="section-heading"><h2>${t('精选作品','Selected work')}</h2><a class="text-link" href="#projects">${t('全部作品','All work')} →</a></div>${projectCard()}</section>
+    ${atlas(t)}
+    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects">${t('工程案例与探索方向','Field notes & future work')} →</a></div>${projectCard()}</section>
     <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} →</a></div><div id="latest-notes">${latestNotes()}</div></section>
   </div>`;
 }
 
+function projects(){
+  const work=[
+    [t('如果预测错了，怎样知道原因？','When a forecast misses, what went wrong?'),t('按当时可见的信息重建输入，回放误差最大的时间段。对照采样缺口、状态切换和模型输出，区分数据问题与预测偏差。','Rebuild inputs using only what was known at the time. Replay the largest misses and compare sampling gaps, state changes and predictions to separate data issues from model error.'),t(['对齐记录','重建窗口','回放预测','分析偏差'],['Align','Rebuild','Replay','Diagnose'])],
+    [t('什么情况下，系统应该拒绝回答？','When should an application abstain?'),t('把检索与生成分开评估。记录命中的段落，逐条核对答案中的主张，再用缺失信息和相似问题测试系统能否承认依据不足。','Score retrieval and generation separately. Inspect retrieved passages, check individual claims and test near-miss questions where the available evidence cannot support an answer.'),t(['识别意图','查找依据','检查引用','回答或拒答'],['Route','Retrieve','Verify','Decide'])]
+  ];
+  return `<div class="container">${heading(t('研究与工程','Research & engineering'),t('一项公开研究，以及我在工程中反复验证的两个问题。','One published study and two questions I return to in engineering practice.'))}
+    <div class="project-list">${projectCard()}</div>
+    <section class="home-section field-notes" translate="no"><div class="section-heading"><h2>${t('工程方法','Field notes')}</h2><span class="folio-index">${t('匿名案例','Anonymized examples')}</span></div>
+    ${work.map(([question,copy,steps],i)=>`<article><div><h3>${question}</h3><p>${copy}</p></div><ol>${steps.map((x,j)=>`<li><small>0${j+1}</small>${x}</li>`).join('')}</ol></article>`).join('')}</section>
+    <section class="home-section lab-link" translate="no"><h2>${t('个人实验','Independent experiments')}</h2><p>${t('在独立的离线实验中比较微调方法、检索与拒答行为，并测试推理服务在并发压力下的响应和恢复。','In separate offline experiments I compare fine-tuning methods, evaluate retrieval and abstention, and test how inference services respond to load and recover.')}</p><a href="https://github.com/YueranCao2001/learning-record/tree/main/practice" target="_blank" rel="noopener noreferrer">${t('在 GitHub 查看实验记录','Explore experiments on GitHub')} ↗</a></section>
+    ${proposals(t)}
+    </div>`;
+}
+
+function experience(){
+  return '<div class="container">'+heading(t('工作、研究与教学','Work, research & teaching'),t('我擅长和不同背景的人一起解决工程问题。和客户明确什么结果值得交付，和工程师找出系统可能失效的条件，也在课堂上用代码和实验讲清模型为什么会出错。','I work with clients to define what a useful system must do, with engineers to identify where it can fail, and with students to understand those failures through code and experiments.'))+fragments.experience+fragments.education+'</div>';
+}
 function heading(title,description){return '<div class="page-heading"><h1>'+esc(title)+'</h1><p class="lede">'+esc(description)+'</p></div>';}
-function meta(){const isProject=current.view==='surgclip',titles={home:t('曹越然 · AI 工程与软件系统','Yueran Cao · AI Engineering & Software Systems'),projects:t('作品 · 曹越然','Selected Work · Yueran Cao'),experience:t('经历 · 曹越然','Experience · Yueran Cao'),learning:t('学习笔记 · 曹越然','Learning Notes · Yueran Cao'),contact:t('联系 · 曹越然','Contact · Yueran Cao'),surgclip:t('SurgClip · 视觉语言研究 — 曹越然','SurgClip · Vision–Language Research — Yueran Cao')};document.title=titles[current.view];const description=isProject?t('SurgClip 第一作者研究：CLIP 领域适配、手术关键帧与阶段文本匹配，以及模型压缩和评估中的工程取舍。','First-author SurgClip research: CLIP domain adaptation, surgical keyframe–text matching, and the trade-offs in model compression and evaluation.'):t('曹越然（Yueran / Evren Cao），金珵科技 FDE 工程师，专注 AI 工程、全栈开发与端到端交付，将复杂需求转化为可用的产品与系统。','Yueran (Evren) Cao, Forward Deployed Engineer at Jincheng Technology. AI engineering, full-stack development and end-to-end delivery, turning complex requirements into working products and systems.');for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])$(selector)?.setAttribute('content',description);for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]'])$(selector)?.setAttribute('content',document.title);const canonical=location.origin+basePath(current.view);$('link[rel="canonical"]')?.setAttribute('href',canonical);$('meta[property="og:url"]')?.setAttribute('content',canonical);$('meta[property="og:locale"]')?.setAttribute('content',lang==='en'?'en_US':'zh_CN');$('meta[property="og:type"]')?.setAttribute('content',isProject?'article':'website');for(const alternate of document.querySelectorAll('link[rel="alternate"]')){const en=alternate.hreflang==='en';alternate.href=location.origin+(isProject?'/projects/surgclip/'+(en?'en/':''):(en?'/en/':'/'));}}
-function render({focus=false,scroll=0,animate=true}={}){const revision=++renderVersion;cleanup?.();cleanup=null;current=parseRoute();renderedURL=location.href;root.lang=lang==='en'?'en':'zh-CN';$('.skip-link').textContent=t('跳到主要内容','Skip to main content');chrome();main.className='';switch(current.view){case 'home':main.innerHTML=home();break;case 'projects':main.innerHTML='<div class="container">'+heading(t('研究与作品','Research & work'),t('记录可以公开分享的研究与工程工作：问题如何定义，方法如何实现，结果如何验证。','Selected research and engineering work: the problem, the implementation, and the evidence behind the results.'))+'<div class="project-list">'+projectCard()+'</div></div>';break;case 'experience':main.innerHTML='<div class="container">'+heading(t('工作、研究与教学','Work, research & teaching'),t('我擅长把复杂需求拆成可验证的工程问题，并把方案从原型推进到部署。选型时，用实验判断模型效果，同时权衡运行成本和维护难度。我也能向客户、工程师和学生讲清这些取舍，让他们理解选择背后的依据。','I turn complex requirements into testable engineering questions and carry solutions from prototype to deployment. Experiments help me judge model quality, while operating costs and maintenance needs shape the design. I explain those trade-offs to clients, engineers and students in terms they can use.'))+fragments.experience+fragments.education+'</div>';break;case 'contact':main.innerHTML='<div class="container">'+heading(t('保持联系','Get in touch'),t('交流想法，讨论值得投入的问题。','Exchange ideas. Explore worthwhile problems.'))+fragments.contact+'</div>';break;case 'surgclip':main.innerHTML='<div class="container project-page"><a class="back-link" href="#projects">← '+t('全部作品','All work')+'</a>'+fragments.project+'</div>';break;case 'learning':main.innerHTML='<div class="container" id="notes-mount"></div>';break;}
-translate(main);meta();if(current.view==='learning')cleanup=mountNotes({container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:()=>requestAnimationFrame(()=>{if(revision!==renderVersion)return;scrollTo({top:scroll||0,behavior:'instant'});updateProgress();})});else if(current.view==='home')cleanup=subscribeNotes(()=>{const list=$('#latest-notes');if(list)list.innerHTML=latestNotes();});
-if(animate&&!reduce.matches){main.classList.remove('page-enter');void main.offsetWidth;main.classList.add('page-enter');}
-requestAnimationFrame(()=>{if(revision!==renderVersion)return;if(focus){const title=$('h1',main);if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}if(current.anchor){const anchor=document.getElementById(current.anchor);anchor?.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});}else if(current.view!=='learning'){scrollTo({top:scroll||0,behavior:'instant'});}updateProgress();});}
+function meta(){
+  const titles={home:t('AI 与软件工程','AI & software engineering'),projects:t('研究与工程','Research & engineering'),experience:t('工作与经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('联系','Contact'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
+  document.title=titles[current.view];
+  $('meta[property="og:title"]').content=document.title;
+}
+function render({focus=false,scroll=0,animate=true}={}){
+  const revision=++renderVersion;
+  cleanup?.();cleanup=null;current=parseRoute();renderedURL=location.href;
+  root.lang=lang==='en'?'en':'zh-CN';
+  $('.skip-link').textContent=t('跳到主要内容','Skip to main content');
+  chrome();main.className='';
+  switch(current.view){
+    case 'home':main.innerHTML=home();break;
+    case 'projects':main.innerHTML=projects();break;
+    case 'experience':main.innerHTML=experience();break;
+    case 'contact':main.innerHTML='<div class="container">'+heading(t('联系我','Get in touch'),t('研究合作、工程机会与技术交流。','Research collaborations, engineering roles and technical discussions.'))+fragments.contact+'</div>';break;
+    case 'surgclip':main.innerHTML='<div class="container project-page"><a class="back-link" href="#projects">← '+t('研究与工程','Research & engineering')+'</a>'+fragments.project+'</div>';break;
+    case 'learning':main.innerHTML='<div class="container" id="notes-mount"></div>';break;
+  }
+  translate(main);meta();
+  if(current.view==='learning'){
+    cleanup=mountNotes({container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:()=>requestAnimationFrame(()=>{
+      if(revision!==renderVersion)return;
+      scrollTo({top:scroll||0,behavior:'instant'});updateProgress();
+    })});
+  }else if(current.view==='home'){
+    mountAtlas($('#skills'));
+    const unsubscribe=subscribeNotes(()=>{const list=$('#latest-notes');if(list)list.innerHTML=latestNotes();});
+    const stop=mountLandscape($('.print'),t);
+    cleanup=()=>{stop();unsubscribe?.();};
+  }
+  if(animate&&!reduce.matches){main.classList.remove('page-enter');void main.offsetWidth;main.classList.add('page-enter');}
+  requestAnimationFrame(()=>{
+    if(revision!==renderVersion)return;
+    if(focus){
+      const title=$('h1',main);
+      if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
+    }
+    if(current.anchor){
+      const anchor=document.getElementById(current.anchor);
+      anchor?.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+    }else if(current.view!=='learning'){scrollTo({top:scroll||0,behavior:'instant'});}
+    updateProgress();
+  });
+}
 function showToast(message){clearTimeout(toastTimer);const el=$('#toast');el.textContent=message;el.hidden=false;toastTimer=setTimeout(()=>{el.hidden=true;},3000);}
 async function copy(value){try{await navigator.clipboard.writeText(value);return true;}catch{return false;}}
 function setMetric(button){const card=button.closest('.result-card'),top5=button.dataset.retrievalMetric==='top5',base=top5?83.96:17.77,adapted=top5?96.18:51.55,delta=top5?'12.22':'33.78';for(const b of card.querySelectorAll('[data-retrieval-metric]'))b.setAttribute('aria-pressed',String(b===button));$('.score',card).innerHTML='+'+delta+'<small>pp</small>';const rows=card.querySelectorAll('.bar-row');for(const [i,value] of [base,adapted].entries()){$('strong',rows[i]).textContent=value.toFixed(2)+'%';$('.fill',rows[i]).style.width=value+'%';}const label=(top5?'Top-5':'Top-1')+t(' 准确率提升 ',' accuracy increase: ')+delta+t(' 个百分点；全量评估包含训练数据。',' percentage points; full-index evaluation includes training data.');card.setAttribute('aria-label',label);$('.metric-feedback',card).textContent=label;}
