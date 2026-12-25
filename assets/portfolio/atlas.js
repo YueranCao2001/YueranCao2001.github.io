@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "我把项目资料、会话和任务状态分开管理。耗时任务在后台排队执行，进度通过事件流推送。即使连接中断，重新进入工作区也能接着上次的进度，核对引用、版本和执行记录。",
-      "I store project files, conversations and job state separately. A queue handles long tasks, and server-sent events report progress. After reconnecting, users can pick up where they left off and review citations, revisions and past runs."
+      "工程大模型平台需要同时管理资料版本、会话状态和长任务。任务队列调度检索、计算和建模，SSE 推送进度。重连后按事件序号继续，失效的任务不能覆盖当前修订。",
+      "An engineering workspace tracks source revisions, conversations and long-running jobs independently. Task queues coordinate tools, and server-sent events resume from the last update. Expired jobs cannot overwrite the current revision."
     ],
     [
       "组织上下文",
@@ -26,7 +26,7 @@ const tracks = [
       "Track",
       "Review"
     ],
-    "LLM orchestration · Session state · Task queues · SSE · Human-in-the-loop",
+    "LLM orchestration · Session state · Task queues · SSE · Tool calling · Human review",
     [
       8,
       9,
@@ -44,8 +44,8 @@ const tracks = [
       "Generative AI"
     ],
     [
-      "技术文稿要能追溯到原文，生成的代码要经得起重复测试。抽取结构化数据时，我分别统计漏填和误填。根据错因调整上下文示例、做指令微调或约束输出，再用同一批样本验证效果。",
-      "I check technical drafts against their sources, test generated code on repeatable cases and count missing and incorrect fields separately. The errors guide my choice of examples, instruction tuning or output constraints. I retest each change on the same samples."
+      "模型负责理解意图、定位原文和起草内容。程序核对数值、单位、权限与约束，测试用例检查生成代码。根据错因选择上下文示例、指令微调或受约束生成，再用同一批样本复测。",
+      "Language models interpret requests, locate evidence and draft responses. Code checks values, units and permissions. Repeatable tests guide the choice of examples, instruction tuning or output constraints."
     ],
     [
       "上下文设计",
@@ -77,8 +77,8 @@ const tracks = [
       "Language model engineering"
     ],
     [
-      "我在版面解析和 OCR 阶段保留原文位置，方便从检索结果回查依据。以 BM25 为基线，比较语义检索和重排的效果，再用相同样本评估基座模型与微调版本的召回、路由和证据不足时的拒答表现。",
-      "I preserve source locations during layout analysis and OCR so readers can trace results back to the text. I compare semantic retrieval and reranking against BM25. I compare base and fine-tuned models on the same examples, checking recall, query routing and whether they decline to answer when evidence is weak."
+      "从 OCR 和版面解析开始保留原文位置。用 BM25 对照向量检索与重排，在同一批样本上比较基座模型和微调版本，分开检查召回、路由、引文支持和证据不足时的拒答。",
+      "Source locations survive OCR, layout parsing and reranking. BM25 serves as a baseline for vector search. Matched evaluations of base and tuned models distinguish retrieval misses, routing errors, unsupported citations and failures to abstain."
     ],
     [
       "文档解析",
@@ -92,7 +92,7 @@ const tracks = [
       "Cite",
       "Evaluate"
     ],
-    "RAG · BM25 · Embeddings · OCR · Reranking · LoRA / QLoRA",
+    "RAG · BM25 · Vector search · OCR · Reranking · LoRA / QLoRA",
     [
       8,
       10,
@@ -110,8 +110,8 @@ const tracks = [
       "Data & machine learning"
     ],
     [
-      "我从原始记录中还原预测时刻可用的数据，用时滞和滚动窗口构建特征，结合运行约束建模。按时间或独立试验划分数据，分别检查不同预测跨度和工况下的误差。",
-      "I reconstruct the inputs available at forecast time and model process lags, rolling windows and operating constraints. I split the data by time or trial, then compare errors across forecast horizons and operating conditions."
+      "建模前先还原每次预测当时可见的数据，再构建时滞和滚动窗口特征。比较保持值基线、递推岭回归和树模型时，按完整试验或时间留出数据，逐个预测跨度检查误差。",
+      "Forecasts start with the data available at the decision point. Lagged readings and rolling windows support comparisons between persistence, recursive ridge regression and tree models. Validation holds out trials or time periods and reports errors by horizon."
     ],
     [
       "多源对齐",
@@ -125,7 +125,7 @@ const tracks = [
       "Predict",
       "Backtest"
     ],
-    "Python · SQL · NumPy · SciPy · pandas · scikit-learn · PyTorch",
+    "Python · SQL · NumPy · SciPy · pandas · scikit-learn · PyTorch · Ridge · ExtraTrees",
     [
       1,
       4,
@@ -143,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "我把生产目标和运行限制写成目标函数与约束条件。通过历史回放、仿真和只读并行评估，比较候选策略与现行做法，检查方案在哪些条件下可行，何时需要暂停建议或转交人工判断。",
-      "I translate production goals and operating limits into objectives and constraints. Historical replay, simulation and shadow runs let me compare proposals with current practice and identify when to withhold a recommendation or involve an operator."
+      "把运行目标和设备限制写成约束优化问题。差分进化搜索可行方案，帕累托前沿呈现不同目标之间的取舍。通过历史回放、仿真和只读并行测试检查方案边界与人工介入条件。",
+      "Operating targets and equipment limits define the optimization problem. Differential evolution searches for feasible settings, while Pareto analysis exposes competing objectives. Replay and simulation help identify when an operator should intervene."
     ],
     [
       "定义约束",
@@ -158,7 +158,7 @@ const tracks = [
       "Replay",
       "Recover"
     ],
-    "Constrained optimization · Simulation · Shadow evaluation · Fallback",
+    "Constrained optimization · Differential evolution · Pareto analysis · Simulation · Shadow evaluation",
     [
       16,
       7,
@@ -176,8 +176,8 @@ const tracks = [
       "Perception & inference"
     ],
     [
-      "以事件为单位对齐视频与传感时序，将检测、跟踪和状态变化关联起来。评估融合方案时，重点检查遮挡、信号延迟和缺失对推断的影响，并考虑现场算力与响应时间。",
-      "I align video and sensor streams around events and relate object tracks to changes in operating state. I assess how occlusion, delays and missing signals affect a design within the available latency and computing budget."
+      "多模态分析以事件为单位对齐视频、传感信号和状态变化。评估时单独考察遮挡、信号延迟和缺失的影响，再结合现场算力与响应时间选择可行的融合方式。",
+      "Event timing connects video, sensor readings and changes in operating state. A fusion design has to account for occlusion, delayed or missing signals, available hardware and the time allowed for a response."
     ],
     [
       "感知跟踪",
@@ -209,8 +209,8 @@ const tracks = [
       "Simulation & data generation"
     ],
     [
-      "我用参数化三维模型预览尺寸变化，检查装配配合和空间关系。针对实测数据中少见的工况，结合数字孪生和合成数据设计仿真测试，观察模型对输入变化的响应。",
-      "I use parametric geometry and interactive previews to inspect dimensions, assembly fit and clearances. For simulation studies, I design tests with digital twins and synthetic inputs to explore conditions rarely seen in recorded data."
+      "参数化模型把尺寸变化映射到装配关系和空间间隙。实测记录难以覆盖的工况，可以用数字孪生与合成数据设计仿真测试，比较模型在不同扰动下的响应。",
+      "Parametric geometry connects dimensions to assembly fit and clearances. Digital twins and synthetic inputs can extend simulation tests to rare operating conditions and show how a model responds to disturbances."
     ],
     [
       "参数建模",
@@ -242,8 +242,8 @@ const tracks = [
       "Research & experiments"
     ],
     [
-      "对照视觉语言模型在领域适配前后的检索排名，按样本类型复查误匹配。比较量化、剪枝、蒸馏和向量压缩时，分别记录任务指标、参数规模、存储占用与推理延迟。",
-      "I compare retrieval rankings before and after domain adaptation and inspect errors by example type. I benchmark quantization, pruning, distillation and vector compression against separate measures of quality, size, storage and latency."
+      "按正确描述的排名评估视觉语言检索，结合错配帧分析领域适配的影响。对量化、剪枝、蒸馏和向量压缩分别测量任务表现、存储或延迟，区分模型体积与运行开销。",
+      "Retrieval rankings and mismatched frames show where domain adaptation helps. Separate tests of quantization, pruning, distillation and vector compression track changes in accuracy, storage and latency on the target hardware."
     ],
     [
       "表征对齐",
@@ -275,8 +275,8 @@ const tracks = [
       "Software delivery"
     ],
     [
-      "我开发 Web 和桌面应用、后端服务与推理接口。用权限控制限定操作范围，用幂等处理和状态恢复应对重复请求和意外中断。交付前检查离线安装包和回滚流程，运行接口测试与浏览器回归测试。",
-      "I build web and desktop applications, backend services and inference APIs. Access controls define who can act, while idempotent requests and state recovery protect against retries and interruptions. Before release, I run API and browser tests and check offline installers and rollback procedures."
+      "开发浏览器与桌面应用、后端服务和推理接口。角色权限、幂等请求和状态恢复分别处理越权、重试与断线。交付检查覆盖接口、浏览器回归、离线安装和回滚。",
+      "Web and desktop clients share application services and inference APIs. Role-based access, idempotent requests and recovery logic govern permissions, retries and reconnects. Release checks cover API behavior, browser regressions, offline installation and rollback."
     ],
     [
       "界面与服务",
@@ -290,7 +290,7 @@ const tracks = [
       "Test",
       "Release"
     ],
-    "React · Vue · Electron · FastAPI · PostgreSQL · MySQL · Redis · Docker · Linux · pytest · Playwright · GitHub Actions",
+    "TypeScript · React · Vue · Electron · FastAPI · SQLite · PostgreSQL · MySQL · Redis · Docker · Linux · pytest · Playwright · GitHub Actions",
     [
       12,
       13,
