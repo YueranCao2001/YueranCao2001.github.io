@@ -1024,10 +1024,129 @@ async function renderMath(body,current) {
 }
 function translate(lang,zh,en){return lang==='en'?en:zh;}
 function normalizedSearch(value){return value.normalize('NFKC').toLocaleLowerCase().trim();}
+// Indexed by source path so future syncs and reordering cannot mislabel new notes.
+const translatedSeed = [
+  "Testing a chart LoRA by moving one data point",
+  "Repairing missing fields in Chinese notices with LoRA",
+  "Offline RAG with dated sources, citations and abstention",
+  "Reading dense axes and small differences with joint training",
+  "Chart LoRA on unlabeled values and color changes",
+  "Testing chart transfer across scales and unseen series",
+  "Seven chart checks and a closer look at adjacent values",
+  "How tick density changes chart reading errors",
+  "Tracing a regression in chart subtraction",
+  "Retesting Chinese chart understanding before release",
+  "Interpolating between ticks and checking differences in code",
+  "How value labels affect chart arithmetic",
+  "A local baseline for Chinese bar and line charts",
+  "Evaluating and packaging a QLoRA extraction model",
+  "Checking individual citations and unanswered questions",
+  "Reproducing abstention behavior across batches",
+  "A BM25 baseline for manual retrieval and citation checks",
+  "Field definitions, grouped splits and a Qwen3-4B baseline",
+  "Testing one QLoRA step and a clean reload for intent routing",
+  "Freezing the routing dataset and a 4-bit baseline",
+  "Checking strict JSON scoring for intent classification",
+  "Capacity and overload recovery in local inference",
+  "How a queue drains after traffic subsides",
+  "Bounding queues and admissions during bursts",
+  "Narrowing down a sustainable request rate",
+  "The first HTTP response from a local model",
+  "DPO on a development set and fixed regression cases",
+  "Three DPO steps and an adapter reload",
+  "Checking four log probabilities and the initial DPO loss",
+  "Building and validating preference pairs",
+  "Where KV caching affects location extraction",
+  "Finding the first divergence in a missed place name",
+  "Swapping clause order to test location extraction",
+  "Uncertain dates and missing locations",
+  "Retesting locations in headline-style notices",
+  "Checking uncertain dates and missing places across sources",
+  "The first divergent token in a missed location",
+  "Checking times and locations across templates",
+  "Diagnosing missing times in one source",
+  "Comparing location names at a fixed training budget",
+  "Paired examples and boundary cases for location extraction",
+  "Training budgets and a regression in fit",
+  "Token-level diagnostics on training examples",
+  "Two training runs on corrected data",
+  "Grouping corrected data and recording a baseline",
+  "Checking missing fields in unfamiliar wording",
+  "Testing prompt variants for omitted fields",
+  "Can a training run resume exactly after interruption?",
+  "A minimal contrast for missing locations",
+  "Freezing annotation rules for an open audit",
+  "Comparing edge cases under a fixed budget",
+  "First LoRA training run and Hugging Face sync",
+  "Rechecking date regressions before fine-tuning",
+  "When citation hints hurt date selection",
+  "Isolating the effect of a citation sufficiency prompt",
+  "Verifying dated sources with a five-question baseline",
+  "Testing exceptions and insufficient evidence",
+  "A first local generation test with Ollama",
+  "Adding sources and scoring criteria to a trial run",
+  "Fixing the generation protocol and review set",
+  "Adding source checks to a shared retrieval project",
+  "Separating representation errors from ranking errors",
+  "Turning retrieval exercises into a shared baseline",
+  "Comparing Chinese text retrieval with BM25",
+  "A minimal offline experiment in retrieval and evidence",
+  "An end-to-end review of a RAG system",
+  "Rate limits and overload protection for RAG",
+  "Timeout budgets and fallbacks in RAG",
+  "Observability and failure diagnosis in RAG",
+  "Incremental indexing and versioned releases",
+  "Caching and invalidation in RAG",
+  "Prompt injection and trust boundaries in RAG",
+  "Long contexts and context compression",
+  "End-to-end RAG evaluation and regression testing",
+  "Query rewriting and when to stop multi-hop retrieval",
+  "Ranking with BM25, vectors and reciprocal rank fusion",
+  "Organizing evidence and verifying citations in RAG",
+  "Reliable tool calls, permissions and idempotent retries",
+  "Structured outputs, grammars and token masks",
+  "Draft models and verification in speculative decoding",
+  "Quantizing weights and the KV cache",
+  "PagedAttention and shared KV blocks",
+  "Continuous batching and request scheduling",
+  "Testing inference latency, throughput, memory and failures",
+  "Tracking runs and reproducing experimental reports",
+  "Turning error analysis into ablation experiments",
+  "Paired comparisons, grouped bootstrap and selection bias",
+  "Small-model experiments with a fixed baseline and restart tests",
+  "Comparing SFT, DPO, PPO and GRPO under one protocol",
+  "Verifiable rewards, evaluator tolerances and reward hacking",
+  "RL rollout queues, weight sync and policy lag",
+  "Online post-training with PPO and GRPO",
+  "Preference pairs and length bias in DPO",
+  "Supervised fine-tuning with packing and LoRA",
+  "Checkpoint evaluation, calibration and task metrics",
+  "Diagnosing loss spikes and rolling back checkpoints",
+  "Filtering, deduplication and training data provenance",
+  "Packing, prefetching and resumable sampling",
+  "Profiling training with FLOPs, MFU and roofline analysis",
+  "Data, tensor, pipeline, sequence and expert parallelism",
+  "Training memory, activation checkpointing, ZeRO and FSDP",
+  "One training step with AdamW, clipping and warmup",
+  "Label shifts, cross-entropy and perplexity",
+  "From logits to tokens with temperature, top-k and top-p",
+  "KV cache memory, MQA and GQA",
+  "A full forward pass through a Transformer decoder block",
+  "How RoPE encodes relative position",
+  "How positional encodings give attention a sense of order",
+  "Multi-head attention",
+  "From the attention equation to a minimal implementation",
+  "An introduction to attention"
+];
+const englishTitles = new Map(SEED.map((note,i)=>[note.path,translatedSeed[i]]));
+export function noteLabel(entry,lang){
+  return lang==='en'?(englishTitles.get(entry.path)||entry.title):entry.title;
+}
+
 function renderNoteRow(entry,lang,navigate,savePosition,topicVisible=true) {
   const row=element('a','note-row');row.href=route(entry.path);
   const date=element('time','note-date',entry.date);date.dateTime=entry.date;
-  const title=element('span','note-title',entry.title);
+  const title=element('span','note-title',noteLabel(entry,lang));
   row.append(date,title);
   if(topicVisible)row.append(element('span','note-topic',label(entry.topic,lang)));
   const arrow=element('span','note-arrow','→');arrow.setAttribute('aria-hidden','true');row.append(arrow);
@@ -1051,9 +1170,9 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   if(normalizedPath&&!validPath(normalizedPath)){try{normalizedPath=decodeURIComponent(normalizedPath);}catch{}}
   const header=element('header','page-heading');
   const title=element('h1','',t('学习笔记','Learning notes'));header.append(title);
-  const intro=element('p','lede',t('从模型原理到系统实践，记录概念推导、代码验证与实验复盘。按时间追踪思考，也可以沿话题深入阅读。','From model foundations to systems practice: derivations, code, and experiments. Follow the work chronologically or explore a topic in depth.'));
+  const intro=element('p','lede',t('这里收录了我读论文、写代码和做对照实验时的笔记。可以按日期查看，也可以选一个话题接着读。','Notes from reading papers, writing code and running experiments. Browse by date or follow a topic.'));
   header.append(intro);
-  const languageNote=element('p','notes-language',t('笔记按仓库原文展示，持续同步自 GitHub。','Notes retain their original language and sync from GitHub.'));
+  const languageNote=element('p','notes-language',t('笔记按仓库原文展示，持续同步自 GitHub。','English titles, original Chinese notes. Synced from GitHub.'));
   header.append(languageNote);
   container.append(header);
 
@@ -1085,7 +1204,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
       original.remove();article.setAttribute('aria-busy','false');return cleanup;
     }
     const entry=index.find(e=>e.path===normalizedPath);
-    title.textContent=entry?.title||topicMap.get(normalizedPath.replace(/^topics\/|\.md$/g,''))?.[lang]||titleOf(normalizedPath);
+    title.textContent=(entry&&noteLabel(entry,lang))||topicMap.get(normalizedPath.replace(/^topics\/|\.md$/g,''))?.[lang]||titleOf(normalizedPath);
     async function showNote(force=false) {
       const own=++readerVersion,current=()=>!disposed&&readerVersion===own;
       const cacheId=normalizedPath+':'+(entry?.sha||'latest');
@@ -1106,7 +1225,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
         }else{
           article.innerHTML=md.render(content);
           const firstHeading=article.querySelector('h1');
-          if(firstHeading){title.textContent=firstHeading.textContent;firstHeading.remove();}
+          if(firstHeading){if(lang!=='en'||!entry||!englishTitles.has(entry.path))title.textContent=firstHeading.textContent;firstHeading.remove();}
           readerStatus.textContent=entry?[entry.date,label(entry.topic,lang)].join(' · '):t('主题概览','Topic overview');
           prepareArticle(article,toc,normalizedPath,lang,navigate,current);
           renderMath(article,current);
@@ -1145,7 +1264,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
 
   function filteredEntries(){
     const query=normalizedSearch(preferences.query);
-    return index.filter(entry=>(preferences.topic==='all'||entry.topic===preferences.topic)&&(!query||normalizedSearch(entry.title+' '+entry.path+' '+label(entry.topic,'zh')+' '+label(entry.topic,'en')).includes(query)));
+    return index.filter(entry=>(preferences.topic==='all'||entry.topic===preferences.topic)&&(!query||normalizedSearch(entry.title+' '+noteLabel(entry,'en')+' '+entry.path+' '+label(entry.topic,'zh')+' '+label(entry.topic,'en')).includes(query)));
   }
   function renderStatus(count) {
     refresh.disabled=syncState==='loading';

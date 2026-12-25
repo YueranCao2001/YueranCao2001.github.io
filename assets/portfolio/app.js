@@ -1,7 +1,8 @@
-import {landscape,mountLandscape} from '/assets/portfolio/landscape.js?v=ridge-1';
-import {atlas,mountAtlas,proposals} from '/assets/portfolio/atlas.js?v=ridge-1';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=ridge-1';
-import { mountNotes, getLatestNotes, topics, subscribeNotes } from '/assets/portfolio/notes.js?v=ridge-1';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=fieldbook-2';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=fieldbook-2';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=fieldbook-2';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=fieldbook-2';
+import { mountNotes, getLatestNotes, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=fieldbook-2';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -15,19 +16,19 @@ const t=(zh,en)=>lang==='en'?en:zh;
 const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+({sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',moon:'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>'}[name]||'')+'</svg>';
 const routes=[['home','首页','Home'],['projects','作品','Projects'],['experience','经历','Experience'],['learning','笔记','Notes'],['contact','联系','Contact']];
 function translate(scope){if(lang!=='en')return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest('script,style,pre,[translate="no"]'))continue;const raw=node.nodeValue,key=raw.trim();if(words[key])node.nodeValue=raw.replace(key,words[key]);}for(const el of scope.querySelectorAll('*'))for(const attr of ['aria-label','title','alt','placeholder']){const value=el.getAttribute(attr);if(words[value])el.setAttribute(attr,words[value]);else if(attr==='aria-label'&&value?.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));}}
-function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
+function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(view==='projects'&&slash>0){const slug=raw.slice(slash+1);if(stories.some(x=>x[0]===slug&&x[0]!=='vision'))return{view:'projects',path:slug,anchor:'case-'+slug};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
 function basePath(view){return view==='surgclip'?'/projects/surgclip/'+(lang==='en'?'en/':''):(lang==='en'?'/en/':'/');}
 function routeURL(hash){const r=parseRoute(hash);const params=new URLSearchParams(location.search);params.delete('lang');params.delete('release');const query=params.toString();return basePath(r.view)+(query?'?'+query:'')+hash;}
 function savePosition(){try{history.replaceState({...history.state,portfolioScroll:scrollY},'',location.href)}catch{}}
 function navigate(hash){if(!hash.startsWith('#'))return;savePosition();if(location.hash!==hash||location.pathname!==basePath(parseRoute(hash).view))history.pushState({portfolioScroll:0},'',routeURL(hash));render({focus:true,scroll:0});}
 window.orbitNavigate=navigate;
 function applyTheme(){root.dataset.theme=theme==='system'?(systemDark.matches?'dark':'light'):theme;$('meta[name="theme-color"]').content=root.dataset.theme==='dark'?'#101f23':'#f7f5ee';const button=$('[data-theme-toggle]');if(button){const dark=root.dataset.theme==='dark';button.innerHTML=icon(dark?'sun':'moon');button.setAttribute('aria-label',dark?t('切换为浅色外观','Switch to light appearance'):t('切换为深色外观','Switch to dark appearance'));button.title=button.getAttribute('aria-label');}}
-function chrome(){header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('研究与工程','Research & engineering')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
+function chrome(){header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('项目与研究','Projects & research')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
 function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t('给定一帧手术视频，模型能找到对应的阶段描述吗？我用轻量适配器调整 CLIP，比较检索质量、索引体积和推理开销。','Can a model match a surgical video frame to the right phase description? I adapted CLIP with a lightweight module and compared retrieval quality, index size and inference cost.')}</p>
+    <p class="project-description">${t('相邻的手术阶段看起来很像。我用轻量适配器调整 CLIP，观察正确描述在候选列表里的排名，并分别测量压缩后的存储和推理开销。','Adjacent surgical phases can look alike. I trained a lightweight adapter for CLIP and measured how often it ranked the correct phase first. I also tested the cost of compressing the model and its index.')}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
@@ -36,19 +37,19 @@ function projectCard(){
    <small>${t('全量索引包含训练数据，结果仅用于同条件对照。','The full index includes training data. Compare only within this evaluation.')}</small>
   </figure></a>`;
 }
-function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(n.title)+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
+function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(noteLabel(n,lang))+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
 function hero(){
   const name=t('曹越然','Evren Cao');
   const alternate=t('Yueran (Evren) Cao','Yueran Cao · <span lang="zh-CN">曹越然</span>');
-  return `<section class="ridge-intro" aria-labelledby="home-title" translate="no">
-    <div class="ridge-words">
+  return `<section class="folio-intro" aria-labelledby="home-title" translate="no">
+    <div class="folio-words">
       <div class="intro-name"><h1 id="home-title">${name}</h1><p class="alternate-name">${alternate}</p></div>
       <div class="identity"><img decoding="async" width="56" height="56" alt="" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
       <div><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海闵行','Jincheng Technology · Minhang, Shanghai')}</span></div></div>
-      <p class="ridge-bio">${esc(bio[lang].intro)}</p>
+      <p class="folio-bio">${esc(bio[lang].intro)}</p>
       <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术图谱','Practice')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
-    ${landscape(t)}
+    ${gallery(t)}
   </section>`;
 }
 
@@ -56,29 +57,34 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     ${atlas(t)}
-    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects">${t('工程案例与探索方向','Field notes & future work')} →</a></div>${projectCard()}</section>
+    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects">${t('更多项目','All work')} →</a></div>${projectCard()}</section>
     <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} →</a></div><div id="latest-notes">${latestNotes()}</div></section>
   </div>`;
 }
 
 function projects(){
-  const work=[
-    [t('如果预测错了，怎样知道原因？','When a forecast misses, what went wrong?'),t('按当时可见的信息重建输入，回放误差最大的时间段。对照采样缺口、状态切换和模型输出，区分数据问题与预测偏差。','Rebuild inputs using only what was known at the time. Replay the largest misses and compare sampling gaps, state changes and predictions to separate data issues from model error.'),t(['对齐记录','重建窗口','回放预测','分析偏差'],['Align','Rebuild','Replay','Diagnose'])],
-    [t('什么情况下，系统应该拒绝回答？','When should an application abstain?'),t('把检索与生成分开评估。记录命中的段落，逐条核对答案中的主张，再用缺失信息和相似问题测试系统能否承认依据不足。','Score retrieval and generation separately. Inspect retrieved passages, check individual claims and test near-miss questions where the available evidence cannot support an answer.'),t(['识别意图','查找依据','检查引用','回答或拒答'],['Route','Retrieve','Verify','Decide'])]
-  ];
-  return `<div class="container">${heading(t('研究与工程','Research & engineering'),t('一项公开研究，以及我在工程中反复验证的两个问题。','One published study and two questions I return to in engineering practice.'))}
-    <div class="project-list">${projectCard()}</div>
-    <section class="home-section field-notes" translate="no"><div class="section-heading"><h2>${t('工程方法','Field notes')}</h2><span class="folio-index">${t('匿名案例','Anonymized examples')}</span></div>
-    ${work.map(([question,copy,steps],i)=>`<article><div><h3>${question}</h3><p>${copy}</p></div><ol>${steps.map((x,j)=>`<li><small>0${j+1}</small>${x}</li>`).join('')}</ol></article>`).join('')}</section>
-    <section class="home-section lab-link" translate="no"><h2>${t('个人实验','Independent experiments')}</h2><p>${t('在独立的离线实验中比较微调方法、检索与拒答行为，并测试推理服务在并发压力下的响应和恢复。','In separate offline experiments I compare fine-tuning methods, evaluate retrieval and abstention, and test how inference services respond to load and recover.')}</p><a href="https://github.com/YueranCao2001/learning-record/tree/main/practice" target="_blank" rel="noopener noreferrer">${t('在 GitHub 查看实验记录','Explore experiments on GitHub')} ↗</a></section>
-    ${proposals(t)}
-    </div>`;
+  const entries=stories.filter(([id])=>id!=='vision');
+  return `<div class="container work-catalog">
+    <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1></div>
+    <section class="catalog-intro" translate="no">
+      <div><h2>${t('大模型工作平台','An LLM workspace')}</h2>
+      <p>${t('工程师重新打开一个项目时，往往得先弄清上一版结果是怎么来的。我把会话、输入资料和运行记录放进同一个工作区。切换版本时，可以直接比较差异，再回到原文核对依据。','When engineers reopen a project, they need to know how the last result was produced. I brought conversations, source files and run history into one workspace so they can compare revisions and check the evidence behind a change.')}</p>
+      <a class="text-link" href="#projects/workspace">${t('查看实现思路','Read the design notes')} ↓</a></div>
+      ${diagrams(t)}
+    </section>
+    <section class="home-section case-index" translate="no">
+     <div class="section-heading"><h2>${t('工程手记','Engineering notes')}</h2><span class="folio-index">${t('按方向整理','Grouped by topic')}</span></div>
+     ${entries.map(([id,title,kind,brief,detail,steps,en],i)=>`<details id="case-${id}" class="case-entry" ${current.path===id||(!current.path&&i===0)?'open':''}><summary><span class="case-title">${t(...title)}</span><span class="case-type">${t(...kind)}</span></summary><div class="case-copy"><p>${t(...detail)}</p><ol>${t(steps,en).map((step,k)=>`<li><small>0${k+1}</small>${step}</li>`).join('')}</ol></div></details>`).join('')}
+    </section>
+    <section class="home-section"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
+    <section class="home-section lab-link" translate="no"><h2>${t('个人实验','Independent experiments')}</h2><p>${t('我把离线实验的基线、失败样例和后续问题一起记下来。内容包括图表问答、意图识别、微调方法、引用核验，以及推理服务在并发压力下的表现。','I keep the baselines and failure cases alongside my results. The experiments cover chart understanding, intent classification, fine-tuning, citation checks and inference under load.')}</p><a href="https://github.com/YueranCao2001/learning-record/tree/main/practice" target="_blank" rel="noopener noreferrer">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
+  </div>`;
 }
 
 function experience(){
-  return '<div class="container">'+heading(t('工作、研究与教学','Work, research & teaching'),t('我擅长和不同背景的人一起解决工程问题。和客户明确什么结果值得交付，和工程师找出系统可能失效的条件，也在课堂上用代码和实验讲清模型为什么会出错。','I work with clients to define what a useful system must do, with engineers to identify where it can fail, and with students to understand those failures through code and experiments.'))+fragments.experience+fragments.education+'</div>';
+  return `<div class="container history-page"><div class="page-heading"><h1>${t('个人经历','Experience')}</h1></div>${fragments.experience}${fragments.education}</div>`;
 }
-function heading(title,description){return '<div class="page-heading"><h1>'+esc(title)+'</h1><p class="lede">'+esc(description)+'</p></div>';}
+
 function meta(){
   const titles={home:t('AI 与软件工程','AI & software engineering'),projects:t('研究与工程','Research & engineering'),experience:t('工作与经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('联系','Contact'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
   document.title=titles[current.view];
@@ -94,11 +100,12 @@ function render({focus=false,scroll=0,animate=true}={}){
     case 'home':main.innerHTML=home();break;
     case 'projects':main.innerHTML=projects();break;
     case 'experience':main.innerHTML=experience();break;
-    case 'contact':main.innerHTML='<div class="container">'+heading(t('联系我','Get in touch'),t('研究合作、工程机会与技术交流。','Research collaborations, engineering roles and technical discussions.'))+fragments.contact+'</div>';break;
+    case 'contact':main.innerHTML='<div class="container">'+'<div class="page-heading"><h1>'+t('联系我','Get in touch')+'</h1></div>'+fragments.contact+'</div>';break;
     case 'surgclip':main.innerHTML='<div class="container project-page"><a class="back-link" href="#projects">← '+t('研究与工程','Research & engineering')+'</a>'+fragments.project+'</div>';break;
     case 'learning':main.innerHTML='<div class="container" id="notes-mount"></div>';break;
   }
   translate(main);meta();
+  if(current.view==='projects')mountDiagrams($('.exhibit'),t);
   if(current.view==='learning'){
     cleanup=mountNotes({container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:()=>requestAnimationFrame(()=>{
       if(revision!==renderVersion)return;
@@ -107,15 +114,15 @@ function render({focus=false,scroll=0,animate=true}={}){
   }else if(current.view==='home'){
     mountAtlas($('#skills'));
     const unsubscribe=subscribeNotes(()=>{const list=$('#latest-notes');if(list)list.innerHTML=latestNotes();});
-    const stop=mountLandscape($('.print'),t);
+    const stop=mountGallery($('.work-plate'),t);
     cleanup=()=>{stop();unsubscribe?.();};
   }
   if(animate&&!reduce.matches){main.classList.remove('page-enter');void main.offsetWidth;main.classList.add('page-enter');}
   requestAnimationFrame(()=>{
     if(revision!==renderVersion)return;
     if(focus){
-      const title=$('h1',main);
-      if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
+      const title=current.path&&current.view==='projects'?document.getElementById(current.anchor)?.querySelector('summary'):$('h1',main);
+      if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
     }
     if(current.anchor){
       const anchor=document.getElementById(current.anchor);

@@ -1,186 +1,268 @@
-// Bilingual practice areas. Concept proposals are intentionally kept separate.
+// All examples are written at the method level.
 const tracks = [
   [
     [
-      "时序数据工程",
-      "Time-series engineering"
+      "大模型平台与编排",
+      "LLM platforms"
     ],
     [
-      "工程实践",
-      "Engineering"
+      "平台工程",
+      "Platform engineering"
     ],
     [
-      "把来自不同系统的记录放到同一条时间轴上。对齐采样节奏，标出缺失和漂移，再沿事件与批次回查原始记录，让每个特征都能追溯到当时可用的信息。",
-      "I align streams sampled at different rates, flag gaps and drift, and trace events back to their original records. Each feature can be checked against what was actually available at prediction time."
+      "搭建跨浏览器和桌面端的大模型工作台。以项目和会话组织上下文，用异步队列调度长任务，持续回传执行状态。使用者可以比对结果与历史快照，核对每次修改。",
+      "I built an LLM workspace for web and desktop. Project context and conversation history travel with each task. A job queue streams progress back to the interface. Reviewers can compare outputs with earlier snapshots."
     ],
     [
-      "增量接入",
-      "时间对齐",
-      "质量检查",
-      "事件追溯"
+      "组织上下文",
+      "编排执行",
+      "跟踪状态",
+      "人工复核"
     ],
     [
-      "Ingest",
-      "Align",
-      "Validate",
-      "Trace"
+      "Context",
+      "Orchestrate",
+      "Track",
+      "Review"
     ],
-    "Python · SQL · Pandas · NumPy · SQLite · MySQL"
+    "LLM orchestration · Session state · Task queues · SSE · Human-in-the-loop",
+    [
+      8,
+      9,
+      14,
+      11
+    ]
   ],
   [
     [
-      "预测与策略评估",
-      "Forecasting & decisions"
+      "知识检索与模型评测",
+      "Retrieval & LLM evaluation"
     ],
     [
-      "工程实践",
-      "Engineering"
+      "大模型工程",
+      "Language model engineering"
     ],
     [
-      "用滞后特征和滚动窗口刻画变化，按时间划分训练集与验证集。通过历史回放和只读影子评估比较基线与候选策略，检查哪些条件下误差会放大，何时需要回退。",
-      "I build lagged and rolling features, then validate on later time periods. Historical replay and read-only shadow runs reveal when a candidate diverges from a baseline, where errors grow and when to fall back."
-    ],
-    [
-      "窗口特征",
-      "时序验证",
-      "历史回放",
-      "影子评估"
-    ],
-    [
-      "Window",
-      "Backtest",
-      "Replay",
-      "Shadow"
-    ],
-    "scikit-learn · PyTorch · Temporal validation · Simulation"
-  ],
-  [
-    [
-      "大模型与检索",
-      "LLMs & retrieval"
-    ],
-    [
-      "应用开发",
-      "Applications"
-    ],
-    [
-      "让回答可以回到原始证据。先对文档做文字识别和增量索引，按意图选择检索路径，再核对引用能否支持结论。把检索遗漏、错误引用和应当拒答的样例纳入回归测试。",
-      "I build document pipelines with OCR, incremental indexing and intent routing. For each answer I check whether the cited passage supports the claim. Missed evidence, incorrect citations and questions that warrant abstention become regression cases."
+      "衔接版面解析、OCR、语义检索与重排，保留引文到原始片段的对应关系。以 BM25 为检索基线，在固定样本上分别评估召回、路由和拒答，并对照基座模型与微调适配器。",
+      "I connect layout parsing, OCR, semantic search and reranking while keeping citations traceable. Using BM25 as a retrieval baseline, I test recall, routing and abstention separately and compare base models with adapters on the same examples."
     ],
     [
       "文档解析",
-      "意图路由",
-      "语义检索",
-      "引用核验"
+      "召回重排",
+      "证据定位",
+      "离线评测"
     ],
     [
       "Parse",
-      "Route",
-      "Retrieve",
-      "Verify"
+      "Rerank",
+      "Cite",
+      "Evaluate"
     ],
-    "OCR · RAG · Embeddings · Intent routing · Offline inference"
+    "RAG · BM25 · Embeddings · OCR · Reranking · LoRA / QLoRA",
+    [
+      8,
+      10,
+      2,
+      23
+    ]
   ],
   [
     [
-      "全栈与桌面应用",
-      "Web & desktop"
+      "时序建模与预测",
+      "Time-series forecasting"
     ],
     [
-      "工程实践",
-      "Engineering"
+      "数据与机器学习",
+      "Data & machine learning"
     ],
     [
-      "面向浏览器与桌面端设计交互、服务接口和数据模型。把长任务移到后台，通过事件流将进度、结果和错误同步到界面。为离线环境打包应用与本地推理能力。",
-      "I design interfaces, APIs and data models for web and desktop applications. Background jobs stream progress, results and failures back to the interface. For offline use I package the application with local inference."
+      "处理采样频率、时间基准和记录质量不一致的多源数据。用滞后特征与滚动窗口建立多步预测模型，沿时间轴切分训练与验证数据，按预测跨度和运行状态分析误差。",
+      "I align sources with different sampling rates, time bases and data quality. Lagged features and rolling windows support multi-step forecasts. I validate on later periods and break down error by forecast horizon and operating state."
     ],
     [
-      "用户界面",
-      "服务接口",
-      "异步任务",
-      "状态回传"
+      "多源对齐",
+      "特征构建",
+      "多步预测",
+      "时序验证"
     ],
     [
-      "Interface",
-      "API",
-      "Worker",
-      "Events"
+      "Align",
+      "Features",
+      "Predict",
+      "Backtest"
     ],
-    "TypeScript · React · Vue · Electron · FastAPI · SSE · PostgreSQL"
+    "Python · SQL · NumPy · Pandas · scikit-learn · PyTorch",
+    [
+      1,
+      4,
+      5,
+      23
+    ]
   ],
   [
     [
-      "集成与可靠性",
-      "Integration & reliability"
+      "约束优化与决策",
+      "Optimization & decisions"
     ],
     [
-      "工程实践",
-      "Engineering"
+      "决策系统",
+      "Decision systems"
     ],
     [
-      "从接口约定出发，把关键路径写成接口与浏览器回归测试。用运行记录复现跨组件故障，结合快照恢复和版本回退，验证系统出现异常后如何恢复服务。",
-      "I turn interface contracts and critical user journeys into API and browser tests. Event logs help reproduce faults across components. I check recovery paths with snapshots and version rollbacks."
+      "把目标、可行域与运行约束转化为可比较的策略。通过历史回放、仿真和只读影子评估对照基线，检查候选方案的适用边界，设计异常回退和人工介入条件。",
+      "I turn objectives and operating limits into constraints on candidate strategies. Replay, simulation and read-only shadow runs show where they differ from a baseline and where fallback or human review is warranted."
     ],
     [
-      "接口契约",
-      "自动测试",
-      "集成部署",
-      "恢复验证"
+      "定义约束",
+      "策略对照",
+      "回放验证",
+      "回退检查"
     ],
     [
-      "Contract",
-      "Test",
-      "Deploy",
+      "Constrain",
+      "Compare",
+      "Replay",
       "Recover"
     ],
-    "Docker · Linux · GitHub Actions · pytest · Playwright · REST"
+    "Constrained optimization · Simulation · Shadow evaluation · Fallback",
+    [
+      16,
+      7,
+      6,
+      19
+    ]
   ],
   [
     [
-      "多模态与模型优化",
-      "Multimodal ML & efficiency"
+      "多模态感知与融合",
+      "Multimodal perception"
+    ],
+    [
+      "感知与推理",
+      "Perception & inference"
+    ],
+    [
+      "将视觉检测、目标跟踪与传感时序放在统一时间轴上，结合事件关联、意图识别与规则约束进行多模态推理。按实时性与资源预算选择轻量化方法，支持风险判断与调度优化。",
+      "I combine visual detection and tracking with time-aligned sensor streams. Event association, intent recognition and rule constraints support multimodal reasoning. Latency and memory budgets inform model selection for risk assessment and scheduling."
+    ],
+    [
+      "感知跟踪",
+      "信号融合",
+      "事件推理",
+      "规划调度"
+    ],
+    [
+      "Track",
+      "Fuse",
+      "Infer",
+      "Schedule"
+    ],
+    "Computer vision · Sensor fusion · Tracking · Event inference · Scheduling",
+    [
+      20,
+      0,
+      10,
+      9
+    ]
+  ],
+  [
+    [
+      "生成模型与数字孪生",
+      "Generative AI & simulation"
+    ],
+    [
+      "仿真与数据生成",
+      "Simulation & data generation"
+    ],
+    [
+      "结合参数化三维建模、数字孪生与多模态生成方法，组织可控的场景变化。通过图像生成、合成数据与仿真对照扩展边界条件，检查数据覆盖度与模型适用范围。",
+      "I combine parametric 3D models, digital twins and generative methods to vary conditions in a controlled way. Image synthesis, synthetic data and simulation help examine coverage gaps and model behavior at the boundaries."
+    ],
+    [
+      "参数建模",
+      "场景生成",
+      "仿真对照",
+      "覆盖评估"
+    ],
+    [
+      "Model",
+      "Generate",
+      "Simulate",
+      "Assess"
+    ],
+    "Digital twins · Parametric 3D · Generative modeling · Synthetic data",
+    [
+      21,
+      18,
+      7,
+      17
+    ]
+  ],
+  [
+    [
+      "视觉语言与模型效率",
+      "Vision, language & efficiency"
     ],
     [
       "研究与个人实验",
-      "Research & personal experiments"
+      "Research & experiments"
     ],
     [
-      "研究视觉与文本表征如何对齐，比较领域适配、低精度量化与向量压缩对检索质量和资源开销的影响。在个人实验中进一步考察参数高效微调、偏好优化与推理服务的过载恢复。",
-      "I study image–text alignment and measure how adaptation, quantization and vector compression affect retrieval quality and cost. In separate experiments I test parameter-efficient tuning, preference optimization and recovery under inference load."
+      "研究图像与文本表征如何迁移到专业领域。对照轻量适配、量化与向量压缩前后的检索效果、索引体积和推理开销。在独立实验中进一步比较蒸馏、微调与偏好优化方法。",
+      "I study how image and text representations transfer across domains. I measure retrieval quality, index size and inference cost after adaptation, quantization and compression. Separate experiments cover distillation, fine-tuning and preference optimization."
     ],
     [
       "表征对齐",
       "领域适配",
-      "压缩对照",
+      "压缩实验",
       "误差分析"
     ],
     [
       "Align",
       "Adapt",
       "Compress",
-      "Evaluate"
+      "Analyze"
     ],
-    "PyTorch · CLIP · Transformers · LoRA · SFT / DPO · INT8 · PQ"
-  ]
-];
-const future = [
-  [
-    "知识与规则推理",
-    "Grounded reasoning",
-    "将规范检索与约束检查结合，让每项判断都能回到可复核的依据。",
-    "Connect retrieval over standards with constraint checks so a reviewer can trace each decision to evidence."
+    "CLIP · Transformers · INT8 · PQ · Distillation · SFT / DPO",
+    [
+      20,
+      21,
+      22,
+      23
+    ]
   ],
   [
-    "多模态事件理解",
-    "Multimodal events",
-    "对齐视频与传感器信号，研究事件关联如何支持风险预判与调度。",
-    "Align video and sensor streams to study how linked events could inform risk forecasts and scheduling."
-  ],
-  [
-    "生成式仿真",
-    "Generative simulation",
-    "用参数化数字孪生与生成模型构造稀有场景，评估合成数据的适用范围。",
-    "Combine parametric digital twins and generative models to simulate rare scenarios and test the limits of synthetic data."
+    [
+      "全栈开发与可靠性",
+      "Full-stack systems"
+    ],
+    [
+      "工程实现与交付",
+      "Software delivery"
+    ],
+    [
+      "贯通前端交互、后端服务、数据存储与离线推理。通过接口契约、幂等处理和断线恢复管理跨组件状态，用接口及浏览器回归测试、版本追溯和回滚检查支持发布与交接。",
+      "I build interfaces, services, storage and offline inference across web and desktop. API contracts, idempotent operations and reconnection logic keep state consistent. Browser tests, version tracking and rollback checks support release and handover."
+    ],
+    [
+      "界面与服务",
+      "状态管理",
+      "回归验证",
+      "发布恢复"
+    ],
+    [
+      "Build",
+      "Integrate",
+      "Test",
+      "Release"
+    ],
+    "React · Vue · Electron · FastAPI · PostgreSQL · MySQL · Docker · Linux · pytest · Playwright · GitHub Actions",
+    [
+      12,
+      13,
+      17,
+      19
+    ]
   ]
 ];
 
@@ -217,29 +299,32 @@ function glyph(id){
 export function atlas(t){
   const choose=pair=>t(...pair);
   return `<section id="skills" class="home-section atlas" translate="no" aria-labelledby="atlas-title">
-   <div class="section-heading"><h2 id="atlas-title">${t('技术图谱','Engineering practice')}</h2><span class="folio-index">${t('实践与研究','Methods & tools')}</span></div>
+   <div class="section-heading"><h2 id="atlas-title">${t('技术图谱','Technical practice')}</h2><span class="folio-index">${t('方法与工具','Methods & tools')}</span></div>
    <div class="atlas-body">
     <div class="track-nav" role="tablist" aria-label="${t('技术方向','Practice areas')}">
     ${tracks.map(([name],i)=>`<button role="tab" type="button" id="topic-${i}" aria-selected="${i===0}" aria-controls="track-${i}" tabindex="${i===0?0:-1}"><small>0${i+1}</small>${choose(name)}<span aria-hidden="true">↗</span></button>`).join('')}
     </div>
-    <div class="track-display">${tracks.map(([name,kind,copy,zh,en,stack],i)=>`<article role="tabpanel" aria-labelledby="topic-${i}" tabindex="0" id="track-${i}" ${i?'hidden':''}>
+    <div class="track-display">${tracks.map(([name,kind,copy,zh,en,stack,icons],i)=>`<article role="tabpanel" aria-labelledby="topic-${i}" tabindex="0" id="track-${i}" ${i?'hidden':''}>
       <div class="track-category">${choose(kind)}</div>
       <h3>${choose(name)}</h3>
-      <ol class="sequence">${t(zh,en).map((step,j)=>`<li>${glyph(i*4+j)}${step}</li>`).join('')}</ol>
+      <ol class="sequence">${t(zh,en).map((step,j)=>`<li>${glyph(icons[j])}${step}</li>`).join('')}</ol>
       <p>${choose(copy)}</p><div class="toolchain">${stack}</div></article>`).join('')}</div>
     </div>
     <div class="languages"><strong>${t('编程语言','Languages')}</strong><span>Python · TypeScript · JavaScript · C++ · Java · SQL</span></div>
     </section>`;
 }
 
+let selectedTrack=0;
 export function mountAtlas(scope){
   const tabs=[...scope.querySelectorAll('[role=tab]')];
   function activate(n){
+    selectedTrack=n;
     tabs.forEach((el,i)=>{
       el.setAttribute('aria-selected',String(n===i));el.tabIndex=n===i?0:-1;
       document.getElementById('track-'+i).hidden=n!==i;
     });
   }
+  activate(selectedTrack);
   tabs.forEach((el,i)=>{
     el.onclick=()=>activate(i);
     el.onkeydown=e=>{
@@ -252,9 +337,3 @@ export function mountAtlas(scope){
   });
 }
 
-export function proposals(t){
-  return `<section class="home-section horizons" translate="no">
-    <div class="section-heading"><h2>${t('拟探索方向','Proposed directions')}</h2><span class="folio-index">${t('构想阶段 · 尚未实施','Concepts · Not yet implemented')}</span></div>
-    <div class="future-list">${future.map(([zh,en,zc,ec],i)=>`<article>${glyph([8,15,18][i])}<h3>${t(zh,en)}</h3><p>${t(zc,ec)}</p></article>`).join('')}</div>
-  </section>`;
-}
