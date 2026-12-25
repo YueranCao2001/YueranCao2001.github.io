@@ -35,13 +35,13 @@ function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t('同一件器械可能出现在多个手术阶段。SurgClip 用轻量适配器调整 CLIP 特征，根据每帧画面对七条手术阶段描述排序。实验分别评估检索准确率、存储需求和推理延迟。','The same instrument can appear in several phases of surgery. SurgClip uses a lightweight CLIP adapter to rank seven phase descriptions for each frame. Separate experiments measure retrieval accuracy, storage and inference latency.')}</p>
+    <p class="project-description">${t('相邻手术阶段可能使用同一种器械，单看一帧画面很难区分。SurgClip 使用轻量适配器调整 CLIP 特征，让模型从七条候选描述中识别当前阶段。实验比较了适配前后的检索排名，也检验了量化后文件大小和推理速度的变化。','The same instrument can appear in consecutive phases of surgery. SurgClip adapts CLIP to rank seven phase descriptions for each frame. Separate tests measure how adaptation changes the rankings and how quantization affects file size and inference time.')}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
    <div><span>CLIP</span><i style="--score:17.77%"></i><b>17.77%</b></div>
    <div><span>SurgClip</span><i style="--score:51.55%"></i><b>51.55%</b></div>
-   <small>${t('两个模型使用同一份帧索引，其中包含训练帧。','Both models use the same index, which includes training frames.')}</small>
+   <small>${t('在相同的 184,578 帧上比较，包含训练帧。','Comparison on all 184,578 frames, including training data.')}</small>
   </figure></a>`;
 }
 function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(noteLabel(n,lang))+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
@@ -64,13 +64,13 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工作与研究成果','Selected accomplishments')}">
-      <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('工程大模型工作台','LLM workspace')}</strong><p>${t('Web 与桌面端 · 检索、生成与复核','Web and desktop · Retrieval, drafting and review')}</p></a>
-      <a href="#surgclip"><span>${t('第一作者','First author')}</span><strong>CSCWD 2026</strong><p>${t('SurgClip 论文与开源实现','SurgClip paper and open-source code')}</p></a>
-      <a href="#projects/experiments"><span>${t('公开实验','Open experiments')}</span><strong id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</strong><p>${t('多模态微调、检索核验与推理压测','Fine-tuning, retrieval and load tests')}</p></a>
-      <a href="#experience/teaching"><span>${t('授课与指导','Teaching')}</span><strong>${t('两次优秀助教奖','Two teaching awards')}</strong><p>${t('自然语言处理与大语言模型课程','NLP and large language model courses')}</p></a>
+    <a href="#projects/workspace"><span>${t('工程设计','Engineering design')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t('追踪参数变更对图纸的影响','Trace a design change from specification to drawing')}</p></a>
+    <a href="#projects/decisions"><span>${t('生产优化','Process optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t('权衡质量风险与调节成本','Weigh quality risk against adjustment cost')}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','On-site delivery')}</span><strong>${t('监控与联调','System integration')}</strong><p>${t('对照指令、应答与现场读数','Compare commands and sensor readings')}</p></a>
+    <a href="#surgclip"><span>${t('第一作者','First author')}</span><strong>${t('SurgClip','SurgClip')}</strong><p>${t('CSCWD 2026 · 论文与源码','CSCWD 2026 · Paper and code')}</p></a>
     </section>
     ${atlas(t)}
-    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects">${t('更多项目','All work')} →</a></div>${projectCard()}</section>
+    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</span> →</a></div>${projectCard()}</section>
     <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} →</a></div><div id="latest-notes">${latestNotes()}</div></section>
   </div>`;
 }

@@ -4,7 +4,7 @@ export const stories=[
   "workspace",
   [
    "工程大模型工作台",
-   "LLM workspace"
+   "An LLM workspace for engineers"
   ],
   [
    "工程平台",
@@ -15,20 +15,20 @@ export const stories=[
    "Check a proposed design change against its source, calculations and drawings."
   ],
   [
-   "工程师在 Web 或桌面端打开项目，可以在同一会话里检索技术资料、调用计算工具、提交建模任务。大模型负责理解需求和提取参数，程序核对单位与约束。建模在后台运行，断线重连后仍能查看进度。每次修改都保留输入和出处，便于交付前逐项复核。",
-   "Engineers can search specifications, run calculations and submit modeling jobs in one conversation on the web or desktop. The language model interprets the request and extracts parameters. The software checks units and constraints. Jobs continue in the background, and engineers can reconnect to review progress and trace each revision to its inputs."
+   "在我开发的工作台里，工程师可以在同一会话中查阅规格书、调用计算工具并提交三维建模任务。大模型提取参数，程序校验单位和约束。如果工程师在计算期间再次修改尺寸，后台会在写回前核对修订号与任务有效期，防止先提交、后完成的旧任务覆盖新设计。",
+   "I built a workspace where engineers can search specifications, run calculations and submit 3D modeling jobs in one conversation. The model extracts parameters, and the software checks units and constraints. If a dimension changes during a calculation, the worker checks the revision and its lease before saving. A late result cannot overwrite the newer design."
   ],
   [
-   "检索资料",
+   "查阅规格",
    "校验参数",
    "后台建模",
-   "复核版本"
+   "核对版本"
   ],
   [
    "Retrieve",
    "Validate",
    "Model",
-   "Review"
+   "Check revision"
   ]
  ],
  [
@@ -46,8 +46,8 @@ export const stories=[
    "Verify citations in drafts, test generated code and check extracted values against the source."
   ],
   [
-   "技术文稿、代码和结构化记录各有不同的评估方法。文稿中的关键判断要能追溯到原文，生成的代码要通过可重复运行的测试。信息抽取则分别统计漏填和误填，尤其要检查模型是否凭空补上了原文没有提供的数值。",
-   "Technical drafts, code and structured records call for different tests. Reviewers trace key claims back to their sources, while repeatable tests check generated code. For extraction, the evaluation counts both missed values and invented ones, including fields the source leaves blank."
+   "技术文稿、代码与结构化记录各有一套验证方法。生成文稿时保留原文出处，便于逐条核对关键判断。生成的代码用可重复运行的测试验证。抽取数据时，分别统计漏填和误填，尤其检查原文未提供的数值是否仍然留空。",
+   "I use different tests for different outputs. Technical drafts keep their source references so reviewers can check individual claims. Generated code runs against repeatable tests. For structured records, I count missing and incorrect values separately, including cases where a field should have stayed blank."
   ],
   [
    "组织输入",
@@ -77,8 +77,8 @@ export const stories=[
    "Follow a citation back to the source to verify the revision and when it applies."
   ],
   [
-   "同一条技术要求在不同版本的文档中可能有不同的适用条件。检索时保留原文位置和版本信息，方便工程师核对。实验以 BM25 为基线，比较语义检索与重排的效果，分别检查关键段落是否被找到、版本是否适用、依据不足时模型能否拒答。",
-   "A requirement can change from one revision to the next. Each retrieved passage keeps its source location and revision so engineers can verify which rule applies. Tests compare semantic search and reranking with BM25, check whether the right passage and version were retrieved and assess whether the model declines to answer when evidence is missing."
+   "工程师查阅规格书时，检索结果可能引用了正确的条款，却来自已经失效的版本。系统保留原文位置与修订信息，便于核对。评测以 BM25 为基线，比较语义检索和重排的效果，分别检查关键段落是否召回、版本是否适用、证据不足时模型能否拒答。",
+   "A search can find the right clause in an obsolete specification. Each passage retains its location and revision so an engineer can check which version applies. I benchmarked semantic retrieval and reranking against BM25 and tested whether answers relied on the right revision and whether the model declined to answer when evidence was missing."
   ],
   [
    "文本解析",
@@ -170,8 +170,8 @@ export const stories=[
    "Reconstruct what was known at forecast time using both sample and reporting times."
   ],
   [
-   "一份化验结果可能在采样数小时后才录入。如果按采样时间直接关联，模型就会用到当时还不知道的结果。历史回放按数据实际可用的时间重建输入，同时标记缺测、重复和事后补录的记录。",
-   "A lab result may arrive hours after a sample is collected. Joining on the sample time alone would give the model information it could not have had. Historical replay reconstructs inputs by availability time and flags missing, duplicate and backfilled records."
+   "化验结果通常晚于采样时间。若按采样时间直接关联历史数据，预测模型就可能提前看到未来的结果。为此，我在回放时按每项数据实际可用的时间重建输入，分别标记缺测、重复和事后补录的记录。",
+   "A lab result may arrive hours after the sample was taken. Joining records on sample time alone can leak future information into a forecast. My replay pipeline reconstructs inputs using the time each result became available and flags missing, duplicate and backfilled entries."
   ],
   [
    "核对时间",
@@ -201,8 +201,8 @@ export const stories=[
    "Compare each forecast with later readings to locate the point where they diverge."
   ],
   [
-   "根据过程时滞和滚动窗口内的统计量预测未来多个时点。按时间段或完整试验划分训练集和验证集，避免相邻窗口重叠。按预测步长和工况统计误差，再回放偏差最大的时段，检查预测是否错过了关键转折。",
-   "Multi-step forecasts use lagged measurements and rolling statistics. Training and validation windows come from separate time periods or trials to prevent overlap. Grouping errors by forecast horizon and operating condition helps identify missed turning points for closer review."
+   "用滞后特征和滚动统计量预测未来多个时点。按完整试验或时间段划分训练集与验证集，再检查分界处的样本窗口是否重叠。按预测步长和工况分析误差，回放偏差最大的时段，判断模型是低估了变化幅度，还是错过了转折时机。",
+   "Multi-step forecasts use lagged readings and rolling statistics. I hold out complete trials or time periods and check for overlapping windows at the boundary. Replaying the largest errors by horizon and operating condition reveals whether a model underestimated the size of a change or missed its timing."
   ],
   [
    "对齐数据",
@@ -220,8 +220,8 @@ export const stories=[
  [
   "decisions",
   [
-   "过程优化与控制",
-   "Process optimization"
+   "生产优化与策略仿真",
+   "Process optimization and simulation"
   ],
   [
    "过程优化",
@@ -232,8 +232,8 @@ export const stories=[
    "Compare quality risk, resource use and adjustment costs across feasible operating plans."
   ],
   [
-   "在水处理调度原型中，根据最新读数更新预测，比较满足水质要求和设备限制的方案各需消耗多少资源。制造质量实验则模拟多种扰动，用帕累托前沿展示降低质量风险需要付出的调节代价。两项研究均在离线环境中验证。",
-   "A water treatment prototype uses updated forecasts to compare resource use across schedules that meet water quality and equipment limits. In a manufacturing study, simulations tested process settings under different disturbances. A Pareto plot shows the cost of reducing quality risk. Both studies used offline simulations."
+   "在水处理调度原型中，我用滚动预测比较不同方案的能耗，筛选出满足水质要求和设备限制的运行计划。在制造质量研究中，用完整批次验证预测模型，再模拟生产扰动，绘制帕累托前沿，比较降低质量风险所需的调节成本。两项研究都在离线环境中完成。",
+   "I built an offline scheduling prototype that uses rolling forecasts to compare energy use across plans that meet water quality and equipment limits. In a separate manufacturing study, I validated quality predictions on held-out batches and simulated process disturbances. A Pareto frontier showed the cost of reducing quality risk. Both studies used offline data."
   ],
   [
    "目标建模",
@@ -263,8 +263,8 @@ export const stories=[
    "Inspect fit and clearance after a dimension change, then check the drawings and parts list."
   ],
   [
-   "修改尺寸或装配约束后，三维模型随之更新。工程师可用分解视图查看零件关系，沿剖面检查干涉和间隙。对于已支持的设计，模型、计算书、图纸和物料清单共用修订号，方便签审前逐项核对变更。",
-   "Changing a dimension or assembly constraint updates the 3D model. Exploded views show how parts fit together. Cross-sections reveal interference and clearance. For supported designs, the model, calculations, drawings and parts list share a revision number so engineers can review changes before sign-off."
+   "工程师调整尺寸后，装配约束决定哪些零件需要随之移动。分解视图展示零件之间的连接方式，剖面则用于检查干涉与间隙。对已适配的设计，模型、计算书、图纸和物料清单共用修订号，签审前可以按同一版本逐项核对。",
+   "When an engineer changes a dimension, assembly constraints determine which parts move with it. Exploded views show how the pieces fit together. Sections reveal interference and clearance. For supported designs, engineers can check the model, calculations, drawings and parts list against a single revision before sign-off."
   ],
   [
    "参数定义",
@@ -325,8 +325,8 @@ export const stories=[
    "Trace a reading to its batch record, correction history and sign-off status."
   ],
   [
-   "监控界面将现场读数与操作记录按时间对齐，多人同时刷新时合并重复查询。电子批记录支持按角色填报和跨班次签核。每次更正都保留原值与修改原因，受影响的记录需重新审核。",
-   "The dashboard aligns readings with logged actions and combines duplicate queries when several users refresh at once. Staff enter batch data according to their roles and sign off across shifts. Corrections retain the original value and reason, and affected records go back for review."
+   "监控界面按时间对齐现场读数与操作记录，多人同时刷新时合并重复查询。电子批记录支持按角色填报和跨班次签核。已签核的数值发生更正时，系统保留原值和修改原因，标记受影响的记录并重新提交审核。",
+   "The monitoring dashboard aligns readings with operator actions and combines duplicate requests when several people refresh at once. Electronic batch records support role-based entry and sign-off across shifts. A correction preserves the original value and reason for the change, then sends affected entries back for review."
   ],
   [
    "实时监控",
@@ -356,19 +356,19 @@ export const stories=[
    "Compare commands, acknowledgments and sensor readings to pinpoint discrepancies."
   ],
   [
-   "设备收到指令后，传感器往往要过一段时间才能测到变化。联调时，把指令、设备应答和现场读数对齐到同一条时间轴，区分信号传输异常和正常的过程时滞。在模拟器中复现问题，修复后再和现场团队一起复测。",
-   "A machine can acknowledge a command well before a sensor registers the effect. Comparing commands, acknowledgments and readings on one timeline helps distinguish a communication fault from a normal process delay. The team reproduces the fault in a simulator and verifies the fix on site."
+   "设备已应答，监控界面的读数却没有变化。联调时，我把操作指令、设备应答和传感器读数放在同一条时间轴上，区分通信故障和正常的过程时滞。在模拟器中复现异常后，再与现场团队按原操作顺序复测，验证修复。",
+   "A machine can acknowledge a command before a sensor registers any change. I aligned commands, acknowledgments and readings on one timeline to distinguish a communication fault from a normal process delay. After reproducing a fault in a simulator, the site team and I repeated the same sequence to verify the fix."
   ],
   [
-   "接口定义",
-   "模拟测试",
-   "状态回读",
-   "联合验证"
+   "对齐信号",
+   "定位偏差",
+   "模拟复现",
+   "现场复测"
   ],
   [
-   "Interface",
-   "Simulate",
-   "Read back",
+   "Align",
+   "Diagnose",
+   "Reproduce",
    "Retest"
   ]
  ],
@@ -658,7 +658,7 @@ export function mountGallery(root,t,initial='',detail=false){
       jump.replaceChildren();
       if(chart!==undefined){
         const b=document.createElement('button');
-        b.type='button';b.textContent=t('查看交互图解','Explore the diagram')+' ↓';
+        b.type='button';b.textContent=[t('查看文稿生成与审阅流程','Explore draft review'),t('回放预测与实测曲线','Replay the forecast'),t('对比检索排名','Compare retrieval results'),t('比较量化前后的延迟','Compare inference times')][chart]+' ↓';
         b.onclick=()=>{
           const tab=document.querySelector('[data-diagram="'+chart+'"]');
           tab.click();tab.focus({preventScroll:true});

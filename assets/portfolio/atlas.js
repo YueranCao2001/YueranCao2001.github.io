@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "工作台分别保存项目资料的版本、会话和任务状态。后台队列调度检索、计算和建模，客户端通过 SSE 接收进度，断线后从上次收到的事件继续。每个建模任务都绑定设计版本，过期任务无法覆盖新结果。",
-      "The workspace tracks document revisions, conversations and jobs separately. A queue schedules retrieval, calculations and modeling. After a disconnect, the client resumes the progress stream from the last event it received. A modeling job can publish results only for its own revision."
+      "工程师在 Web 或桌面端发起任务，后台队列负责调度检索、计算和建模。工作台分别保存会话和任务状态。客户端重连后用事件序号恢复进度更新，后台则核对设计修订号，防止过期任务写回结果。",
+      "Web and desktop clients submit retrieval, calculation and modeling tasks to a shared queue. Session history and job state are stored separately. Event IDs let the client resume progress updates after a disconnect. Revision checks prevent stale results from overwriting a design."
     ],
     [
       "组织上下文",
@@ -275,8 +275,8 @@ const tracks = [
       "Software delivery"
     ],
     [
-      "开发 Web 与桌面应用、后端服务和推理接口。用角色权限限制操作范围，通过幂等处理避免重试造成重复写入。发布前测试断线恢复、接口行为和浏览器操作流程，验证离线安装与回滚。",
-      "Web and desktop applications share backend services and inference APIs. Roles define who can perform each action, and idempotent requests prevent duplicate writes during retries. Release tests cover reconnects, APIs, browser workflows, offline installation and rollback."
+      "全栈开发涵盖 Web 与桌面应用、后端服务、数据库和推理接口。按角色限定操作权限，以幂等处理防止重试造成重复写入。发布前验证断线恢复、接口行为、浏览器操作流程和离线安装，检查回滚路径。",
+      "Web and desktop applications share backend services, databases and inference APIs. Roles define permissions, and idempotent requests prevent duplicate writes during retries. Release tests cover recovery after a disconnect, API behavior, browser workflows, offline installation and rollback."
     ],
     [
       "界面与服务",

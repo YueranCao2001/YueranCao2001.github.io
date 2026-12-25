@@ -4,8 +4,8 @@ const areas=[
     "AI & vision",
     "PyTorch · OpenCLIP",
     "PyTorch · Transformers · OpenCLIP · OpenCV · LoRA · QLoRA · ONNX Runtime",
-    "用同一批图像和候选描述比较微调前后的检索排名，逐帧复查错配。评估量化时，同时对照准确率、内存占用和推理延迟。",
-    "Comparing the same images and captions before and after fine-tuning reveals which rankings change. A frame-by-frame review identifies mismatches. Quantization tests track accuracy, memory use and latency.",
+    "模型开发覆盖视觉语言检索、领域微调和推理优化。检索实验逐帧比较适配前后的排名，压缩实验同时记录准确率、内存占用和推理延迟。",
+    "Model development spans vision–language retrieval, domain adaptation and inference efficiency. Frame-level comparisons reveal changes in ranking. Compression tests track accuracy, memory use and latency.",
     "vision",
     "视觉语言检索",
     "Vision–language retrieval"
@@ -26,8 +26,8 @@ const areas=[
     "Forecasting",
     "SciPy · XGBoost",
     "NumPy · pandas · SciPy · scikit-learn · Ridge · ExtraTrees · XGBoost · LightGBM · CatBoost",
-    "回放历史数据时，只使用预测当时已经取得的读数。按工况分析误差，再在相同条件下仿真，比较不同策略的风险和成本。",
-    "Backtests use only the readings available at prediction time. Error analysis groups forecasts by operating condition, and simulations compare the risks and costs of different strategies.",
+    "结合回归、树模型和约束优化，研究未来的变化趋势和不同调节方案的影响。用历史回放检查预测误差，再通过离线仿真比较方案的风险与成本。",
+    "Regression and tree models estimate future trends and responses to changes in process settings. Historical replay tests forecasts, while constrained optimization and offline simulations help compare risk and cost.",
     "forecast",
     "时序预测",
     "Time-series forecasting"
@@ -37,8 +37,8 @@ const areas=[
     "Data systems",
     "SQL · PostgreSQL",
     "SQL · PostgreSQL · MySQL · SQLite · Redis",
-    "分别记录采样时间、录入时间和数据可用时间。保留每次预测所用的原始记录与处理版本，数据更正后仍能复查当时的结果。",
-    "Each forecast retains references to the original records and the processing version used. Separate timestamps for sampling, entry and availability make it possible to reconstruct a forecast even after a correction.",
+    "关系型数据库管理项目版本和批次记录，缓存用于减少重复查询。为时序数据分别记录采样时间与结果可用时间，保留每次预测的输入依据。",
+    "Relational databases track project revisions and batch records. Caching reduces duplicate queries. Separate timestamps for sampling and reporting preserve the inputs available at each forecast.",
     "alignment",
     "多源数据对齐",
     "Data alignment"
@@ -48,8 +48,8 @@ const areas=[
     "Full stack",
     "React · FastAPI",
     "React · Vue · Electron · FastAPI · Streamlit · REST · SSE",
-    "Web 与桌面应用共用检索、推理和工具调用接口。耗时任务在后台运行，客户端断线重连后从上次收到的事件继续获取进度。",
-    "Web and desktop clients share search, inference and tool APIs. Long tasks run in the background, and progress updates resume after a disconnect.",
+    "开发 Web 与桌面应用、后端服务和推理接口。长任务交由后台队列处理，客户端断线重连后可继续接收进度，无需重新发起计算。",
+    "Web and desktop applications share backend services and inference APIs. A task queue keeps long jobs running while the client reconnects and resumes progress updates.",
     "workspace",
     "大模型工作台",
     "LLM workspace"

@@ -10,8 +10,8 @@ const groups=[
         "time-series-process-forecast-optimization",
         "多步预测与约束优化",
         "Multi-step forecasting and constrained optimization",
-        "将 171 组完整试验分为 136 组训练数据和 35 组验证数据。用岭回归预测未来六步，用 ExtraTrees 估计调节后的响应，再通过差分进化搜索满足取值和变化速率限制的方案。评估仅限离线实验。",
-        "Of 171 trials, 136 were used for training and 35 for validation. Ridge regression forecast six steps ahead. An ExtraTrees model estimated the response to each adjustment, and differential evolution searched for feasible settings under value and rate limits. Evaluation was offline."
+        "用未来六步的预测结果评估下一次调节。将 171 组完整试验中的 136 组用于训练，35 组留作验证。用岭回归预测趋势，ExtraTrees 估计不同调节量下的响应，再用差分进化搜索满足参数上下限和变化速率限制的方案。评估在离线环境中完成。",
+        "This offline study tested whether a six-step forecast could guide the next adjustment. I held out 35 of 171 complete trials for validation. Ridge regression predicted the trend, ExtraTrees estimated the response to candidate settings, and differential evolution searched within limits on both values and rates of change."
       ],
       [
         "employee-attrition-prediction",
