@@ -1,7 +1,7 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=studio-4b';
-const galleryIds=["workspace","generation","retrieval","forecast","decisions","vision","efficiency","systems","graphics"];
+import {cloud} from './workshop.js?v=folio-6';
+const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive"];
 export function cloudViewer(viewport,onRest,ids=galleryIds){
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');

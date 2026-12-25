@@ -1,121 +1,105 @@
-// The first two views use abstract diagrams and synthetic series only.
+let selected=0;
+const modes=[0,0,0,0];
+
+function studies(t) {
+  return [
+    {
+      name:t('大模型平台','LLM workspace'),
+      title:t('从资料检索到版本复核','Reviewing a generated draft'),
+      body:t('我把资料、模型输出和修改记录放进同一工作区。工程师选定参考资料后，可以在生成过程中跟踪任务，完成后逐项核对出处，决定保留哪些修改。','I built a workspace that keeps source material, generated drafts and revisions together. Engineers choose references, track an active task and check individual changes against their sources.'),
+      modes:t(['选取资料','生成草稿','复核修改'],['Sources','Draft','Review']),
+      caption:t(['选取与当前任务相关的段落，保留来源。','生成内容随任务进度显示，原稿始终保留。','逐处对照修改与引文，再确认新版本。'],['The selected passages retain their source references.','The draft streams in alongside the original.','Check the changes and citations before accepting a revision.']),
+      note:t('工作流程示意','Workflow illustration')
+    },
+    {
+      name:t('时序预测','Forecasting'),
+      title:t('回放一次多步预测','Forecasting without hindsight'),
+      body:t('我按独立试验划分训练集和验证集，避免同一条轨迹同时出现在两边。回放时先停在预测时刻，再揭示后续观测，检查偏差从何时开始扩大。','I split the data by trial so that no trajectory appears in both training and validation. In replay, I freeze the history at the forecast point, then reveal later readings to see where the two paths diverge.'),
+      modes:t(['查看预测','叠加实测'],['Forecast','Reveal observations']),
+      caption:t(['虚线为多步预测，竖线右侧的数据暂时隐藏。','对照后续观测，可以看出模型对转折的响应偏晚。'],['The dashed line forecasts several steps from the cutoff.','The observed turn comes earlier than the forecast suggests.']),
+      note:t('模拟曲线，仅演示回放方法','Illustrative curves · simulated data'),
+      href:'https://github.com/YueranCao2001/time-series-process-forecast-optimization',link:t('查看公开实验','View the experiment')
+    },
+    {
+      name:t('视觉语言检索','Vision–language retrieval'),
+      title:t('从候选描述中找到正确匹配','Ranking candidate captions'),
+      body:t('我在同一批视频帧上比较原始 CLIP 和领域适配后的模型。Top-1 只看第一名，Top-5 则统计正确描述进入前五名的比例。','I compared CLIP before and after domain adaptation on the same video frames. Top-1 counts a match only at the first rank. Top-5 counts a match anywhere in the first five.'),
+      modes:['Top-1','Top-5'],
+      caption:t(['首位命中率提高 33.78 个百分点。','前五位命中率提高 12.22 个百分点。'],['First-rank accuracy rose by 33.78 percentage points.','Top-five accuracy rose by 12.22 percentage points.']),
+      note:t('184,578 帧与 7 个候选文本，包含训练数据。','184,578 frames including training data · 7 candidate captions.'),
+      href:'#surgclip',link:t('查看论文与评估范围','Paper and evaluation protocol')
+    },
+    {
+      name:t('推理效率','Inference efficiency'),
+      title:t('量化之后，再测一次延迟','Measuring the cost of quantization'),
+      body:t('在 CIFAR-10 实验中，我对剪枝 50% 的 ResNet-18 做对照，只对全连接层应用动态 INT8 量化。分类准确率持平，CPU 推理耗时略有上升。','I compared a 50% pruned ResNet-18 with a version that also used dynamic INT8 quantization on the fully connected layer. On CIFAR-10, accuracy held steady while CPU latency rose slightly.'),
+      modes:t(['推理延迟','分类准确率'],['CPU latency','Accuracy']),
+      caption:t(['量化后，单次推理耗时增加 0.167 毫秒。','两种模型的分类准确率均为 81.6%。'],['Quantization added 0.167 ms per inference.','Both models reached 81.6% accuracy.']),
+      note:t('公开实验结果，耗时与测试环境有关。','Public benchmark · latency depends on the test system.'),
+      href:'https://github.com/YueranCao2001/cnn-approx-compression',link:t('查看压缩实验','View the benchmark')
+    }
+  ]
+}
+
 export function diagrams(t){
-  return `<figure class="exhibit" translate="no" aria-label="${t('工程交互图','Interactive engineering diagrams')}">
-    <div class="demo-menu" role="group" aria-label="${t('切换技术主题','Select a diagram')}">
-      ${[t('大模型平台','LLM platform'),t('时序决策','Forecasts'),'SurgClip'].map((item,i)=>`<button type="button" data-diagram="${i}" aria-pressed="${i===0}">${item}</button>`).join('')}
-    </div>
-    <div class="demo-paper">
-      <div class="plot-heading"><span></span><small></small></div>
-      <div class="plot" aria-hidden="true"></div>
-      <div class="plot-key"></div>
-    </div>
-    <figcaption><p role="status" aria-live="polite"></p><button type="button" class="demo-switch"></button></figcaption>
-  </figure>`;
+  return `<section class="home-section exhibit study-section" id="project-studies" aria-labelledby="study-head" translate="no">
+   <div class="section-heading"><h2 id="study-head">${t('交互图解','Interactive studies')}</h2></div>
+   <div class="study-tabs" role="tablist" aria-labelledby="study-head">${studies(t).map((s,i)=>`<button type="button" role="tab" id="figure-tab-${i}" aria-controls="study-detail" data-diagram="${i}" aria-selected="${i===selected}" tabindex="${i===selected?0:-1}"><span>0${i+1}</span>${s.name}</button>`).join('')}</div>
+   <div id="study-detail" role="tabpanel" tabindex="0" aria-labelledby="figure-tab-${selected}"></div>
+  </section>`
 }
 
-function drawPlatform(detail){
-  const row=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-  const wire=(path,color='currentColor',width=1,alpha=.6)=>`<path d="${path}" stroke="${color}" opacity="${alpha}" stroke-width="${width}" fill="none"/>`;
-  const knot=(x,y,r=5,color='var(--phosphor)')=>`<circle cx="${x}" cy="${y}" r="${r+5}" fill="#0e292d" stroke="${color}" stroke-opacity=".37"/><circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
-  const thread=(start,end,x1,x2,slope,tint,num,space)=>row(num,i=>{
-    const w=(i-(num-1)/2)*space,k=i/(num-1);
-    return wire(`M${x1} ${start+w*.32} C${x1+103} ${start+slope+w*1.6} ${x2-97} ${end-slope*.85+w} ${x2} ${end+w*.36}`,tint,i%4===0?1.35:.85,.15+Math.sin(k*Math.PI)*.48);
-  });
-  const lines=[49,135,221],copper='var(--ember)',green='var(--phosphor)';
-  let art='';
-  art+=row(3,i=>thread(lines[i],135,43,264,(i-1)*27,detail&&i===1?copper:green,14,3));
-  art+=row(3,i=>thread(135,lines[i],316,537,(1-i)*23,detail&&i!==1?'#498882':copper,14,3));
-  art+=row(3,i=>knot(43,lines[i],4,detail&&i===1?copper:green)+knot(537,lines[i],4,detail&&i!==1?'#679d98':copper));
-  art+=`<g transform="translate(290 135)">`;
-  for(let i=0;i<30;i++){
-    const phase=i*Math.PI/30;
-    art+=`<ellipse rx="68" ry="${(16+Math.sin(phase)*27).toFixed(1)}" transform="rotate(${i*6})" fill="none" stroke="${i%6===0?copper:green}" stroke-width=".9" opacity=".58"/>`;
+function diagramArt(index,n,t){
+  if(index===0){
+    const nodes=[
+      '<path d="M-21-21h29l12 12v34h-41zM7-21v13h13M-12-1h22M-12 7h22M-12 15h13M-28 17v-45H2"/>',
+      '<rect x="-22" y="-22" width="44" height="44" rx="7"/><path d="M-12-22v-8M0-22v-8M12-22v-8M-12 22v8M0 22v8M12 22v8M-22-12h-8M-22 0h-8M-22 12h-8M22-12h8M22 0h8M22 12h8M-10-10h20v20h-20z"/>',
+      '<path d="M-11 23h-14v-46h39v17M-15-11H4M-15-3H0M-15 5h5"/><circle cx="13" cy="12" r="17"/><path d="m5 12 5 5 10-11"/>'];
+    const labels=t(['参考资料','模型生成','版本复核'],['References','Generation','Review']);
+    return `<svg viewBox="0 0 510 175" aria-hidden="true"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    ${[0,1].map(i=>`<path transform="translate(${143+i*170} 72)" stroke="var(--${i<n?'accent':'line'})" stroke-dasharray="4 5" d="M0 0h54"/><path stroke="var(--${i<n?'accent':'line'})" transform="translate(${194+i*170} 72)" d="m-5-5 6 5-6 5"/>`).join('')}
+    ${nodes.map((shape,i)=>`<g transform="translate(${85+i*170} 72)" stroke="var(--${n===i?'accent':'muted'})"><circle r="47" stroke="${i===n?'var(--accent)':'var(--line)'}" fill="var(--${i===n?'accent-soft':'bg'})"/>${shape}<text y="81" fill="var(--${n===i?'accent':'text'})" text-anchor="middle" font-size="20" stroke="none">${labels[i]}</text></g>`).join('')}</g></svg>`;
   }
-  art+=`<circle r="83" stroke="#c4fff1" stroke-dasharray="1 6" fill="none" opacity=".68"/>`;
-  art+=`<circle r="27" fill="#0e292d" stroke="${green}"/><path d="M-13 0 0-13 13 0 0 13Z" fill="none" stroke="${copper}" stroke-width="2"/><circle r="5" fill="${copper}"/></g>`;
-  art+=`<path class="flowline" d="M45 135H204M376 135H535" stroke="${detail?copper:green}" stroke-width="2.8" stroke-dasharray="9 20" fill="none"/>`;
-  if(detail){
-    art+=wire('M536 151 C534 275 305 288 293 223',copper,1.8,1);
-    art+=`<path fill="${copper}" d="M286 233 293 220 301 232Z"/>`;
+  if(index===1){
+    return `<svg viewBox="0 0 510 188" aria-hidden="true"><g stroke="var(--line)" fill="none">${[20,62,104,146].map(y=>`<path d="M14 ${y}H496"/>`).join('')}<path d="M239 8v142" stroke="var(--faint)" stroke-dasharray="3 5"/></g>
+    <g stroke-width="3.4" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path stroke="var(--text)" d="M14 128 36 104 58 117 82 92 105 93 128 75 151 88 174 67 196 80 218 62 239 68"/>
+    <path stroke="var(--accent)" stroke-dasharray="7 8" d="M239 68 262 57 285 60 308 50 331 39 354 37 377 41 400 56 423 58 446 72 469 69 495 88"/>
+    ${n?'<path stroke="var(--text)" d="M239 68 262 56 285 63 308 49 331 72 354 83 377 80 400 92 423 113 446 101 469 107 495 124"/>':''}</g>
+    <circle cx="239" cy="68" r="5" fill="var(--accent)"/><g font-size="19" fill="var(--muted)"><text x="14" y="179">${t('历史','History')}</text><text x="240" y="179" text-anchor="middle">${t('预测起点','Cutoff')}</text><text x="496" y="179" text-anchor="end" fill="var(--accent)">${t('预测','Forecast')}</text></g></svg>`;
   }
-  return art;
+  const labels=index===2?['CLIP',t('适配后','Adapted CLIP')]:[t('仅剪枝','Pruned'),t('剪枝 + INT8','Pruned + INT8')];
+  const values=index===2?(n?[83.96,96.18]:[17.77,51.55]):(n?[81.6,81.6]:[2.438,2.605]);
+  const latency=index===3&&!n;
+  return `<div class="study-bars">${values.map((v,i)=>`<div><div><span>${labels[i]}</span><b>${v}${latency?' ms':'%'}</b></div><div class="study-gauge"><i style="width:${v/(latency?3:100)*100}%"></i></div></div>`).join('')}<div class="study-axis"><span>0</span><span>${latency?'1.5 ms':'50%'}</span><span>${latency?'3 ms':'100%'}</span></div></div>`
 }
 
-function drawForecast(replay){
-  const xy=(x,y)=>`${x.toFixed(1)} ${y.toFixed(1)}`;
-  const samples=Array.from({length:97},(_,i)=>{
-    const x=22+i*5.55;
-    const mean=133+Math.sin(i/6.7)*44+Math.cos(i/3.5)*17+Math.sin(i/13)*22;
-    const actual=mean+Math.sin(i*.93)*6+Math.sin(i/1.72)*7+(i>58?Math.sin((i-58)/9)*34:0);
-    return {x,mean,actual,band:6+Math.max(0,i-58)*.88};
-  });
-  const at=samples[58],after=samples.slice(58);
-  after[0].mean=at.actual;
-  const path=(list,get)=>'M'+list.map(p=>xy(p.x,get(p))).join(' L');
-  const fill=path(after,p=>p.mean-p.band)+' L'+after.slice().reverse().map(p=>xy(p.x,p.mean+p.band)).join(' L')+' Z';
-  const series=(list,get,color,extra='')=>`<path d="${path(list,get)}" stroke="${color}" stroke-width="3.2" stroke-linejoin="round" fill="none" ${extra}/>`;
-  return `<g stroke="#b6eae5" stroke-opacity=".19">${[44,90,136,182,228].map(y=>`<path d="M22 ${y}H556"/>`).join('')}</g>
-    <path d="${fill}" fill="#ffbe81" opacity=".13"/><path d="M${at.x} 18V251" stroke="#e7e5d3" stroke-dasharray="4 6" opacity=".75"/>
-    ${series(samples.slice(0,59),p=>p.actual,'var(--phosphor)')}
-    ${series(after,p=>p.mean,'var(--ember)','stroke-dasharray="8 5"')}
-    ${replay?series(after,p=>p.actual,'var(--phosphor)'):''}
-    <circle cx="${at.x}" cy="${at.actual}" r="6" stroke="#fff" stroke-width="2" fill="var(--ember)"/>
-    ${replay?after.filter((_,i)=>i%5===2).map(p=>`<path stroke="#ffeace" d="M${p.x} ${p.actual}V${p.mean}" stroke-dasharray="3 3"/>`).join(''):''}`;
-}
-
-function drawStudy(top5){
-  const scores=top5?[83.96,96.18]:[17.77,51.55];
-  return scores.map((score,i)=>{
-    const offset=148+i*282,colour=i?'var(--ember)':'var(--phosphor)';
-    return `<g transform="translate(${offset} 125)">
-      <circle r="92" stroke="#486166" stroke-width="11" fill="none"/>
-      <circle r="92" pathLength="100" stroke-dasharray="${score} 100" stroke="${colour}" stroke-width="11" fill="none" transform="rotate(-90)"/>
-      ${Array.from({length:50},(_,j)=>`<path d="M0-104v${j%5===0?-9:-4}" stroke="${colour}" opacity=".63" transform="rotate(${j*7.2})"/>`).join('')}
-      <text fill="#f8f4e7" font-size="34" font-weight="600" y="2" text-anchor="middle">${score.toFixed(2)}%</text>
-      <text fill="${colour}" font-size="22" text-anchor="middle" y="36">${i?'SurgClip':'CLIP'}</text>
-    </g>`;
-  }).join('');
-}
-
-let lastDiagram=0;
-const expanded=[false,false,false];
 export function mountDiagrams(root,t){
-  const menu=[...root.querySelectorAll('[data-diagram]')],toggle=root.querySelector('.demo-switch');
-  function display(i){
-    lastDiagram=i;
-    const on=expanded[i];
-    const specs=[
-      [t('大模型工作平台','LLM workspace'),t('机制示意','Concept diagram'),
-       [t('多源上下文','Context'),t('推理与执行','Inference'),t('结果验证','Validation')],
-       on?t('对照历史快照，核实结果的来源，再决定下一步。','Compare snapshots and check the evidence before deciding what to do next.'):t('工作区保留会话上下文，后台任务持续回传执行进度。','The workspace keeps conversation context while background jobs stream progress.'),
-       on?t('查看主流程','Main flow'):t('查看反馈','Feedback loop')],
-      [t('多步预测与历史回放','Multi-step forecasting'),t('模拟数据','Synthetic data'),
-       [t('观测值','Observed'),t('预测起点','Cutoff'),t('预测值','Forecast')],
-       on?t('回放后续观测，定位预测误差开始扩大的区间。','Reveal later observations to see when forecast errors begin to grow.'):t('每次预测只使用截止时刻之前已知的信息。','Each forecast uses only information available at the cutoff.'),
-       on?t('隐藏实测','Hide actuals'):t('回放对照','Replay')],
-      [t('视觉语言检索','Vision–language retrieval'),t('公开研究','Published study'),
-       [t('通用模型','Baseline'),on?'Top-5':'Top-1',t('领域适配','Adapted')],
-       t(`全量评估含训练数据。Top-${on?5:1} 提升 ${on?'12.22':'33.78'} 个百分点。`,`Top-${on?5:1} improved by ${on?'12.22':'33.78'} points on the full index, which includes training data.`),
-       on?'Top-1':'Top-5']
-    ];
-    const [heading,label,key,note,action]=specs[i];
-    for(const [j,b] of menu.entries())b.setAttribute('aria-pressed',String(i===j));
-    root.querySelector('.plot-heading span').textContent=heading;
-    root.querySelector('.plot-heading small').textContent=label;
-    root.querySelector('.plot').innerHTML=`<svg viewBox="0 0 580 270" xmlns="http://www.w3.org/2000/svg" focusable="false">${[drawPlatform,drawForecast,drawStudy][i](on)}</svg>`;
-    root.querySelector('.plot-key').innerHTML=key.map(item=>`<span>${item}</span>`).join('');
-    root.querySelector('figcaption p').textContent=note;
-    toggle.innerHTML=action+' <span aria-hidden="true">↻</span>';
+  const cases=studies(t),tabs=[...root.querySelectorAll('[data-diagram]')],panel=root.querySelector('#study-detail');
+  function update(){
+    const s=cases[selected],n=modes[selected];
+    panel.querySelectorAll('[data-mode]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+    panel.querySelector('.study-illustration').innerHTML=diagramArt(selected,n,t);
+    panel.querySelector('.study-caption').textContent=s.caption[n];
   }
-  menu.forEach((el,i)=>{
-    el.onclick=()=>display(i);
-    el.onkeydown=e=>{
-      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-      e.preventDefault();
-      const idx=(i+(e.key==='ArrowRight'?1:2))%3;
-      menu[idx].focus();display(idx);
-    };
+  function show(index){
+    selected=index;
+    const s=cases[index];
+    tabs.forEach((b,i)=>{b.setAttribute('aria-selected',String(i===index));b.tabIndex=(i===index?0:-1)});
+    panel.setAttribute('aria-labelledby',tabs[index].id);
+    panel.innerHTML=`<div class="study-description"><h3>${s.title}</h3><p>${s.body}</p>${s.href?`<a class="text-link" href="${s.href}" ${s.href.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''}>${s.link} ↗</a>`:''}</div>
+    <div class="study-figure"><div class="study-modes" role="group" aria-label="${s.name}">${s.modes.map((v,i)=>`<button type="button" data-mode="${i}">${v}</button>`).join('')}</div>
+    <div class="study-illustration"></div><p class="study-caption" aria-live="polite"></p><small>${s.note}</small></div>`;
+    panel.querySelectorAll('[data-mode]').forEach((b,i)=>b.onclick=()=>{modes[index]=i;update()});
+    update();
+  }
+  tabs.forEach((b,i)=>{
+    b.onclick=()=>show(i);
+    b.onkeydown=e=>{
+      const j={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+1,ArrowUp:i-1,Home:0,End:tabs.length-1}[e.key];
+      if(j===undefined)return;
+      e.preventDefault();show((j+tabs.length)%tabs.length);tabs[selected].focus()
+    }
   });
-  toggle.onclick=()=>{expanded[lastDiagram]=!expanded[lastDiagram];display(lastDiagram);};
-  display(lastDiagram);
+  show(selected)
 }

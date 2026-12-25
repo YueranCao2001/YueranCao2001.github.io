@@ -1,9 +1,10 @@
-import {mountViews} from '/assets/portfolio/views.js?v=studio-4b';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=studio-4b';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=foundry-3';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=studio-4b';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=studio-4b';
-import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=studio-4b';
+import {archive} from '/assets/portfolio/archive.js?v=folio-6';
+import {mountViews} from '/assets/portfolio/views.js?v=folio-6';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=folio-6';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=folio-6';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=folio-6';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=folio-6';
+import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=folio-6';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -18,6 +19,8 @@ const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(
 const routes=[['home','首页','Home'],['projects','作品','Projects'],['experience','经历','Experience'],['learning','笔记','Notes'],['contact','联系','Contact']];
 function translate(scope){if(lang!=='en')return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest('script,style,pre,[translate="no"]'))continue;const raw=node.nodeValue,key=raw.trim();if(words[key])node.nodeValue=raw.replace(key,words[key]);}for(const el of scope.querySelectorAll('*'))for(const attr of ['aria-label','title','alt','placeholder']){const value=el.getAttribute(attr);if(words[value])el.setAttribute(attr,words[value]);else if(attr==='aria-label'&&value?.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));}}
 function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
+if(raw==='projects/archive')return {view:'projects',path:'',anchor:'project-archive'};
+if(raw==='projects/studies')return {view:'projects',path:'',anchor:'project-studies'};
 if(raw==='projects/experiments')return {view:'projects',path:'',anchor:'public-experiments'};
 if(view==='projects'&&slash>0){const slug=raw.slice(slash+1);if(stories.some(x=>x[0]===slug))return{view:'projects',path:slug,anchor:null};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
 function basePath(view){return view==='surgclip'?'/projects/surgclip/'+(lang==='en'?'en/':''):(lang==='en'?'/en/':'/');}
@@ -26,7 +29,7 @@ function savePosition(){try{history.replaceState({...history.state,portfolioScro
 function navigate(hash){if(!hash.startsWith('#'))return;savePosition();if(location.hash!==hash||location.pathname!==basePath(parseRoute(hash).view))history.pushState({portfolioScroll:0},'',routeURL(hash));render({focus:true,scroll:0});}
 window.orbitNavigate=navigate;
 function applyTheme(){root.dataset.theme=theme==='system'?(systemDark.matches?'dark':'light'):theme;$('meta[name="theme-color"]').content=root.dataset.theme==='dark'?'#101f23':'#f7f5ee';const button=$('[data-theme-toggle]');if(button){const dark=root.dataset.theme==='dark';button.innerHTML=icon(dark?'sun':'moon');button.setAttribute('aria-label',dark?t('切换为浅色外观','Switch to light appearance'):t('切换为深色外观','Switch to dark appearance'));button.title=button.getAttribute('aria-label');}}
-function chrome(){header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('项目与研究','Projects & research')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
+function chrome(){header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><svg class="evren-sign" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true"> <path class="sign-spine" d="M4 11 13 5 9 30 1 35Z" fill="currentColor"/> <path class="sign-top" d="M4 11 13 5H33L26 11Z" fill="var(--sea)"/> <path class="sign-middle" d="m3 23 8-6h15l-7 6Z" fill="var(--accent)"/> <path class="sign-base" d="m1 35 8-6h22l-8 6Z" fill="currentColor"/> <g fill="var(--sea)">  <circle cx="30" cy="15.4" r="1.85"/><circle cx="34.5" cy="11.4" r="1.4"/>  <circle cx="38" cy="7.2" r=".95"/><circle cx="26.7" cy="20.5" r="1.3"/>  <circle cx="33.2" cy="21" r="1"/><circle cx="37.8" cy="16" r=".7"/> </g></svg><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('项目与研究','Projects & research')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
 function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
@@ -73,19 +76,14 @@ function home(){
 
 function projects(){
   return `<div class="container work-catalog">
-    <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1></div>
+    <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1><div class="catalog-jumps"><a href="#projects/studies">${t('交互图解','Interactive studies')} ↓</a><a href="#projects/archive">${t('项目索引','Project index')} ↓</a></div></div>
     <section class="case-viewer" translate="no">
       <article class="case-current" aria-live="polite">
-        <h2></h2><p></p><ol></ol>
-        <a class="text-link" href="#surgclip" hidden>${t('研究方法与实验结果','Methods and results')} ↗</a>
-      </article>
+        <h2></h2><p></p><ol></ol><div class="case-jump"></div>
+        </article>
       ${gallery(t,true)}
     </section>
-    <section class="home-section catalog-intro" translate="no">
-      <div><h2>${t('交互实验','Interactive studies')}</h2><p>${t('切换工作台的任务状态，回放预测后的实际走势，或比较 SurgClip 的 Top-1 与 Top-5 检索结果。前两组使用示例数据，检索结果来自公开研究。','Inspect a task in the workspace, replay observations after a forecast, or compare Top-1 and Top-5 retrieval with SurgClip. The first two studies use illustrative data. The retrieval results come from the published paper.')}</p></div>
-      ${diagrams(t)}
-    </section>
-    <details class="foundations" translate="no"><summary>${t('更多课程与团队项目','Further academic and team projects')}</summary><p>${t('还做过表格数据集成建模与交叉验证、支持断点续传的文件传输程序，以及本地差分隐私实验。三维视觉方向曾设计基于 RGB-D 的动态重建研究方案。','My other projects include ensemble models for tabular data, a file transfer utility with resumable downloads and experiments in local differential privacy. I also developed a research proposal for dynamic 3D reconstruction from RGB-D data.')}</p></details>
+    ${diagrams(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
     <section class="home-section evidence" translate="no">
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2></div>
@@ -109,6 +107,7 @@ function projects(){
     <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('个人实验','Independent experiments')}</h2><p>${t('用 LoRA 微调视觉语言模型后，在统一答案格式的 48 道独立图表题中，答对的题目从 35 道增加到 44 道。把问题拆开追问，才发现有些错误发生在读数之后的计算环节。项目记录中保留了对照组和失败样例。','With answer formats standardized, LoRA tuning raised the score on 48 independent chart questions from 35 to 44 correct. Asking for each value separately revealed that some errors came from arithmetic after both values had been read correctly. The study notes include baselines and failure cases.')}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
+    ${archive(t)}
   </div>`;
 }
 function studyLinks(){
@@ -173,7 +172,7 @@ function render({focus=false,scroll=0,animate=true}={}){
   requestAnimationFrame(()=>{
     if(revision!==renderVersion)return;
     if(focus){
-      const title=current.path&&current.view==='projects'?document.getElementById(current.anchor)?.querySelector('summary'):$('h1',main);
+      const title=(current.anchor&&document.getElementById(current.anchor)?.querySelector('h2,summary'))||$('h1',main);
       if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
     }
     if(current.anchor){

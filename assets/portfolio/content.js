@@ -241,9 +241,9 @@ export const words = {
 
 export const bio = {
   "zh": {
-    "intro": "我为制造企业开发工业 AI 系统，从车间调研、方案设计到全栈开发和现场交付。我搭建了跨 Web 和桌面端的大模型工作台，让工程师能在同一处检索资料、生成初稿、调用工具并复核结果。我的工作还包括时序预测、过程优化和交互式三维建模。"
+    "intro": "我为制造企业开发 AI 系统，负责现场调研、方案设计、全栈开发与交付。我搭建的工程大模型工作台覆盖 Web 和桌面端，工程师可以在同一处查资料、调用工具、生成草稿并核对修改。我的工作也涵盖时序预测、过程优化与交互式三维建模。"
   },
   "en": {
-    "intro": "I build AI software for manufacturing teams, from the first site visit through integration and acceptance testing. I built a web and desktop LLM workspace for retrieval, generation and tool use. My work also spans time-series forecasting, process optimization and interactive 3D modeling."
+    "intro": "I build AI systems for manufacturing teams, from the first site visit through full-stack development and on-site delivery. The LLM workspace I built lets engineers search references, run tools, draft documents and review changes on the web and desktop. I also work on forecasting, process optimization and interactive 3D modeling."
   }
 };

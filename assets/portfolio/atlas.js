@@ -343,7 +343,18 @@ export function atlas(t){
       <ol class="sequence">${t(zh,en).map((step,j)=>`<li>${glyph(icons[j])}${step}</li>`).join('')}</ol>
       <p>${choose(copy)}</p><div class="toolchain">${stack}</div></article>`).join('')}</div>
     </div>
-    <div class="languages"><strong>${t('编程语言','Languages')}</strong><span>Python · TypeScript · JavaScript · C++ · Java · SQL</span></div>
+    <div class="tech-stack">
+      <h3>${t('技术栈','Technology stack')}</h3>
+      <dl>${[
+       ['大模型与视觉','Language & vision','PyTorch · Transformers · OpenCLIP · LoRA · ONNX Runtime'],
+       ['预测与优化','Forecasting & optimization','NumPy · pandas · SciPy · scikit-learn · XGBoost · LightGBM · CatBoost'],
+       ['应用与服务','Applications & services','React · Vue · Electron · FastAPI · REST · SSE'],
+       ['数据与存储','Data & storage','SQL · PostgreSQL · MySQL · SQLite'],
+       ['图形与交互','Graphics & interaction','Three.js · WebGL · OpenGL · Unity · VR'],
+       ['测试与部署','Testing & deployment','pytest · Playwright · Docker · Linux · GitHub Actions'],
+       ['开发语言','Languages','Python · TypeScript · JavaScript · C++ · C# · Java']
+      ].map(([zh,en,tools])=>`<div><dt>${t(zh,en)}</dt><dd>${tools}</dd></div>`).join('')}</dl>
+    </div>
     </section>`;
 }
 

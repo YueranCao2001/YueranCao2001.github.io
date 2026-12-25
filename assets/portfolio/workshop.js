@@ -1,4 +1,4 @@
-// Parametric point sets in arbitrary units. All nine illustrations are schematic.
+// Parametric point sets in arbitrary units. All illustrations are schematic.
 const fields=new Map();
 export function cloud(topic){
   if(fields.has(topic))return fields.get(topic);
@@ -44,7 +44,7 @@ export function cloud(topic){
     }
   }
   const g={point,line,path,box,tank,circle};
-  lab(topic,g);plant(topic,g);modules(topic,g);
+  lab(topic,g);plant(topic,g);modules(topic,g);engineering(topic,g);
   if(topic==='contact'){
     for(let y=-72;y<=72;y+=12)circle(-60,y,0,Math.sqrt(84*84-y*y),y===0?3:0);
     for(let k=0;k<12;k++){
@@ -354,5 +354,162 @@ function plant(topic,g){
     for(const x of [46,110])box(x,0,4,44,53,56,1);
     path([[-120,65,-43],[-120,81,-43],[110,81,-43],[110,81,4],[110,53,4]],2);
     path([[0,0,90],[0,126,90],[0,170,0],[0,126,-90],[0,0,-90]],2);
+  }
+}
+
+// Additional portfolio models. Shapes illustrate methods without reproducing hardware.
+function engineering(topic,g){
+  const {box,point,line,path,tank,circle}=g;
+  const rect=(x,y,z,w,h,c=1)=>path([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],[x,y,z]],c);
+  const arrow=(x,y,z,s=1)=>path([[x-9*s,y+6,z],[x,y,z],[x-9*s,y-6,z]],2);
+  const dot=(x,y,z,r=4,c=2)=>circle(x,y,z,r,c,'xy');
+  const check=(x,y,z,s=1)=>path([[x-10*s,y,z],[x-3*s,y-7*s,z],[x+11*s,y+8*s,z]],2);
+  if(topic==='alignment'){
+    // Three unsynchronised series and their shared sampling grid.
+    for(let i=0;i<3;i++){
+      const y=162-65*i;
+      rect(-209,y-26,2,145,55,3);
+      line([-203,y,2],[-72,y,2],0);
+      const input=[];
+      for(let j=0;j<30;j++){
+        const u=j*4.25;
+        const v=Math.sin(u*.085+i*3)*11+Math.sin(u*.23)*4;
+        if(i===1&&j>9&&j<17){if(input.length){path(input,1);input.length=0}continue}
+        input.push([-201+u,y+v,4]);if(j%5===0)dot(-201+u,y+v,5,2,2);
+      }
+      path(input,1);
+      line([-60,y,0],[-8,y,0],2);arrow(-8,y,0);
+    }
+    rect(11,7,0,202,182);
+    for(let i=1;i<12;i++){
+      let x=16+i*16;
+      for(let j=0;j<3;j++){
+        const y=162-65*j;
+        const v=Math.sin(i*.96+j*3)*11+Math.cos(i*2)*5;
+        if(i!==5||j!==1)dot(x,y+v,2,3.4,i===7?2:1);
+        else rect(x-5,y-5,2,10,10,2);
+        if(i>1&&!(j===1&&[5,6].includes(i)))line([x-16,y+Math.sin((i-1)*.96+j*3)*11+Math.cos((i-1)*2)*5,2],[x,y+v,2],3);
+      }
+      line([x,8,0],[x,189,0],i===7?2:0);
+    }
+    for(const y of [61,126])line([11,y,0],[213,y,0],3);
+    line([11,-6,0],[213,-6,0],1);arrow(213,-6,0);
+  }
+  if(topic==='assembly'){
+    // An exploded bearing assembly with dashed construction and dimension lines.
+    for(let x=-218;x<216;x+=13)line([x,98,0],[x+6,98,0],0);
+    function sleeve(x,r,w,bore,c=1){
+      for(const i of [x,x+w]){
+        circle(i,98,0,r,c,'yz');circle(i,98,0,bore,c,'yz');
+        for(let a=0;a<6.28;a+=Math.PI/18){
+          const p=[i,98+r*Math.cos(a),r*Math.sin(a)];
+          if(i===x)line(p,[x+w,p[1],p[2]],0);
+          else line(p,[i,98+bore*Math.cos(a),bore*Math.sin(a)],0);
+        }
+      }
+    }
+    sleeve(-192,49,54,20);sleeve(-101,65,25,25,3);sleeve(-24,42,29,24,2);
+    sleeve(54,67,24,26);sleeve(131,29,69,11,3);
+    for(const x of [-75,79])for(let i=0;i<8;i++){
+      const a=i*Math.PI/4;
+      circle(x,98+51*Math.cos(a),51*Math.sin(a),6,1,'yz');
+    }
+    for(const x of [-192,200]){
+      line([x,138,0],[x,212,0],0);line([x,196,0],[x,212,0],1);
+    }
+    line([-192,204,0],[200,204,0],1);
+    arrow(-192,204,0,-1);arrow(200,204,0,1);
+    path([[-9,50,0],[-9,6,0],[63,6,0]],2);dot(-9,50,0);
+    for(const z of [-48,48])for(let x=-72;x<56;x+=12)line([x,98,z],[x+5,98,z],0);
+  }
+  if(topic==='integration'){
+    // Interface cabinet and a display with paired state signals.
+    box(-137,0,-5,107,186,58,1);
+    for(let i=0;i<3;i++){
+      let y=15+i*54;rect(-182,y,25,91,43,3);
+      for(let j=0;j<6;j++){
+        rect(-176+13*j,y+4,26,9,33,1);
+        dot(-171.5+13*j,y+29,27,1.8,j===i?2:3);
+        line([-171+13*j,y+9,27],[-171+13*j,y+15,27],3);
+      }
+    }
+    for(let j=0;j<2;j++){
+      const y=136-j*48;
+      path([[-82,y,12],[-41,y,12],[-24,y-14,12],[39,y-14,12]],2);
+      arrow(j?-80:39,j?y:y-14,12,j?-1:1);
+      dot(-30,y-7,12,5,3);
+    }
+    box(130,48,0,169,113,11,1);
+    box(130,7,0,21,41,18,3);box(130,0,0,84,7,49);
+    rect(54,56,7,151,97,3);
+    for(const y of [82,119])path([[62,y,8],[88,y,8],[88,y+18,8],[121,y+18,8],[121,y,8],[146,y,8],[146,y+18,8],[164,y+18,8]],y===82?2:1);
+    dot(184,106,8,14,1);check(184,106,8,.76);
+  }
+  if(topic==='transfer'){
+    const file=(x,z)=>{
+      path([[x,5,z],[x,159,z],[x+73,159,z],[x+102,130,z],[x+102,5,z],[x,5,z]]);
+      path([[x+73,159,z],[x+73,130,z],[x+102,130,z]],3);
+      for(let i=0;i<5;i++){
+        const y=109-i*21;
+        rect(x+13,y-8,z,12,12,i===2?2:1);line([x+32,y,z],[x+88-i%2*12,y,z],3);
+        if(x<0||i<3)check(x+19,y-2,z,.44);
+      }
+    };
+    file(-220,0);file(118,0);
+    for(const i of [-1,1]){line([-114,83+35*i,0],[115,83+35*i,0],0);arrow(115,83+35*i,0)}
+    for(let i=0;i<5;i++){
+      const x=-87+i*43;
+      if(i!==2)box(x,70,0,25,25,25,i<2?1:3);
+      else{rect(x-14,68,10,28,28,2);box(x,135,0,25,25,25,2)}
+    }
+    path([[-42,98,0],[-42,148,0],[-19,148,0]],2);
+    path([[14,148,0],[43,148,0],[43,100,0]],2);
+    path([[36,109,0],[43,100,0],[50,109,0]],2);
+  }
+  if(topic==='deployment'){
+    box(-125,30,5,104,93,99,1);
+    box(-125,123,5,110,14,105,3);
+    path([[-139,30,56],[-139,138,56],[-139,138,-45]],2);
+    path([[-111,30,56],[-111,138,56],[-111,138,-45]],2);
+    for(let i=0;i<7;i++)line([-104+3*i,49,56],[-104+3*i,69-5*(i%2),56],1);
+    line([-58,96,0],[5,96,0],2);arrow(5,96,0);
+    box(100,18,-8,148,107,8,1);
+    rect(32,25,-2,136,93,3);
+    box(100,9,42,156,9,104,3);
+    for(let j=0;j<4;j++)for(let i=0;i<10;i++)rectKey(38+14*i,6+j*15);
+    function rectKey(x,z){path([[x,20,z],[x+10,20,z],[x+10,20,z+9],[x,20,z+9],[x,20,z]],0)}
+    for(let i=0;i<3;i++){const y=98-i*27;dot(54,y,0,8,1);check(54,y,0,.48);line([75,y,0],[143-i%2*16,y,0],2)}
+    path([[128,141,-8],[163,154,-8],[198,141,-8],[198,111,-8],[189,93,-8],[163,77,-8],[137,93,-8],[128,111,-8],[128,141,-8]],2);
+    check(163,120,-8,1.5);
+  }
+  if(topic==='immersive'){
+    // Rounded headset shell, rear strap and two tracked controllers.
+    function visor(z,w,h,c){
+      const o=[];
+      for(let j=0;j<=104;j++){
+        let a=j*Math.PI/52,cs=Math.cos(a),sn=Math.sin(a);
+        const x=w*Math.sign(cs)*Math.pow(Math.abs(cs),.52);
+        const y=h*Math.sign(sn)*Math.pow(Math.abs(sn),.63)+(sn<0?18*Math.exp(-x*x/410):0);
+        o.push([x,100+y,z-x*x*.0018]);
+      }
+      path(o,c);return o;
+    }
+    let a=visor(53,101,52,1),b=visor(1,109,57,3);
+    for(let i=0;i<104;i+=3)line(a[i],b[i],0);
+    visor(59,91,43,3);
+    for(const x of [-73,0,73]){dot(x,105,63-x*x*.0018,10,2);dot(x,105,64-x*x*.0018,5,1)}
+    for(const y of [101,124]){
+      const arc=[];
+      for(let i=0;i<=54;i++){let a=i*Math.PI/54;arc.push([107*Math.cos(a),y+22*Math.sin(a),-16-123*Math.sin(a)])}path(arc,1);
+    }
+    for(const x of [-13,13])path([[x,157,0],[x,183,-53],[x,179,-98],[x,146,-136]],3);
+    for(const s of [-1,1]){
+      const x=s*170;
+      for(const z of [26,34])dot(x,80,z,34);
+      for(let a=0;a<6.27;a+=.32)line([x+34*Math.cos(a),80+34*Math.sin(a),26],[x+34*Math.cos(a),80+34*Math.sin(a),34],0);
+      dot(x,71,35,17,3);dot(x-3,75,36,7,2);
+      path([[x-15,62,30],[x-10,-7,33],[x+10,-7,33],[x+15,62,30]],1);
+      for(let z=0;z<4;z++)line([x-10+z*6,55,32],[x-8+z*5,0,33],0);
+    }
   }
 }
