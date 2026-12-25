@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=studio-4';
+import {cloud} from './workshop.js?v=studio-4b';
 const galleryIds=["workspace","generation","retrieval","forecast","decisions","vision","efficiency","systems","graphics"];
 export function cloudViewer(viewport,onRest,ids=galleryIds){
   const canvas=document.createElement('canvas');
@@ -187,7 +187,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
         ink=mix(ink,mix(night,vec3(.94,.99,1.),pulse),u_night);
         // Reveal connections only when their particles have arrived; avoid flying diagonal wires.
         if(u_lines>.5){alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.86)/.14)*settle*ease((morph-.84)/.16);}
-        alpha=min(1.0,alpha*(1.0+pulse*.65));
+        alpha=min(1.0,alpha*(1.0+pulse*.65)*(1.0+.22*u_night));
         alpha*=mix(a_from.w,step(0.0,pointSize),morph);
         v_color=vec4(ink,alpha);
       }`;
@@ -231,7 +231,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     if(fallback||!width||!height)return;
     report();
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
-    gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.57,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
+    gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);

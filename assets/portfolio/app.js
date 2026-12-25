@@ -1,9 +1,9 @@
-import {mountViews} from '/assets/portfolio/views.js?v=studio-4';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=studio-4';
+import {mountViews} from '/assets/portfolio/views.js?v=studio-4b';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=studio-4b';
 import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=foundry-3';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=studio-4';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=studio-4';
-import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=studio-4';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=studio-4b';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=studio-4b';
+import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=studio-4b';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');

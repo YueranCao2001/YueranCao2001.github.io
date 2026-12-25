@@ -1368,7 +1368,13 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
           const pre=element('pre','note-raw',content);article.append(pre);
           readerStatus.textContent=t('排版组件暂不可用，已显示笔记原文。','Formatting is unavailable; the original note is shown below.');
         }else{
-          article.innerHTML=md.render(content);
+          const fragment=document.createElement('template');
+          fragment.innerHTML=md.render(content);
+          for(const image of fragment.content.querySelectorAll('img')){
+            image.dataset.original=image.getAttribute('src')||'';
+            image.removeAttribute('src');
+          }
+          article.replaceChildren(fragment.content);
           const firstHeading=article.querySelector('h1');
           if(firstHeading){if(!guideTitle(normalizedPath,lang)&&(lang!=='en'||!entry||!englishTitles.has(entry.path)))title.textContent=firstHeading.textContent;firstHeading.remove();}
           readerStatus.textContent=entry?[entry.date,label(entry.topic,lang)].join(' · '):t('主题概览','Topic overview');
@@ -1376,7 +1382,11 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
           if(sectionID){
             const images=Array.from(article.querySelectorAll('img'));
             for(const img of images)img.loading='eager';
-            await Promise.race([Promise.allSettled(images.map(img=>img.decode())),new Promise(resolve=>setTimeout(resolve,2600))]);
+            await Promise.race([Promise.all(images.map(img=>new Promise(resolve=>{
+              const until=performance.now()+2900;
+              const check=()=>{if(performance.now()>until||!current()||!img.isConnected||(img.complete&&img.naturalWidth))resolve();else setTimeout(check,80)};
+              check();
+            }))),new Promise(resolve=>setTimeout(resolve,3100))]);
           }
           renderMath(article,current);
         }
@@ -1599,9 +1609,27 @@ function prepareArticle(body,toc,path,lang,navigate,current){
   }
   for(const img of body.querySelectorAll('img')){
     try{
-      const url=new URL(img.getAttribute('src'),base);
+      const url=new URL(img.dataset.original,base);
+      delete img.dataset.original;
       if(!['http:','https:'].includes(url.protocol)){img.removeAttribute('src');continue;}
-      img.src=url.href;img.loading='lazy';img.decoding='async';
+      img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+      const local=url.href.startsWith(RAW),file=local?url.href.slice(RAW.length).split(/[?#]/)[0]:'';
+      const fallback=file?'https://cdn.jsdelivr.net/gh/'+REPO+'@main/'+file:'';
+      const anchor=img.closest('a');
+      if(local&&!anchor){
+        const link=external('',GIT+file,'note-figure');
+        link.title=t('在 GitHub 查看原图','View full size on GitHub');
+        img.replaceWith(link);link.append(img);
+      }
+      img.addEventListener('error',()=>{
+        if(!current())return;
+        if(fallback&&img.src!==fallback){img.src=fallback;return}
+        const text=element('span','missing-figure',img.alt||t('原图','Original image'));
+        text.append(' · '+t('查看原图 ↗','Open original ↗'));
+        if(img.closest('a'))img.replaceWith(text);
+        else{const a=external('',url.href,'text-link');a.append(text);img.replaceWith(a)}
+      });
+      img.src=url.href;
     }catch{img.removeAttribute('src');}
   }
   for(const table of body.querySelectorAll('table')){
