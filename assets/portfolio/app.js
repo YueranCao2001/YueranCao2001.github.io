@@ -52,7 +52,7 @@ function hero(){
     <div class="folio-words">
       <div class="intro-name"><h1 id="home-title">${name}</h1><p class="alternate-name">${alternate}</p></div>
       <div class="identity"><img decoding="async" width="56" height="56" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
-      <div><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海闵行','Jincheng Technology · Minhang, Shanghai')}</span></div></div>
+      <div><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海交通大学人工智能与微结构实验室 · 上海闵行','Jincheng Technology · Artificial Intelligence and Micro Structure Laboratory (AIMS-Lab), Shanghai Jiao Tong University · Minhang, Shanghai')}</span></div></div>
       <p class="folio-bio">${esc(bio[lang].intro)}</p>
       <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术栈','Tech stack')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
