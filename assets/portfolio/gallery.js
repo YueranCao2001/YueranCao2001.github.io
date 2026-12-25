@@ -11,23 +11,23 @@ export const stories=[
    "Workspace"
   ],
   [
-   "一处参数改动，连同计算依据、图纸和物料清单一起核对。",
-   "Trace a design change through calculations, drawings and the bill of materials."
+   "修改设计参数时，核对原始要求、计算依据和受影响的图纸。",
+   "Check a proposed design change against its source, calculations and drawings."
   ],
   [
-   "工程师在浏览器或桌面端打开项目，就能接着上次的会话查资料、调工具、提交建模任务。耗时计算留在后台，重连后仍能查看进度。每次设计变更都保留输入、依据和版本，交付前可以逐项核对。",
-   "The web and desktop workspace keeps files, conversations and tool runs together. Engineers can start a modeling job, reconnect later and pick up at the last update. Each revision links back to its inputs and sources for review before handover."
+   "工程师在 Web 或桌面端打开项目，可以在同一会话里检索技术资料、调用计算工具、提交建模任务。大模型负责理解需求和提取参数，程序核对单位与约束。建模在后台运行，断线重连后仍能查看进度。每次修改都保留输入和出处，便于交付前逐项复核。",
+   "Engineers can search specifications, run calculations and submit modeling jobs in one conversation on the web or desktop. The language model interprets the request and extracts parameters. The software checks units and constraints. Jobs continue in the background, and engineers can reconnect to review progress and trace each revision to its inputs."
   ],
   [
-   "项目上下文",
-   "异步执行",
-   "版本对照",
-   "复核导出"
+   "检索资料",
+   "校验参数",
+   "后台建模",
+   "复核版本"
   ],
   [
-   "Context",
-   "Queue",
-   "Compare",
+   "Retrieve",
+   "Validate",
+   "Model",
    "Review"
   ]
  ],
@@ -42,12 +42,12 @@ export const stories=[
    "Generation"
   ],
   [
-   "技术文稿查引文，代码跑测试，结构化数据逐项核对原文。",
-   "Check citations in drafts, run tests on code and trace extracted values to the text."
+   "核对技术文稿的引文，测试生成的代码，逐项检查抽取的数据。",
+   "Verify citations in drafts, test generated code and check extracted values against the source."
   ],
   [
-   "同一份技术资料可以生成文稿、代码或结构化记录，三种结果各有验收方法。文稿逐条核对引文，代码交给可重复运行的用例，抽取结果则分开统计漏填和误填。原文没有给出数值时，留空也可能是正确答案。",
-   "A draft needs citations, generated code needs executable tests and extracted values need evidence in the original text. Tracking omissions separately from invented values matters when the right answer is an empty field."
+   "技术文稿、代码和结构化记录各有不同的评估方法。文稿中的关键判断要能追溯到原文，生成的代码要通过可重复运行的测试。信息抽取则分别统计漏填和误填，尤其要检查模型是否凭空补上了原文没有提供的数值。",
+   "Technical drafts, code and structured records call for different tests. Reviewers trace key claims back to their sources, while repeatable tests check generated code. For extraction, the evaluation counts both missed values and invented ones, including fields the source leaves blank."
   ],
   [
    "组织输入",
@@ -73,12 +73,12 @@ export const stories=[
    "Search"
   ],
   [
-   "从一条引用回到原文和图纸，确认版本与适用条件。",
-   "Follow a citation back to the passage or drawing and check which revision applies."
+   "从引文回到原始资料，核对版本和适用条件。",
+   "Follow a citation back to the source to verify the revision and when it applies."
   ],
   [
-   "一段文字可能答对了问题，却引用了已经失效的版本。检索实验以 BM25 为基线，对照语义检索与重排。评测分别检查资料是否召回、版本是否适用，以及模型能否在证据不足时拒答。",
-   "A passage can match the question and still come from the wrong revision. BM25 provides a baseline for semantic search and reranking. Separate checks cover retrieval, document validity and whether the model declines to answer when evidence is missing."
+   "同一条技术要求在不同版本的文档中可能有不同的适用条件。检索时保留原文位置和版本信息，方便工程师核对。实验以 BM25 为基线，比较语义检索与重排的效果，分别检查关键段落是否被找到、版本是否适用、依据不足时模型能否拒答。",
+   "A requirement can change from one revision to the next. Each retrieved passage keeps its source location and revision so engineers can verify which rule applies. Tests compare semantic search and reranking with BM25, check whether the right passage and version were retrieved and assess whether the model declines to answer when evidence is missing."
   ],
   [
    "文本解析",
@@ -104,12 +104,12 @@ export const stories=[
    "Vision"
   ],
   [
-   "为每个视频关键帧排列候选描述，找出最贴切的一条。",
-   "Rank descriptions for each video frame and examine the closest matches."
+   "按画面与文字的相似度排序，找出最符合视频帧的描述。",
+   "Rank candidate descriptions by how closely they match a video frame."
   ],
   [
-   "相似画面有时对应不同的操作阶段。图像与文字编码到同一特征空间后，按相似度为候选描述排序。固定候选集比较领域适配前后的排名，再逐帧复查错配，区分整体提升与特定阶段的变化。",
-   "Visually similar frames can represent different stages of an operation. A shared embedding space lets the model rank candidate descriptions by similarity. Holding the candidates fixed and inspecting errors frame by frame reveals which stages benefit from adaptation."
+   "相似的画面可能对应不同的操作阶段。模型将图像与文字映射到同一特征空间，按相似度对候选描述排序。实验在同一批视频帧和候选文本上比较适配前后的排名，再逐帧复查错配，找出哪些阶段有改善、哪些仍容易混淆。",
+   "Similar frames can represent different stages of an activity. The model ranks descriptions by comparing image and text features in a shared space. Both versions see the same frames and candidate texts. Reviewing mismatches by stage reveals where adaptation helps and which stages remain hard to distinguish."
   ],
   [
    "关键帧",
@@ -135,23 +135,23 @@ export const stories=[
    "Efficiency"
   ],
   [
-   "参数更少、文件更小和推理更快，是三项不同的测量。",
-   "Compare parameter count, storage and latency on the target hardware."
+   "模型压缩后，分别测量准确率、文件大小和实际推理耗时。",
+   "Measure accuracy, file size and inference time on the target hardware after compression."
   ],
   [
-   "卷积网络和语言模型实验分别考察架构、剪枝、蒸馏和量化。以一次 CPU 测试为例，剪枝后的 ResNet-18 只量化全连接层，分类准确率维持在 81.6%，单次推理反而多用 0.167 毫秒。",
-   "Experiments cover network architecture, pruning, distillation and quantization. In one CPU test, quantizing just the fully connected layer of a pruned ResNet-18 kept accuracy at 81.6% and added 0.167 ms per inference."
+   "在卷积网络和语言模型上分别评估剪枝、量化和知识蒸馏的效果。一次 CPU 测试中，对已剪枝的 ResNet-18 仅量化全连接层，CIFAR-10 分类准确率保持在 81.6%，单次推理却多用了 0.167 毫秒。",
+   "Experiments on convolutional networks and language models examined pruning, quantization and knowledge distillation. In one CPU test, quantizing only the final fully connected layer of a pruned ResNet-18 left CIFAR-10 accuracy at 81.6% and added 0.167 ms per inference."
   ],
   [
    "建立基线",
-   "训练适配",
-   "压缩对比",
-   "性能测量"
+   "模型压缩",
+   "精度对照",
+   "延迟测量"
   ],
   [
    "Baseline",
-   "Adapt",
    "Compress",
+   "Evaluate",
    "Profile"
   ]
  ],
@@ -166,12 +166,12 @@ export const stories=[
    "Data"
   ],
   [
-   "沿同一条时间轴，区分采样、写入和结果可用的时刻。",
-   "Distinguish when a measurement was taken, recorded and available for a decision."
+   "区分采样和结果可用的时间，还原预测时已有的数据。",
+   "Reconstruct what was known at forecast time using both sample and reporting times."
   ],
   [
-   "一项化验结果可能在采样数小时后才录入。回放历史时，按当时能看到的数据重建输入，标出缺测、重复和回填记录。这样既能追溯特征来源，也能发现预测中误用未来信息的问题。",
-   "A lab result may arrive hours after sampling. Reconstructing each forecast from records available at the time exposes gaps, duplicates and late entries. The same audit trail helps detect features that accidentally include future information."
+   "一份化验结果可能在采样数小时后才录入。如果按采样时间直接关联，模型就会用到当时还不知道的结果。历史回放按数据实际可用的时间重建输入，同时标记缺测、重复和事后补录的记录。",
+   "A lab result may arrive hours after a sample is collected. Joining on the sample time alone would give the model information it could not have had. Historical replay reconstructs inputs by availability time and flags missing, duplicate and backfilled records."
   ],
   [
    "核对时间",
@@ -197,12 +197,12 @@ export const stories=[
    "Forecast"
   ],
   [
-   "把预测与后续实测叠在一起，找出误差开始扩大的位置。",
-   "Overlay a forecast on the later readings to see where the paths diverge."
+   "对照预测曲线与后续实测值，找出误差从何时开始扩大。",
+   "Compare each forecast with later readings to locate the point where they diverge."
   ],
   [
-   "过程时滞和滚动窗口用于构建多步预测。验证时按时间或完整试验留出数据，避免相邻窗口跨过训练与验证的分界。回放按预测跨度和运行状态拆分误差，既看平均表现，也回看偏差最大的片段。",
-   "Lagged readings and rolling windows feed a multi-step forecast. Validation holds out later periods or entire trials to keep neighboring windows apart. Error analysis covers each horizon and operating state, including the worst misses behind an average score."
+   "根据过程时滞和滚动窗口内的统计量预测未来多个时点。按时间段或完整试验划分训练集和验证集，避免相邻窗口重叠。按预测步长和工况统计误差，再回放偏差最大的时段，检查预测是否错过了关键转折。",
+   "Multi-step forecasts use lagged measurements and rolling statistics. Training and validation windows come from separate time periods or trials to prevent overlap. Grouping errors by forecast horizon and operating condition helps identify missed turning points for closer review."
   ],
   [
    "对齐数据",
@@ -228,24 +228,24 @@ export const stories=[
    "Control"
   ],
   [
-   "先检查方案能否满足约束，再比较质量风险、资源消耗和调节代价。",
-   "Screen for feasibility before weighing quality risk, resource use and adjustment costs."
+   "筛选满足运行限制的方案，比较质量风险、资源消耗和调节代价。",
+   "Compare quality risk, resource use and adjustment costs across feasible operating plans."
   ],
   [
-   "水处理调度原型按最新读数更新预测，在水质与设备约束下比较资源消耗。制造质量实验则在多种扰动下筛选候选参数，用帕累托前沿展示质量风险与调整代价。两类方案均通过离线仿真评估。",
-   "A water treatment prototype updates its forecast as readings arrive and compares resource use under quality and equipment limits. A separate manufacturing study maps quality risk against adjustment cost on a Pareto frontier. Both comparisons use offline simulation."
+   "在水处理调度原型中，根据最新读数更新预测，比较满足水质要求和设备限制的方案各需消耗多少资源。制造质量实验则模拟多种扰动，用帕累托前沿展示降低质量风险需要付出的调节代价。两项研究均在离线环境中验证。",
+   "A water treatment prototype uses updated forecasts to compare resource use across schedules that meet water quality and equipment limits. In a manufacturing study, simulations tested process settings under different disturbances. A Pareto plot shows the cost of reducing quality risk. Both studies used offline simulations."
   ],
   [
    "目标建模",
    "约束检查",
-   "方案比较",
-   "异常回退"
+   "离线仿真",
+   "方案比较"
   ],
   [
    "Model",
    "Constrain",
-   "Compare",
-   "Fallback"
+   "Simulate",
+   "Compare"
   ]
  ],
  [
@@ -259,24 +259,24 @@ export const stories=[
    "Assembly"
   ],
   [
-   "调整一个尺寸，沿着装配关系检查哪些零件、图纸和清单需要更新。",
-   "Trace a dimension change through parts, drawings and the bill of materials."
+   "调整尺寸后，检查零件配合和间隙，核对关联图纸与物料清单。",
+   "Inspect fit and clearance after a dimension change, then check the drawings and parts list."
   ],
   [
-   "尺寸和装配约束共同驱动几何更新。工程师可以展开模型、剖切局部，检查配合、干涉和间隙。对支持的设计，计算书、工程图和物料清单与三维模型共用修订号，便于在签审前定位差异。",
-   "Dimensions and assembly constraints drive the geometry. Engineers can separate parts and inspect cross-sections to check fit and clearance. For supported designs, one revision ties the model to calculations, drawings and the bill of materials."
+   "修改尺寸或装配约束后，三维模型随之更新。工程师可用分解视图查看零件关系，沿剖面检查干涉和间隙。对于已支持的设计，模型、计算书、图纸和物料清单共用修订号，方便签审前逐项核对变更。",
+   "Changing a dimension or assembly constraint updates the 3D model. Exploded views show how parts fit together. Cross-sections reveal interference and clearance. For supported designs, the model, calculations, drawings and parts list share a revision number so engineers can review changes before sign-off."
   ],
   [
    "参数定义",
-   "几何生成",
+   "几何更新",
    "装配检查",
-   "三维预览"
+   "版本核对"
   ],
   [
    "Define",
-   "Generate",
-   "Check",
-   "Preview"
+   "Update",
+   "Inspect",
+   "Review"
   ]
  ],
  [
@@ -290,12 +290,12 @@ export const stories=[
    "3D layouts"
   ],
   [
-   "在同一个三维视图里评审设备布局、遮挡与空间冲突。",
-   "Inspect workshop layouts and clearance issues from a shared 3D view."
+   "切换图层和剖面，检查设备布局中的遮挡与空间冲突。",
+   "Use layers and section views to check sightlines and clearances on the workshop floor."
   ],
   [
-   "车间评审常常需要看清外壳背后的结构。切换图层、剖开局部或改变视角后，设计人员和现场工程师可以对照同一处空间讨论布置。对静态零件合批渲染，减少复杂装配的绘制调用。",
-   "A layout review often turns on a detail behind an enclosure. Layers, cutaways and camera controls let designers and site engineers inspect the same space together. Batching static geometry reduces draw calls in dense assemblies."
+   "评审车间布局时，设计人员和现场工程师可以在同一个模型中隐藏外壳、切换图层或剖开局部，查看设备之间的空间是否足够。渲染时将静态零件合并为批次，减少复杂场景的绘制调用。",
+   "Designers and site engineers can hide enclosures, isolate layers and cut sections through a shared workshop model to check the space between machines. Batching static components reduces the number of draw calls in complex assemblies."
   ],
   [
    "空间建模",
@@ -313,32 +313,32 @@ export const stories=[
  [
   "systems",
   [
-   "软件与数据系统",
-   "Software & data systems"
+   "生产监控与电子批记录",
+   "Production monitoring and batch records"
   ],
   [
    "全栈系统",
    "Full stack"
   ],
   [
-   "从实时读数追溯到批次记录、更正原因和签核状态。",
-   "Trace a reading through batch records, corrections and sign-off."
+   "从现场读数追溯到批次记录，查看数据更正的原因和签核状态。",
+   "Trace a reading to its batch record, correction history and sign-off status."
   ],
   [
-   "生产监控界面按时间对照实时读数和操作记录，电子批记录支持分角色录入与跨班签核。数据更正后保留原值和修改原因，受影响的记录重新进入复核流程。并发刷新时合并重复读取，减轻后端负担。",
-   "The monitoring view aligns readings with operator actions. Electronic batch records support role-based entry and cross-shift sign-off. A correction preserves the original value and reason, then sends affected records back for review. Concurrent refreshes share duplicate reads."
+   "监控界面将现场读数与操作记录按时间对齐，多人同时刷新时合并重复查询。电子批记录支持按角色填报和跨班次签核。每次更正都保留原值与修改原因，受影响的记录需重新审核。",
+   "The dashboard aligns readings with logged actions and combines duplicate queries when several users refresh at once. Staff enter batch data according to their roles and sign off across shifts. Corrections retain the original value and reason, and affected records go back for review."
   ],
   [
-   "接口约定",
-   "状态管理",
-   "断线重试",
-   "恢复检查"
+   "实时监控",
+   "批次填报",
+   "更正留痕",
+   "复核签名"
   ],
   [
-   "Contract",
-   "State",
-   "Retry",
-   "Recover"
+   "Monitor",
+   "Record",
+   "Correct",
+   "Sign off"
   ]
  ],
  [
@@ -352,12 +352,12 @@ export const stories=[
    "Integration"
   ],
   [
-   "沿操作指令、设备应答和状态回读定位读数偏差。",
-   "Find where a command, its acknowledgment and the displayed state diverge."
+   "对照指令、设备应答与现场读数，定位偏差发生的环节。",
+   "Compare commands, acknowledgments and sensor readings to pinpoint discrepancies."
   ],
   [
-   "操作已提交、设备已应答和生产过程已发生变化，可能是三个不同的时刻。联调时把请求、应答和现场读数排到同一条时间轴上，在模拟器中复现偏差，再与现场团队一起复测。",
-   "A command can arrive before the equipment responds, and a sensor may register the effect later still. A shared timeline aligns requests, acknowledgments and field readings. The simulator reproduces discrepancies before the site team retests a fix."
+   "设备收到指令后，传感器往往要过一段时间才能测到变化。联调时，把指令、设备应答和现场读数对齐到同一条时间轴，区分信号传输异常和正常的过程时滞。在模拟器中复现问题，修复后再和现场团队一起复测。",
+   "A machine can acknowledge a command well before a sensor registers the effect. Comparing commands, acknowledgments and readings on one timeline helps distinguish a communication fault from a normal process delay. The team reproduces the fault in a simulator and verifies the fix on site."
   ],
   [
    "接口定义",
@@ -383,12 +383,12 @@ export const stories=[
    "Transfer"
   ],
   [
-   "连接中断后从断点续传，核对文件是否完整。",
-   "Resume interrupted transfers and verify file integrity."
+   "断线后从上次中断的位置继续传输，完成后校验文件。",
+   "Resume an interrupted transfer from the last saved position and verify the completed file."
   ],
   [
-   "用 Python 实现多线程 TCP 文件共享协议。接收端重启后读取已保存的偏移量，续传并校验文件。两台 Linux 虚拟机之间的测试覆盖 500 MB 单文件、含 50 个文件的目录，以及传输中途主动断开连接后的恢复。",
-   "A multithreaded TCP service written in Python resumes from the last saved byte offset after a receiver restart. Tests between two Linux VMs covered a 500 MB file, a directory of 50 files and integrity checks after forced disconnects."
+   "用 Python 实现多线程 TCP 文件共享服务。接收端重启后，从保存的偏移量继续接收并校验文件。在两台 Linux 虚拟机之间，分别测试了 500 MB 单文件、含 50 个文件的目录和主动断开连接后的续传。",
+   "I built a multithreaded TCP file service in Python. After a restart, the receiver resumes from a saved offset and verifies the completed file. Tests between two Linux virtual machines covered a 500 MB file, a directory of 50 files and recovery after a deliberate disconnect."
   ],
   [
    "建立连接",
@@ -414,12 +414,12 @@ export const stories=[
    "Delivery"
   ],
   [
-   "按现场条件准备离线安装包，和使用方一起验证部署结果。",
-   "Prepare an offline installer for the site and test the deployment with users."
+   "按现场环境准备离线安装包，与用户共同验证关键功能。",
+   "Package the software for offline installation and verify key workflows with users on site."
   ],
   [
-   "现场网络、硬件与依赖版本决定安装方式。部署包记录模型、索引和软件版本，安装后按约定样例复测。交接时把已验证的结果、尚未解决的问题和复现步骤一并交给使用方。",
-   "Site hardware and connectivity determine how inference services are packaged. Installation records identify model, index and software versions. Agreed test cases guide acceptance, and handover notes include verified results and steps to reproduce unresolved issues."
+   "根据现场网络、硬件和软件依赖制定安装方案，记录模型、索引和软件版本。部署后与用户按约定样例逐项复测，交接文档列明验证结果、遗留问题和复现步骤。",
+   "The site’s network, hardware and software dependencies determine the installation plan. Each package records model, index and application versions. After deployment, users and engineers rerun agreed tests and document the results, outstanding issues and steps to reproduce them."
   ],
   [
    "环境评估",
@@ -445,12 +445,12 @@ export const stories=[
    "VR"
   ],
   [
-   "从手柄输入到头显画面，逐步检查场景如何响应。",
-   "Trace a controller action through the scene to the headset display."
+   "在头显中验证手柄操作与场景反馈是否一致。",
+   "Check that each controller action produces the intended response in the headset."
   ],
   [
-   "游戏开发侧重玩家输入与状态变化。OpenGL 项目用层级建模、纹理映射和视点控制组织场景，Unity 原型则将手柄操作映射到物体交互、合成和导航，并在 VR 头显中检验反馈。",
-   "Gameplay logic translates player input into state changes. Two OpenGL projects explored scene hierarchies, textures and camera controls. A Unity prototype brought object manipulation, crafting and navigation into a VR headset for interaction testing."
+   "在 OpenGL 项目中用层级建模、纹理映射和视点控制构建交互场景。在 Unity VR 原型中，将手柄输入映射到移动、物品操作和合成等动作，再戴上头显逐项验证操作反馈。",
+   "I built an interactive OpenGL scene with hierarchical models, texture mapping and camera controls. In a separate Unity VR prototype, I mapped controller input to navigation, item handling and crafting, then tested each interaction in a headset."
   ],
   [
    "捕捉输入",
@@ -654,7 +654,7 @@ export function mountGallery(root,t,initial='',detail=false){
       article.querySelector('ol').innerHTML=t(entry[5],entry[6]).map(step=>'<li>'+step+'</li>').join('');
       const jump=article.querySelector('.case-jump');
       const chart={workspace:0,forecast:1,vision:2,efficiency:3}[id];
-      const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'legalbert-kd-ner',systems:'reservation',graphics:'computer_graphics'}[id];
+      const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'learning-record/blob/main/practice/rag-baseline/closeout-20261222.md'}[id];
       jump.replaceChildren();
       if(chart!==undefined){
         const b=document.createElement('button');
@@ -669,7 +669,7 @@ export function mountGallery(root,t,initial='',detail=false){
         const link=document.createElement('a');
         link.href='https://github.com/YueranCao2001/'+repo;
         link.target='_blank';link.rel='noopener noreferrer';
-        link.textContent=t('相关公开项目','Related public project')+' ↗';
+      link.textContent=({retrieval:t('查看引文核验实验','Retrieval and citation tests'),decisions:t('查看约束优化实验','Constrained optimization study'),immersive:t('查看 VR 原型','VR prototype'),transfer:t('查看文件传输项目','File transfer project')})[id]+' ↗';
         jump.append(link);
       }
       article.dataset.topic=id;

@@ -10,29 +10,29 @@ const groups=[
         "time-series-process-forecast-optimization",
         "多步预测与约束优化",
         "Multi-step forecasting and constrained optimization",
-        "171 组完整试验中，136 组训练、35 组验证。岭回归预测未来六步，ExtraTrees 估计控制响应，差分进化在取值和变化速率约束内搜索候选方案。结果仅来自离线实验。",
-        "Split 171 complete trials into 136 for training and 35 for validation. Ridge regression predicted six steps ahead. An ExtraTrees surrogate and differential evolution supported an offline search with bounds on settings and rates of change."
+        "将 171 组完整试验分为 136 组训练数据和 35 组验证数据。用岭回归预测未来六步，用 ExtraTrees 估计调节后的响应，再通过差分进化搜索满足取值和变化速率限制的方案。评估仅限离线实验。",
+        "Of 171 trials, 136 were used for training and 35 for validation. Ridge regression forecast six steps ahead. An ExtraTrees model estimated the response to each adjustment, and differential evolution searched for feasible settings under value and rate limits. Evaluation was offline."
       ],
       [
         "employee-attrition-prediction",
-        "人员流动预测",
-        "Employee attrition modeling",
-        "比较不同树模型，用网格搜索检验特征组合与超参数对人员流动预测的影响。",
-        "Compared tree ensembles and used grid search to test how feature selection and hyperparameters affected attrition forecasts."
+        "员工离职预测",
+        "Employee attrition prediction",
+        "用网格搜索比较多种树模型，评估特征组合和超参数对员工离职预测的影响。",
+        "A grid search compared tree models and measured how feature selection and hyperparameters affected attrition predictions."
       ],
       [
         "election-integrity-analytics",
         "异常模式分析",
         "Anomaly analysis",
-        "对照多种无监督方法在模拟选举数据上标出的异常样本，搭建 Streamlit 界面供逐条复查。",
-        "Compared unsupervised detectors on simulated election data and built a Streamlit interface for reviewing flagged observations."
+        "比较多种无监督方法在模拟选举数据中识别出的异常样本，用 Streamlit 搭建界面，方便逐条复查。",
+        "A Streamlit interface lets reviewers inspect which records different unsupervised methods flag as unusual in simulated election data."
       ],
       [
         "DP_Final_Project",
         "隐私保护与频率估计",
         "Private frequency estimation",
-        "在本地差分隐私设定下，反复抽样比较 SFP 与 TrieHH 识别高频项的表现，报告 F1 与置信区间。",
-        "Compared SFP and TrieHH on frequent-item discovery under local differential privacy, reporting F1 and confidence intervals across repeated samples."
+        "在本地差分隐私条件下，通过重复抽样比较 SFP 和 TrieHH 识别高频项的效果，报告 F1 分数和置信区间。",
+        "Repeated sampling compared how well SFP and TrieHH identified frequent items under local differential privacy. The analysis reports F1 scores and confidence intervals."
       ]
     ]
   ],
@@ -46,29 +46,29 @@ const groups=[
         "COSC-5455-Group-Project-Team7",
         "个性化图像生成",
         "Personalized image generation",
-        "作为团队代表协调 DreamBooth 个性化图像生成实验，参与扩散模型微调代码实现、文献调研与项目汇报。",
-        "Coordinated a team study of personalized image generation with DreamBooth. Contributed fine-tuning code, reviewed prior work and presented the project."
+        "作为团队代表协调 DreamBooth 个性化图像生成实验，参与扩散模型微调、文献调研与项目汇报。",
+        "As team representative, I coordinated DreamBooth experiments for personalized image generation and contributed to the fine-tuning code, literature review and project presentation."
       ],
       [
         "cnn-approx-compression",
         "卷积网络压缩",
         "CNN compression",
-        "对 ResNet-18 和 MobileNetV2 分别进行剪枝、微调和动态量化，对照分类精度、存储与实测延迟。",
-        "Benchmarked pruning, fine-tuning and dynamic quantization on ResNet-18 and MobileNetV2, measuring accuracy, storage and latency separately."
+        "对 ResNet-18 和 MobileNetV2 进行剪枝、微调和动态量化，比较分类准确率、存储需求与实测延迟。",
+        "Experiments with ResNet-18 and MobileNetV2 measured classification accuracy, storage and latency after pruning, fine-tuning and dynamic quantization."
       ],
       [
         "cnn-model-design-tradeoffs",
         "网络架构与参数效率",
         "Network architecture and parameter efficiency",
-        "对照四种卷积网络。MNIST 上，瓶颈网络用 2,350 万个参数达到 99.40% 准确率，VGG 风格网络用 1.288 亿个参数达到 99.54%。",
-        "Compared four CNNs on MNIST. The bottleneck network reached 99.40% accuracy with 23.5M parameters, close to the VGG-style model’s 99.54% with 128.8M."
+        "比较四种卷积网络的参数量与准确率。在 MNIST 上，瓶颈网络用 2,350 万个参数达到 99.40% 准确率，VGG 风格网络用 1.288 亿个参数达到 99.54%。",
+        "Among four CNNs tested on MNIST, a bottleneck network achieved 99.40% accuracy with 23.5 million parameters. A VGG-style network achieved 99.54% with 128.8 million."
       ],
       [
         "hybrid-3d-human-reconstruction",
         "动态人体重建 · 毕业设计",
         "Dynamic human reconstruction · Undergraduate thesis",
-        "基于单视角 RGB-D 数据，用图神经网络和时序编码估计遮挡区域的运动，结合非刚性融合研究重建稳定性。公开仓库收录研究方案。",
-        "Studied reconstruction from one RGB-D camera using graph neural networks, temporal encoding and nonrigid fusion to estimate motion under occlusion. The repository contains the research proposal."
+        "用单台 RGB-D 相机采集的画面重建运动中的人体，以图神经网络和时序编码估计被遮挡部位的运动，结合非刚性融合研究重建稳定性。公开仓库收录了研究方案。",
+        "My thesis investigated dynamic reconstruction from a single RGB-D camera. Graph neural networks and temporal encoding estimated motion under occlusion, while nonrigid fusion addressed reconstruction stability. The public repository contains the proposal."
       ]
     ]
   ],
@@ -82,22 +82,22 @@ const groups=[
         "ENLP_Project_Group3",
         "法律文本命名实体识别",
         "Named entity recognition in legal texts",
-        "团队在 InLegalNER 上比较 RoBERTa、LegalBERT 和回译增强的四种组合。LegalBERT 加回译的实体 F1 最高，达到 0.8613。另按 14 类实体复查差异。",
+        "团队在 InLegalNER 上分别测试 RoBERTa 和 LegalBERT，并比较有无回译增强的效果。加入回译增强的 LegalBERT 表现最好，实体级 F1 为 0.8613。评估还覆盖了 14 类实体各自的识别效果。",
         "The team compared RoBERTa and LegalBERT with and without back-translation on InLegalNER. LegalBERT with augmentation scored the highest entity F1 at 0.8613. The analysis covered 14 entity types."
       ],
       [
         "TripWeaverAgent",
-        "多约束规划",
-        "Constraint-based planning",
-        "分别测试规划、规则校验和中断恢复。30 个固定离线用例的结果均满足已实现的硬约束。",
-        "Tested planning, rule checks and recovery independently. All 30 fixed offline cases satisfied the hard constraints in the implementation."
+        "多约束行程规划",
+        "Travel planning under constraints",
+        "分别测试行程规划、规则校验与中断恢复。在 30 个固定离线用例中，生成的行程均符合程序已实现的硬性约束。",
+        "Separate tests covered planning, rule checks and recovery after interruptions. The generated itineraries met the implemented hard constraints in all 30 offline cases."
       ],
       [
         "JobPilotAgent",
         "基于证据的文档生成",
         "Evidence-grounded document generation",
-        "为生成内容保留逐项可查的材料依据。导出 DOCX 前先请使用者确认内容，再校验文件格式。",
-        "Linked generated claims to supporting material and added human review and DOCX checks before export."
+        "将生成的内容逐项关联到原始材料。用户确认内容、程序校验格式后，再导出 DOCX 文件。",
+        "Each generated claim links to supporting material. Users review the content and the software checks formatting before DOCX export."
       ],
       [
         "text-mining-tfidf-pipeline",
@@ -118,43 +118,43 @@ const groups=[
         "left_file_sharing",
         "支持断点续传的文件传输",
         "Resumable file transfer",
-        "用 Python 实现多线程 TCP 协议。接收端重启后按已保存的字节偏移量续传，在两台 Linux 虚拟机上验证大文件、批量传输和中断恢复。",
-        "Implemented a multithreaded TCP service in Python that resumes at the saved byte offset after a receiver restart. Two Linux VMs tested large files, batches and interrupted transfers."
+        "用 Python 开发多线程 TCP 文件传输服务。接收端重启后，从已保存的字节偏移量继续传输。在两台 Linux 虚拟机之间验证大文件传输、批量传输和中断恢复。",
+        "A multithreaded Python service resumes TCP file transfers from a saved byte offset after the receiver restarts. Tests between two Linux virtual machines covered large files, directories and interrupted transfers."
       ],
       [
         "vr-survival-crafting-game",
         "沉浸式交互原型",
         "Immersive interaction prototype",
-        "在 Unity 中用 C# 开发 Quest 2 原型，结合物体交互、物品合成和 NavMesh 寻路，在头显中检查操作反馈。",
-        "Developed a Quest 2 prototype in Unity and C# to test object interaction, crafting and NavMesh navigation in a headset."
+        "用 Unity 和 C# 开发 Quest 2 原型，实现物品操作、合成和 NavMesh 寻路，并在头显中逐项测试交互反馈。",
+        "I built a Quest 2 prototype in Unity and C# and tested object interactions, crafting and NavMesh navigation in the headset."
       ],
       [
         "computer_graphics",
         "三维场景与视点控制",
         "3D scenes and camera control",
-        "在两个 OpenGL 项目中搭建层级场景，结合纹理映射和视点切换检查物体之间的空间关系。",
-        "Built hierarchical scenes in two OpenGL projects, using texture mapping and camera controls to explore spatial relationships."
+        "在两个 OpenGL 项目中构建层级场景，通过纹理映射和视点切换展示物体的空间关系。",
+        "Two OpenGL projects use scene hierarchies, texture mapping and camera controls to show spatial relationships between objects."
       ],
       [
         "2D_Game_Space_Fighter",
         "游戏交互与场景逻辑",
         "Gameplay and scene logic",
-        "用 Unity 制作太空飞行游戏原型，以预制体和脚本组织单场景内的玩家操作与游戏反馈。",
-        "Built a Unity spaceflight prototype using prefabs and scripts to connect player input to events in a single scene."
+        "用 Unity 制作太空飞行游戏原型，通过预制体与脚本实现飞行控制和场景反馈。",
+        "A Unity spaceflight prototype uses prefabs and scripts to connect flight controls to the scene’s response."
       ],
       [
         "reservation",
         "资源预约系统",
         "Resource booking system",
-        "用 Java MVC 和 DAO 分离界面与数据访问逻辑，按第三范式设计 MySQL 教室预约数据库。",
-        "Separated the interface from data access with Java MVC and DAO, and designed a MySQL schema in third normal form for classroom bookings."
+        "用 Java MVC 和 DAO 分离界面、业务逻辑与数据访问层，按第三范式设计教室预约系统的 MySQL 数据库。",
+        "The Java application separates presentation, business logic and data access using MVC and DAOs. The MySQL schema for classroom reservations follows third normal form."
       ],
       [
         "Java_Data_Structure",
         "数据结构实现",
         "Data structures in Java",
-        "用 Java 实现常用数据结构，通过编程实验检查不同操作对结构状态的影响。",
-        "Implemented common data structures in Java and tested how each operation changed their state."
+        "用 Java 实现常用数据结构，通过编程实验跟踪每次操作前后的状态变化，检查实现是否符合预期。",
+        "Java implementations of common data structures include exercises that trace how each operation changes the stored state."
       ]
     ]
   ]

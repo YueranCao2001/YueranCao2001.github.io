@@ -5,33 +5,33 @@ function studies(t) {
   return [
     {
       name:t('大模型平台','LLM workspace'),
-      title:t('从资料检索到版本复核','Reviewing a generated draft'),
-      body:t('选好参考资料后，工程师可以跟踪生成进度。工作台并排显示草稿、原文和修改记录，便于核对引文，再决定保留哪些修改。','Engineers select references and follow the draft as it takes shape. A side-by-side view makes it possible to check citations and compare proposed changes with the original.'),
+      title:t('从选择资料到审阅草稿','From source selection to draft review'),
+      body:t('工程师选定参考资料后，可以跟踪草稿的生成过程。工作台并排显示草稿、原文与修改记录，便于逐条核对引文，决定保留哪些修改。','Engineers select reference material and follow the draft as it takes shape. A side-by-side view of the draft, sources and revision history lets them check citations and decide which changes to keep.'),
       modes:t(['选取资料','生成草稿','复核修改'],['Sources','Draft','Review']),
       caption:t(['选取与当前任务相关的段落，保留来源。','生成内容随任务进度显示，原稿始终保留。','逐处对照修改与引文，再确认新版本。'],['The selected passages retain their source references.','The draft streams in alongside the original.','Check the changes and citations before accepting a revision.']),
       note:t('工作流程示意','Workflow illustration')
     },
     {
       name:t('时序预测','Forecasting'),
-      title:t('回放一次多步预测','Forecasting without hindsight'),
-      body:t('训练集与验证集按完整试验划分，避免同一条轨迹同时出现在两边。回放时先停在预测时刻，再叠加后续观测，找出误差从何时开始扩大。','Each trial belongs to either training or validation. Replay pauses at the forecast point. Revealing later measurements shows where the forecast began to drift.'),
+      title:t('多步预测与实测对照','Forecasts and actual readings'),
+      body:t('将每次完整试验分配到训练集或验证集，避免同一段轨迹同时出现在两组数据中。回放时先看当时的预测，再叠加后续实测值，找出误差从何时开始扩大。','Each trial belongs to either training or validation. The replay first shows the forecast as it stood at the cutoff. Adding later readings reveals when the prediction began to drift.'),
       modes:t(['查看预测','叠加实测'],['Forecast','Reveal observations']),
-      caption:t(['虚线为多步预测，竖线右侧的数据暂时隐藏。','对照后续观测，可以看出模型对转折的响应偏晚。'],['The dashed line forecasts several steps from the cutoff.','The observed turn comes earlier than the forecast suggests.']),
+      caption:t(['虚线为多步预测，竖线右侧的实测值暂时隐藏。','对照后续观测，可以看出模型对转折的响应偏晚。'],['The dashed line forecasts several steps from the cutoff.','The observed turn comes earlier than the forecast suggests.']),
       note:t('模拟曲线，仅演示回放方法','Illustrative curves · simulated data'),
       href:'https://github.com/YueranCao2001/time-series-process-forecast-optimization',link:t('查看公开实验','View the experiment')
     },
     {
       name:t('视觉语言检索','Vision–language retrieval'),
-      title:t('从候选描述中找到正确匹配','Ranking candidate captions'),
-      body:t('两组模型使用同一批视频帧。Top-1 统计正确描述排在首位的帧占比，Top-5 统计它进入前五位的帧占比。','Both models rank descriptions for the same frames. Top-1 measures how often the correct description ranks first. Top-5 measures how often it appears in the first five.'),
+      title:t('手术阶段描述排序','Ranking surgical phase descriptions'),
+      body:t('两个模型对同一批视频帧的候选描述进行排序。Top-1 表示正确描述排在首位的帧占比，Top-5 表示正确描述进入前五位的帧占比。','Both models rank descriptions for the same video frames. Top-1 measures how often the correct phase ranks first. Top-5 measures how often it ranks among the first five.'),
       modes:['Top-1','Top-5'],
       caption:t(['首位命中率提高 33.78 个百分点。','前五位命中率提高 12.22 个百分点。'],['First-rank accuracy rose by 33.78 percentage points.','Top-five accuracy rose by 12.22 percentage points.']),
-      note:t('184,578 帧与 7 个候选文本，包含训练数据。','184,578 frames including training data · 7 candidate captions.'),
+      note:t('共 184,578 帧，包含训练帧。每帧有 7 条候选描述。','184,578 frames including training data · 7 descriptions per frame.'),
       href:'#surgclip',link:t('查看论文与评估范围','Paper and evaluation protocol')
     },
     {
       name:t('推理效率','Inference efficiency'),
-      title:t('量化之后，再测一次延迟','Measuring the cost of quantization'),
+      title:t('量化对推理延迟的影响','How quantization affected latency'),
       body:t('以剪枝 50% 的 ResNet-18 为基线，只对全连接层做动态 INT8 量化。CIFAR-10 分类准确率持平，CPU 推理耗时略有增加。','The baseline is a ResNet-18 with 50% pruning. Dynamic INT8 quantization of the fully connected layer left CIFAR-10 accuracy unchanged and slightly increased CPU latency.'),
       modes:t(['推理延迟','分类准确率'],['CPU latency','Accuracy']),
       caption:t(['量化后，单次推理耗时增加 0.167 毫秒。','两种模型的分类准确率均为 81.6%。'],['Quantization added 0.167 ms per inference.','Both models reached 81.6% accuracy.']),

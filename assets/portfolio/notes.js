@@ -5,12 +5,12 @@ const CACHE_KEY = 'evren-notes-index-v4';
 const PREF_KEY = 'evren-notes-view-v1';
 const TTL = 300000;
 export const topics = [
-  {id:'transformer-foundations',zh:'Transformer 基础与生成',en:'Transformer Foundations & Generation',description:{zh:'注意力、位置机制与逐步生成，沿着张量和数据流理解模型。',en:'Attention, positional mechanisms, and generation through the lens of tensors and data flow.'}},
-  {id:'training-engineering',zh:'训练与数据工程',en:'Training & Data Engineering',description:{zh:'优化、并行、性能与数据管线，连接模型训练的数值与系统问题。',en:'Optimization, parallelism, performance, and data pipelines across numerical and systems concerns.'}},
-  {id:'post-training',zh:'后训练与偏好优化',en:'Post-training & Preference Optimization',description:{zh:'微调、偏好学习与强化学习，梳理训练目标、方法和验证边界。',en:'Fine-tuning, preference learning, and reinforcement learning: objectives, methods, and validation.'}},
-  {id:'evaluation-experiments',zh:'评估与实验方法',en:'Evaluation & Experiment Design',description:{zh:'对照、统计解释与错误分析，让结论有依据、过程可复查。',en:'Controls, statistical interpretation, and error analysis for evidence-based, reproducible conclusions.'}},
-  {id:'inference-tools',zh:'推理部署与工具执行',en:'Inference Systems & Tool Execution',description:{zh:'从服务调度到解码与可靠执行，理解模型走向应用的系统约束。',en:'Serving, scheduling, decoding, and reliable execution under real systems constraints.'}},
-  {id:'rag',zh:'RAG 检索与应用工程',en:'Retrieval & RAG Engineering',description:{zh:'检索排序、证据核对、引用评估与拒答测试。',en:'Retrieval ranking, evidence checks, citation quality and abstention tests.'}}
+  {id:'transformer-foundations',zh:'Transformer 基础与生成',en:'Transformer Foundations & Generation',description:{zh:'从张量形状和数据流入手，追踪注意力、位置编码与逐步生成的过程。',en:'Trace attention, positional encoding and token generation through the tensors at each step.'}},
+  {id:'training-engineering',zh:'训练与数据工程',en:'Training & Data Engineering',description:{zh:'结合训练日志分析优化、并行计算和数据加载怎样影响训练速度与稳定性。',en:'Explore how optimization, parallelism and data loading affect training speed and stability.'}},
+  {id:'post-training',zh:'后训练与偏好优化',en:'Post-training & Preference Optimization',description:{zh:'比较监督微调、偏好学习与强化学习的训练目标，梳理各自的验证方法。',en:'Compare the objectives and evaluation methods for supervised fine-tuning, preference learning and reinforcement learning.'}},
+  {id:'evaluation-experiments',zh:'评估与实验方法',en:'Evaluation & Experiment Design',description:{zh:'设计对照实验，解释指标变化，回到具体样本分析错误。',en:'Design controlled comparisons, interpret changes in metrics and examine individual errors.'}},
+  {id:'inference-tools',zh:'推理部署与工具执行',en:'Inference Systems & Tool Execution',description:{zh:'从请求调度、解码到工具调用，分析推理延迟和任务失败的原因。',en:'Trace latency and failures through request scheduling, decoding and tool calls.'}},
+  {id:'rag',zh:'RAG 检索与应用工程',en:'Retrieval & RAG Engineering',description:{zh:'从检索结果回到原文，核对引用是否准确，测试依据不足时模型能否拒答。',en:'Check citations against retrieved passages and test when a model should decline to answer.'}}
 ];
 
 const foundationChapters=['模型结构','训练系统','后训练','评估方法','推理与工具','检索与问答'];
@@ -20,8 +20,8 @@ const studies=[
     "zh": "中文图表问答",
     "en": "Chart question answering",
     "description": {
-      "zh": "把读数与计算分开评估，比较多模态微调前后的错误分布。",
-      "en": "Separate value extraction from arithmetic to isolate the effects of multimodal fine-tuning."
+      "zh": "分别评估图表读数和数值计算，比较多模态微调前后两类错误的变化。",
+      "en": "Compare chart reading and arithmetic errors before and after multimodal fine-tuning."
     }
   },
   {
@@ -29,8 +29,8 @@ const studies=[
     "zh": "英语客服意图路由",
     "en": "Intent routing",
     "description": {
-      "zh": "比较路由准确率、误接和拒答，检查阈值变化对边界样本的影响。",
-      "en": "Compare routing accuracy, false acceptance and abstention on borderline requests."
+      "zh": "调整判定阈值，观察模型能否正确分派请求，并识别超出服务范围的问题。",
+      "en": "Vary the decision threshold to see which requests are routed correctly and which fall outside the service scope."
     }
   },
   {
@@ -38,8 +38,8 @@ const studies=[
     "zh": "中文通知信息抽取",
     "en": "Structured extraction",
     "description": {
-      "zh": "同时检查字段召回与误填，记录模型对缺失信息的处理。",
-      "en": "Measure field recall and false positives when source documents omit information."
+      "zh": "统计漏填和误填，检查原文未提供的信息是否保留为空。",
+      "en": "Measure missed and incorrect fields and check whether absent information stays blank."
     }
   },
   {
@@ -47,8 +47,8 @@ const studies=[
     "zh": "领域适配与迁移",
     "en": "Domain adaptation",
     "description": {
-      "zh": "对照计划、执行记录与操作规范，检查适配后能否区分文本用途。",
-      "en": "Test whether adaptation helps distinguish plans from execution records and operating instructions."
+      "zh": "对照计划、执行记录和操作规范，检查模型能否区分计划中的操作与已经完成的工作。",
+      "en": "Check whether the model distinguishes planned work from completed actions and operating instructions."
     }
   },
   {
@@ -56,8 +56,8 @@ const studies=[
     "zh": "政策检索问答",
     "en": "Retrieval and citations",
     "description": {
-      "zh": "核对引文来源、适用范围和时效，分析检索命中后仍然答错的原因。",
-      "en": "Check the source, scope and timing of citations to diagnose errors after successful retrieval."
+      "zh": "核对引文的来源、适用范围和有效期，追查找到正确段落后仍然答错的原因。",
+      "en": "Check the source, scope and effective dates of citations to explain errors even when retrieval succeeds."
     }
   },
   {
@@ -65,8 +65,8 @@ const studies=[
     "zh": "本地推理服务压测",
     "en": "Inference under load",
     "description": {
-      "zh": "分别测量排队、首字响应与生成耗时，比较并发负载下的延迟。",
-      "en": "Break latency down into queueing, time to first token and generation under concurrent load."
+      "zh": "分别记录排队时间、首个词元返回时间和生成耗时，比较不同并发负载下的延迟。",
+      "en": "Compare queue time, time to first token and generation time under different loads."
     }
   }
 ];
@@ -1317,7 +1317,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   const title=element('h1','',t('学习笔记','Learning notes'));header.append(title);
   const intro=element('p','lede',t('论文阅读、代码实现与对照实验。','Reading papers, writing code and testing ideas.'));
   header.append(intro);
-  const languageNote=element('p','notes-language',t('按主题阅读系列笔记，或按日期查看更新。正文与 GitHub 仓库同步。','Browse by topic or date. Titles are in English and the original notes sync from GitHub in Chinese.'));
+  const languageNote=element('p','notes-language',t('按主题阅读系列笔记，或按日期查看更新。笔记正文从 GitHub 同步。','Browse by topic or date. The notes are in Chinese and sync from GitHub.'));
   header.append(languageNote);
   container.append(header); if(!normalizedPath){intro.remove();header.classList.add('map-heading')}
 
@@ -1482,11 +1482,11 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
     refresh.disabled=syncState==='loading';
     let syncLabel='';
     if(syncState==='loading')syncLabel=t('正在同步…','Syncing…');
-    else if(syncState==='error')syncLabel=t('暂时无法同步，保留已保存记录','Sync unavailable; saved notes are shown');
-    else if(syncState==='partial')syncLabel=t('远端目录不完整，保留已保存记录','The remote index is incomplete; saved notes are shown');
-    else if(syncState==='topics-partial')syncLabel=t('笔记已同步，部分话题沿用上次分类','Notes are synced; some topics use saved classifications');
+    else if(syncState==='error')syncLabel=t('暂时无法同步，当前显示上次保存的笔记','Sync unavailable. Showing saved notes.');
+    else if(syncState==='partial')syncLabel=t('未能获取完整目录，当前显示上次保存的笔记','The index is incomplete. Showing saved notes.');
+    else if(syncState==='topics-partial')syncLabel=t('笔记已同步，部分话题沿用上次分类','Notes are up to date. Some topics use the previous grouping.');
     else if(indexTime)syncLabel=t('最近同步 ','Last synced ')+new Date(indexTime).toLocaleString(lang==='en'?'en-US':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-    else syncLabel=t('已保存索引，可同步最新记录','Saved index; refresh for the latest notes');
+    else syncLabel=t('当前显示已保存的目录','Showing the saved index. Refresh for updates.');
     const quantity=count===index.length?t(index.length+' 篇笔记',index.length+' notes'):t(count+' / '+index.length+' 篇笔记',count+' of '+index.length+' notes');
     status.textContent=quantity+' · '+syncLabel;
   }
