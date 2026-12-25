@@ -18,7 +18,7 @@ const t=(zh,en)=>lang==='en'?en:zh;
 const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+({sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',moon:'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>'}[name]||'')+'</svg>';
 const routes=[['home','首页','Home'],['projects','作品','Projects'],['experience','经历','Experience'],['learning','笔记','Notes'],['contact','联系','Contact']];
 function translate(scope){if(lang!=='en')return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest('script,style,pre,[translate="no"]'))continue;const raw=node.nodeValue,key=raw.trim();if(words[key])node.nodeValue=raw.replace(key,words[key]);}for(const el of scope.querySelectorAll('*'))for(const attr of ['aria-label','title','alt','placeholder']){const value=el.getAttribute(attr);if(words[value])el.setAttribute(attr,words[value]);else if(attr==='aria-label'&&value?.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));}}
-function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='experience/practice'||raw==='experience/honors')return{view:'experience',path:'',anchor:raw.slice(11)};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
+function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='experience/timeline'||raw==='experience/practice'||raw==='experience/honors')return{view:'experience',path:'',anchor:raw.slice(11)};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
 if(raw==='projects/archive')return {view:'projects',path:'',anchor:'project-archive'};
 if(raw==='projects/studies')return {view:'projects',path:'',anchor:'project-studies'};
 if(raw==='projects/evaluation')return {view:'projects',path:'',anchor:'public-evaluation'};
@@ -63,11 +63,11 @@ function hero(){
 function home(){
   return `<div class="container home-page">
     ${hero()}
-    <section class="highlights" translate="no" aria-label="${t('工作与研究成果','Selected accomplishments')}">
-    <a href="#projects/workspace"><span>${t('工程设计','Engineering design')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t('追踪参数变更对图纸的影响','Trace a design change from specification to drawing')}</p></a>
+    <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
+    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t('从规格检索到建模任务调度','From specification search to 3D modeling jobs')}</p></a>
+    <a href="#projects/assembly"><span>${t('三维设计','3D design')}</span><strong>${t('参数化装配','Parametric assembly')}</strong><p>${t('检查零件配合、干涉与间隙','Check fit, interference and clearance')}</p></a>
     <a href="#projects/decisions"><span>${t('生产优化','Process optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t('权衡质量风险与调节成本','Weigh quality risk against adjustment cost')}</p></a>
     <a href="#projects/integration"><span>${t('现场交付','On-site delivery')}</span><strong>${t('监控与联调','System integration')}</strong><p>${t('对照指令、应答与现场读数','Compare commands and sensor readings')}</p></a>
-    <a href="#surgclip"><span>${t('第一作者','First author')}</span><strong>${t('SurgClip','SurgClip')}</strong><p>${t('CSCWD 2026 · 论文与源码','CSCWD 2026 · Paper and code')}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</span> →</a></div>${projectCard()}</section>
@@ -165,7 +165,7 @@ function historyExtras(t){
   <section class="section career-extra" id="honors" aria-labelledby="honors-title" translate="no"><div class="section-mark"><h2 id="honors-title">${t('荣誉与竞赛','Honors & awards')}</h2></div><dl class="section-body">${awards.map(([name,desc])=>`<div><dt>${name}</dt><dd>${desc}</dd></div>`).join('')}</dl></section>`
 }
 function experience(){
-  return `<div class="container history-page"><div class="page-heading"><h1>${t('个人经历','Experience')}</h1><nav class="catalog-jumps" aria-label="${t('经历章节','Experience sections')}"><a href="#experience/practice">${t('论文与项目','Research & projects')} ↓</a><a href="#experience/honors">${t('荣誉与竞赛','Honors')} ↓</a><a href="#education">${t('教育背景','Education')} ↓</a></nav></div>${fragments.experience}${historyExtras(t)}${fragments.education}</div>`;
+  return `<div class="container history-page"><div class="page-heading"><h1>${t('个人经历','Experience')}</h1><nav class="catalog-jumps" aria-label="${t('经历章节','Experience sections')}"><a href="#projects">${t('工程项目','Engineering projects')} ↗</a><a href="#experience/timeline">${t('时间轴','Timeline')} ↓</a><a href="#experience/practice">${t('研究与荣誉','Research & honors')} ↓</a></nav></div>${fragments.experience}${historyExtras(t)}${fragments.education}</div>`;
 }
 
 function meta(){

@@ -38,7 +38,7 @@ function timeline(main,t){
       track.append(btn);
     }
   }
-  main.querySelector('.history-page .page-heading').after(chart);
+  chart.id='timeline';main.querySelector('#experience-section').after(chart);
 }
 function results(main,t){
   for(const cell of main.querySelectorAll('#results td:not(:first-child)')){
