@@ -1,10 +1,10 @@
-import {archive} from '/assets/portfolio/archive.js?v=prism-11';
-import {mountViews} from '/assets/portfolio/views.js?v=prism-13';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-13';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-12';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-12';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-12';
-import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-10';
+import {archive} from '/assets/portfolio/archive.js?v=prism-14';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-14';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-14';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-14';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-14';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-14';
+import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-14';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -36,7 +36,7 @@ function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t('SurgClip 通过轻量适配器改善手术视频帧与阶段描述的匹配。单独测试适配器时，INT8 量化将文件缩小了 74.7%，CPU 单次推理耗时却从 0.0474 毫秒增至 0.1605 毫秒。','SurgClip uses a lightweight CLIP adapter to match surgical video frames to phase descriptions. In an adapter-only CPU benchmark, INT8 quantization cut file size by 74.7% but increased latency from 0.0474 to 0.1605 ms per call.')}</p>
+    <p class="project-description">${t("同一件器械可能出现在不同手术阶段。SurgClip 只看一帧画面，从七条描述中找出最相符的一条。我为 CLIP 训练了轻量适配器，并测试了准确率、文件大小和推理速度之间的取舍。","The same instrument can appear in different phases of surgery. Given one frame, SurgClip ranks seven descriptions of what is happening. I trained a lightweight adapter for CLIP and measured how it affected accuracy, file size and inference speed.")}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
@@ -54,7 +54,7 @@ function hero(){
       <div class="intro-name"><h1 id="home-title">${name}</h1><p class="alternate-name">${alternate}</p></div>
       <div class="identity"><img decoding="async" width="56" height="56" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
       <div><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海交通大学人工智能与微结构实验室 · 上海闵行','Jincheng Technology · Artificial Intelligence and Micro Structure Laboratory (AIMS-Lab), Shanghai Jiao Tong University · Minhang, Shanghai')}</span></div></div>
-      <p class="folio-bio">${esc(bio[lang].intro)}</p>
+      <div class="folio-bio"><p>${esc(bio[lang].intro)}</p><p>${t('我把大模型、工程计算和三维建模整合进一个工作台。工程师在同一次对话中就能查阅规格书、核对参数、生成模型。在生产现场，我和工艺团队用预测和仿真比较不同方案，提前评估工艺调整对质量和成本的影响。','Engineers use my LLM workspace to check specifications, verify parameters and build 3D models in one conversation. On the factory floor, I work with process engineers to simulate proposed changes and forecast their effects on quality and cost.')}</p></div>
       <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术栈','Tech stack')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
     ${gallery(t)}
@@ -65,10 +65,10 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
-    <a href="#projects/workspace"><span>${t('平台开发','AI applications')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t('核对参数来源，再发起建模','Verify inputs before starting a modeling job')}</p></a>
-    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','3D assemblies')}</strong><p>${t('检查尺寸变更对装配间隙的影响','Check how a dimension change affects fit')}</p></a>
-    <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Process simulation')}</strong><p>${t('比较工艺调整的风险与成本','Weigh quality risk against adjustment cost')}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Integration')}</strong><p>${t('区分通信故障与工艺时滞','Distinguish signal faults from process delays')}</p></a>
+    <a href="#projects/workspace"><span>${t('平台开发','AI applications')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("查到参数出处，再启动三维建模","Trace a parameter back to its source")}</p></a>
+    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("修改尺寸后，检查零件如何配合","See how a dimension change affects fit")}</p></a>
+    <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("比较不同方案的质量风险和成本","Compare quality risks and costs")}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Plant monitoring')}</strong><p>${t("分清通信故障和正常的响应延迟","Tell a fault from a normal delay")}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</span> →</a></div>${projectCard()}</section>
@@ -92,21 +92,21 @@ function projects(){
       <div class="benchmarks">
       <a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
         <h3>${t('法律文本实体识别 · 知识蒸馏','Distillation for legal NER')} ↗</h3>
-        <p>${t('学生模型的参数量保持在 6,640 万。经过两阶段蒸馏，测试集 F1 从 0.5122 提高到 0.6361。作为对照，拥有 1.08 亿参数的教师模型得分为 0.7807。','Two-stage distillation raised the student’s test F1 from 0.5122 to 0.6361 with the parameter count fixed at 66.4 million. The 108-million-parameter teacher scored 0.7807.')}</p>
+        <p>${t("在法律文本实体识别任务中，学生模型保持 6,640 万个参数不变。经过两阶段蒸馏，测试集 F1 从 0.5122 提高到 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","Two-stage distillation raised test F1 from 0.5122 to 0.6361 without increasing the student model’s 66.4 million parameters. The 108-million-parameter teacher scored 0.7807.")}</p>
         <div class="bench-measure"><span>LegalBERT</span><i style="--rate:100%"></i><b>108M</b></div>
         <div class="bench-measure"><span>${t('学生模型','Student')}</span><i style="--rate:61.48%"></i><b>66.4M</b></div>
         <small>${t('模型参数量','Model parameters')}</small>
       </a>
       <a href="https://github.com/YueranCao2001/Kaggle-EV-Purchase-Prediction" target="_blank" rel="noopener noreferrer">
         <h3>${t('电动汽车购买预测 · 模型集成','EV purchase prediction · Ensembles')} ↗</h3>
-        <p>${t('在分层五折交叉验证中，每轮只用训练数据拟合频率编码。综合多个模型的预测概率后，公开榜 ROC-AUC 达到 0.94439，比 CatBoost 基线高 0.00328。','In stratified five-fold cross-validation, each fold used only its training data to fit frequency encodings. Combining predicted probabilities yielded a public leaderboard ROC-AUC of 0.94439, 0.00328 above the CatBoost baseline.')}</p>
+        <p>${t("在分层五折交叉验证中，每一折的频率编码只用该折训练集拟合。融合多个模型的预测概率后，公开榜 ROC-AUC 达到 0.94439，比 CatBoost 基线高 0.00328。","In stratified five-fold cross-validation, I fitted frequency encodings on the training portion of each fold. Blending the predicted probabilities yielded a public leaderboard ROC-AUC of 0.94439, up 0.00328 over CatBoost.")}</p>
         <div class="bench-measure"><span>CatBoost</span><i style="--rate:94.111%"></i><b>0.94111</b></div>
         <div class="bench-measure"><span>${t('集成模型','Ensemble')}</span><i style="--rate:94.439%"></i><b>0.94439</b></div>
         <small>${t('公开榜 ROC-AUC · 0 至 1','Public ROC-AUC · 0 to 1')}</small>
       </a>
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t('评测覆盖模型输出和服务性能。图表问答分别检查读数与计算，检索问答逐条核对引文是否支持结论。本地推理压测固定平均请求速率，改变请求到达的节奏，分别测量排队和生成耗时。','The evaluation separates model errors from service bottlenecks. Chart tests isolate reading errors from calculation errors. Retrieval tests check whether each citation supports the answer. Local inference benchmarks vary traffic patterns at a fixed average rate and measure queue time separately from generation time.')}</p>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("把模型答错和服务响应慢分开排查。图表问答区分读数错误与计算错误，检索问答核对引文能否支持结论。推理压测保持平均请求速率不变，比较均匀请求和突发请求的排队时间与生成耗时。","These experiments separate model errors from service delays. In chart tasks, I checked reading and arithmetic separately. In retrieval tasks, I verified the citations behind each answer. For local inference, I measured queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     ${archive(t)}
@@ -149,8 +149,8 @@ function studyLinks(){
 function historyExtras(t){
  const pieces=[
   ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','建立关键帧索引并训练轻量适配器。在包含训练帧的完整索引上，阶段描述检索的 Top-1 准确率从 17.77% 提升至 51.55%。另行实测 INT8 推理延迟，估算乘积量化后的向量存储量。','Indexed labeled keyframes and trained a lightweight adapter. Top-1 accuracy rose from 17.77% to 51.55% on the full index, which includes training frames. Separate experiments measured INT8 latency and estimated storage after product quantization.','#surgclip'],
-  ['大模型训练与评测','LLM training and evaluation',t('独立实验','Independent experiments'),'设计多模态微调、意图路由、信息抽取、跨领域迁移和检索问答实验。分别衡量域内意图分类的宏平均 F1 和域外请求的误接率，用同义改写检验引文的一致性。针对本地推理服务，量化突发流量对排队延迟的影响。','Evaluated multimodal fine-tuning, intent routing, extraction, domain transfer and retrieval. Measured macro F1 on in-scope requests and the false acceptance rate on out-of-scope requests. Tested citation consistency across paraphrases and measured how traffic bursts affected local inference queues.','#projects/experiments'],
-  ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'用分层交叉验证筛选集成模型，电动汽车购买预测的公开榜 ROC-AUC 达到 0.94439。在法律文本实体识别中，两阶段蒸馏将学生模型的测试集 F1 从 0.5122 提升至 0.6361。另行评估剪枝与量化对准确率、存储和 CPU 延迟的影响。','Selected ensembles by stratified cross-validation for EV purchase prediction, reaching a public leaderboard ROC-AUC of 0.94439. Two-stage distillation raised test F1 from 0.5122 to 0.6361 for a smaller legal entity recognition model. Separate benchmarks measured accuracy, storage and CPU latency after pruning and quantization.','#projects/evaluation'],
+  ['大模型微调与评测','LLM fine-tuning and evaluation',t('独立实验','Independent experiments'),'围绕多模态微调、意图识别、信息抽取、跨领域迁移和检索问答设计对照实验。区分域内分类效果与域外误接率，用同义改写检查引文是否一致。另测量突发请求给本地推理服务带来的排队延迟。','Evaluated multimodal fine-tuning, intent routing, extraction, domain transfer and retrieval. Measured macro F1 on in-scope requests and the false acceptance rate on out-of-scope requests. Tested citation consistency across paraphrases and measured how traffic bursts affected local inference queues.','#projects/experiments'],
+  ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'通过分层交叉验证选择集成方案，在电动汽车购买预测任务中取得 0.94439 的公开榜 ROC-AUC。在法律文本实体识别中，两阶段蒸馏将学生模型的测试集 F1 从 0.5122 提升至 0.6361。另行评估剪枝与量化对准确率、存储和 CPU 延迟的影响。','Selected ensembles by stratified cross-validation for EV purchase prediction, reaching a public leaderboard ROC-AUC of 0.94439. Two-stage distillation raised test F1 from 0.5122 to 0.6361 for a smaller legal entity recognition model. Separate benchmarks measured accuracy, storage and CPU latency after pruning and quantization.','#projects/evaluation'],
   ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'开发支持断点续传和文件校验的多线程 TCP 服务。用 OpenGL 实现层级建模与视点控制，用 Unity 制作支持场景导航、物品操作和合成的 VR 原型。','Built a multithreaded TCP service with resumable transfers and file verification. Implemented scene hierarchies and camera controls in OpenGL and built a Unity VR prototype for navigation, object handling and crafting.','#projects/archive/software']
  ];
  const awards=[
@@ -170,7 +170,7 @@ function experience(){
 }
 
 function meta(){
-  const titles={home:t('AI 与软件工程','AI & software engineering'),projects:t('工程与研究','Engineering & research'),experience:t('个人经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
+  const titles={home:t('工业 AI 与工程软件','Industrial AI & engineering software'),projects:t('工程与研究','Engineering & research'),experience:t('个人经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }

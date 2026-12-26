@@ -1,9 +1,9 @@
-import {cloudViewer} from './particles.js?v=folio-11';
+import {cloudViewer} from './particles.js?v=folio-12';
 export const stories=[
  [
   "workspace",
   [
-   "工程大模型工作台",
+   "工程设计大模型工作台",
    "An LLM workspace for engineers"
   ],
   [
@@ -15,8 +15,8 @@ export const stories=[
    "Check a proposed design change against its source, calculations and drawings."
   ],
   [
-   "同一会话里，工程师可以查阅规格书、运行计算并发起三维建模。大模型从原文提取参数，程序校验单位和约束，资料有冲突时由工程师确认。建模任务的完成顺序可能与提交顺序不同。为防止旧结果覆盖新设计，每个任务都绑定提交时的修订号，写回前再校验版本和任务有效期。",
-   "Engineers can search specifications, run calculations and launch 3D modeling jobs in one conversation. The language model extracts parameters. The software checks units and limits and asks the engineer to resolve conflicting values. Jobs can finish out of order, so I tied each job to the revision it started from. The worker checks the revision and its lease before saving, preventing stale results from overwriting a newer design."
+   "工程师可以在一次对话里查阅规格书、运行计算，再发起三维建模。大模型提取参数并标出出处，程序负责检查单位和约束。如果两份资料的数值不一致，计算会等到工程师确认后再继续。后台按修订号和任务租约校验建模结果，防止先提交、后完成的旧任务覆盖新设计。",
+   "Engineers can look up specifications, run calculations and start 3D modeling jobs in one conversation. The model links each parameter to its source. Software checks units and constraints and pauses for review if two sources disagree. Before saving a result, the service checks the design revision and the job’s lease so an older job cannot overwrite a newer model."
   ],
   [
    "查阅规格",
@@ -34,8 +34,8 @@ export const stories=[
  [
   "generation",
   [
-   "大模型生成",
-   "LLM generation"
+   "大模型生成与验证",
+   "Generating and verifying model outputs"
   ],
   [
    "大模型生成",
@@ -46,8 +46,8 @@ export const stories=[
    "Verify citations in drafts, test generated code and check extracted values against the source."
   ],
   [
-   "生成结果的验收方式取决于用途。技术文稿保留引文，便于审阅人逐项核实关键判断。生成的代码用可重复运行的测试验证。对结构化记录，分别统计漏填和误填，并单独检查原文没有提供的数值是否被模型擅自补全。",
-   "Reviewers can trace each claim in a generated technical draft to its source. Generated code runs against repeatable tests. For structured records, I track missing and incorrect values separately and check whether the model invented a value where the source left a field blank."
+   "技术文稿、代码和结构化数据各有不同的验收方式。审阅文稿时，逐条核对引文能否支持结论。检查生成的代码时，运行可重复的测试。评估字段抽取时，除了漏填和误填，还要检查模型有没有给原文未提及的字段编造数值。",
+   "A draft needs citations that support its claims. Generated code needs tests that can be run again. For structured extraction, I count missing and incorrect fields separately and check whether the model invents values when the source is silent."
   ],
   [
    "组织输入",
@@ -65,8 +65,8 @@ export const stories=[
  [
   "retrieval",
   [
-   "语言模型与知识检索",
-   "Language & retrieval"
+   "知识检索与引文核验",
+   "Document retrieval and citation checks"
   ],
   [
    "知识检索",
@@ -77,8 +77,8 @@ export const stories=[
    "Follow a citation back to the source to verify the revision and when it applies."
   ],
   [
-   "检索结果即使命中了正确条款，也可能引用已失效的版本。系统按权限限定检索范围，为每段原文保留位置和修订信息。以 BM25 为基线评估语义检索与重排时，分别核对关键段落是否召回、引用版本是否适用，以及证据不足时模型能否拒答。",
-   "A search can return the right clause from an obsolete specification. The system limits retrieval to authorized documents and preserves each passage’s location and revision. I compared semantic search and reranking against BM25, measuring whether retrieval found the key passages, answers cited the applicable revision and the model abstained when evidence was insufficient."
+   "条款找对了，版本却可能已经过期。系统先按访问权限和适用版本筛选文件，再保留每段引文的原始位置。以 BM25 为基线评估语义检索和重排时，我分别检查关键段落是否被找到、引用是否准确，以及资料不足时模型能否拒答。",
+   "A search can find the right clause in an obsolete document. The system checks access rights and revisions and preserves the location of each passage. I compared semantic search and reranking against BM25, checking whether the right evidence appeared, citations supported the answer and the model declined to answer when evidence was missing."
   ],
   [
    "文本解析",
@@ -108,8 +108,8 @@ export const stories=[
    "Rank candidate descriptions by how closely they match a video frame."
   ],
   [
-   "相似的画面可能对应不同的操作阶段。模型将图像与文字映射到同一特征空间，按相似度对候选描述排序。实验在同一批视频帧和候选文本上比较适配前后的排名，再逐帧复查错配，找出哪些阶段有改善、哪些仍容易混淆。",
-   "Similar frames can represent different stages of an activity. The model ranks descriptions by comparing image and text features in a shared space. Both versions see the same frames and candidate texts. Reviewing mismatches by stage reveals where adaptation helps and which stages remain hard to distinguish."
+   "同一件器械可能出现在相邻的手术阶段，仅凭一帧画面很难区分。SurgClip 按图像与文本的相似度排列七条完整描述。我用相同的视频帧和候选描述比较适配前后的排名，另用阶段短名称分析各阶段的识别错误。",
+   "The same instrument may appear in consecutive surgical phases. SurgClip ranks seven descriptions by their similarity to a video frame. I compared CLIP and its adapted version on identical frames and descriptions, then used short phase names in a separate analysis of errors by phase."
   ],
   [
    "关键帧",
@@ -139,8 +139,8 @@ export const stories=[
    "Measure accuracy, file size and inference time on the target hardware after compression."
   ],
   [
-   "在卷积网络和语言模型上分别评估剪枝、量化和知识蒸馏的效果。一次 CPU 测试中，对已剪枝的 ResNet-18 仅量化全连接层，CIFAR-10 分类准确率保持在 81.6%，单次推理却多用了 0.167 毫秒。",
-   "Experiments on convolutional networks and language models examined pruning, quantization and knowledge distillation. In one CPU test, quantizing only the final fully connected layer of a pruned ResNet-18 left CIFAR-10 accuracy at 81.6% and added 0.167 ms per inference."
+   "模型变小，推理未必更快。在一组 CPU 测试中，我对已经剪枝的 ResNet-18 做了动态 INT8 量化，只改动全连接层。CIFAR-10 分类准确率仍为 81.6%，单次推理却增加了 0.167 毫秒。其他实验分别比较了剪枝、量化和知识蒸馏的效果。",
+   "A smaller model can take longer to run. I applied dynamic INT8 quantization to the fully connected layer of a pruned ResNet-18. CIFAR-10 accuracy stayed at 81.6%, but CPU inference took an extra 0.167 ms per call. Related experiments explored pruning and knowledge distillation."
   ],
   [
    "建立基线",
@@ -170,8 +170,8 @@ export const stories=[
    "Reconstruct what was known at forecast time using both sample and reporting times."
   ],
   [
-   "预测回放以数据实际可用的时间为准。例如，样品在 09:00 采集，化验结果到 11:00 才出具。回放 10:00 的预测时，系统会排除这条结果，避免把未来信息带入评估。缺测、重复和事后补录的记录另行标记，保留原始读数供复查。",
-   "Backtests reconstruct the data available at the forecast cutoff. The 10:00 forecast excludes the lab result for a 09:00 sample if the lab reports it at 11:00. The pipeline preserves the original readings and flags missing, duplicate and backfilled records for review."
+   "样品在 09:00 采集，化验结果到 11:00 才出具。回放 10:00 的预测时，这条结果还不能用。为此，系统同时记录采样时间和结果可用时间，标记重复、缺失和事后补录的数据，并保留原始读数供复查。",
+   "A sample is collected at 09:00, but the lab reports it at 11:00. A replay of the 10:00 forecast must exclude that result. The pipeline records both timestamps, flags missing, duplicate and late entries, and preserves the original readings for review."
   ],
   [
    "核对时间",
@@ -201,8 +201,8 @@ export const stories=[
    "Compare each forecast with later readings to locate the point where they diverge."
   ],
   [
-   "多步预测使用历史读数和滚动统计量。验证集按完整试验或连续时段留出，划分后检查边界两侧的样本窗口是否重叠。按预测步长和工况分析误差，再回放偏差最大的时段，判断模型是低估了变化幅度，还是错过了转折时机。",
-   "The forecasting models use lagged readings and rolling statistics. I hold out complete trials or time periods and check for overlapping windows at split boundaries. Breaking down errors by forecast horizon and operating conditions reveals when a model missed a turning point or underestimated the size of a change."
+   "用历史读数和滚动统计量预测接下来几个时间点的变化。验证时留出完整试验或连续时段，检查训练和验证窗口有无重叠。再按预测步长和工况回放偏差最大的片段，区分模型低估了变化幅度，还是没有及时捕捉转折。",
+   "I used past readings and rolling statistics to forecast several steps ahead. Validation held out entire trials or continuous time periods, with a check for overlapping windows. Replaying the largest errors by horizon and operating condition showed whether the model missed a turning point or underestimated the size of the change."
   ],
   [
    "对齐数据",
@@ -232,8 +232,8 @@ export const stories=[
    "Compare quality risk, resource use and adjustment costs across feasible operating plans."
   ],
   [
-   "水处理调度原型根据滚动预测更新候选方案，先筛选出符合水质要求和设备限制的方案，再比较能耗。在另一项制造业研究中，我用留出的完整生产批次验证质量预测模型，并模拟不同工况下的扰动。图中的曲线示意降低质量风险与增加调节成本之间的权衡。两项评估均在离线环境中完成。",
-   "A water treatment prototype uses rolling forecasts to compare energy use across schedules that meet water quality and equipment limits. In a separate manufacturing study, I validated a quality model on entire batches held out from training, then simulated process disturbances. The curve illustrates the additional adjustment cost of reducing quality risk. Both evaluations were offline."
+   "在水处理调度原型中，滚动预测用于更新备选方案。先排除不满足水质要求或设备限制的方案，再比较能耗。另一项制造业研究用完整留出的生产批次验证质量模型，并模拟工况扰动。图中曲线展示降低质量风险所需的调节成本。两项评估均为离线实验。",
+   "In an offline water treatment prototype, rolling forecasts update candidate schedules. Only those that meet water quality and equipment limits enter the energy comparison. In a separate offline study, I validated a quality model on held-out production batches and simulated process disturbances. The curve illustrates the cost of reducing quality risk."
   ],
   [
    "目标建模",
@@ -263,8 +263,8 @@ export const stories=[
    "Inspect fit and clearance after a dimension change, then check the drawings and parts list."
   ],
   [
-   "工程师调整尺寸后，装配约束决定哪些零件需要随之移动。分解视图展示零件之间的连接方式，剖面则用于检查干涉与间隙。对已适配的设计，模型、计算书、图纸和物料清单共用修订号，签审前可以按同一版本逐项核对。",
-   "When an engineer changes a dimension, assembly constraints determine which parts move with it. Exploded views show how the pieces fit together. Sections reveal interference and clearance. For supported designs, engineers can check the model, calculations, drawings and parts list against a single revision before sign-off."
+   "孔径变化后，哪些零件要跟着移动，哪里需要重新检查间隙？装配约束决定零件之间的联动关系，分解视图和剖面帮助工程师检查配合与干涉。对系统支持的设计，三维模型、计算书、图纸和物料清单共用修订号，便于签审前逐项核对。",
+   "When a bore diameter changes, assembly constraints determine which parts move with it. Exploded views show how parts fit together, while sections reveal interference and clearance. For supported designs, models, calculations, drawings and parts lists share a revision number for review before sign-off."
   ],
   [
    "参数定义",
@@ -294,8 +294,8 @@ export const stories=[
    "Use layers and section views to check sightlines and clearances on the workshop floor."
   ],
   [
-   "评审车间布局时，设计人员和现场工程师可以在同一个模型中隐藏外壳、切换图层或剖开局部，查看设备之间的空间是否足够。渲染时将静态零件合并为批次，减少复杂场景的绘制调用。",
-   "Designers and site engineers can hide enclosures, isolate layers and cut sections through a shared workshop model to check the space between machines. Batching static components reduces the number of draw calls in complex assemblies."
+   "评审车间布局时，设计人员和现场工程师可以在同一份三维模型里切换图层、隐藏外壳或剖开局部，检查设备间距和遮挡。渲染时将静态零件合并绘制，减少复杂场景中的绘制调用。",
+   "Designers and site engineers inspect the same 3D factory layout. They can hide enclosures, switch layers and cut sections to check clearance and visibility. Batching static parts reduces draw calls in complex scenes."
   ],
   [
    "空间建模",
@@ -325,8 +325,8 @@ export const stories=[
    "Trace a reading to its batch record, correction history and sign-off status."
   ],
   [
-   "生产监控界面按时间对齐设备读数与操作记录，多人同时刷新时合并重复查询。电子批记录按角色分配填报权限，支持跨班次签核。已签核的数据需要更正时，系统保留原值和更正原因，并将受影响的记录重新提交审核。",
-   "The monitoring dashboard aligns sensor readings with operator actions and combines duplicate queries when several people refresh at once. Electronic batch records support role-based entry and sign-off across shifts. A correction preserves the original value and the reason for the change, then routes affected records back for approval."
+   "监控界面把设备读数与操作记录按时间对齐，多人同时刷新时合并重复查询。电子批记录按角色分配填报权限，支持跨班次签核。更正已签核的记录时，系统保留原值和修改原因，并将相关记录退回复核。",
+   "The dashboard aligns equipment readings with operator actions and combines duplicate queries when several users refresh at once. Electronic batch records support role-based entry and sign-off across shifts. Corrections retain the original value and the reason for the change, then send affected records back for review."
   ],
   [
    "实时监控",
@@ -356,8 +356,8 @@ export const stories=[
    "Compare commands, acknowledgments and sensor readings to pinpoint discrepancies."
   ],
   [
-   "设备应答只说明指令已收到，工艺变化可能稍后才反映在传感器读数上。将指令、应答和读数对齐到同一条时间轴，可以区分通信故障与正常的工艺时滞。发现异常后，先在模拟器中复现，再与现场团队按原操作顺序验证修复，最后把故障案例纳入发布前的回归测试。",
-   "A device may acknowledge a command well before a sensor registers the effect. I aligned commands, acknowledgments and readings on one timeline to distinguish communication faults from normal process delays. After reproducing a fault in the simulator, the site team and I verified the fix using the original sequence and added the case to our release tests."
+   "设备确认收到指令后，传感器读数可能还要过一段时间才会变化。把指令、应答和读数放在同一条时间轴上，才能分清通信故障和正常的工艺时滞。遇到异常，先在模拟器里复现，再和现场团队重复原操作验证修复，最后把案例纳入回归测试。",
+   "A device can acknowledge a command before a sensor detects its effect. Aligning commands, replies and readings on one timeline helps distinguish a communication fault from a normal process delay. We reproduced faults in a simulator, verified fixes on site and added each case to the regression suite."
   ],
   [
    "对齐信号",
@@ -387,8 +387,8 @@ export const stories=[
    "Resume an interrupted transfer from the last saved position and verify the completed file."
   ],
   [
-   "为多线程 TCP 文件服务实现断点续传。接收端按字节记录进度，重启后从已保存的偏移量继续接收，传输结束后校验文件。用两台 Linux 虚拟机分别测试 500 MB 单文件、含 50 个文件的目录和主动断线后的恢复。",
-   "I implemented resumable transfers in a multithreaded Python TCP service. The receiver saves its byte offset, resumes from that point after a restart and verifies the completed file. Tests between two Linux virtual machines covered a 500 MB file, a 50-file directory and recovery after a deliberate disconnect."
+   "为多线程 TCP 文件服务实现断点续传。接收端按字节保存进度，重启后从上次中断的位置继续，传输完成后校验文件。在两台 Linux 虚拟机之间测试了 500 MB 单文件、含 50 个文件的目录和主动断线后的恢复。",
+   "I built resumable transfers into a multithreaded TCP file service. The receiver saves its byte offset, resumes after a restart and verifies the completed file. Tests between two Linux virtual machines covered a 500 MB file, a directory of 50 files and recovery after a deliberate disconnect."
   ],
   [
    "建立连接",
@@ -418,8 +418,8 @@ export const stories=[
    "Package the software for offline installation and verify key workflows with users on site."
   ],
   [
-   "根据现场硬件、网络条件与软件依赖制作离线安装包，记录模型、索引和应用版本。部署后与用户按约定的验收用例验证关键流程和中断恢复。交接文档列明验证结果、遗留问题及复现步骤，方便后续维护和复测。",
-   "I prepare offline packages for the hardware and network available on site and record the model, index and application versions. After installation, users and engineers verify key workflows and recovery from interruptions against agreed acceptance tests. Handover notes document results, outstanding issues and steps to reproduce them."
+   "根据现场硬件和网络条件制作离线安装包，记录模型、索引、应用及依赖版本。部署后和用户一起按验收用例检查核心流程与中断恢复。交接文档记录验证结果、遗留问题及复现步骤，便于维护团队复测。",
+   "I prepare an offline installer for the site’s hardware and network, recording model, index, application and dependency versions. After installation, users and engineers test core workflows and recovery from interruptions together. Handover notes include results, unresolved issues and steps to reproduce them."
   ],
   [
    "环境评估",
@@ -449,8 +449,8 @@ export const stories=[
    "Check that each controller action produces the intended response in the headset."
   ],
   [
-   "在 OpenGL 项目中用层级建模、纹理映射和视点控制构建交互场景。在 Unity VR 原型中，将手柄输入映射到移动、物品操作和合成等动作，再戴上头显逐项验证操作反馈。",
-   "I built an interactive OpenGL scene with hierarchical models, texture mapping and camera controls. In a separate Unity VR prototype, I mapped controller input to navigation, item handling and crafting, then tested each interaction in a headset."
+   "用 OpenGL 实现层级建模、纹理映射和视点控制。在 Unity VR 原型中，将手柄输入映射到移动、拿取物品和合成等操作，再戴上头显逐项核对操作与画面反馈。",
+   "I built interactive OpenGL scenes with hierarchical models, textures and camera controls. In a Unity VR prototype, I mapped controller inputs to movement, object handling and crafting, then tested how each action felt and looked in the headset."
   ],
   [
    "捕捉输入",
@@ -676,7 +676,7 @@ export function mountGallery(root,t,initial='',detail=false){
         const link=document.createElement('a');
         link.href='https://github.com/YueranCao2001/'+repo;
         link.target='_blank';link.rel='noopener noreferrer';
-      link.textContent=({retrieval:t('查看引文核验实验','Retrieval and citation tests'),decisions:t('相关独立实验 · 约束优化','Related independent study · Constrained optimization'),immersive:t('查看 VR 原型','VR prototype'),transfer:t('查看文件传输项目','File transfer project')})[id]+' ↗';
+      link.textContent=({retrieval:t('查看模拟售后条款的引文测试','Citation tests on synthetic support policies'),decisions:t('相关独立实验 · 约束优化','Related independent study · Constrained optimization'),immersive:t('查看 VR 原型','VR prototype'),transfer:t('查看文件传输项目','File transfer project')})[id]+' ↗';
         jump.append(link);
       }
       article.dataset.topic=id;

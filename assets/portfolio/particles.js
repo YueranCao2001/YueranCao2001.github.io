@@ -60,8 +60,72 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   let selected=0,morph=1,morphing=false,signalClock=1.8,elapsed=0,outgoing=null;
   // Keep the same choreography on 60, 90 and 120 Hz displays.
   const formationMs=7600,transitionMs=5400;
-  // A different pitch, inclination and handedness for each destination.
-  const currents=ids.map((_,i)=>[3.45+.8*Math.sin(i*1.73),.17*Math.cos(i*2.4),i%2?1:-1,Math.floor(i/5)]);
+  // Generate a schematic for each field. A grain keeps its slot all the way
+  // from the outgoing drawing through the moving schematic to the next drawing.
+  const motifs=new Map();
+  function motif(group){
+    if(motifs.has(group))return motifs.get(group);
+    let state=971+group;
+    const rand=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
+    const data=new Float32Array(pointCount*4),tau=Math.PI*2;
+    const levels=[3,5,5,3],rows=(j,k)=>(k-(levels[j]-1)/2)*(levels[j]===3?82:56);
+    for(let i=0;i<pointCount;i++){
+      let x=0,y=0,a=0,b=0;
+      const u=rand(),v=rand(),r=rand(),angle=tau*rand();
+      if(group===0){
+        // Forward pass: nodes and pulses moving along the links between layers.
+        if(u<.48){
+          const j=Math.floor(rand()*4),k=Math.floor(v*levels[j]);
+          const radius=r<.58?13:8*Math.sqrt(rand());
+          x=132*(j-1.5)+radius*Math.cos(angle);y=rows(j,k)+radius*Math.sin(angle);
+        }else{
+          const j=Math.floor(r*3),l=rows(j,Math.floor(rand()*levels[j])),h=rows(j+1,Math.floor(rand()*levels[j+1]));
+          const t=.095+.81*v;
+          x=132*(j-1.5+t);y=mix(l,h,t);
+          a=55*t*(1-t);b=a*(h-l)/132;
+        }
+      }else if(group===1){
+        // Meshing gears share a pitch. The smaller wheel turns in reverse.
+        const big=u<.59,teeth=big?14:10,R=8*teeth;
+        let phi=angle,radius=R;
+        if(v<.43){
+          const f=Math.abs((phi*teeth/tau+.5)%1-.5);
+          radius+=7.8*Math.max(-1,Math.min(1,(.25-f)*10));
+        }else if(v<.62)radius-=15;
+        else if(v<.79)radius=R*(r<.38?.16:.25);
+        else{
+          const dist=.25+.62*r;
+          phi=Math.floor(rand()*6)*tau/6+(rand()<.5?-1:1)*.062/dist;
+          radius=R*dist;
+        }
+        if(!big)phi+=Math.PI/teeth;
+        x=radius*Math.cos(phi);y=radius*Math.sin(phi);
+        a=big?-80:112;b=big?1:-1.4;
+      }else{
+        // A code mark with packets travelling through the surrounding traces.
+        const side=rand()<.5?-1:1;
+        if(u<.48){
+          x=side*(132-64*Math.abs(2*v-1));y=(2*v-1)*74;
+          x+=(r<.5?-1:1)*6;
+        }else if(u<.70){
+          x=37-74*v+(r<.5?-1:1)*6;y=190*v-95;
+        }else{
+          const row=Math.floor(r*7)-3;
+          x=side*(164+v*(80-8*Math.abs(row)));y=22*row;
+          a=v*(1-v)*45;
+          if(rand()<.22){x=side*159+5*Math.cos(angle);y+=5*Math.sin(angle);a=0}
+        }
+      }
+      const jitter=rand()<.89?1.6:10;
+      data.set([x+jitter*(rand()-.5),y+jitter*(rand()-.5),a,b],4*i);
+    }
+    motifs.set(group,data);return data;
+  }
+  const currents=ids.map(id=>Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
+  function motion(group,t){
+    const u=(t-.47)*1.85;
+    return group===1?[Math.cos(u),Math.sin(u),Math.cos(-1.4*u),Math.sin(-1.4*u)]:[Math.sin(u*4.8),0,0,0];
+  }
   function formationTime(ms){
     const u=Math.min(1,ms/formationMs);
     return 10*u+1.9*u*(1-u)*(1-u);
@@ -86,7 +150,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   // A click can interrupt the release, the current or the rebuild. Evaluate
   // the same path as the vertex shader just once to seed the next transition.
   const carry={size:1,tint:0,alpha:1};
-  function snapshot(p,k,initialAlpha){
+  function snapshot(p,k,initialAlpha,bridge,m){
     const [x,y,z]=positionAt(p,clock);
     if(!morphing){
       fromData[k]=x;fromData[k+1]=y;fromData[k+2]=z;
@@ -99,29 +163,19 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       }
       return 1;
     }
-    const u=morph,[pitch,tilt,turn,group]=currents[selected],q=p.sx/345;
+    const u=morph;
     const exit=Math.min(1,Math.max(0,.5+fromData[k]/640));
     const enter=Math.min(1,Math.max(0,.5+x/640));
-    const lift=ease((u-.02-.14*exit-.065*p.delay)/.292);
-    const land=ease((u-.36-.205*enter-.08*p.detail-.055*p.delay)/.303);
-    const lane=Math.floor(p.delay*4.28)-1;
-    const angle=pitch*q+turn*(u-.48)*5.2+lane*2.0944+.07*Math.sin(p.phase);
-    const spread=.026+.36*ease((p.delay-.537)/.163);
-    const radius=80+9*Math.cos(p.phase+q*2.2);
-    let sx=242*q+18*Math.sin(angle+.8)+6*Math.cos(p.phase);
-    let sy=radius*Math.sin(angle)+sx*tilt+spread*p.sy;
-    let sz=95*Math.cos(angle)+.11*p.sz;
-    if(group===1){
-      const a=3.14159265*q+turn*(u-.48)*3.6+lane*.54;
-      const r=187+lane*35+12*Math.cos(p.phase+2*a)+.28*spread*p.sx;
-      sx=r*Math.cos(a);sy=r*.44*Math.sin(a)+tilt*sx+11*Math.sin(3*a+lane)+spread*p.sy;
-      sz=81*Math.sin(a)+lane*23+.09*p.sz;
-    }else if(group===2){
-      const a=q*2.45+turn*(u-.48)*4.2;
-      sx=254*q+9*Math.cos(p.phase);
-      sy=51*Math.sin(a)+lane*(49+27*Math.cos(3*q-a))+.65*tilt*sx+spread*p.sy;
-      sz=75*Math.cos(a+lane)+.11*p.sz;
+    const lift=ease((u-.025-.14*exit-.05*p.delay)/.246);
+    const land=ease((u-.42-.166*enter-.066*p.detail-.05*p.delay)/.29);
+    const j=k/2,px=bridge[j],py=bridge[j+1],a=bridge[j+2],b=bridge[j+3];
+    let sx=px+a*m[0],sy=py+b*m[0];
+    if(Math.abs(a)>70){
+      const c=b>0?m[0]:m[2],s=b>0?m[1]:m[3];
+      sx=a+px*c-py*s;sy=px*s+py*c;
     }
+    const sz=.16918235*sx-.22576*sy;
+    sx=.98558477*sx+.03875*sy;sy*=.99435;
     const wake=4*lift*(1-lift)+4*land*(1-land);
     fromData[k]=mix(mix(fromData[k],sx,lift),x,land)+wake*22*Math.cos(p.phase);
     fromData[k+1]=mix(mix(fromData[k+1],sy,lift),y,land)+wake*27*Math.sin(p.phase);
@@ -154,9 +208,10 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     if(index===selected)return;
     const source=forms[selected],initialAlpha=document.documentElement.dataset.theme==='dark'?.34:.46;
     outgoing=clock>=8.9&&morph>=.96?source:null;
+    const m=motion(currents[selected],morph);
     if(!fallback)for(let i=0;i<pointCount;i++){
       const p=source.samples[i],k=i*8;
-      const progress=snapshot(p,k,initialAlpha);
+      const progress=snapshot(p,k,initialAlpha,source.bridge,m);
       fromData[k+3]=mix(fromData[k+3],source.mask[i],progress)*carry.alpha;
       fromData[k+4]=mix(fromData[k+4],p.size,progress)*carry.size;
       fromData[k+5]=mix(mix(fromData[k+5],Number(p.accent),progress),1,carry.tint);
@@ -198,11 +253,13 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   function upload(form){
     mapSlots(form);
     const centers=[[0,-44],[-137,100],[147,104]];
-      const data=new Float32Array(pointCount*14);
+    const data=new Float32Array(pointCount*18);
+    form.bridge=motif(currents[selected]);
       for(let i=0;i<pointCount;i++){
         const present=form.mask[i],p=form.samples[i];
         const[cx,cz]=centers[p.tank],azimuth=Math.atan2(p.z-cz,p.x-cx);
-        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,azimuth,Number(p.accent),p.tank,p.detail,p.signal],i*14);
+        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,azimuth,Number(p.accent),p.tank,p.detail,p.signal],i*18);
+        for(let j=0;j<4;j++)data[i*18+14+j]=form.bridge[i*4+j];
       }
       form.vertexBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,form.vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
       const indices=new Uint16Array(form.lines.length*2);form.lines.forEach(([a,b],i)=>indices.set([form.slot[a],form.slot[b]],i*2));
@@ -211,7 +268,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   function bindForm(){
     if(!forms[selected].vertexBuffer)upload(forms[selected]);
     gl.bindBuffer(gl.ARRAY_BUFFER,forms[selected].vertexBuffer);
-    for(const[name,size,offset]of[['a_target',3,0],['a_scatter',3,12],['a_seed',4,24],['a_meta',4,40]])gl.vertexAttribPointer(attributes[name],size,gl.FLOAT,false,56,offset);
+    for(const[name,size,offset]of[['a_target',3,0],['a_scatter',3,12],['a_seed',4,24],['a_meta',4,40],['a_bridge',4,56]])gl.vertexAttribPointer(attributes[name],size,gl.FLOAT,false,72,offset);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,forms[selected].indexBuffer);
   }
   try{
@@ -223,6 +280,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       attribute vec3 a_scatter;
       attribute vec4 a_seed;
       attribute vec4 a_meta;
+      attribute vec4 a_bridge;
       attribute vec4 a_from;
       attribute vec4 a_style;
       uniform vec4 u_layout;
@@ -269,37 +327,23 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
         vec3 contour=center+vec3((local.x*ct-local.z*st)*spread,local.y,(local.x*st+local.z*ct)*spread);
         p=mix(mix(chaotic,current,flow),contour,converge);
         }
-        // Let the old drawing unravel, then catch the individual grains in
-        // the current. Frame points dock before the finer detail.
+        // A travelling release, then a brief shared motif before the next assembly.
         float morph=1.0,loose=0.0,wake=0.0;
         float exitX=clamp(.5+a_from.x/640.0,0.0,1.0);
         float enterX=clamp(.5+a_target.x/640.0,0.0,1.0);
         if(u_morph<1.0){
-          float lift=ease((u_morph-.02-.14*exitX-.065*delay)/.292);
-          float land=ease((u_morph-.36-.205*enterX-.08*detail-.055*delay)/.303);
+          float lift=ease((u_morph-.025-.14*exitX-.05*delay)/.246);
+          float land=ease((u_morph-.42-.166*enterX-.066*detail-.05*delay)/.29);
           morph=.5*(lift+land);
           loose=lift*(1.0-land);
           wake=4.0*lift*(1.0-lift)+4.0*land*(1.0-land);
           if(u_lines<.5){
-            float q=a_scatter.x/345.0,lane=floor(delay*4.28)-1.0;
-            float angle=u_current.x*q+u_current.z*(u_morph-.48)*5.2+lane*2.0944+.07*sin(phase);
-            float spread=.026+.36*ease((delay-.537)/.163);
-            float radius=80.0+9.0*cos(phase+q*2.2);
-            float sx=242.0*q+18.0*sin(angle+.8)+6.0*cos(phase);
-            vec3 current=vec3(sx,radius*sin(angle)+sx*u_current.y+spread*a_scatter.y,95.0*cos(angle)+.11*a_scatter.z);
-            // AI: twisting strands. Industrial: orbit. Software: parallel streams.
-            if(u_current.w==1.0){
-              float a=3.14159265*q+u_current.z*(u_morph-.48)*3.6+lane*.54;
-              float r=187.0+lane*35.0+12.0*cos(phase+2.0*a)+.28*spread*a_scatter.x;
-              sx=r*cos(a);
-              current=vec3(sx,r*.44*sin(a)+u_current.y*sx+11.0*sin(3.0*a+lane)+spread*a_scatter.y,
-                           81.0*sin(a)+lane*23.0+.09*a_scatter.z);
-            }else if(u_current.w==2.0){
-              float a=q*2.45+u_current.z*(u_morph-.48)*4.2;
-              sx=254.0*q+9.0*cos(phase);
-              current=vec3(sx,51.0*sin(a)+lane*(49.0+27.0*cos(3.0*q-a))+.65*u_current.y*sx+spread*a_scatter.y,
-                           75.0*cos(a+lane)+.11*a_scatter.z);
+            vec2 q=a_bridge.xy+a_bridge.zw*u_current.x;
+            if(abs(a_bridge.z)>70.0){
+              vec2 cs=a_bridge.w>0.0?u_current.xy:u_current.zw;
+              q=vec2(a_bridge.z,0.0)+mat2(cs.x,cs.y,-cs.y,cs.x)*a_bridge.xy;
             }
+            vec3 current=vec3(.98558477*q.x+.03875*q.y,.99435*q.y,.16918235*q.x-.22576*q.y);
             p=mix(mix(a_from.xyz,current,lift),p,land)+wake*vec3(22.0*cos(phase),27.0*sin(phase),.31*a_scatter.z);
           }else if(u_lines>1.5){
             p=a_from.xyz;
@@ -357,7 +401,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     gl.useProgram(program);
     if(pointCount>10000)throw new Error('Geometry exceeds particle budget');
     attributes={};
-    for(const name of['a_target','a_scatter','a_seed','a_meta','a_from','a_style']){attributes[name]=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(attributes[name]);}
+    for(const name of['a_target','a_scatter','a_seed','a_meta','a_from','a_style','a_bridge']){attributes[name]=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(attributes[name]);}
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
@@ -372,7 +416,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
     gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
-    gl.uniform4fv(uniforms.current,currents[selected]);
+    gl.uniform4fv(uniforms.current,motion(currents[selected],morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);
     if(outgoing&&morph<.221){

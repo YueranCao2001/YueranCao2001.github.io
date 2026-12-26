@@ -6,7 +6,7 @@ function studies(t) {
     {
       name:t('版本校验','Revision checks'),
       title:t('防止旧模型覆盖新设计','Keeping late results from overwriting a design'),
-      body:t('工程师把孔径从 24 毫米改为 30 毫米时，第一次建模还没结束。两次任务都可以继续运行。保存结果前，系统会核对设计修订号，并确认执行节点的任务租约仍然有效。','An engineer changes a bore diameter from 24 to 30 mm while the first modeling job is still running. Both jobs can finish, but the service accepts a result only if it matches the current design revision and the worker’s lease is valid.'),
+      body:t('工程师把孔径从 24 毫米改为 30 毫米时，旧版模型还没算完。两次任务可以并行执行，但结果写回前必须确认设计版本仍然有效、执行节点仍持有任务租约。','An engineer changes a bore diameter from 24 to 30 mm while the earlier job is still running. Both jobs can finish, but the service accepts a result only if the design revision is current and the worker’s lease is valid.'),
       modes:t(['更改尺寸','新版完成','旧版返回'],['Change','New result','Late result']),
       caption:t(['旧任务仍在运行。新任务按 30 毫米的孔径开始建模。','新任务先完成，修订号匹配、租约有效，模型可供审阅。','旧任务随后完成。修订号不匹配，系统保留 30 毫米版本。'],['The 24 mm job is still running when the 30 mm job starts.','The 30 mm result arrives first. Both checks pass and the model is ready for review.','The 24 mm result arrives late. Its revision is out of date, so the 30 mm model stays in place.']),
       note:t('示例尺寸与任务时序','Illustrative dimensions and timing')
@@ -14,7 +14,7 @@ function studies(t) {
     {
       name:t('文稿生成','Drafting'),
       title:t('从选择资料到审阅草稿','From source selection to draft review'),
-      body:t('工程师选定参考资料后，可以跟踪草稿的生成过程。工作台并排显示草稿、原文与修改记录，便于逐条核对引文，决定保留哪些修改。','Engineers select reference material and follow the draft as it takes shape. A side-by-side view of the draft, sources and revision history lets them check citations and decide which changes to keep.'),
+      body:t('工程师选定参考资料后，可以一边查看草稿，一边对照原文和修改记录，逐条检查引文，再决定保留哪些改动。','Engineers choose reference material and review the draft alongside the original passages and revision history. They can check each citation before accepting a change.'),
       modes:t(['选取资料','生成草稿','复核修改'],['Sources','Draft','Review']),
       caption:t(['选取与当前任务相关的段落，保留来源。','生成内容随任务进度显示，原稿始终保留。','逐处对照修改与引文，再确认新版本。'],['The selected passages retain their source references.','The draft streams in alongside the original.','Check the changes and citations before accepting a revision.']),
       note:t('工作流程示意','Workflow illustration')
@@ -22,18 +22,18 @@ function studies(t) {
     {
       name:t('时序预测','Forecasting'),
       title:t('多步预测与实测对照','Forecasts and actual readings'),
-      body:t('将每次完整试验分配到训练集或验证集，避免同一段轨迹同时出现在两组数据中。回放时先看当时的预测，再叠加后续实测值，找出误差从何时开始扩大。','Each trial belongs to either training or validation. The replay first shows the forecast as it stood at the cutoff. Adding later readings reveals when the prediction began to drift.'),
+      body:t('训练和验证按完整试验划分，避免同一段轨迹同时出现在两组数据中。先看当时的预测，再叠加后来取得的实测值，找出误差从何时开始扩大。','Each trial belongs entirely to training or validation. Start with the forecast as it stood at the cutoff, then reveal the later measurements to see when the two curves diverge.'),
       modes:t(['查看预测','叠加实测'],['Forecast','Reveal observations']),
       caption:t(['虚线为多步预测，竖线右侧的实测值暂时隐藏。','对照后续观测，可以看出模型对转折的响应偏晚。'],['The dashed line forecasts several steps from the cutoff.','The observed turn comes earlier than the forecast suggests.']),
       note:t('模拟曲线，仅演示回放方法','Illustrative curves · simulated data'),
-      href:'https://github.com/YueranCao2001/time-series-process-forecast-optimization',link:t('查看公开实验','View the experiment')
+      href:'https://github.com/YueranCao2001/time-series-process-forecast-optimization',link:t('查看实验代码与结果','View code and results')
     },
     {
       name:t('视觉语言检索','Retrieval'),
       title:t('手术阶段描述排序','Ranking surgical phase descriptions'),
-      body:t('两个模型对同一批视频帧的候选描述进行排序。Top-1 表示正确描述排在首位的帧占比，Top-5 表示正确描述进入前五位的帧占比。','Both models rank descriptions for the same video frames. Top-1 measures how often the correct phase ranks first. Top-5 measures how often it ranks among the first five.'),
+      body:t('两个模型为同一批视频帧排列相同的七条阶段描述。Top-1 统计正确描述排在首位的帧占比，Top-5 则看它是否进入前五位。','Both models rank the same seven descriptions for each frame. Top-1 measures how often the correct phase ranks first. Top-5 accepts a match anywhere in the first five.'),
       modes:['Top-1','Top-5'],
-      caption:t(['首位命中率提高 33.78 个百分点。','前五位命中率提高 12.22 个百分点。'],['First-rank accuracy rose by 33.78 percentage points.','Top-five accuracy rose by 12.22 percentage points.']),
+      caption:t(['Top-1 准确率提高 33.78 个百分点。','Top-5 准确率提高 12.22 个百分点。'],['Top-1 accuracy rose by 33.78 percentage points.','Top-5 accuracy rose by 12.22 percentage points.']),
       note:t('共 184,578 帧，包含训练帧。每帧有 7 条候选描述。','184,578 frames including training data · 7 descriptions per frame.'),
       href:'#surgclip',link:t('查看论文与评估范围','Paper and evaluation protocol')
     },

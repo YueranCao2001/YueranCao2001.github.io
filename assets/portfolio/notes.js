@@ -5,12 +5,12 @@ const CACHE_KEY = 'evren-notes-index-v4';
 const PREF_KEY = 'evren-notes-view-v1';
 const TTL = 300000;
 export const topics = [
-  {id:'transformer-foundations',zh:'Transformer 基础与生成',en:'Transformer Foundations & Generation',description:{zh:'从张量形状和数据流入手，追踪注意力、位置编码与逐步生成的过程。',en:'Trace attention, positional encoding and token generation through the tensors at each step.'}},
-  {id:'training-engineering',zh:'训练与数据工程',en:'Training & Data Engineering',description:{zh:'结合训练日志分析优化、并行计算和数据加载怎样影响训练速度与稳定性。',en:'Explore how optimization, parallelism and data loading affect training speed and stability.'}},
+  {id:'transformer-foundations',zh:'Transformer 基础与生成',en:'Transformer Foundations & Generation',description:{zh:'跟踪各层张量的变化，理解注意力和位置编码如何参与生成下一个词元。',en:'Trace attention, positional encoding and token generation through the tensors at each step.'}},
+  {id:'training-engineering',zh:'训练与数据工程',en:'Training & Data Engineering',description:{zh:'结合训练日志，分析优化算法、并行计算和数据加载对训练速度与稳定性的影响。',en:'Explore how optimization, parallelism and data loading affect training speed and stability.'}},
   {id:'post-training',zh:'后训练与偏好优化',en:'Post-training & Preference Optimization',description:{zh:'比较监督微调、偏好学习与强化学习的训练目标，梳理各自的验证方法。',en:'Compare the objectives and evaluation methods for supervised fine-tuning, preference learning and reinforcement learning.'}},
   {id:'evaluation-experiments',zh:'评估与实验方法',en:'Evaluation & Experiment Design',description:{zh:'设计对照实验，解释指标变化，回到具体样本分析错误。',en:'Design controlled comparisons, interpret changes in metrics and examine individual errors.'}},
   {id:'inference-tools',zh:'推理部署与工具执行',en:'Inference Systems & Tool Execution',description:{zh:'从请求调度、解码到工具调用，分析推理延迟和任务失败的原因。',en:'Trace latency and failures through request scheduling, decoding and tool calls.'}},
-  {id:'rag',zh:'RAG 检索与应用工程',en:'Retrieval & RAG Engineering',description:{zh:'从检索结果回到原文，核对引用是否准确，测试依据不足时模型能否拒答。',en:'Check citations against retrieved passages and test when a model should decline to answer.'}}
+  {id:'rag',zh:'RAG 检索与应用工程',en:'Retrieval & RAG Engineering',description:{zh:'顺着引文回到原文，检查证据能否支持回答，再测试模型面对资料不足的问题时能否拒答。',en:'Check claims against the cited passages and test whether the model declines to answer when evidence is missing.'}}
 ];
 
 const foundationChapters=['模型结构','训练系统','后训练','评估方法','推理与工具','检索与问答'];
@@ -78,7 +78,7 @@ const topicPage=t=>{
 };
 const validStudy=new Set(['practice/README.md',...studies.flatMap(p=>['overview','engineering'].map(k=>'practice/'+p.id+'/'+k+'.md'))]);
 function guideTitle(file,lang){
-  const names={'topics/README.md':['学习地图','Learning map'],'topics/foundations.md':['基础与方法','Foundations and methods'],'practice/README.md':['项目总览','Project overview']};
+  const names={'topics/README.md':['学习地图','Reading guide'],'topics/foundations.md':['基础与方法','Foundations and methods'],'practice/README.md':['项目总览','Project overview']};
   if(names[file])return names[file][lang==='en'?1:0];
   const item=studies.find(p=>file.startsWith('practice/'+p.id+'/'));
   if(item){
@@ -1325,7 +1325,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   const title=element('h1','',t('学习笔记','Learning notes'));header.append(title);
   const intro=element('p','lede',t('论文阅读、代码实现与对照实验。','Reading papers, writing code and testing ideas.'));
   header.append(intro);
-  const languageNote=element('p','notes-language',t('按主题阅读系列笔记，或按日期查看更新。笔记正文从 GitHub 同步。','Browse by topic or date. The notes are in Chinese and sync from GitHub.'));
+  const languageNote=element('p','notes-language',t('按主题浏览论文笔记、代码实现和对照实验，也可以按日期查看更新。正文从 GitHub 同步。','Browse papers, implementations and experiments by topic or date. The full notes are in Chinese and sync from GitHub.'));
   header.append(languageNote);
   container.append(header); if(!normalizedPath){intro.remove();header.classList.add('map-heading')}
 
@@ -1426,7 +1426,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   function openGuide(label,file,cls){
     const link=element('a',cls,label);link.href=route(file);return link;
   }
-  const head=openGuide(t('学习地图','Learning map')+' ↗','topics/README.md','guide-lead');
+  const head=openGuide(t('学习地图','Reading guide')+' ↗','topics/README.md','guide-lead');
   paths.append(head,openGuide(t('基础与方法','Foundations')+' ↗','topics/foundations.md',''),openGuide(t('项目总览','All projects')+' ↗','practice/README.md',''));
   guide.append(paths);
   const studiesGrid=element('div','guides');
@@ -1450,13 +1450,13 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   const toolbar=element('div','notes-toolbar');
   const segmented=element('div','segmented');segmented.setAttribute('role','group');segmented.setAttribute('aria-label',t('笔记显示方式','Note view'));
   const dateButton=button(t('按日期','By date'),'');
-  const topicButton=button(t('按话题','By topic'),'');
+  const topicButton=button(t('按主题','By topic'),'');
   segmented.append(dateButton,topicButton);
   const searchLabel=element('label','search-field');
-  const search=element('input');search.type='search';search.placeholder=t('搜索笔记与话题','Search notes and topics');search.setAttribute('aria-label',search.placeholder);search.value=preferences.query;search.maxLength=200;search.autocomplete='off';search.spellcheck=false;
+  const search=element('input');search.type='search';search.placeholder=t('搜索标题和主题','Search titles and topics');search.setAttribute('aria-label',search.placeholder);search.value=preferences.query;search.maxLength=200;search.autocomplete='off';search.spellcheck=false;
   searchLabel.append(search);
-  const select=element('select','topic-filter');select.setAttribute('aria-label',t('筛选话题','Filter by topic'));
-  const all=element('option','',t('全部话题','All topics'));all.value='all';select.append(all);
+  const select=element('select','topic-filter');select.setAttribute('aria-label',t('筛选主题','Filter by topic'));
+  const all=element('option','',t('全部主题','All topics'));all.value='all';select.append(all);
   for(const item of topics){const option=element('option','',item[lang]);option.value=item.id;select.append(option);}
   const other=element('option','',t('其他记录','Other notes'));other.value='other';select.append(other);
   select.value=preferences.topic;
@@ -1467,7 +1467,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   const status=element('p','notes-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const results=element('div','notes-results');
   const distribution=element('nav','note-map');
-  distribution.setAttribute('aria-label',t('跳到月份或话题','Jump to a month or topic'));
+  distribution.setAttribute('aria-label',t('跳到月份或主题','Jump to a month or topic'));
   const access=element('div','note-access');access.append(status,actions);
   container.append(toolbar,distribution,access,results);
 
@@ -1502,9 +1502,9 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
     refresh.disabled=syncState==='loading';
     let syncLabel='';
     if(syncState==='loading')syncLabel=t('正在同步…','Syncing…');
-    else if(syncState==='error')syncLabel=t('暂时无法同步，当前显示上次保存的笔记','Sync unavailable. Showing saved notes.');
-    else if(syncState==='partial')syncLabel=t('未能获取完整目录，当前显示上次保存的笔记','The index is incomplete. Showing saved notes.');
-    else if(syncState==='topics-partial')syncLabel=t('笔记已同步，部分话题沿用上次分类','Notes are up to date. Some topics use the previous grouping.');
+    else if(syncState==='error')syncLabel=t('暂时无法同步，当前显示已保存的目录','Could not refresh the index. Showing the saved version.');
+    else if(syncState==='partial')syncLabel=t('本次同步的目录不完整，当前显示上次保存的版本','The new index is incomplete. Showing the saved version.');
+    else if(syncState==='topics-partial')syncLabel=t('笔记已同步，部分主题沿用上次分类','Notes are up to date. Some topics use the previous grouping.');
     else if(indexTime)syncLabel=t('最近同步 ','Last synced ')+new Date(indexTime).toLocaleString(lang==='en'?'en-US':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
     else syncLabel=t('当前显示已保存的目录','Showing the saved index. Refresh for updates.');
     const quantity=count===index.length?t(index.length+' 篇笔记',index.length+' notes'):t(count+' / '+index.length+' 篇笔记',count+' of '+index.length+' notes');

@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-11';
+import {cloudViewer} from './particles.js?v=folio-12';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -7,10 +7,10 @@ function jump(node){
 function timeline(main,t){
   const positions=[...main.querySelectorAll('.experience-list>.experience')],schools=[...main.querySelectorAll('.education-item')];
   const dates=[
-    [t('工程与产品','Engineering'),[[2021,10,2022,5,positions[4],t('产品经理实习','Product')],[2023,5,2024,8,positions[3],t('软件与游戏开发','Software')],[2026,8,0,0,positions[0],'FDE']]],
+    [t('工程与产品','Industry'),[[2021,10,2022,5,positions[4],t('产品经理实习','Product')],[2023,5,2024,8,positions[3],t('软件与游戏开发','Software')],[2026,8,0,0,positions[0],'FDE']]],
     [t('研究','Research'),[[2021,6,2022,9,positions[1].querySelectorAll('.research-role')[1],t('金融 NLP','Financial NLP')],[2026,1,2026,6,positions[1].querySelector('.research-role'),t('医疗 AI','Medical AI')]]],
     [t('教学','Teaching'),[[2025,1,2025,6,main.querySelector('#teaching-nlp'),'NLP'],[2025,8,2026,1,main.querySelector('#teaching-llms'),'LLMs']]],
-    [t('教育','Education'),[[2019,9,2023,7,schools[1],t('本科','BSc')],[2024,8,2026,5,schools[0],t('硕士','MSc')]]]
+    [t('教育','Education'),[[2019,9,2023,7,schools[1],t('本科','B.S.')],[2024,8,2026,5,schools[0],t('硕士','M.S.')]]]
   ];
   const chart=document.createElement('nav'),first=2019,last=Math.max(2026,new Date().getFullYear());
   const years=last-first+1,end=Math.max(94,(new Date().getFullYear()-first)*12+new Date().getMonth()+1),span=years*12;

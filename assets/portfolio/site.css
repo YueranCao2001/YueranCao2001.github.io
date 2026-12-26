@@ -1152,3 +1152,7 @@ main h2[tabindex="-1"]:focus-visible{outline-offset:7px}
 .entry-fallback h1 {font:500 clamp(34px,6vw,58px)/1.1 var(--serif,Georgia,serif);letter-spacing:-.04em}
 .entry-fallback nav {display:flex;flex-wrap:wrap;gap:8px 22px}
 .entry-fallback p {margin:16px 0 24px;color:var(--muted)}
+
+.folio-words .folio-bio p { margin:0; text-wrap:pretty; }
+.folio-words .folio-bio p:first-child { text-wrap:balance; }
+.folio-words .folio-bio p+p { margin-top:.7em; }

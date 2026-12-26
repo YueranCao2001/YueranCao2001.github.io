@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-12';
+import {stack,mountStack} from './stack.js?v=prism-14';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "工程师在 Web 或桌面端发起任务，后台队列负责调度检索、计算和建模。工作台分别保存会话和任务状态。客户端重连后用事件序号恢复进度更新，后台则核对设计修订号，防止过期任务写回结果。",
-      "Web and desktop clients submit retrieval, calculation and modeling tasks to a shared queue. Session history and job state are stored separately. Event IDs let the client resume progress updates after a disconnect. Revision checks prevent stale results from overwriting a design."
+      "一个三维建模任务可能比当前会话持续得更久。工作台将会话和后台任务分开保存，用户重新连接后可继续接收进度。即使旧任务晚于新任务完成，服务也会在写回前核验修订号。",
+      "A 3D modeling job can outlast a session. The workspace stores conversations and jobs separately so clients can reconnect and resume progress updates. A revision check prevents a late result from overwriting newer work."
     ],
     [
       "组织上下文",
@@ -44,8 +44,8 @@ const tracks = [
       "Generative AI"
     ],
     [
-      "大模型解析请求、定位原文并起草内容。程序检查数值、单位、权限和工程约束，生成的代码另用测试用例验证。根据错误类型调整提示示例、微调模型或限制输出格式，再用原样本复测。",
-      "The model interprets requests, locates sources and drafts content. The software checks values, units, permissions and engineering constraints. Generated code has its own tests. The same cases are rerun after changes to prompt examples, fine-tuning or output constraints."
+      "生成文稿要能查到引文，抽取数值要能找到原文，生成代码要能通过测试。根据错误类型选择调整示例、约束输出格式或微调模型，再用同一批样本复测。",
+      "Drafts need verifiable citations, extracted values need a source and generated code needs to pass tests. The failure pattern guides the next change, from better examples to stricter output formats or fine-tuning. Each change is tested on the same samples."
     ],
     [
       "上下文设计",
@@ -77,8 +77,8 @@ const tracks = [
       "Language model engineering"
     ],
     [
-      "在版面解析和 OCR 阶段保留原文位置，以 BM25 为基线评估向量检索与重排。用同一批问题对比基座模型和微调模型，逐项检查请求分派是否正确、关键段落是否召回、引文能否支持结论，以及证据不足时模型能否拒答。",
-      "Each passage keeps its page reference throughout OCR, retrieval and reranking. BM25 serves as the baseline for vector search. Tests on the same questions compare the base and fine-tuned models on routing, evidence retrieval, citation accuracy and when to decline an answer."
+      "从 OCR 和版面分析开始保留原文位置。用 BM25 作基线比较语义检索与重排，再用同一组问题评估基座模型和微调模型，分别检查请求分派、关键段落召回和引文准确性。",
+      "Source locations survive OCR and layout analysis. BM25 provides a baseline for semantic retrieval and reranking. A shared question set tests the base and fine-tuned models for routing errors, missed evidence and unsupported citations."
     ],
     [
       "文档解析",
@@ -110,8 +110,8 @@ const tracks = [
       "Data & machine learning"
     ],
     [
-      "按预测时点还原可用数据，构造滞后特征和滚动统计量。用最近一次读数作为基线，比较岭回归和树模型在不同预测步长下的误差。验证集按完整试验或时间段留出。",
-      "Backtests reconstruct the available readings and compute lagged features and rolling statistics. At each forecast horizon, tests compare ridge regression and tree models against a baseline that repeats the last reading. Entire trials or time periods are held out for validation."
+      "按预测时点还原可用数据，构造滞后特征和滚动统计量。以最近一次读数为基线，比较岭回归和树模型在不同预测步长下的误差。验证集按完整试验或连续时段留出。",
+      "Each forecast uses only readings available at that point in time. Lagged features and rolling statistics feed ridge regression and tree models. Validation on complete trials or time periods compares each horizon with a baseline that repeats the last reading."
     ],
     [
       "多源对齐",
@@ -143,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "把生产目标与设备限制写成优化问题，用差分进化搜索可行方案。以质量控制为例，帕累托前沿能显示降低风险需要付出多少调节代价。再通过历史回放、仿真和只读并行测试，判断哪些情况下需要人工介入。",
-      "Differential evolution searches for settings that satisfy equipment limits and production requirements. A Pareto plot shows how much adjustment a given reduction in quality risk would require. Historical replay, simulation and read-only trials help identify when an operator should intervene."
+      "把生产目标和设备限制写入优化模型，用差分进化搜索可行方案。用帕累托前沿展示质量风险与调节成本的权衡，再通过历史回放、仿真和现场并行验证，确定何时应交由人来判断。",
+      "Differential evolution searches for options that meet operating constraints. A Pareto frontier shows the trade-off between quality risk and adjustment cost. Historical replays, simulations and on-site comparisons help identify decisions that require human review."
     ],
     [
       "定义约束",
@@ -176,8 +176,8 @@ const tracks = [
       "Perception & inference"
     ],
     [
-      "以同一事件为参照，对齐视频、传感器读数和设备状态。分别测试遮挡、信号延迟和数据缺失对判断的影响，结合现场算力和响应时间要求选择融合方法。",
-      "Video, sensor readings and equipment states are aligned around the same event. Tests isolate the effects of occlusion, signal delays and missing data. The choice of fusion method also depends on available computing power and response times."
+      "用同一事件对齐视频、传感器读数和设备状态。分别测试遮挡、信号延迟和数据缺失对结果的影响，再结合现场算力和响应时间选择融合方法。",
+      "A shared event provides a reference point for aligning video, sensor readings and equipment states. Tests isolate the effects of occlusion, delay and missing data. Hardware and response-time limits guide the choice of fusion method."
     ],
     [
       "感知跟踪",
@@ -209,8 +209,8 @@ const tracks = [
       "Simulation & data generation"
     ],
     [
-      "通过参数化模型观察尺寸变化如何影响装配关系与零件间隙。对于实测记录中较少出现的工况，可用数字孪生和合成数据模拟不同扰动，比较模型的响应。",
-      "Parametric models show how changes in dimensions affect fit and clearance. For operating conditions rarely seen in field data, digital twins and synthetic inputs offer a way to compare responses to simulated disturbances."
+      "在参数化模型里改变尺寸，检查零件位置和装配间隙如何变化。对实测数据中少见的工况，可用数字孪生和合成数据补充测试，观察模型在扰动下的响应。",
+      "Changing a dimension in a parametric model reveals how part positions and clearances change. Digital twins and synthetic data can extend tests to disturbances rarely captured in field measurements."
     ],
     [
       "参数建模",
@@ -242,8 +242,8 @@ const tracks = [
       "Research & experiments"
     ],
     [
-      "按正确描述的排名衡量视觉语言检索效果，回看错配帧，找出领域适配改善了哪些阶段。量化、剪枝和蒸馏实验分别比较准确率、文件大小与延迟，向量压缩实验单独估算存储空间。",
-      "The rank of the correct description measures retrieval quality. Reviewing mismatches by phase shows where adaptation helps. Separate experiments examine accuracy, file size and latency after quantization, pruning or distillation, and estimate the storage needed for compressed vectors."
+      "视觉语言检索看正确描述排在第几位，另用阶段短名称分析容易混淆的画面。压缩实验分别考察量化、剪枝和蒸馏对准确率、体积与延迟的影响。向量存储量单独估算。",
+      "Retrieval tests track the rank of the correct description. A separate test uses short phase names to study errors. Compression benchmarks compare accuracy, size and latency after quantization, pruning or distillation. Vector storage is estimated separately."
     ],
     [
       "表征对齐",
@@ -275,8 +275,8 @@ const tracks = [
       "Software delivery"
     ],
     [
-      "全栈开发涵盖 Web 与桌面应用、后端服务、数据库和推理接口。按角色限定操作权限，以幂等处理防止重试造成重复写入。发布前验证断线恢复、接口行为、浏览器操作流程和离线安装，检查回滚路径。",
-      "Web and desktop applications share backend services, databases and inference APIs. Roles define permissions, and idempotent requests prevent duplicate writes during retries. Release tests cover recovery after a disconnect, API behavior, browser workflows, offline installation and rollback."
+      "为 Web 和桌面应用设计后端、数据库和推理接口。按角色控制操作权限，避免重试导致重复写入。发布前验证接口、浏览器流程、断线恢复、离线安装与回滚。",
+      "Web and desktop clients share backend services, databases and inference APIs. Role-based permissions control access, and idempotent writes make retries safe. Release checks cover APIs, browser workflows, reconnection, offline installation and rollback."
     ],
     [
       "界面与服务",
