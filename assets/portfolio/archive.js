@@ -156,7 +156,8 @@ const groups=[
         "用 Java 实现常用数据结构，通过编程实验跟踪每次操作前后的状态变化，检查实现是否符合预期。",
         "Java implementations of common data structures include exercises that trace how each operation changes the stored state."
       ]
-    ]
+    ],
+    "archive-software"
   ]
 ];
 
@@ -165,7 +166,7 @@ export function archive(t){
   return `<section class="home-section archive" id="project-archive" translate="no" aria-labelledby="project-index">
     <div class="section-heading"><h2 id="project-index">${t('项目索引','Project index')}</h2>
     <span class="folio-index">${total} ${t('个补充项目','additional projects')}</span></div>
-    ${groups.map(([[zh,en],rows],i)=>`<details ${i===0?'open':''}>
+    ${groups.map(([[zh,en],rows,id],i)=>`<details${id?' id="'+id+'"':''} ${i===0?'open':''}>
       <summary><span>${t(zh,en)}</span><small>${String(rows.length).padStart(2,'0')}</small></summary>
       <ul>${rows.map(([repo,z,e,desc,enDesc])=>`<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/YueranCao2001/${repo}"><strong>${t(z,e)}</strong><span>${t(desc,enDesc)}</span><i aria-hidden="true">↗</i></a></li>`).join('')}</ul>
     </details>`).join('')}

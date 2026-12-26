@@ -110,7 +110,7 @@ const tracks = [
       "Data & machine learning"
     ],
     [
-      "按预测时点还原可用数据，构造滞后特征和滚动统计量。用最近一次读数作为基线，比较递推岭回归和树模型在不同预测步长下的误差。验证集按完整试验或时间段留出。",
+      "按预测时点还原可用数据，构造滞后特征和滚动统计量。用最近一次读数作为基线，比较岭回归和树模型在不同预测步长下的误差。验证集按完整试验或时间段留出。",
       "Backtests reconstruct the available readings and compute lagged features and rolling statistics. At each forecast horizon, tests compare ridge regression and tree models against a baseline that repeats the last reading. Entire trials or time periods are held out for validation."
     ],
     [

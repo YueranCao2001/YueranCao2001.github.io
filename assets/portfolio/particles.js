@@ -37,7 +37,14 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   points=forms[0].points;lines=forms[0].lines;
   const pointCount=Math.max(...forms.map(form=>form.points.length));
   const fromData=new Float32Array(pointCount*4);
-  let selected=0,morph=1,morphing=false,signalClock=1.8,pace=1;
+  let selected=0,morph=1,morphing=false,signalClock=1.8,elapsed=0;
+  // The shader and the CPU transition snapshot share the same 0–10 time scale.
+  // Keep every stage. Give more of the six seconds to assembly than to scattered dots.
+  const formationMs=6000;
+  function formationTime(ms){
+    const u=Math.min(1,ms/formationMs);
+    return 10*u+7*u*(1-u)*(1-u);
+  }
   const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10);};
 
   // A position snapshot is computed only when the visitor switches scenes,
@@ -194,7 +201,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
         pulse=max(pulse,(1.0-smoothstep(.02,.14,abs(signal-u_signal/1.5)))*step(0.0,signal)*ease(u_signal/.18)*(1.0-ease((u_signal-1.5)/.3)));
         gl_PointSize=max(1.25,abs(pointSize)*3.1*u_layout.w*perspective*mix(.74,1.0,converge)*(1.0+touch*.025+pulse*.2));
         float surface=mix(.64,1.0,ease((65.0-local.z)/130.0));
-        float alpha=mix(1.0,.55,side)*(.3+.7*converge)*clamp(1.0-depth/680.0,.45,1.0)*mix(1.0,surface,converge);
+        float alpha=mix(1.0,.55,side)*mix(mix(.46,.34,u_night),1.0,converge)*clamp(1.0-depth/680.0,.45,1.0)*mix(1.0,surface,converge);
         vec3 ink=mix(vec3(.13,.20,.34),vec3(.14,.32,.67),accent);
         ink=mix(ink,vec3(.2,.48,.95),max(pulse,touch*.12));
         vec3 night=mix(vec3(.74,.86,.99),vec3(.34,.87,1.),accent);
@@ -247,7 +254,11 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   function frame(now){
     frameId=0;if(paused||!visible||document.hidden||fallback)return;
     const delta=lastFrame?Math.min(100,now-lastFrame):16;
-    if(lastFrame&&!finished)clock=Math.min(10,clock+pace*(now-lastFrame)/1000);lastFrame=now;
+    if(lastFrame&&!finished){
+      elapsed+=Math.min(250,now-lastFrame);
+      clock=formationTime(elapsed);
+    }
+    lastFrame=now;
     if(morphing)morph=Math.min(1,morph+delta/2600);
     else if(signalClock<1.8)signalClock=Math.min(1.8,signalClock+delta/1000);
     const target=finished&&!morphing&&now<pointer.until?1:0,approach=1-Math.exp(-delta*.016);
@@ -282,9 +293,8 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       initialized=true;resetPointer();stop();selected=i;
       ({points,lines}=forms[i]);morph=1;morphing=false;signalClock=1.8;reported=false;
       finished=paused||snap||reduceMotion.matches;
-      // Keep the full scatter and flow sequence for explicit replays.
-      pace=replay?1:2.4;
-      clock=finished?10:replay?0:4.25;
+      elapsed=finished?formationMs:0;
+      clock=formationTime(elapsed);
       if(fallback){staticFallback();return}
       bindForm();resize();draw();start();
     },

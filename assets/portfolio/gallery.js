@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-8';
+import {cloudViewer} from './particles.js?v=folio-9';
 export const stories=[
  [
   "workspace",
@@ -632,7 +632,9 @@ export function mountGallery(root,t,initial='',detail=false){
   }
   const field=cloudViewer(area,()=>{ready=true;schedule()});
   function choose(n,manual=true,init=false){
-    chapter=(n+stories.length)%stories.length;
+    const next=(n+stories.length)%stories.length;
+    if(!init&&manual&&next===chapter)return;
+    chapter=next;
     if(!detail)homeChapter=chapter;
     const group=Math.floor(chapter/5);
     lastInGroup[group]=chapter;
@@ -661,7 +663,9 @@ export function mountGallery(root,t,initial='',detail=false){
         b.type='button';b.textContent=[t('查看文稿生成与审阅流程','Explore draft review'),t('回放预测与实测曲线','Replay the forecast'),t('对比检索排名','Compare retrieval results'),t('比较量化前后的延迟','Compare inference times')][chart]+' ↓';
         b.onclick=()=>{
           const tab=document.querySelector('[data-diagram="'+chart+'"]');
-          tab.click();tab.focus({preventScroll:true});
+          tab.click();
+        if(id==='efficiency')document.querySelector('#study-detail [data-mode="0"]')?.click();
+        tab.focus({preventScroll:true});
           document.getElementById('project-studies').scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
         };
         jump.append(b);
@@ -669,7 +673,7 @@ export function mountGallery(root,t,initial='',detail=false){
         const link=document.createElement('a');
         link.href='https://github.com/YueranCao2001/'+repo;
         link.target='_blank';link.rel='noopener noreferrer';
-      link.textContent=({retrieval:t('查看引文核验实验','Retrieval and citation tests'),decisions:t('查看约束优化实验','Constrained optimization study'),immersive:t('查看 VR 原型','VR prototype'),transfer:t('查看文件传输项目','File transfer project')})[id]+' ↗';
+      link.textContent=({retrieval:t('查看引文核验实验','Retrieval and citation tests'),decisions:t('相关独立实验 · 约束优化','Related independent study · Constrained optimization'),immersive:t('查看 VR 原型','VR prototype'),transfer:t('查看文件传输项目','File transfer project')})[id]+' ↗';
         jump.append(link);
       }
       article.dataset.topic=id;
@@ -718,10 +722,14 @@ export function mountGallery(root,t,initial='',detail=false){
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();choose(chapter+(e.key==='ArrowRight'?1:-1));
   };
-  area.onpointerdown=e=>{start=[e.clientX,e.clientY];area.setPointerCapture(e.pointerId);field.touch(e)};
+  area.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0){start=null;return}
+    start={id:e.pointerId,x:e.clientX,y:e.clientY};
+    area.setPointerCapture(e.pointerId);field.touch(e);
+  };
   area.onpointerup=e=>{
-    if(start){
-      const x=e.clientX-start[0],y=e.clientY-start[1];
+    if(start?.id===e.pointerId){
+      const x=e.clientX-start.x,y=e.clientY-start.y;
       if(Math.abs(x)>35&&Math.abs(x)>Math.abs(y)*1.3)choose(chapter+(x<0?1:-1));
     }start=null;
   };
@@ -730,7 +738,7 @@ export function mountGallery(root,t,initial='',detail=false){
   const change=()=>{halted=null;pause(reduce.matches);choose(chapter,false,true)};
   const visibility=()=>{field.visible(visible&&!document.hidden);schedule()};
   const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;visibility()});
-  io.observe(root);document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',change);
+  io.observe(area);document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',change);
   pause(stopped);choose(chapter,false,true);
   return ()=>{clearTimeout(timer);field.destroy();io.disconnect();document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',change)};
 }

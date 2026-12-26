@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-8';
+import {cloudViewer} from './particles.js?v=folio-9';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -90,8 +90,10 @@ function correspondence(main,t){
   function load(event){set(reduce.matches);field.show('contact',event?.type==='click',reduce.matches)}
   button.onclick=()=>set(!paused);replay.onclick=load;
   board.onpointermove=board.onpointerdown=field.touch;board.onpointerleave=field.leave;
-  const io=new IntersectionObserver(([e])=>field.visible(e.isIntersecting));io.observe(board);
-  const visibility=()=>field.visible(!document.hidden&&board.getBoundingClientRect().bottom>0);
+  let inView=false;
+  const visibility=()=>field.visible(inView&&!document.hidden);
+  const io=new IntersectionObserver(([e])=>{inView=e.isIntersecting;visibility()});
+  io.observe(board);
   document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',load);
   load();
   return ()=>{clearInterval(timer);io.disconnect();field.destroy();document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',load)};

@@ -1,8 +1,8 @@
-import {archive} from '/assets/portfolio/archive.js?v=prism-10';
-import {mountViews} from '/assets/portfolio/views.js?v=prism-10';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-10';
+import {archive} from '/assets/portfolio/archive.js?v=prism-11';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-11';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-11';
 import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-7';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-10';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-11';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-9';
 import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-10';
 
@@ -20,6 +20,7 @@ const routes=[['home','首页','Home'],['projects','作品','Projects'],['experi
 function translate(scope){if(lang!=='en')return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest('script,style,pre,[translate="no"]'))continue;const raw=node.nodeValue,key=raw.trim();if(words[key])node.nodeValue=raw.replace(key,words[key]);}for(const el of scope.querySelectorAll('*'))for(const attr of ['aria-label','title','alt','placeholder']){const value=el.getAttribute(attr);if(words[value])el.setAttribute(attr,words[value]);else if(attr==='aria-label'&&value?.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));}}
 function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='experience/timeline'||raw==='experience/practice'||raw==='experience/honors')return{view:'experience',path:'',anchor:raw.slice(11)};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
 if(raw==='projects/archive')return {view:'projects',path:'',anchor:'project-archive'};
+if(raw==='projects/archive/software')return {view:'projects',path:'',anchor:'archive-software'};
 if(raw==='projects/studies')return {view:'projects',path:'',anchor:'project-studies'};
 if(raw==='projects/evaluation')return {view:'projects',path:'',anchor:'public-evaluation'};
 if(raw==='projects/experiments')return {view:'projects',path:'',anchor:'public-experiments'};
@@ -150,7 +151,7 @@ function historyExtras(t){
   ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','建立关键帧索引并训练轻量适配器。在包含训练帧的完整索引上，阶段描述检索的 Top-1 准确率从 17.77% 提升至 51.55%。另行实测 INT8 推理延迟，估算乘积量化后的向量存储量。','Indexed labeled keyframes and trained a lightweight adapter. Top-1 accuracy rose from 17.77% to 51.55% on the full index, which includes training frames. Separate experiments measured INT8 latency and estimated storage after product quantization.','#surgclip'],
   ['大模型训练与评测','LLM training and evaluation',t('独立实验','Independent experiments'),'设计多模态微调、意图路由、信息抽取、跨领域迁移和检索问答实验。分别衡量域内意图分类的宏平均 F1 和域外请求的误接率，用同义改写检验引文的一致性。针对本地推理服务，量化突发流量对排队延迟的影响。','Evaluated multimodal fine-tuning, intent routing, extraction, domain transfer and retrieval. Measured macro F1 on in-scope requests and the false acceptance rate on out-of-scope requests. Tested citation consistency across paraphrases and measured how traffic bursts affected local inference queues.','#projects/experiments'],
   ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'用分层交叉验证筛选集成模型，电动汽车购买预测的公开榜 ROC-AUC 达到 0.94439。在法律文本实体识别中，两阶段蒸馏将学生模型的测试集 F1 从 0.5122 提升至 0.6361。另行评估剪枝与量化对准确率、存储和 CPU 延迟的影响。','Selected ensembles by stratified cross-validation for EV purchase prediction, reaching a public leaderboard ROC-AUC of 0.94439. Two-stage distillation raised test F1 from 0.5122 to 0.6361 for a smaller legal entity recognition model. Separate benchmarks measured accuracy, storage and CPU latency after pruning and quantization.','#projects/evaluation'],
-  ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'开发支持断点续传和文件校验的多线程 TCP 服务。用 OpenGL 实现层级建模与视点控制，用 Unity 制作支持场景导航、物品操作和合成的 VR 原型。','Built a multithreaded TCP service with resumable transfers and file verification. Implemented scene hierarchies and camera controls in OpenGL and built a Unity VR prototype for navigation, object handling and crafting.','#projects/archive']
+  ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'开发支持断点续传和文件校验的多线程 TCP 服务。用 OpenGL 实现层级建模与视点控制，用 Unity 制作支持场景导航、物品操作和合成的 VR 原型。','Built a multithreaded TCP service with resumable transfers and file verification. Implemented scene hierarchies and camera controls in OpenGL and built a Unity VR prototype for navigation, object handling and crafting.','#projects/archive/software']
  ];
  const awards=[
   ['Kaggle',t('两枚竞赛铜牌','Two competition bronze medals')],
@@ -173,9 +174,32 @@ function meta(){
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }
+function positionView(revision,focus,scroll,restore){
+  if(current.anchor==='archive-software')document.getElementById('archive-software').open=true;
+  requestAnimationFrame(()=>{
+    if(revision!==renderVersion)return;
+    if(focus){
+      const anchor=current.anchor&&document.getElementById(current.anchor);
+      const title=(anchor&&(anchor.id==='timeline'?anchor:anchor.querySelector('h2,summary')||anchor))||$('h1',main);
+      if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
+    }
+    if(current.anchor&&!restore&&(focus||!scroll)){
+      const anchor=document.getElementById(current.anchor);
+      anchor?.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+    }else if(current.view!=='learning'){scrollTo({top:scroll||0,behavior:'instant'});}
+    updateProgress();
+  });
+}
 function render({focus=false,scroll=0,animate=true,restore=false}={}){
-  const revision=++renderVersion;
-  cleanup?.();cleanup=null;current=parseRoute();renderedURL=location.href;
+  const revision=++renderVersion,next=parseRoute();
+  // A section link should not rebuild the viewer or reset a selected metric.
+  const samePage=current?.view===next.view&&next.view!=='learning'&&!next.path;
+  if(samePage&&focus&&(next.anchor||restore)){
+    current=next;renderedURL=location.href;
+    positionView(revision,focus,scroll,restore);
+    return;
+  }
+  cleanup?.();cleanup=null;current=next;renderedURL=location.href;
   root.lang=lang==='en'?'en':'zh-CN';
   $('.skip-link').textContent=t('跳到主要内容','Skip to main content');
   chrome();main.className='';
@@ -219,19 +243,7 @@ function render({focus=false,scroll=0,animate=true,restore=false}={}){
   const stopViews=mountViews(main,current.view,t),stopPage=cleanup;
   cleanup=()=>{stopViews();stopPage?.()};
   if(animate&&!reduce.matches){main.classList.remove('page-enter');void main.offsetWidth;main.classList.add('page-enter');}
-  requestAnimationFrame(()=>{
-    if(revision!==renderVersion)return;
-    if(focus){
-      const anchor=current.anchor&&document.getElementById(current.anchor);
-      const title=(anchor&&(anchor.id==='timeline'?anchor:anchor.querySelector('h2,summary')||anchor))||$('h1',main);
-      if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
-    }
-    if(current.anchor&&!restore&&(focus||!scroll)){
-      const anchor=document.getElementById(current.anchor);
-      anchor?.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
-    }else if(current.view!=='learning'){scrollTo({top:scroll||0,behavior:'instant'});}
-    updateProgress();
-  });
+  positionView(revision,focus,scroll,restore);
 }
 function showToast(message){clearTimeout(toastTimer);const el=$('#toast');el.textContent=message;el.hidden=false;toastTimer=setTimeout(()=>{el.hidden=true;},3000);}
 async function copy(value){try{await navigator.clipboard.writeText(value);return true;}catch{return false;}}
