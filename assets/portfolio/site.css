@@ -920,7 +920,7 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 @media(max-width:620px){.catalog-jumps{font-size:13px}}
 
 
-.study-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 30px}
+.study-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:6px 0 30px}
 .study-tabs button{position:relative;display:flex;align-items:baseline;justify-content:center;gap:10px;padding:16px 4px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px;line-height:1.45}
 .study-tabs button span{font:11px var(--mono)}
 .study-tabs button::after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform:scaleX(0)}
@@ -958,7 +958,9 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
  .study-tabs button{font-size:14px;gap:6px}
 }
 @media(max-width:700px){
- .study-tabs{grid-template-columns:repeat(2,1fr);margin-bottom:24px;row-gap:4px}
+ .study-tabs{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:24px;row-gap:4px}
+ .study-tabs button{grid-column:span 2}
+ .study-tabs button:nth-child(-n+2){grid-column:span 3}
  .study-tabs button{font-size:13.5px;align-items:center}
  .study-figure{padding:16px 10px}
  .study-illustration{min-height:148px}

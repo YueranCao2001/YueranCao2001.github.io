@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-9';
+import {cloudViewer} from './particles.js?v=folio-10';
 export const stories=[
  [
   "workspace",
@@ -224,8 +224,8 @@ export const stories=[
    "Process optimization and simulation"
   ],
   [
-   "过程优化",
-   "Control"
+    "策略仿真",
+    "Simulation"
   ],
   [
    "筛选满足运行限制的方案，比较质量风险、资源消耗和调节代价。",
@@ -601,7 +601,7 @@ export function gallery(t,detail=false){
       <button class="work-motion" type="button"></button>
       <button class="reform" type="button" title="${t('重播粒子成形','Replay formation')}" aria-label="${t('重播粒子成形','Replay formation')}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 .3 6"/></svg></button>
     </div>
-    <figcaption aria-live="polite" aria-atomic="true">
+    <figcaption aria-live="off" aria-atomic="true">
       <div class="work-control">
       <button class="previous-work" type="button" aria-label="${t('上一组','Previous topic')}">←</button>
       ${detail?'<span class="scene-title"></span>':'<a class="piece-title" href="#projects"></a>'}
@@ -627,13 +627,16 @@ export function mountGallery(root,t,initial='',detail=false){
       timer=setTimeout(()=>{
         if(root.matches(':hover,:focus-within')||parent.querySelector('.topic-strip:is(:hover,:focus-within)'))schedule();
         else choose(chapter+1,false);
-      },4700);
+      },8000);
     }
   }
   const field=cloudViewer(area,()=>{ready=true;schedule()});
   function choose(n,manual=true,init=false){
     const next=(n+stories.length)%stories.length;
-    if(!init&&manual&&next===chapter)return;
+    if(!init&&manual&&next===chapter){
+      automatic=false;clearTimeout(timer);return;
+    }
+    $('figcaption').setAttribute('aria-live',manual?'polite':'off');
     chapter=next;
     if(!detail)homeChapter=chapter;
     const group=Math.floor(chapter/5);
@@ -655,17 +658,17 @@ export function mountGallery(root,t,initial='',detail=false){
       article.querySelector('p').textContent=t(...entry[4]);
       article.querySelector('ol').innerHTML=t(entry[5],entry[6]).map(step=>'<li>'+step+'</li>').join('');
       const jump=article.querySelector('.case-jump');
-      const chart={workspace:0,forecast:1,vision:2,efficiency:3}[id];
+      const chart={workspace:0,generation:1,forecast:2,vision:3,efficiency:4}[id];
       const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'learning-record/blob/main/practice/rag-baseline/closeout-20261222.md'}[id];
       jump.replaceChildren();
       if(chart!==undefined){
         const b=document.createElement('button');
-        b.type='button';b.textContent=[t('查看文稿生成与审阅流程','Explore draft review'),t('回放预测与实测曲线','Replay the forecast'),t('对比检索排名','Compare retrieval results'),t('比较量化前后的延迟','Compare inference times')][chart]+' ↓';
+        b.type='button';b.textContent=[t('查看如何拦截旧版结果','See how stale results are blocked'),t('查看文稿生成与审阅流程','Explore draft review'),t('回放预测与实测曲线','Replay the forecast'),t('对比检索排名','Compare retrieval results'),t('比较量化前后的延迟','Compare inference times')][chart]+' ↓';
         b.onclick=()=>{
           const tab=document.querySelector('[data-diagram="'+chart+'"]');
           tab.click();
-        if(id==='efficiency')document.querySelector('#study-detail [data-mode="0"]')?.click();
-        tab.focus({preventScroll:true});
+          if(id==='efficiency'||id==='workspace')document.querySelector('#study-detail [data-mode="0"]')?.click();
+          tab.focus({preventScroll:true});
           document.getElementById('project-studies').scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
         };
         jump.append(b);
@@ -707,7 +710,7 @@ export function mountGallery(root,t,initial='',detail=false){
     };
   });
   buttons.forEach((el,i)=>{
-    el.onclick=()=>{if(i===chapter&&!stopped)replay.click();else choose(i)};
+    el.onclick=()=>choose(i);
     el.onkeydown=e=>{
       const n={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:buttons.length-1}[e.key];
       if(n===undefined)return;
@@ -735,7 +738,10 @@ export function mountGallery(root,t,initial='',detail=false){
   };
   area.onpointercancel=()=>{start=null;field.leave()};
   area.onpointermove=field.touch;area.onpointerleave=field.leave;
-  const change=()=>{halted=null;pause(reduce.matches);choose(chapter,false,true)};
+  const change=()=>{
+    const still=reduce.matches||Boolean(halted);
+    pause(still);choose(chapter,false,true);
+  };
   const visibility=()=>{field.visible(visible&&!document.hidden);schedule()};
   const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;visibility()});
   io.observe(area);document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',change);

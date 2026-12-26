@@ -155,7 +155,7 @@ export const words = {
   "美国 · +1": "United States · +1",
   "拨打中国号码 +86 180 8823 8759": "Call +86 180 8823 8759",
   "拨打美国号码 +1 202 339 1864": "Call +1 202 339 1864",
-  "软件与游戏开发实习": "Software and Game Development Intern",
+  "软件与游戏开发实习": "Software and Game Development Internships",
   "产品经理实习": "Product Manager Intern",
   "2026.01 — 2026.06": "Jan 2026 – Jun 2026",
   "2021.06 — 2022.09": "Jun 2021 – Sep 2022",
@@ -315,9 +315,9 @@ export const words = {
 
 export const bio = {
   "zh": {
-    "intro": "我为制造企业开发 AI 系统和工业软件，负责系统设计、全栈开发与现场交付。在我搭建的大模型工作台上，工程师可以追溯设计参数的来源，按同一版本核对计算书、三维模型和图纸。在生产端，我开发监控工具帮助现场团队追查异常，并通过多步预测和离线仿真评估工艺调整的质量风险与成本。"
+    "intro": "我为制造企业开发 AI 系统和工业软件，负责系统设计、全栈开发与现场交付。工程师可以在我搭建的大模型工作台上追溯参数来源。对已适配的设计，工作台将计算书、三维模型和图纸关联到同一版本。生产团队则用现场监控工具追查异常，通过多步预测和离线仿真评估工艺调整对质量和成本的影响。"
   },
   "en": {
-    "intro": "I build AI systems and industrial software for manufacturers, from system design and full-stack development through on-site commissioning. In the LLM workspace I built, engineers trace parameters to their sources and review calculations, 3D models and drawings against a single revision. For production teams, I develop monitoring tools to trace faults on site and use multi-step forecasts and offline simulations to assess how proposed process changes affect quality and cost."
+    "intro": "I build AI systems and industrial software for manufacturers, from full-stack development to on-site commissioning. Engineers use my LLM workspace to trace design parameters to their sources. For supported designs, it also links calculations, 3D models and drawings to a single revision. Production teams use my monitoring tools to trace faults on site. Multi-step forecasts and offline simulations help assess how process changes affect quality and cost."
   }
 };

@@ -123,10 +123,11 @@ export function mountStack(root,t){
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const dust=Array.from({length:165},()=>[rnd(),rnd(),rnd(),rnd()]);
  const filaments=Array.from({length:8},()=>Array.from({length:11},()=>[rnd()*2-1,rnd()*2-1,rnd(),rnd()]));
- const ico=Array.from({length:995},(_,i)=>{
-   const v=2*(i+.5)/995-1,b=Math.sqrt(1-v*v),a=2.39996323*i;
+ const sphere=(count)=>Array.from({length:count},(_,i)=>{
+   const v=2*(i+.5)/count-1,b=Math.sqrt(1-v*v),a=2.39996323*i;
    return [Math.cos(a)*b,v,Math.sin(a)*b,rnd()];
  });
+ const ico=sphere(995),compact=sphere(535);
  const grains=Array.from({length:80},(_,i)=>[rnd()*tau,Math.sqrt(rnd()),rnd(),rnd()]);
  let theme;
  function palette(){
@@ -151,7 +152,7 @@ export function mountStack(root,t){
    ctx.clearRect(0,0,w,h);
    const current=hover>=0?hover:choice;
    const ox=cx+angleX*r*.094,oy=cy+angleY*r*.094;
-   const scale=mobile?.74:1;
+   const scale=mobile?.8:1;
    glow(ox,oy,r*2.6,blue,.11);
    for(const [u,v,s,b] of dust){
      const x=(u-.5)*w*(mobile?.5:.77),y=(v-.5)*h*.88;
@@ -168,16 +169,17 @@ export function mountStack(root,t){
          ox+.62*dx+px*(-bend*.63+last),oy+.62*dy+py*(-bend*.63+last),x+px*last,y+py*last];
        ctx.strokeStyle=c;ctx.lineWidth=mid?1.05:.65;ctx.globalAlpha=(mid?.44:.092)+hot*(mid?.44:.13);
        ctx.beginPath();ctx.moveTo(coords[0],coords[1]);ctx.bezierCurveTo(...coords.slice(2));ctx.stroke();
-       const speed=.09+v*.05;
+       const speed=.06+v*.036;
        const count=mid?24:mobile?4:8;
        for(let k=0;k<count;k++){
          const z=(u+clock*speed+(k+.1*Math.sin(k*15))/count)%1;
          const [a,b]=edge(...coords,z);
-         dot(a,b,(mid?1.16:.6+v*.29)*scale,mid?blue:c,(.32+.6*hot)*Math.min(1,z*4));
+         dot(a,b,(mid?1.16:.6+v*.29)*scale,mid?blue:c,(.32+.6*hot)*Math.min(1,z*4,(1-z)*8));
        }
-       if(mid)for(let k=0;k<3;k++){
-         const z=(clock*.24+k/3+.07*i)%1,[a,b]=edge(...coords,z);
-         if(z>.2)dot(a,b,scale*(1.8+.8*hot),hot>.4?lit:blue,.78);
+       if(mid)for(let k=0;k<2;k++){
+         const z=(clock*.155+k/2+.07*i)%1,[a,b]=edge(...coords,z);
+         const pulse=Math.min(1,z*5,(1-z)*6)*(.16+hot*.64);
+         dot(a,b,scale*(1.7+.8*hot),hot>.4?lit:blue,pulse);
        }
      }
      const size=(13+hot*3.5)*scale;
@@ -186,7 +188,8 @@ export function mountStack(root,t){
        ctx.strokeStyle=c;ctx.lineWidth=.8;ctx.globalAlpha=(k===0?.72:.29)+.2*hot;
        ctx.beginPath();ctx.arc(x,y,size*(k?1.33:1),.25*i+clock*.22,clock*.22+.25*i+(k?4.7:tau));ctx.stroke()
      }
-     for(const [a,b,d,u] of grains){
+     for(let g=0;g<(mobile?42:grains.length);g++){
+       const [a,b,d,u]=grains[g];
        const q=a+clock*(.15+d*.29),rr=b*size*.83;
        dot(x+Math.cos(q)*rr,y+Math.sin(q)*rr,scale*(.4+u*.86),d>.62?ink:c,.5+.45*u)
      }
@@ -197,9 +200,9 @@ export function mountStack(root,t){
      ctx.strokeStyle=soft;ctx.globalAlpha=.4;ctx.lineWidth=.72;
      ctx.beginPath();ctx.ellipse(0,0,r*(1.23+j*.1),r*(.7+j*.09),j*1.34+clock*.045,0,tau);ctx.stroke()
    }
-   const rot=clock*.19+angleX*.34,cr=Math.cos(rot),sr=Math.sin(rot);
-   const tilt=.36*Math.cos(clock*.22)+angleY*.37,ct=Math.cos(tilt),st=Math.sin(tilt);
-   for(const [x,y,z,s] of ico){
+   const rot=clock*.145+angleX*.27,cr=Math.cos(rot),sr=Math.sin(rot);
+   const tilt=.36*Math.cos(clock*.175)+angleY*.3,ct=Math.cos(tilt),st=Math.sin(tilt);
+   for(const [x,y,z,s] of mobile?compact:ico){
      const a=x*cr-z*sr,b=z*cr+x*sr,Y=y*ct+b*st,Z=b*ct-y*st;
      const m=1+.04*Math.sin(y*12+clock*1.1+x*4),radius=m*r*(1+.035*Z);
      const depth=(Z+1)*.5;
@@ -207,8 +210,9 @@ export function mountStack(root,t){
    }
    for(let j=0;j<5;j++){
      const phi=j*.88+clock*.14,cos=Math.cos(phi),sin=Math.sin(phi);
-     for(let k=0;k<106;k++){
-       const a=k*tau/106+clock*(.12+j*.014),x=r*Math.sin(a)*(j<3?1.15:.97),y=r*.45*Math.cos(a);
+     const count=mobile?64:106;
+     for(let k=0;k<count;k++){
+       const a=k*tau/count+clock*(.12+j*.014),x=r*Math.sin(a)*(j<3?1.15:.97),y=r*.45*Math.cos(a);
        dot(x*cos-y*sin,x*sin+y*cos,scale*(k%15===0?1.68:.85),j%2===0?blue:lit,.55+.36*Math.cos(a))
      }
    }
@@ -217,14 +221,13 @@ export function mountStack(root,t){
  function animate(now){
    raf=0;
    if(ended||board.hidden||!active||document.hidden)return;
-   if(disabled||!prev||now-prev>=1000/(mobile?24:30)){
-     if(!disabled&&prev)elapsed+=Math.min(.09,(now-prev)*.001);
-     prev=now;
-     const ease=disabled?1:.17;
-     angleX+=(tx-angleX)*ease;angleY+=(ty-angleY)*ease;
-     strength=strength.map((s,i)=>s+((i===(hover<0?choice:hover)?1:0)-s)*ease);
-     draw(elapsed)
-   }
+   const dt=prev?Math.max(0,Math.min(64,now-prev)):0;
+   if(!disabled)elapsed+=dt*.001;
+   prev=now;
+   const ease=disabled?1:1-Math.exp(-dt/185);
+   angleX+=(tx-angleX)*ease;angleY+=(ty-angleY)*ease;
+   strength=strength.map((s,i)=>s+((i===(hover<0?choice:hover)?1:0)-s)*ease);
+   draw(elapsed)
    if(!disabled)invalidate()
  }
  function invalidate(){
@@ -294,7 +297,7 @@ export function mountStack(root,t){
  pause.onclick=()=>{stopped=!stopped;updateButton()};
  const ro=new ResizeObserver(refresh),io=new IntersectionObserver(([e])=>{active=e.isIntersecting;prev=0;invalidate()}),
  mo=new MutationObserver(palette);
- ro.observe(stage);io.observe(root);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ ro.observe(stage);io.observe(stage);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  motion.addEventListener('change',updateButton);document.addEventListener('visibilitychange',updateButton);
  palette();select(choice);layout(listView);
  return ()=>{ended=true;cancelAnimationFrame(raf);io.disconnect();ro.disconnect();mo.disconnect();motion.removeEventListener('change',updateButton);document.removeEventListener('visibilitychange',updateButton)};

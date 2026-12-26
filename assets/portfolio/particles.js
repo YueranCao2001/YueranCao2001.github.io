@@ -9,8 +9,8 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let disposed=false,initialized=false,reported=false;
   const lowPower=innerWidth<600||(navigator.hardwareConcurrency||8)<=4||navigator.connection?.saveData;
-  const fps=lowPower?30:60,dprLimit=lowPower?1.75:2;
-  let width=0,height=0,dpr=1,clock=reduceMotion.matches?10:0,lastFrame=0,lastPaint=0,frameId=0,paused=false,visible=false,finished=reduceMotion.matches,fallback=false;
+  const dprLimit=lowPower?1.75:2;
+  let width=0,height=0,dpr=1,clock=reduceMotion.matches?10:0,lastFrame=0,frameId=0,paused=false,visible=false,finished=reduceMotion.matches,fallback=false;
   
   const pointer={x:0,y:0,targetX:0,targetY:0,amount:0,until:0};
   let seed=1207;
@@ -36,14 +36,33 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   });
   points=forms[0].points;lines=forms[0].lines;
   const pointCount=Math.max(...forms.map(form=>form.points.length));
-  const fromData=new Float32Array(pointCount*4);
-  let selected=0,morph=1,morphing=false,signalClock=1.8,elapsed=0;
-  // The shader and the CPU transition snapshot share the same 0–10 time scale.
-  // Keep every stage. Give more of the six seconds to assembly than to scattered dots.
-  const formationMs=6000;
+  // Match equal-population regions in screen space. Extra slots share a neighbour's
+  // position with zero coverage. Only the GPU order changes, never the model or its edges.
+  function mapSlots(form){
+    const xy=form.model.pts,n=xy.length,order=Array.from({length:n},(_,i)=>i);
+    function split(lo,hi,axis){
+      const sorted=order.slice(lo,hi).sort((i,j)=>xy[i][axis]-xy[j][axis]||xy[i][1-axis]-xy[j][1-axis]);
+      for(let j=lo;j<hi;j++)order[j]=sorted[j-lo];
+      if(hi-lo<=24)return;
+      const mid=(lo+hi)>>1;
+      split(lo,mid,1-axis);split(mid,hi,1-axis);
+    }
+    split(0,n,0);
+    const slot=new Uint16Array(n),mask=new Uint8Array(pointCount),samples=new Array(pointCount);
+    for(let i=0;i<pointCount;i++)samples[i]=form.points[order[Math.floor((i+.5)*n/pointCount)]];
+    order.forEach((id,rank)=>{
+      const i=Math.floor((rank+.5)*pointCount/n);
+      slot[id]=i;mask[i]=1;samples[i]=form.points[id];
+    });
+    Object.assign(form,{slot,mask,samples});
+  }
+  const fromData=new Float32Array(pointCount*8);
+  let selected=0,morph=1,morphing=false,signalClock=1.8,elapsed=0,outgoing=null;
+  // Keep the same choreography on 60, 90 and 120 Hz displays.
+  const formationMs=7600,transitionMs=3800;
   function formationTime(ms){
     const u=Math.min(1,ms/formationMs);
-    return 10*u+7*u*(1-u)*(1-u);
+    return 10*u+1.9*u*(1-u)*(1-u);
   }
   const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10);};
 
@@ -65,10 +84,13 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
 
   function report(){
     const ready=finished&&!morphing;
-    canvas.dataset.scene=ids[selected];
-    canvas.dataset.phase=ready?'ready':morphing?'morph':clock<1.8?'scatter':clock<6.3?'flow':'assembly';
-    canvas.dataset.interaction=pointer.amount>0?'active':'idle';
-    if(ready)canvas.dataset.ready=ids[selected];else delete canvas.dataset.ready;
+    const state=canvas.dataset,scene=ids[selected],phase=ready?'ready':morphing?'morph':clock<1.8?'scatter':clock<6.3?'flow':'assembly';
+    const interaction=pointer.amount>0?'active':'idle';
+    if(state.scene!==scene)state.scene=scene;
+    if(state.phase!==phase)state.phase=phase;
+    if(state.interaction!==interaction)state.interaction=interaction;
+    if(ready){if(state.ready!==scene)state.ready=scene}
+    else if(state.ready!==undefined)delete state.ready;
   }
   function scheduleAuto(){
     if(!reported&&finished&&!morphing&&signalClock>=1.8&&!paused&&!fallback&&!reduceMotion.matches){
@@ -79,11 +101,22 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     if(disposed||!Number.isInteger(index)||index<0||index>=forms.length)return;
     reported=false;
     if(index===selected)return;
-    const progress=ease(morph),arc=Math.sin(progress*Math.PI)*18;
-    for(let i=0;i<pointCount;i++){
-      const p=points[i],pos=positionAt(p||points[i%points.length],clock),offset=i*4;
-      for(let axis=0;axis<3;axis++)fromData[offset+axis]=mix(fromData[offset+axis],pos[axis],progress)+(p?Math.sin(p.phase+axis*2.1)*arc:0);
-      fromData[offset+3]=mix(fromData[offset+3],p?1:0,progress);
+    // Share the shader's curve and material interpolation so an interrupted
+    // transition starts from the visible particles, even across different densities.
+    const source=forms[selected],progress=morph*morph*(3-2*morph),arc=4*progress*(1-progress);
+    outgoing=clock>=8.9&&morph>=.96?source:null;
+    if(!fallback)for(let i=0;i<pointCount;i++){
+      const p=source.samples[i],k=i*8;
+      const [x,y,z]=positionAt(p,clock),dx=x-fromData[k],dy=y-fromData[k+1];
+      fromData[k]=mix(fromData[k],x,progress)-dy*.14*arc;
+      fromData[k+1]=mix(fromData[k+1],y,progress)+dx*.14*arc;
+      fromData[k+2]=mix(fromData[k+2],z,progress)+(12+.06*dy)*arc;
+      fromData[k+3]=mix(fromData[k+3],source.mask[i],progress);
+      fromData[k+4]=mix(fromData[k+4],p.size,progress);
+      fromData[k+5]=mix(fromData[k+5],Number(p.accent),progress);
+      fromData[k+6]=mix(fromData[k+6],p.tank?1:0,progress);
+      const localZ=p.z-(p.tank===0?-44:p.tank===1?100:104);
+      fromData[k+7]=mix(fromData[k+7],.64+.36*ease((65-localZ)/130),progress);
     }
     resetPointer();stop();selected=index;points=forms[index].points;lines=forms[index].lines;
     clock=10;finished=true;morph=0;morphing=true;signalClock=1.8;report();
@@ -92,7 +125,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     if(paused||reduceMotion.matches){morph=1;morphing=false;}
     draw();start();
   }
-  function stop(){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;lastPaint=0;report();}
+  function stop(){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastFrame=0;report();}
 
   // A non-animated rendering of the selected scene survives hardware or context loss.
   function staticFallback(){
@@ -117,15 +150,16 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   let gl,program,sourceBuffer,uniforms,attributes;
   // Upload a scene only on first display. The transition source keeps the shared point count.
   function upload(form){
+    mapSlots(form);
     const centers=[[0,-44],[-137,100],[147,104]];
       const data=new Float32Array(pointCount*14);
       for(let i=0;i<pointCount;i++){
-        const present=Boolean(form.points[i]),p=form.points[i]||form.points[i%form.points.length];
+        const present=form.mask[i],p=form.samples[i];
         const[cx,cz]=centers[p.tank],azimuth=Math.atan2(p.z-cz,p.x-cx);
-        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-1,azimuth,Number(p.accent),p.tank,p.detail,p.signal],i*14);
+        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,azimuth,Number(p.accent),p.tank,p.detail,p.signal],i*14);
       }
       form.vertexBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,form.vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-      const indices=new Uint16Array(form.lines.length*2);form.lines.forEach(([a,b],i)=>indices.set([a,b],i*2));
+      const indices=new Uint16Array(form.lines.length*2);form.lines.forEach(([a,b],i)=>indices.set([form.slot[a],form.slot[b]],i*2));
       form.indexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,form.indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
   }
   function bindForm(){
@@ -144,6 +178,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       attribute vec4 a_seed;
       attribute vec4 a_meta;
       attribute vec4 a_from;
+      attribute vec4 a_style;
       uniform vec4 u_layout;
       uniform vec4 u_pointer;
       uniform float u_time;
@@ -160,10 +195,13 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
         float side=step(.5,tank),right=step(1.5,tank),ribbon=tank-1.0;
         vec3 center=vec3(mix(0.0,mix(-137.0,147.0,right),side),0.0,mix(-44.0,mix(100.0,104.0,right),side));
         vec3 local=a_target-center;
+        float converge=1.0,settle=1.0;
+        vec3 p=a_target;
+        if(t<10.0){
         float flow=ease((t-.35-delay*.2)/3.1);
         float heightDelay=clamp((a_target.y+215.0)/450.0,0.0,1.0)*.45;
-        float converge=ease((t-3.35-tank*.42-heightDelay-detail*.55)/3.6);
-        float settle=ease((t-5.6-tank*.26-detail*.18)/2.6);
+        converge=ease((t-3.35-tank*.42-heightDelay-detail*.55)/3.6);
+        settle=ease((t-5.6-tank*.26-detail*.18)/2.6);
 
         // Broad, folded ribbons share a slow current, with depth and a soft irregular edge.
         // No fixed rows: the current continues moving while the model starts to emerge.
@@ -182,9 +220,13 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
         float release=1.0-settle,turn=release*(.82+side*.16);
         float ct=cos(turn),st=sin(turn),spread=1.0+release*.38;
         vec3 contour=center+vec3((local.x*ct-local.z*st)*spread,local.y,(local.x*st+local.z*ct)*spread);
-        vec3 p=mix(mix(chaotic,current,flow),contour,converge);
-        float morph=ease(u_morph);
-        p=mix(a_from.xyz,p,morph)+vec3(sin(phase),sin(phase+2.1),sin(phase+4.2))*sin(morph*3.14159265)*18.0;
+        p=mix(mix(chaotic,current,flow),contour,converge);
+        }
+        float morph=smoothstep(0.0,1.0,u_morph),arc=4.0*morph*(1.0-morph);
+        vec3 travel=p-a_from.xyz;
+        p=mix(a_from.xyz,p,morph)+vec3(-travel.y*.14,travel.x*.14,12.0+.06*travel.y)*arc;
+        accent=mix(a_style.y,accent,morph);
+        side=mix(a_style.z,side,morph);
         float c=.98558477,s=-.16918235;
         float rx=p.x*c-p.z*s,rz=p.x*s+p.z*c,ry=p.y*.955-rz*.22,depth=p.y*.22+rz*.955;
         float perspective=900.0/(900.0+depth);
@@ -199,15 +241,19 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
         gl_Position=vec4(pixel.x/u_layout.x*2.0-1.0,1.0-pixel.y/u_layout.y*2.0,0.0,1.0);
         float pulse=(1.0-smoothstep(.025,.16,abs(signal-(t-8.7)/1.08)))*step(0.0,signal)*ease((t-8.7)/.15)*(1.0-ease((t-9.7)/.3));
         pulse=max(pulse,(1.0-smoothstep(.02,.14,abs(signal-u_signal/1.5)))*step(0.0,signal)*ease(u_signal/.18)*(1.0-ease((u_signal-1.5)/.3)));
-        gl_PointSize=max(1.25,abs(pointSize)*3.1*u_layout.w*perspective*mix(.74,1.0,converge)*(1.0+touch*.025+pulse*.2));
-        float surface=mix(.64,1.0,ease((65.0-local.z)/130.0));
+        float size=mix(a_style.x,abs(pointSize),morph);
+        gl_PointSize=max(1.25,size*3.1*u_layout.w*perspective*mix(.78,1.0,converge)*(1.0+touch*.045+pulse*.16+arc*.055));
+        float surface=mix(a_style.w,mix(.64,1.0,ease((65.0-local.z)/130.0)),morph);
         float alpha=mix(1.0,.55,side)*mix(mix(.46,.34,u_night),1.0,converge)*clamp(1.0-depth/680.0,.45,1.0)*mix(1.0,surface,converge);
         vec3 ink=mix(vec3(.13,.20,.34),vec3(.14,.32,.67),accent);
         ink=mix(ink,vec3(.2,.48,.95),max(pulse,touch*.12));
         vec3 night=mix(vec3(.74,.86,.99),vec3(.34,.87,1.),accent);
         ink=mix(ink,mix(night,vec3(.94,.99,1.),pulse),u_night);
         // Reveal connections only when their particles have arrived; avoid flying diagonal wires.
-        if(u_lines>.5){alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.86)/.14)*settle*ease((morph-.84)/.16);}
+        if(u_lines>.5){
+          float reveal=u_lines>1.5?1.0-smoothstep(0.0,.14,u_morph):smoothstep(.665,.965,u_morph);
+          alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.86)/.14)*settle*reveal;
+        }
         alpha=min(1.0,alpha*(1.0+pulse*.65)*(1.0+.22*u_night));
         alpha*=mix(a_from.w,step(0.0,pointSize),morph);
         v_color=vec4(ink,alpha);
@@ -218,7 +264,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       varying vec4 v_color;
       void main(){
         float edge=1.0;
-        if(u_lines<.5)edge=1.0-smoothstep(.32,.5,length(gl_PointCoord-vec2(.5)));
+        if(u_lines<.5)edge=1.0-smoothstep(.255,.5,length(gl_PointCoord-vec2(.5)));
         gl_FragColor=vec4(v_color.rgb,v_color.a*edge);
       }`;
     function shader(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const error=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw new Error(error);}return sh;}
@@ -228,8 +274,10 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     gl.useProgram(program);
     if(pointCount>10000)throw new Error('Geometry exceeds particle budget');
     attributes={};
-    for(const name of['a_target','a_scatter','a_seed','a_meta','a_from']){attributes[name]=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(attributes[name]);}
-    sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,16,0);
+    for(const name of['a_target','a_scatter','a_seed','a_meta','a_from','a_style']){attributes[name]=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(attributes[name]);}
+    sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
+    gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
     bindForm();
     uniforms={night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
@@ -243,7 +291,12 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     gl.uniform1f(uniforms.signal,signalClock);
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);
-    if(clock>6.8&&morph>.72){gl.uniform1f(uniforms.lines,1);gl.drawElements(gl.LINES,lines.length*2,gl.UNSIGNED_SHORT,0);}
+    if(outgoing&&morph<.14){
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,outgoing.indexBuffer);
+      gl.uniform1f(uniforms.lines,2);gl.drawElements(gl.LINES,outgoing.lines.length*2,gl.UNSIGNED_SHORT,0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,forms[selected].indexBuffer);
+    }
+    if(clock>6.8&&morph>.665){gl.uniform1f(uniforms.lines,1);gl.drawElements(gl.LINES,lines.length*2,gl.UNSIGNED_SHORT,0);}
   }
   function resize(){
     if(fallback)return;
@@ -253,32 +306,32 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   }
   function frame(now){
     frameId=0;if(paused||!visible||document.hidden||fallback)return;
-    const delta=lastFrame?Math.min(100,now-lastFrame):16;
-    if(lastFrame&&!finished){
-      elapsed+=Math.min(250,now-lastFrame);
+    const delta=lastFrame?Math.min(64,Math.max(0,now-lastFrame)):0;
+    if(!finished){
+      elapsed+=delta;
       clock=formationTime(elapsed);
     }
     lastFrame=now;
-    if(morphing)morph=Math.min(1,morph+delta/2600);
-    else if(signalClock<1.8)signalClock=Math.min(1.8,signalClock+delta/1000);
-    const target=finished&&!morphing&&now<pointer.until?1:0,approach=1-Math.exp(-delta*.016);
+    if(morphing)morph=Math.min(1,morph+delta/transitionMs);
+    else if(signalClock<1.8)signalClock=Math.min(1.8,signalClock+delta/1350);
+    const target=finished&&!morphing&&now<pointer.until?1:0,approach=1-Math.exp(-delta*.009);
     pointer.amount+=(target-pointer.amount)*approach;
     pointer.x+=(pointer.targetX-pointer.x)*approach;pointer.y+=(pointer.targetY-pointer.y)*approach;
     if(!target&&pointer.amount<.004)pointer.amount=0;
     const resting=finished&&!morphing&&signalClock>=1.8&&!pointer.amount&&now>=pointer.until;
-    if(now-lastPaint>=1000/fps||(!finished&&clock>=10)||resting){draw();lastPaint=now;}
+    draw();
     if(!finished&&clock>=10){finished=true;stop();report();scheduleAuto();return;}
     if(morphing&&morph>=1){morphing=false;signalClock=0;report();}
     if(resting){stop();report();scheduleAuto();return;}
     frameId=requestAnimationFrame(frame);
   }
-  function start(){if(!disposed&&!frameId&&!paused&&visible&&!document.hidden&&(!finished||morphing||signalClock<1.8||pointer.amount>0||pointer.until>performance.now())&&!fallback){lastFrame=0;lastPaint=0;frameId=requestAnimationFrame(frame);}scheduleAuto();report();}
+  function start(){if(!disposed&&!frameId&&!paused&&visible&&!document.hidden&&(!finished||morphing||signalClock<1.8||pointer.amount>0||pointer.until>performance.now())&&!fallback){lastFrame=0;frameId=requestAnimationFrame(frame);}scheduleAuto();report();}
   function resetPointer(){const active=pointer.amount>0;pointer.amount=0;pointer.until=0;if(active)draw();}
   function disturb(x,y){
     if(!finished||morphing||reduceMotion.matches||fallback||!visible||document.hidden)return;
     pointer.targetX=Math.max(0,Math.min(width,x));pointer.targetY=Math.max(0,Math.min(height,y));
     if(!pointer.amount){pointer.x=pointer.targetX;pointer.y=pointer.targetY;}
-    pointer.until=performance.now()+110;if(!frameId)start();
+    pointer.until=performance.now()+235;if(!frameId)start();
   }
 
   const resizer=new ResizeObserver(resize);resizer.observe(viewport);
@@ -291,7 +344,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       const i=ids.indexOf(key);if(i<0)return;
       if(initialized&&i!==selected&&!snap&&!fallback&&!replay){changeForm(i);return}
       initialized=true;resetPointer();stop();selected=i;
-      ({points,lines}=forms[i]);morph=1;morphing=false;signalClock=1.8;reported=false;
+      ({points,lines}=forms[i]);outgoing=null;morph=1;morphing=false;signalClock=1.8;reported=false;
       finished=paused||snap||reduceMotion.matches;
       elapsed=finished?formationMs:0;
       clock=formationTime(elapsed);
