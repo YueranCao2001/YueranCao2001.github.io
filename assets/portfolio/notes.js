@@ -1341,7 +1341,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
     controls.append(original);
     const readerStatus=element('p','notes-status');readerStatus.setAttribute('role','status');readerStatus.setAttribute('aria-live','polite');
     const toc=element('details','reader-toc');toc.hidden=true;
-    const article=element('article','markdown-body');article.setAttribute('aria-busy','true');
+    const article=element('article','markdown-body');article.lang='zh-CN';article.setAttribute('aria-busy','true');
     container.append(controls,readerStatus,toc,article);
     if(!validPath(normalizedPath)){
       title.textContent=t('无法打开这篇笔记','This note cannot be opened');
@@ -1563,6 +1563,18 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
 function prepareArticle(body,toc,path,lang,navigate,current){
   const t=(zh,en)=>translate(lang,zh,en);
   const used=new Map(),headingList=[];
+  function chapterLink(link,slug,target){
+    // A copied or modified-click link must identify both the file and section.
+    link.setAttribute('href',route(path+'#'+slug));
+    if(!target)return;
+    link.addEventListener('click',event=>{
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();event.stopPropagation();
+      history.replaceState(history.state,'',link.getAttribute('href'));
+      target.tabIndex=-1;target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
+  }
   for(const h of body.querySelectorAll('h1,h2,h3,h4,h5,h6')){
     const stem=h.textContent.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').trim().replace(/\s+/g,'-')||'section';
     const times=used.get(stem)||0;used.set(stem,times+1);
@@ -1573,8 +1585,9 @@ function prepareArticle(body,toc,path,lang,navigate,current){
     toc.hidden=false;toc.append(element('summary','',t('本篇目录','On this page')));
     const nav=element('nav');nav.setAttribute('aria-label',t('笔记目录','Note contents'));
     for(const h of headingList){
-      const link=element('a',h.tagName==='H3'?'toc-sub':'',h.textContent);link.href='#'+h.id;
-      link.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
+      const link=element('a',h.tagName==='H3'?'toc-sub':'',h.textContent);
+      link.lang=body.lang;
+      chapterLink(link,h.id.slice(5),h);
       nav.append(link);
     }
     toc.append(nav);
@@ -1583,14 +1596,11 @@ function prepareArticle(body,toc,path,lang,navigate,current){
   for(const a of body.querySelectorAll('a')){
     const value=a.getAttribute('href');if(!value)continue;
     if(value.startsWith('#')){
-      a.addEventListener('click',event=>{
-        event.preventDefault();event.stopPropagation();
-        try{
-          const slug=decodeURIComponent(value.slice(1)).replace(/^note-/,'');
-          const target=[...body.querySelectorAll('[id]')].find(node=>node.id==='note-'+slug);
-          if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}
-        }catch{}
-      });
+      try{
+        const slug=decodeURIComponent(value.slice(1)).replace(/^note-/,'');
+        const target=[...body.querySelectorAll('[id]')].find(node=>node.id==='note-'+slug);
+        chapterLink(a,slug,target);
+      }catch{a.removeAttribute('href')}
       continue;
     }
     try{

@@ -171,7 +171,7 @@ export const stories=[
   ],
   [
    "预测回放以数据实际可用的时间为准。例如，样品在 09:00 采集，化验结果到 11:00 才出具。回放 10:00 的预测时，系统会排除这条结果，避免把未来信息带入评估。缺测、重复和事后补录的记录另行标记，保留原始读数供复查。",
-   "Backtests reconstruct the data available at the forecast cutoff. A sample taken at 09:00 and reported at 11:00 is excluded from a 10:00 forecast. The pipeline preserves the original readings and flags missing, duplicate and backfilled records for review."
+   "Backtests reconstruct the data available at the forecast cutoff. The 10:00 forecast excludes the lab result for a 09:00 sample if the lab reports it at 11:00. The pipeline preserves the original readings and flags missing, duplicate and backfilled records for review."
   ],
   [
    "核对时间",
