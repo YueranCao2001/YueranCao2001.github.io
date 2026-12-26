@@ -15,8 +15,8 @@ export const stories=[
    "Check a proposed design change against its source, calculations and drawings."
   ],
   [
-   "在我开发的工作台里，工程师可以在同一会话中查阅规格书、调用计算工具并提交三维建模任务。大模型提取参数，程序校验单位和约束。如果工程师在计算期间再次修改尺寸，后台会在写回前核对修订号与任务有效期，防止先提交、后完成的旧任务覆盖新设计。",
-   "I built a workspace where engineers can search specifications, run calculations and submit 3D modeling jobs in one conversation. The model extracts parameters, and the software checks units and constraints. If a dimension changes during a calculation, the worker checks the revision and its lease before saving. A late result cannot overwrite the newer design."
+   "工程师可以在同一会话里查阅规格书、运行计算并发起三维建模。大模型从原文提取参数，程序校验单位和约束。如果建模期间尺寸又有修改，后台会在保存前检查设计版本和任务有效期。即便旧任务最后才完成，也不会覆盖新设计。",
+   "In the workspace I built, engineers can search specifications, run calculations and start 3D modeling jobs in one conversation. The language model extracts parameters, and the software checks units and constraints. Before saving a result, the worker verifies the design revision and job expiry time. An older job cannot overwrite a newer design even if it finishes last."
   ],
   [
    "查阅规格",
@@ -77,8 +77,8 @@ export const stories=[
    "Follow a citation back to the source to verify the revision and when it applies."
   ],
   [
-   "工程师查阅规格书时，检索结果可能引用了正确的条款，却来自已经失效的版本。系统保留原文位置与修订信息，便于核对。评测以 BM25 为基线，比较语义检索和重排的效果，分别检查关键段落是否召回、版本是否适用、证据不足时模型能否拒答。",
-   "A search can find the right clause in an obsolete specification. Each passage retains its location and revision so an engineer can check which version applies. I benchmarked semantic retrieval and reranking against BM25 and tested whether answers relied on the right revision and whether the model declined to answer when evidence was missing."
+   "检索系统可能找到了正确的条款，引用的却是已经失效的版本。我保留了每段原文的位置和修订信息，便于工程师核对。实验以 BM25 为基线，比较语义检索与重排的效果，分别检查是否找到了关键段落、引用的版本是否适用，以及证据不足时模型能否拒答。",
+   "A search can find the right clause in an obsolete specification. Each passage keeps its location and revision so an engineer can check the source. I compared semantic search and reranking with BM25, then tested whether answers cited the right version and whether the model declined to answer when evidence was missing."
   ],
   [
    "文本解析",
@@ -170,8 +170,8 @@ export const stories=[
    "Reconstruct what was known at forecast time using both sample and reporting times."
   ],
   [
-   "化验结果通常晚于采样时间。若按采样时间直接关联历史数据，预测模型就可能提前看到未来的结果。为此，我在回放时按每项数据实际可用的时间重建输入，分别标记缺测、重复和事后补录的记录。",
-   "A lab result may arrive hours after the sample was taken. Joining records on sample time alone can leak future information into a forecast. My replay pipeline reconstructs inputs using the time each result became available and flags missing, duplicate and backfilled entries."
+   "一份样品在上午九点采集，十一点才出化验结果。回放十点的预测时，如果只看采样时间，就会误用当时还没有的数据。为避免这种信息泄漏，系统按结果实际可用的时间重建模型输入，并标记缺测、重复和补录的记录。",
+   "Suppose a sample is taken at 09:00 and the lab reports the result at 11:00. Using sample time alone would leak that result into a 10:00 forecast. I built the replay pipeline to reconstruct inputs by availability time and flag missing, duplicate and backfilled records."
   ],
   [
    "核对时间",
@@ -201,7 +201,7 @@ export const stories=[
    "Compare each forecast with later readings to locate the point where they diverge."
   ],
   [
-   "用滞后特征和滚动统计量预测未来多个时点。按完整试验或时间段划分训练集与验证集，再检查分界处的样本窗口是否重叠。按预测步长和工况分析误差，回放偏差最大的时段，判断模型是低估了变化幅度，还是错过了转折时机。",
+   "用过去的读数和滚动统计量，预测未来多个时点的变化。按完整试验或时间段划分训练集与验证集，检查分界处是否有样本窗口重叠。再按预测步长和工况分析误差，回放偏差最大的时段，判断模型是低估了变化幅度，还是错过了转折时机。",
    "Multi-step forecasts use lagged readings and rolling statistics. I hold out complete trials or time periods and check for overlapping windows at the boundary. Replaying the largest errors by horizon and operating condition reveals whether a model underestimated the size of a change or missed its timing."
   ],
   [
@@ -232,8 +232,8 @@ export const stories=[
    "Compare quality risk, resource use and adjustment costs across feasible operating plans."
   ],
   [
-   "在水处理调度原型中，我用滚动预测比较不同方案的能耗，筛选出满足水质要求和设备限制的运行计划。在制造质量研究中，用完整批次验证预测模型，再模拟生产扰动，绘制帕累托前沿，比较降低质量风险所需的调节成本。两项研究都在离线环境中完成。",
-   "I built an offline scheduling prototype that uses rolling forecasts to compare energy use across plans that meet water quality and equipment limits. In a separate manufacturing study, I validated quality predictions on held-out batches and simulated process disturbances. A Pareto frontier showed the cost of reducing quality risk. Both studies used offline data."
+   "在水处理调度原型中，我用滚动预测比较满足水质要求和设备限制的方案各需消耗多少能源。在另一项制造业研究中，用未参与训练的批次验证质量模型，再模拟生产扰动，绘制帕累托前沿，展示进一步降低质量风险需要增加多少调节成本。两项研究均在离线环境中完成。",
+   "In an offline water treatment prototype, I used rolling forecasts to compare energy use across schedules that met water quality and equipment limits. A second offline study tested a quality model on held-out production batches. Under simulated disturbances, a Pareto frontier showed the cost of reducing quality risk by adjusting process settings."
   ],
   [
    "目标建模",
@@ -356,7 +356,7 @@ export const stories=[
    "Compare commands, acknowledgments and sensor readings to pinpoint discrepancies."
   ],
   [
-   "设备已应答，监控界面的读数却没有变化。联调时，我把操作指令、设备应答和传感器读数放在同一条时间轴上，区分通信故障和正常的过程时滞。在模拟器中复现异常后，再与现场团队按原操作顺序复测，验证修复。",
+   "设备已应答，传感器读数却没有变化。为了判断是通信出了问题，还是生产过程本身需要时间，我把指令、应答和读数放在同一条时间轴上比对。确认故障后，先在模拟器中复现，再与现场团队按原操作顺序复测，验证修复。",
    "A machine can acknowledge a command before a sensor registers any change. I aligned commands, acknowledgments and readings on one timeline to distinguish a communication fault from a normal process delay. After reproducing a fault in a simulator, the site team and I repeated the same sequence to verify the fix."
   ],
   [

@@ -64,10 +64,10 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
-    <a href="#projects/workspace"><span>${t('平台开发','AI applications')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t('检索技术资料，调度建模任务','Search specs and run modeling jobs')}</p></a>
-    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','3D assemblies')}</strong><p>${t('检查零件配合、干涉与间隙','Check fit and clearance')}</p></a>
-    <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting')}</strong><p>${t('权衡质量风险与调节成本','Simulate changes in quality risk and cost')}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Integration')}</strong><p>${t('对照指令、应答与现场读数','Compare commands and sensor readings')}</p></a>
+    <a href="#projects/workspace"><span>${t('平台开发','AI applications')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t('查找设计依据，发起三维建模','Find specifications and start 3D modeling jobs')}</p></a>
+    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','3D assemblies')}</strong><p>${t('调整尺寸，检查零件能否装配','Check how a dimension change affects fit')}</p></a>
+    <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Process simulation')}</strong><p>${t('比较工艺调整的风险与成本','Weigh quality risk against adjustment cost')}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Integration')}</strong><p>${t('排查设备应答后读数未变的原因','Trace a delayed sensor response')}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</span> →</a></div>${projectCard()}</section>
@@ -105,7 +105,7 @@ function projects(){
       </a>
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t('这些独立实验关注模型在哪一步出错。图表问答分别评估读数和计算，检索问答逐条核对答案与引文，推理压测则分别测量排队和生成所需的时间。','These independent experiments trace errors and delays to specific steps. Chart tests separate reading a value from calculating with it. Retrieval tests check whether citations support each answer. Inference tests measure queue time separately from generation time.')}</p>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t('读错图表和算错结果都可能让模型答错同一道题。为区分这两类错误，实验分别测试读数和计算。检索问答逐条核对引文能否支持结论，推理压测则把排队时间与生成时间分开测量。','These independent experiments trace errors and delays to specific steps. Chart tests separate reading a value from calculating with it. Retrieval tests check whether citations support each answer. Inference tests measure queue time separately from generation time.')}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     ${archive(t)}
