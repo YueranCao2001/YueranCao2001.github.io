@@ -3,7 +3,7 @@ import {mountViews} from '/assets/portfolio/views.js?v=prism-14';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-14';
 import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-14';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-14';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-15';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-16';
 import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-14';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
@@ -54,7 +54,7 @@ function hero(){
       <div class="intro-name"><h1 id="home-title">${name}</h1><p class="alternate-name">${alternate}</p></div>
       <div class="identity"><img decoding="async" width="56" height="56" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
       <div><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海交通大学人工智能与微结构实验室 · 上海闵行','Jincheng Technology · Artificial Intelligence and Micro Structure Laboratory (AIMS-Lab), Shanghai Jiao Tong University · Minhang, Shanghai')}</span></div></div>
-      <div class="folio-bio"><p>${esc(bio[lang].intro)}</p><p>${esc(bio[lang].detail)}</p></div>
+      <div class="folio-bio">${bio[lang].map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
       <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术栈','Tech stack')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
     ${gallery(t)}

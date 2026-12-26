@@ -314,12 +314,14 @@ export const words = {
 };
 
 export const bio = {
-  "zh": {
-    "intro": "我做工业软件，擅长 AI 系统设计和全栈开发。",
-    "detail": "从第一版原型到现场联调，我都和一线工程师一起工作。系统给出建议时，他们可以先核对原始数据、复查计算过程，再决定是否采纳。"
-  },
-  "en": {
-    "intro": "I build industrial software, specializing in AI systems and full-stack development.",
-    "detail": "From the first prototype to on-site commissioning, I work alongside the engineers who use my software. When it recommends a change, they can check the source data and calculations before deciding whether to act."
-  }
+  "zh": [
+    "我做工业软件，专注于 AI 系统设计和全栈开发。",
+    "到客户现场，我会先跟着工程师走一遍流程，一起判断哪些环节值得引入 AI，怎样验证效果。方案确定后，我负责模型开发和系统集成，再回到现场完成联调与交付。",
+    "在我开发的工程设计工具里，大模型从规格书中提取参数。遇到数值冲突，系统会请工程师对照原文确认，再启动计算和三维建模。做生产优化时，我用预测和仿真帮助团队提前评估工艺调整对质量和成本的影响。"
+  ],
+  "en": [
+    "I build industrial software, specializing in AI systems and full-stack development.",
+    "On site, I work with engineers to identify where AI could help and how to measure the results. I then develop the models, integrate the software and return for commissioning and handover.",
+    "In my design tools, a language model extracts parameters from specifications. Engineers check conflicting values against the original documents before calculations and 3D modeling begin. For production teams, I use forecasting and simulation to assess how proposed changes could affect quality and cost."
+  ]
 };
