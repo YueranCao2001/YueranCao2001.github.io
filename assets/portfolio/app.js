@@ -2,9 +2,9 @@ import {archive} from '/assets/portfolio/archive.js?v=prism-14';
 import {mountViews} from '/assets/portfolio/views.js?v=prism-14';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-14';
 import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-14';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-14';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-17';
-import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-14';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-19';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-19';
+import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-19';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -92,7 +92,7 @@ function projects(){
       <div class="benchmarks">
       <a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
         <h3>${t('法律文本实体识别 · 知识蒸馏','Distillation for legal NER')} ↗</h3>
-        <p>${t("在法律文本实体识别任务中，学生模型保持 6,640 万个参数不变。经过两阶段蒸馏，测试集 F1 从 0.5122 提高到 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","Two-stage distillation raised test F1 from 0.5122 to 0.6361 without increasing the student model’s 66.4 million parameters. The 108-million-parameter teacher scored 0.7807.")}</p>
+        <p>${t("在法律文本命名实体识别任务中，两种学生模型的参数量均为 6,640 万。仅用教师模型的输出分数（logits）进行蒸馏时，测试集 F1 为 0.5122。采用两阶段蒸馏方案时，F1 为 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","For named entity recognition in legal documents, both student models had 66.4 million parameters. Test F1 was 0.5122 for the logits-only baseline and 0.6361 for the two-stage approach. The 108-million-parameter teacher scored 0.7807.")}</p>
         <div class="bench-measure"><span>LegalBERT</span><i style="--rate:100%"></i><b>108M</b></div>
         <div class="bench-measure"><span>${t('学生模型','Student')}</span><i style="--rate:61.48%"></i><b>66.4M</b></div>
         <small>${t('模型参数量','Model parameters')}</small>
@@ -127,8 +127,8 @@ const studyFindings={
     "The earlier DPO model got all three fields right on 40 of 64 synthetic notices. After additional supervised fine-tuning, that figure rose to 59. All 28 fields that should have been empty stayed empty."
   ],
   "industrial-maintenance": [
-    "将计划中的操作与已完成的操作分开标注。在 64 条留作测试的工单中，五个字段全部正确的工单从 38 条增至 41 条。手册问答另用独立样本评估。",
-    "The annotations distinguish planned work from completed actions. All five fields matched in 41 of 64 held-out work orders, up from 38. A separate set of examples tested questions about equipment manuals."
+    "标注时区分计划中的操作和已完成的操作。在 64 条测试工单上，保持模型权重不变，加入字段校验规则后，五个字段全部正确的工单从 38 条增至 41 条。这 3 条工单原先都填入了原文未提及的部件或告警码。手册问答另用独立样本评估。",
+    "The annotations distinguish planned work from completed actions. With model weights held fixed, adding field checks raised the number of work orders with all five fields correct from 38 to 41 out of 64 held-out examples. In all three cases, the checks cleared fields the model had filled without evidence. A separate test covered questions about equipment manuals."
   ],
   "rag-baseline": [
     "围绕虚构政策设计了 12 对问法不同、含义相同的问题。结构化流程生成的 24 条答复全部通过完整性和引用检查，自由生成的答复中有 13 条通过。",
@@ -150,7 +150,7 @@ function historyExtras(t){
  const pieces=[
   ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','建立关键帧索引并训练轻量适配器。在包含训练帧的完整索引上，阶段描述检索的 Top-1 准确率从 17.77% 提升至 51.55%。另行实测 INT8 推理延迟，估算乘积量化后的向量存储量。','Indexed labeled keyframes and trained a lightweight adapter. Top-1 accuracy rose from 17.77% to 51.55% on the full index, which includes training frames. Separate experiments measured INT8 latency and estimated storage after product quantization.','#surgclip'],
   ['大模型微调与评测','LLM fine-tuning and evaluation',t('独立实验','Independent experiments'),'围绕多模态微调、意图识别、信息抽取、跨领域迁移和检索问答设计对照实验。区分域内分类效果与域外误接率，用同义改写检查引文是否一致。另测量突发请求给本地推理服务带来的排队延迟。','Evaluated multimodal fine-tuning, intent routing, extraction, domain transfer and retrieval. Measured macro F1 on in-scope requests and the false acceptance rate on out-of-scope requests. Tested citation consistency across paraphrases and measured how traffic bursts affected local inference queues.','#projects/experiments'],
-  ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'通过分层交叉验证选择集成方案，在电动汽车购买预测任务中取得 0.94439 的公开榜 ROC-AUC。在法律文本实体识别中，两阶段蒸馏将学生模型的测试集 F1 从 0.5122 提升至 0.6361。另行评估剪枝与量化对准确率、存储和 CPU 延迟的影响。','Selected ensembles by stratified cross-validation for EV purchase prediction, reaching a public leaderboard ROC-AUC of 0.94439. Two-stage distillation raised test F1 from 0.5122 to 0.6361 for a smaller legal entity recognition model. Separate benchmarks measured accuracy, storage and CPU latency after pruning and quantization.','#projects/evaluation'],
+  ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'通过分层交叉验证选择集成方案，在电动汽车购买预测任务中取得 0.94439 的公开榜 ROC-AUC。在法律文本实体识别任务中，两阶段蒸馏的测试集 F1 为 0.6361，参数量相同的基线模型为 0.5122。另行评估剪枝与量化对准确率、存储和 CPU 延迟的影响。','Selected ensembles by stratified cross-validation for EV purchase prediction, reaching a public leaderboard ROC-AUC of 0.94439. For named entity recognition in legal documents, two-stage distillation achieved a test F1 of 0.6361, compared with 0.5122 for a logits-only baseline of the same size. Separate benchmarks measured accuracy, storage and CPU latency after pruning and quantization.','#projects/evaluation'],
   ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'开发支持断点续传和文件校验的多线程 TCP 服务。用 OpenGL 实现层级建模与视点控制，用 Unity 制作支持场景导航、物品操作和合成的 VR 原型。','Built a multithreaded TCP service with resumable transfers and file verification. Implemented scene hierarchies and camera controls in OpenGL and built a Unity VR prototype for navigation, object handling and crafting.','#projects/archive/software']
  ];
  const awards=[

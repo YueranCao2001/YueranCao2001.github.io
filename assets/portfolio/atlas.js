@@ -143,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "把生产目标和设备限制写入优化模型，用差分进化搜索可行方案。用帕累托前沿展示质量风险与调节成本的权衡，再通过历史回放、仿真和现场并行验证，确定何时应交由人来判断。",
-      "Differential evolution searches for options that meet operating constraints. A Pareto frontier shows the trade-off between quality risk and adjustment cost. Historical replays, simulations and on-site comparisons help identify decisions that require human review."
+      "用差分进化搜索满足设备约束的方案，通过帕累托前沿比较质量风险与调节成本。水处理调度和制造质量预测两个案例均为离线评估。另在现场试运行中，设备沿用原有控制方式，团队对照系统建议与实际操作，识别需要人工复核的情况。",
+      "Differential evolution identifies feasible options. A Pareto frontier shows the trade-off between quality risk and adjustment cost. Both the water treatment and manufacturing studies were evaluated offline. In separate on-site trials, we kept existing controls in place and compared recommendations with operator decisions to identify cases for human review."
     ],
     [
       "定义约束",

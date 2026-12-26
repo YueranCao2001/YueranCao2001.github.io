@@ -1002,11 +1002,11 @@ function button(text,className='button button-secondary') {
 function external(text,url,className='text-link') {
   const node=element('a',className,text);node.href=url;node.target='_blank';node.rel='noopener noreferrer';return node;
 }
-async function request(url,json=false,signal) {
+async function request(url,json=false,signal,timeout=14000) {
   const controller=new AbortController();
   const abort=()=>controller.abort();
   if(signal?.aborted)controller.abort();else signal?.addEventListener('abort',abort,{once:true});
-  const timer=setTimeout(abort,14000);
+  const timer=setTimeout(abort,timeout);
   try {
     const options={signal:controller.signal,credentials:'omit',cache:'no-cache'};
     let response;
@@ -1021,11 +1021,63 @@ async function request(url,json=false,signal) {
         ...options,headers:{Accept:'application/vnd.github.raw+json'}
       });
     }
-    if(!response.ok)throw new Error('HTTP '+response.status);
+    if(!response.ok)throw Object.assign(new Error('HTTP '+response.status),{status:response.status});
     const content=await response.text();
     if(content.length>8000000)throw new Error('Response too large');
     return json?JSON.parse(content):content;
   } finally {clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+}
+// Keep public reading copies separate from the index. Only live responses update the index.
+const BODY_STORE = 'evren-public-notes-v1';
+const MAX_NOTE_LENGTH = 700000;
+function readable(text) {
+  return typeof text==='string' && text.length<=MAX_NOTE_LENGTH && text.trim().length>0 &&
+    !/^\s*(?:<!doctype\s+html|<html\b|<head\b|<body\b|\{\s*"(?:message|error|encoding)"\s*:)/i.test(text);
+}
+async function saveReadingCopy(path,content) {
+  if(!validPath(path)||!readable(content))return;
+  try {
+    const store=await caches.open(BODY_STORE);
+    const key=RAW+enc(path);
+    await store.put(key,new Response(readerText(content),{
+      headers:{'Content-Type':'text/plain;charset=utf-8','X-Saved-On':new Date().toISOString().slice(0,10)}
+    }));
+    const keys=await store.keys();
+    await Promise.all(keys.slice(0,Math.max(0,keys.length-36)).map(k=>store.delete(k)));
+  }catch{} // Storage may be unavailable in private browsing.
+}
+async function readingCopy(path,signal) {
+  try {
+    const saved=await (await caches.open(BODY_STORE)).match(RAW+enc(path));
+    if(saved){
+      const content=await saved.text(),savedOn=saved.headers.get('X-Saved-On');
+      if(readable(content)&&savedOn)return {content,savedOn};
+    }
+  }catch{}
+  if(signal.aborted||!(validStudy.has(path)||path==='topics/README.md'||path==='topics/foundations.md'))return null;
+  // Bundled public guides cover a first visit when both GitHub endpoints fail.
+  const bundle=await request('/assets/portfolio/reading-copies.json?v=prism-19',true,signal,4500);
+  const content=bundle.docs?.[path];
+  if(bundle.revision===SEED_REVISION && readable(content))return {content,savedOn:bundle.date};
+  return null;
+}
+async function readNote(path,revision,signal) {
+  const url=RAW+enc(path)+(revision?'?v='+encodeURIComponent(revision):'');
+  try {
+    const content=await request(url,false,signal,6000);
+    if(!readable(content))throw new Error('Invalid Markdown response');
+    if(!signal.aborted)void saveReadingCopy(path,content);
+    return {content};
+  }catch(error){
+    if(signal.aborted)throw error;
+    if(error.status===404||error.status===410){
+      try{await (await caches.open(BODY_STORE)).delete(RAW+enc(path));}catch{}
+      throw error;
+    }
+    const copy=await readingCopy(path,signal);
+    if(!copy||signal.aborted)throw error;
+    return copy;
+  }
 }
 function topicMembership(markdown,file,allowed) {
   const result=[];
@@ -1067,11 +1119,16 @@ async function syncIndex(force=false) {
       // Limit concurrent document requests and keep source order stable.
       const filesByName=new Set(tree.tree.filter(e=>e.type==='blob').map(e=>e.path));
       const guide=filesByName.has('topics/README.md')?await request(RAW+'topics/README.md'):'';
+      if(guide)void saveReadingCopy('topics/README.md',guide);
       const rows=catalog(filesByName,guide);
       const docs=['README.md',sources[0],...rows.map(primary)];
       const requests=[null];
       for(let i=0;i<docs.length;i+=2){
         requests.push(...await Promise.allSettled(docs.slice(i,i+2).map(path=>request(RAW+path))));
+      }
+      for(let i=1;i<docs.length;i++){
+        const result=requests[i+1];
+        if(result?.status==='fulfilled')void saveReadingCopy(docs[i],result.value);
       }
       const names = new Map();
       if(requests[1].status==='fulfilled') {
@@ -1362,17 +1419,19 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
       const own=++readerVersion,current=()=>!disposed&&readerVersion===own;
       const revision=entry?.sha||loadedTree;
       const cacheId=normalizedPath+':'+(revision||'latest');
+      if(force)noteCache.delete(cacheId);
       readerStatus.textContent=t('正在读取笔记…','Loading note…');
       article.setAttribute('aria-busy','true');article.replaceChildren();toc.replaceChildren();toc.hidden=true;retry.remove();
       try {
-        const [content,md]=await Promise.all([
-          !force&&noteCache.has(cacheId)?Promise.resolve(noteCache.get(cacheId)):request(RAW+enc(normalizedPath)+(revision?'?v='+encodeURIComponent(revision):''),false,controller.signal),
+        const [{content,savedOn},md]=await Promise.all([
+          !force&&noteCache.has(cacheId)?{content:noteCache.get(cacheId)}:readNote(normalizedPath,revision,controller.signal),
           markdown()
         ]);
         if(!current())return;
-        if(content.length>700000)throw new Error('Note too large');
-        noteCache.set(cacheId,content);
-        if(noteCache.size>12)noteCache.delete(noteCache.keys().next().value);
+        if(!savedOn){
+          noteCache.set(cacheId,content);
+          if(noteCache.size>12)noteCache.delete(noteCache.keys().next().value);
+        }
         if(!md){
           const pre=element('pre','note-raw',readerText(content));article.append(pre);
           readerStatus.textContent=t('排版组件暂不可用，已显示笔记原文。','Formatting is unavailable; the original note is shown below.');
@@ -1407,6 +1466,11 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
             }))),new Promise(resolve=>setTimeout(resolve,3100))]);
           }
           renderMath(article,current);
+        }
+        if(!current())return;
+        if(savedOn){
+          readerStatus.textContent=t('暂时无法同步，正在显示 '+savedOn+' 的备份。','Sync unavailable. Showing a copy saved on '+savedOn+'.');
+          controls.append(retry);
         }
       }catch(error){
         if(!current())return;
