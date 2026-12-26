@@ -315,9 +315,11 @@ export const words = {
 
 export const bio = {
   "zh": {
-    "intro": "我为制造企业开发 AI 系统和工业软件，负责系统设计、全栈开发与现场交付。"
+    "intro": "我做工业软件，擅长 AI 系统设计和全栈开发。",
+    "detail": "从第一版原型到现场联调，我都和一线工程师一起工作。系统给出建议时，他们可以先核对原始数据、复查计算过程，再决定是否采纳。"
   },
   "en": {
-    "intro": "I build AI systems and industrial software for manufacturers, from full-stack development to commissioning on site."
+    "intro": "I build industrial software, specializing in AI systems and full-stack development.",
+    "detail": "From the first prototype to on-site commissioning, I work alongside the engineers who use my software. When it recommends a change, they can check the source data and calculations before deciding whether to act."
   }
 };
