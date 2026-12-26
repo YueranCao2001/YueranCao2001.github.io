@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-6';
+import {cloudViewer} from './particles.js?v=folio-8';
 export const stories=[
  [
   "workspace",
@@ -610,7 +610,7 @@ export function gallery(t,detail=false){
   </figure>
   <div class="topic-strip" role="group" aria-label="${t('切换场景','Change scene')}"><div class="topic-groups" role="group" aria-label="${t('方向','Field')}">${sections}</div><div class="topic-choices">${tabs}</div></div>`;
 }
-let homeChapter=0,halted=null;
+let homeChapter=0,halted=null,homeShown=false;
 export function mountGallery(root,t,initial='',detail=false){
   const requested=stories.findIndex(s=>s[0]===initial);
   let chapter=requested!==-1?requested:detail?0:homeChapter;
@@ -681,7 +681,8 @@ export function mountGallery(root,t,initial='',detail=false){
     }
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)));
     area.setAttribute('aria-label',t(...descriptions[chapter])+t('，概念示意',', conceptual illustration'));
-    field.show(id,false,stopped);
+    field.show(id,false,stopped||(init&&(detail||homeShown||Boolean(initial))));
+    if(!detail)homeShown=true;
   }
   function pause(value){
     stopped=value;

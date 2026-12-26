@@ -1,10 +1,10 @@
-import {archive} from '/assets/portfolio/archive.js?v=prism-7';
-import {mountViews} from '/assets/portfolio/views.js?v=prism-7';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-9';
+import {archive} from '/assets/portfolio/archive.js?v=prism-10';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-10';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-10';
 import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-7';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-7';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-10';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-9';
-import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-9';
+import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-10';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -222,7 +222,8 @@ function render({focus=false,scroll=0,animate=true,restore=false}={}){
   requestAnimationFrame(()=>{
     if(revision!==renderVersion)return;
     if(focus){
-      const title=(current.anchor&&document.getElementById(current.anchor)?.querySelector('h2,summary'))||$('h1',main);
+      const anchor=current.anchor&&document.getElementById(current.anchor);
+      const title=(anchor&&(anchor.id==='timeline'?anchor:anchor.querySelector('h2,summary')||anchor))||$('h1',main);
       if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
     }
     if(current.anchor&&!restore&&(focus||!scroll)){

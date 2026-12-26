@@ -1127,3 +1127,26 @@ main h2[tabindex="-1"]:focus-visible{outline-offset:7px}
  .history-page .catalog-jumps a{font-size:12px}
  .net-controls [role=group] button{min-height:36px}
 }
+
+/* Give each dated role its own hit area and retain the time scale on small screens. */
+.career-chart:focus-visible {outline:2px solid var(--sea);outline-offset:3px}
+@media screen and (max-width:760px) {
+  .career-chart {grid-template-columns:minmax(0,1fr);padding-block:8px 16px}
+  .career-ticks {grid-column:1;margin:0 0 3px}
+  .career-chart>span {font-size:12px;color:var(--sea);font-weight:600;margin:9px 0 0}
+  .career-lane {display:flex;flex-direction:column-reverse;gap:0;height:auto;background:none;border:0}
+  .career-lane button {position:relative;left:0!important;width:100%!important;height:44px;justify-content:space-between;gap:4px;padding:0 0 8px}
+  .career-lane button::before {position:static;content:attr(data-label);font:550 13px/1.4 var(--sans)}
+  .career-lane button::after {content:attr(data-dates);font:11px/1.25 var(--mono);text-align:right;color:var(--muted)}
+  .career-lane button i {position:absolute;left:var(--start);width:var(--span);bottom:5px;height:4px;border:0;background:var(--sea)}
+  .career-lane button.now i {height:5px}
+  .career-lane button {background:linear-gradient(var(--line),var(--line)) 0 calc(100% - 6px)/100% 1px no-repeat}
+}
+@media screen and (max-width:365px) {
+  .career-lane button::after {font-size:10px}
+  .career-lane button::before {font-size:12px}
+}
+.entry-fallback {max-width:660px;margin:clamp(40px,11vh,120px) auto;padding-inline:12px}
+.entry-fallback h1 {font:500 clamp(34px,6vw,58px)/1.1 var(--serif,Georgia,serif);letter-spacing:-.04em}
+.entry-fallback nav {display:flex;flex-wrap:wrap;gap:8px 22px}
+.entry-fallback p {margin:16px 0 24px;color:var(--muted)}

@@ -101,7 +101,7 @@ export function stack(t){
       </div>
     </div></div>
    <div class="net-board">
-    <div class="net-drawing" role="group" aria-labelledby="stack-title">
+    <div class="net-drawing" role="group" aria-labelledby="stack-title" aria-description="${t('方向键切换技术方向，Tab 键前往对应项目','Use arrow keys to select a field, then Tab to reach the project link')}">
     <canvas aria-hidden="true"></canvas>
     ${areas.map((a,i)=>`<button type="button" class="net-node" data-branch="${i}" aria-pressed="${i===choice}" aria-controls="branch-readout"><i aria-hidden="true"></i><span><strong>${label(a)}</strong><small>${a[2]}</small></span></button>`).join('')}
     </div>
@@ -247,7 +247,12 @@ export function mountStack(root,t){
    invalidate()
  }
  function select(i){
-   choice=i;nodes.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+   choice=i;
+    // Arrow keys move within the group. Tab takes the selected project link.
+    nodes.forEach((b,j)=>{
+      b.tabIndex=j===i?0:-1;
+      b.setAttribute('aria-pressed',String(j===i));
+    });
    const a=areas[i];
    panel.innerHTML=`<div><h3>${t(a[0],a[1])}</h3><p>${t(a[4],a[5])}</p><div class="net-tools">${a[3]}</div></div><a href="#projects/${a[6]}">${t(a[7],a[8])} ↗</a>`;
    invalidate()
@@ -273,9 +278,9 @@ export function mountStack(root,t){
    b.onpointerleave=()=>{hover=-1;invalidate()};
    b.onfocus=()=>{if(b.matches(':focus-visible'))select(i)};
    b.onkeydown=e=>{
-     const j={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:7}[e.key];
+     const j={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:nodes.length-1}[e.key];
      if(j===undefined)return;
-     e.preventDefault();hover=-1;const ix=(j+8)%8;
+     e.preventDefault();hover=-1;const ix=(j+nodes.length)%nodes.length;
      nodes[ix].focus();if(choice!==ix)select(ix)
    }
  });

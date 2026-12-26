@@ -81,7 +81,11 @@ function guideTitle(file,lang){
   const names={'topics/README.md':['学习地图','Learning map'],'topics/foundations.md':['基础与方法','Foundations and methods'],'practice/README.md':['项目总览','Project overview']};
   if(names[file])return names[file][lang==='en'?1:0];
   const item=studies.find(p=>file.startsWith('practice/'+p.id+'/'));
-  if(item)return item[lang]+(file.endsWith('engineering.md')?(lang==='en'?' · Engineering notes':' · 工程文档'):'');
+  if(item){
+    if(file.endsWith('engineering.md'))return item[lang]+(lang==='en'?' · Engineering notes':' · 工程文档');
+    if(file.endsWith('overview.md'))return item[lang]+(lang==='en'?' · Overview':' · 项目图解');
+    return item[lang];
+  }
 }
 const defaultStudies=studies.slice();
 const baseTopics=topics.slice(0,6);
@@ -1078,7 +1082,7 @@ async function syncIndex(force=false) {
           }catch{}
         }
       }
-      if(!rows.length||requests.slice(2).some(r=>r.status!=='fulfilled')){syncState='topics-partial';return}
+      if(!rows.length||requests.slice(2).some(r=>r.status!=='fulfilled')){syncState='partial';return}
       guideSources(rows,requests);
       const membership=new Map();
       let incompleteTopics=requests[1].status!=='fulfilled';
@@ -1099,6 +1103,7 @@ async function syncIndex(force=false) {
         const topic = membership.get(e.path) || prior?.topic || guessTopic(entry);
         return {...entry, topic};
       }));
+      if(force||tree.sha!==loadedTree)noteCache.clear();
       loadedTree=incompleteTopics?null:tree.sha;
       indexTime=Date.now();syncState=incompleteTopics?'topics-partial':'ready';
       try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:indexTime,entries:index,tree:loadedTree,revision:SEED_REVISION,studies,chapters:foundationChapters}));}catch{}
@@ -1297,6 +1302,11 @@ function renderNoteRow(entry,lang,navigate,savePosition,topicVisible=true) {
   });
   return row;
 }
+// Adapt machine-specific commands and links in the public reader, leaving the source intact.
+function readerText(markdown){
+  return markdown.replace(/&\s+['"][a-z]:[\\/][^'"\r\n]*[\\/]python(?:\d(?:\.\d+)?)?\.exe['"]/gi,'python')
+    .replace(/^.*私有实验分支.*$/gm,line=>line.replace(/\[[\da-f]{7,40}\]\(https:\/\/huggingface\.co\/[^)\s]+\)/gi,'（需访问权限）'));
+}
 export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   lang=lang==='en'?'en':'zh';
   const t=(zh,en)=>translate(lang,zh,en);
@@ -1311,8 +1321,6 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   if(normalizedPath&&!validPath(normalizedPath)){try{normalizedPath=decodeURIComponent(normalizedPath);}catch{}}
   let [file,sectionID]=normalizedPath.split('#');
   normalizedPath=file;
-  const oldGuide=topics.slice(0,6).find(t=>'topics/'+t.id+'.md'===file);
-  if(oldGuide)[normalizedPath,sectionID]=topicPage(oldGuide).split('#');
   const header=element('header','page-heading');
   const title=element('h1','',t('学习笔记','Learning notes'));header.append(title);
   const intro=element('p','lede',t('论文阅读、代码实现与对照实验。','Reading papers, writing code and testing ideas.'));
@@ -1352,12 +1360,13 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
     title.textContent=guideTitle(normalizedPath,lang)||(entry&&noteLabel(entry,lang))||topicMap.get(normalizedPath.replace(/^topics\/|\.md$/g,''))?.[lang]||titleOf(normalizedPath);
     async function showNote(force=false) {
       const own=++readerVersion,current=()=>!disposed&&readerVersion===own;
-      const cacheId=normalizedPath+':'+(entry?.sha||'latest');
+      const revision=entry?.sha||loadedTree;
+      const cacheId=normalizedPath+':'+(revision||'latest');
       readerStatus.textContent=t('正在读取笔记…','Loading note…');
       article.setAttribute('aria-busy','true');article.replaceChildren();toc.replaceChildren();toc.hidden=true;retry.remove();
       try {
         const [content,md]=await Promise.all([
-          !force&&noteCache.has(cacheId)?Promise.resolve(noteCache.get(cacheId)):request(RAW+enc(normalizedPath)+(entry?.sha?'?v='+entry.sha:''),false,controller.signal),
+          !force&&noteCache.has(cacheId)?Promise.resolve(noteCache.get(cacheId)):request(RAW+enc(normalizedPath)+(revision?'?v='+encodeURIComponent(revision):''),false,controller.signal),
           markdown()
         ]);
         if(!current())return;
@@ -1365,18 +1374,27 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
         noteCache.set(cacheId,content);
         if(noteCache.size>12)noteCache.delete(noteCache.keys().next().value);
         if(!md){
-          const pre=element('pre','note-raw',content);article.append(pre);
+          const pre=element('pre','note-raw',readerText(content));article.append(pre);
           readerStatus.textContent=t('排版组件暂不可用，已显示笔记原文。','Formatting is unavailable; the original note is shown below.');
         }else{
           const fragment=document.createElement('template');
-          fragment.innerHTML=md.render(content);
+          fragment.innerHTML=md.render(readerText(content));
           for(const image of fragment.content.querySelectorAll('img')){
             image.dataset.original=image.getAttribute('src')||'';
             image.removeAttribute('src');
           }
           article.replaceChildren(fragment.content);
           const firstHeading=article.querySelector('h1');
-          if(firstHeading){if(!guideTitle(normalizedPath,lang)&&(lang!=='en'||!entry||!englishTitles.has(entry.path)))title.textContent=firstHeading.textContent;firstHeading.remove();}
+          if(firstHeading){
+          const overview=normalizedPath.endsWith('/overview.md');
+          if(overview&&lang==='en'){
+            const question=element('p','lede',firstHeading.textContent);
+            firstHeading.replaceWith(question);
+          }else{
+            if(overview||(!guideTitle(normalizedPath,lang)&&(lang!=='en'||!entry||!englishTitles.has(entry.path))))title.textContent=firstHeading.textContent;
+            firstHeading.remove();
+          }
+        }
           readerStatus.textContent=entry?[entry.date,label(entry.topic,lang)].join(' · '):t('主题概览','Topic overview');
           prepareArticle(article,toc,normalizedPath,lang,navigate,current);
           if(sectionID){
@@ -1394,7 +1412,9 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
         if(!current())return;
         readerStatus.textContent=t('暂时无法读取笔记。可以重试，或通过 GitHub 查看原文。','The note could not be loaded. Retry or read the original on GitHub.');
         controls.append(retry);
-      }finally{if(current()){article.setAttribute('aria-busy','false');if(typeof onReady==='function')requestAnimationFrame(()=>{if(current())onReady(sectionID?document.getElementById('note-'+sectionID):null);});}}
+       }finally{if(current()){
+        document.title=title.textContent+' · '+t('学习笔记','Learning notes');
+        article.setAttribute('aria-busy','false');if(typeof onReady==='function')requestAnimationFrame(()=>{if(current())onReady(sectionID?document.getElementById('note-'+sectionID):null);});}}
     }
     retry.addEventListener('click',()=>showNote(true),events);
     showNote();

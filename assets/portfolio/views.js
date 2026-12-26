@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-6';
+import {cloudViewer} from './particles.js?v=folio-8';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -30,6 +30,9 @@ function timeline(main,t){
       const stamp=(year,month)=>t(year+'.'+String(month).padStart(2,'0'),new Date(year,month-1).toLocaleDateString('en-US',{month:'short',year:'numeric'}));
       btn.title=what+' · '+stamp(a,b)+' – '+(c?stamp(c,d):t('至今','Present'));
       btn.setAttribute('aria-label',btn.title);
+      btn.dataset.label=what;btn.dataset.dates=btn.title.slice(what.length+3);
+      btn.style.setProperty('--start',btn.style.left);
+      btn.style.setProperty('--span',btn.style.width);
       btn.innerHTML='<i></i>';
       if(!c)btn.classList.add('now');
       const short=node===positions[4]?'PM':node.closest('#teaching')?(what==='NLP'?'NLP':'LLM'):node===positions[0]?'FDE':t('医疗','CV');
@@ -38,7 +41,7 @@ function timeline(main,t){
       track.append(btn);
     }
   }
-  chart.id='timeline';main.querySelector('#experience-section').after(chart);
+  chart.id='timeline';chart.tabIndex=-1;main.querySelector('#experience-section').after(chart);
 }
 function results(main,t){
   for(const cell of main.querySelectorAll('#results td:not(:first-child)')){
@@ -84,7 +87,7 @@ function correspondence(main,t){
     paused=v;field.pause(v);button.hidden=replay.hidden=reduce.matches;
     button.textContent=v?'▶':'Ⅱ';button.setAttribute('aria-label',v?t('播放','Play'):t('暂停','Pause'));
   }
-  function load(){set(reduce.matches);field.show('contact',true,reduce.matches)}
+  function load(event){set(reduce.matches);field.show('contact',event?.type==='click',reduce.matches)}
   button.onclick=()=>set(!paused);replay.onclick=load;
   board.onpointermove=board.onpointerdown=field.touch;board.onpointerleave=field.leave;
   const io=new IntersectionObserver(([e])=>field.visible(e.isIntersecting));io.observe(board);

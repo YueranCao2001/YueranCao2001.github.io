@@ -17,22 +17,22 @@ const groups=[
         "employee-attrition-prediction",
         "员工离职预测",
         "Employee attrition prediction",
-        "用网格搜索比较多种树模型，评估特征组合和超参数对员工离职预测的影响。",
-        "A grid search compared tree models and measured how feature selection and hyperparameters affected attrition predictions."
+        "用随机森林评估特征重要性，比较多种模型对员工离职的预测效果。针对 Extra Trees 做五折交叉验证和网格搜索，选择超参数。",
+        "Ranked features by random forest importance and compared several models for employee attrition. Tuned Extra Trees with a grid search using five-fold cross-validation."
       ],
       [
         "election-integrity-analytics",
         "异常模式分析",
         "Anomaly analysis",
-        "比较多种无监督方法在模拟选举数据中识别出的异常样本，用 Streamlit 搭建界面，方便逐条复查。",
-        "A Streamlit interface lets reviewers inspect which records different unsupervised methods flag as unusual in simulated election data."
+        "用孤立森林识别模拟选举数据中的异常选区，在 Streamlit 界面逐项复查异常评分和相关指标。",
+        "Used Isolation Forest to flag unusual precincts in simulated election data. A Streamlit dashboard lets reviewers inspect each score and the underlying indicators."
       ],
       [
         "DP_Final_Project",
         "隐私保护与频率估计",
         "Private frequency estimation",
-        "在本地差分隐私条件下，通过重复抽样比较 SFP 和 TrieHH 识别高频项的效果，报告 F1 分数和置信区间。",
-        "Repeated sampling compared how well SFP and TrieHH identified frequent items under local differential privacy. The analysis reports F1 scores and confidence intervals."
+        "通过重复抽样比较 SFP 与 TrieHH 识别高频项的表现，用 F1 分数和置信区间衡量两种隐私保护方法的识别效果与稳定性。",
+        "Compared SFP and TrieHH for identifying frequent items under differential privacy. Repeated sampling provided F1 scores and confidence intervals for both methods."
       ]
     ]
   ],
@@ -53,8 +53,8 @@ const groups=[
         "cnn-approx-compression",
         "卷积网络压缩",
         "CNN compression",
-        "对 ResNet-18 和 MobileNetV2 进行剪枝、微调和动态量化，比较分类准确率、存储需求与实测延迟。",
-        "Experiments with ResNet-18 and MobileNetV2 measured classification accuracy, storage and latency after pruning, fine-tuning and dynamic quantization."
+        "比较 ResNet-18 与 MobileNetV2 剪枝前后的分类准确率、存储开销和推理延迟。对剪枝后的 ResNet-18 另做 INT8 动态量化测试。",
+        "Benchmarked accuracy, storage and latency before and after pruning ResNet-18 and MobileNetV2. A separate test measured the effect of dynamic INT8 quantization on the pruned ResNet-18."
       ],
       [
         "cnn-model-design-tradeoffs",
@@ -96,8 +96,8 @@ const groups=[
         "JobPilotAgent",
         "基于证据的文档生成",
         "Evidence-grounded document generation",
-        "将生成的内容逐项关联到原始材料。用户确认内容、程序校验格式后，再导出 DOCX 文件。",
-        "Each generated claim links to supporting material. Users review the content and the software checks formatting before DOCX export."
+        "将生成的陈述逐项关联到原始材料。用户确认后，程序核对陈述的支持状态和证据引用，再导出 DOCX 文件。",
+        "Each generated claim links to its source material. After user review, the software checks support status and evidence references before exporting the DOCX file."
       ],
       [
         "text-mining-tfidf-pipeline",
@@ -132,8 +132,8 @@ const groups=[
         "computer_graphics",
         "三维场景与视点控制",
         "3D scenes and camera control",
-        "在两个 OpenGL 项目中构建层级场景，通过纹理映射和视点切换展示物体的空间关系。",
-        "Two OpenGL projects use scene hierarchies, texture mapping and camera controls to show spatial relationships between objects."
+        "用 OpenGL 制作二维交互贺卡和三维场景。三维场景结合层级建模与纹理映射，支持旋转和缩放，便于从不同角度观察物体之间的空间关系。",
+        "Built an interactive 2D greeting card and a 3D scene in OpenGL. The 3D scene combines hierarchical modeling and texture mapping with rotation and zoom controls."
       ],
       [
         "2D_Game_Space_Fighter",

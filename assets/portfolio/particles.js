@@ -37,7 +37,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   points=forms[0].points;lines=forms[0].lines;
   const pointCount=Math.max(...forms.map(form=>form.points.length));
   const fromData=new Float32Array(pointCount*4);
-  let selected=0,morph=1,morphing=false,signalClock=1.8;
+  let selected=0,morph=1,morphing=false,signalClock=1.8,pace=1;
   const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10);};
 
   // A position snapshot is computed only when the visitor switches scenes,
@@ -108,7 +108,21 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     svg.append(dots);viewport.prepend(svg);report();
   }
   let gl,program,sourceBuffer,uniforms,attributes;
+  // Upload a scene only on first display. The transition source keeps the shared point count.
+  function upload(form){
+    const centers=[[0,-44],[-137,100],[147,104]];
+      const data=new Float32Array(pointCount*14);
+      for(let i=0;i<pointCount;i++){
+        const present=Boolean(form.points[i]),p=form.points[i]||form.points[i%form.points.length];
+        const[cx,cz]=centers[p.tank],azimuth=Math.atan2(p.z-cz,p.x-cx);
+        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-1,azimuth,Number(p.accent),p.tank,p.detail,p.signal],i*14);
+      }
+      form.vertexBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,form.vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+      const indices=new Uint16Array(form.lines.length*2);form.lines.forEach(([a,b],i)=>indices.set([a,b],i*2));
+      form.indexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,form.indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+  }
   function bindForm(){
+    if(!forms[selected].vertexBuffer)upload(forms[selected]);
     gl.bindBuffer(gl.ARRAY_BUFFER,forms[selected].vertexBuffer);
     for(const[name,size,offset]of[['a_target',3,0],['a_scatter',3,12],['a_seed',4,24],['a_meta',4,40]])gl.vertexAttribPointer(attributes[name],size,gl.FLOAT,false,56,offset);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,forms[selected].indexBuffer);
@@ -205,20 +219,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
-    // Derive the flow coordinate from the model, so neighbouring shell points travel together.
-    const centers=[[0,-44],[-137,100],[147,104]];
     if(pointCount>10000)throw new Error('Geometry exceeds particle budget');
-    for(const form of forms){
-      const data=new Float32Array(pointCount*14);
-      for(let i=0;i<pointCount;i++){
-        const present=Boolean(form.points[i]),p=form.points[i]||form.points[i%form.points.length];
-        const[cx,cz]=centers[p.tank],azimuth=Math.atan2(p.z-cz,p.x-cx);
-        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-1,azimuth,Number(p.accent),p.tank,p.detail,p.signal],i*14);
-      }
-      form.vertexBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,form.vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-      const indices=new Uint16Array(form.lines.length*2);form.lines.forEach(([a,b],i)=>indices.set([a,b],i*2));
-      form.indexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,form.indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
-    }
     attributes={};
     for(const name of['a_target','a_scatter','a_seed','a_meta','a_from']){attributes[name]=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(attributes[name]);}
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,16,0);
@@ -246,7 +247,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   function frame(now){
     frameId=0;if(paused||!visible||document.hidden||fallback)return;
     const delta=lastFrame?Math.min(100,now-lastFrame):16;
-    if(lastFrame&&!finished)clock=Math.min(10,clock+(now-lastFrame)/1000);lastFrame=now;
+    if(lastFrame&&!finished)clock=Math.min(10,clock+pace*(now-lastFrame)/1000);lastFrame=now;
     if(morphing)morph=Math.min(1,morph+delta/2600);
     else if(signalClock<1.8)signalClock=Math.min(1.8,signalClock+delta/1000);
     const target=finished&&!morphing&&now<pointer.until?1:0,approach=1-Math.exp(-delta*.016);
@@ -280,7 +281,10 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       if(initialized&&i!==selected&&!snap&&!fallback&&!replay){changeForm(i);return}
       initialized=true;resetPointer();stop();selected=i;
       ({points,lines}=forms[i]);morph=1;morphing=false;signalClock=1.8;reported=false;
-      finished=paused||snap||reduceMotion.matches;clock=finished?10:0;
+      finished=paused||snap||reduceMotion.matches;
+      // Keep the full scatter and flow sequence for explicit replays.
+      pace=replay?1:2.4;
+      clock=finished?10:replay?0:4.25;
       if(fallback){staticFallback();return}
       bindForm();resize();draw();start();
     },
