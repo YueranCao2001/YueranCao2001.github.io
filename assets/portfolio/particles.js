@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=folio-6';
+import {cloud} from './workshop.js?v=folio-7';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive"];
 export function cloudViewer(viewport,onRest,ids=galleryIds){
   const canvas=document.createElement('canvas');
@@ -59,7 +59,9 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   const fromData=new Float32Array(pointCount*8);
   let selected=0,morph=1,morphing=false,signalClock=1.8,elapsed=0,outgoing=null;
   // Keep the same choreography on 60, 90 and 120 Hz displays.
-  const formationMs=7600,transitionMs=3800;
+  const formationMs=7600,transitionMs=5400;
+  // A different pitch, inclination and handedness for each destination.
+  const currents=ids.map((_,i)=>[3.45+.8*Math.sin(i*1.73),.17*Math.cos(i*2.4),i%2?1:-1,Math.floor(i/5)]);
   function formationTime(ms){
     const u=Math.min(1,ms/formationMs);
     return 10*u+1.9*u*(1-u)*(1-u);
@@ -81,6 +83,55 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     const contour=[center[0]+(local[0]*ct-local[2]*st)*spread,local[1],center[2]+(local[0]*st+local[2]*ct)*spread];
     return contour.map((v,i)=>mix(mix(chaotic[i],current[i],flow),v,converge));
   }
+  // A click can interrupt the release, the current or the rebuild. Evaluate
+  // the same path as the vertex shader just once to seed the next transition.
+  const carry={size:1,tint:0,alpha:1};
+  function snapshot(p,k,initialAlpha){
+    const [x,y,z]=positionAt(p,clock);
+    if(!morphing){
+      fromData[k]=x;fromData[k+1]=y;fromData[k+2]=z;
+      carry.size=1;carry.alpha=1;carry.tint=0;
+      if(clock<10){
+        const h=Math.max(0,Math.min(1,(p.y+215)/450))*.45;
+        const settled=ease((clock-3.35-p.tank*.42-h-p.detail*.55)/3.6);
+        carry.size=mix(.78,1,settled);
+        carry.alpha=mix(initialAlpha,1,settled);
+      }
+      return 1;
+    }
+    const u=morph,[pitch,tilt,turn,group]=currents[selected],q=p.sx/345;
+    const exit=Math.min(1,Math.max(0,.5+fromData[k]/640));
+    const enter=Math.min(1,Math.max(0,.5+x/640));
+    const lift=ease((u-.02-.14*exit-.065*p.delay)/.292);
+    const land=ease((u-.36-.205*enter-.08*p.detail-.055*p.delay)/.303);
+    const lane=Math.floor(p.delay*4.28)-1;
+    const angle=pitch*q+turn*(u-.48)*5.2+lane*2.0944+.07*Math.sin(p.phase);
+    const spread=.026+.36*ease((p.delay-.537)/.163);
+    const radius=80+9*Math.cos(p.phase+q*2.2);
+    let sx=242*q+18*Math.sin(angle+.8)+6*Math.cos(p.phase);
+    let sy=radius*Math.sin(angle)+sx*tilt+spread*p.sy;
+    let sz=95*Math.cos(angle)+.11*p.sz;
+    if(group===1){
+      const a=3.14159265*q+turn*(u-.48)*3.6+lane*.54;
+      const r=187+lane*35+12*Math.cos(p.phase+2*a)+.28*spread*p.sx;
+      sx=r*Math.cos(a);sy=r*.44*Math.sin(a)+tilt*sx+11*Math.sin(3*a+lane)+spread*p.sy;
+      sz=81*Math.sin(a)+lane*23+.09*p.sz;
+    }else if(group===2){
+      const a=q*2.45+turn*(u-.48)*4.2;
+      sx=254*q+9*Math.cos(p.phase);
+      sy=51*Math.sin(a)+lane*(49+27*Math.cos(3*q-a))+.65*tilt*sx+spread*p.sy;
+      sz=75*Math.cos(a+lane)+.11*p.sz;
+    }
+    const wake=4*lift*(1-lift)+4*land*(1-land);
+    fromData[k]=mix(mix(fromData[k],sx,lift),x,land)+wake*22*Math.cos(p.phase);
+    fromData[k+1]=mix(mix(fromData[k+1],sy,lift),y,land)+wake*27*Math.sin(p.phase);
+    fromData[k+2]=mix(mix(fromData[k+2],sz,lift),z,land)+wake*.31*p.sz;
+    const loose=lift*(1-land),v=Math.min(1,Math.abs(Math.sin(p.phase+u*3.2))/.37);
+    carry.size=1+loose*.09+wake*.065;
+    carry.alpha=1-loose*.31;
+    carry.tint=loose*(.28+.52*(1-v*v*(3-2*v)));
+    return .5*(lift+land);
+  }
 
   function report(){
     const ready=finished&&!morphing;
@@ -101,19 +152,14 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     if(disposed||!Number.isInteger(index)||index<0||index>=forms.length)return;
     reported=false;
     if(index===selected)return;
-    // Share the shader's curve and material interpolation so an interrupted
-    // transition starts from the visible particles, even across different densities.
-    const source=forms[selected],progress=morph*morph*(3-2*morph),arc=4*progress*(1-progress);
+    const source=forms[selected],initialAlpha=document.documentElement.dataset.theme==='dark'?.34:.46;
     outgoing=clock>=8.9&&morph>=.96?source:null;
     if(!fallback)for(let i=0;i<pointCount;i++){
       const p=source.samples[i],k=i*8;
-      const [x,y,z]=positionAt(p,clock),dx=x-fromData[k],dy=y-fromData[k+1];
-      fromData[k]=mix(fromData[k],x,progress)-dy*.14*arc;
-      fromData[k+1]=mix(fromData[k+1],y,progress)+dx*.14*arc;
-      fromData[k+2]=mix(fromData[k+2],z,progress)+(12+.06*dy)*arc;
-      fromData[k+3]=mix(fromData[k+3],source.mask[i],progress);
-      fromData[k+4]=mix(fromData[k+4],p.size,progress);
-      fromData[k+5]=mix(fromData[k+5],Number(p.accent),progress);
+      const progress=snapshot(p,k,initialAlpha);
+      fromData[k+3]=mix(fromData[k+3],source.mask[i],progress)*carry.alpha;
+      fromData[k+4]=mix(fromData[k+4],p.size,progress)*carry.size;
+      fromData[k+5]=mix(mix(fromData[k+5],Number(p.accent),progress),1,carry.tint);
       fromData[k+6]=mix(fromData[k+6],p.tank?1:0,progress);
       const localZ=p.z-(p.tank===0?-44:p.tank===1?100:104);
       fromData[k+7]=mix(fromData[k+7],.64+.36*ease((65-localZ)/130),progress);
@@ -184,6 +230,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       uniform float u_time;
       uniform float u_night;
       uniform float u_morph;
+      uniform vec4 u_current;
       uniform float u_signal;
       uniform mediump float u_lines;
       varying vec4 v_color;
@@ -222,9 +269,42 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
         vec3 contour=center+vec3((local.x*ct-local.z*st)*spread,local.y,(local.x*st+local.z*ct)*spread);
         p=mix(mix(chaotic,current,flow),contour,converge);
         }
-        float morph=smoothstep(0.0,1.0,u_morph),arc=4.0*morph*(1.0-morph);
-        vec3 travel=p-a_from.xyz;
-        p=mix(a_from.xyz,p,morph)+vec3(-travel.y*.14,travel.x*.14,12.0+.06*travel.y)*arc;
+        // Let the old drawing unravel, then catch the individual grains in
+        // the current. Frame points dock before the finer detail.
+        float morph=1.0,loose=0.0,wake=0.0;
+        float exitX=clamp(.5+a_from.x/640.0,0.0,1.0);
+        float enterX=clamp(.5+a_target.x/640.0,0.0,1.0);
+        if(u_morph<1.0){
+          float lift=ease((u_morph-.02-.14*exitX-.065*delay)/.292);
+          float land=ease((u_morph-.36-.205*enterX-.08*detail-.055*delay)/.303);
+          morph=.5*(lift+land);
+          loose=lift*(1.0-land);
+          wake=4.0*lift*(1.0-lift)+4.0*land*(1.0-land);
+          if(u_lines<.5){
+            float q=a_scatter.x/345.0,lane=floor(delay*4.28)-1.0;
+            float angle=u_current.x*q+u_current.z*(u_morph-.48)*5.2+lane*2.0944+.07*sin(phase);
+            float spread=.026+.36*ease((delay-.537)/.163);
+            float radius=80.0+9.0*cos(phase+q*2.2);
+            float sx=242.0*q+18.0*sin(angle+.8)+6.0*cos(phase);
+            vec3 current=vec3(sx,radius*sin(angle)+sx*u_current.y+spread*a_scatter.y,95.0*cos(angle)+.11*a_scatter.z);
+            // AI: twisting strands. Industrial: orbit. Software: parallel streams.
+            if(u_current.w==1.0){
+              float a=3.14159265*q+u_current.z*(u_morph-.48)*3.6+lane*.54;
+              float r=187.0+lane*35.0+12.0*cos(phase+2.0*a)+.28*spread*a_scatter.x;
+              sx=r*cos(a);
+              current=vec3(sx,r*.44*sin(a)+u_current.y*sx+11.0*sin(3.0*a+lane)+spread*a_scatter.y,
+                           81.0*sin(a)+lane*23.0+.09*a_scatter.z);
+            }else if(u_current.w==2.0){
+              float a=q*2.45+u_current.z*(u_morph-.48)*4.2;
+              sx=254.0*q+9.0*cos(phase);
+              current=vec3(sx,51.0*sin(a)+lane*(49.0+27.0*cos(3.0*q-a))+.65*u_current.y*sx+spread*a_scatter.y,
+                           75.0*cos(a+lane)+.11*a_scatter.z);
+            }
+            p=mix(mix(a_from.xyz,current,lift),p,land)+wake*vec3(22.0*cos(phase),27.0*sin(phase),.31*a_scatter.z);
+          }else if(u_lines>1.5){
+            p=a_from.xyz;
+          }
+        }
         accent=mix(a_style.y,accent,morph);
         side=mix(a_style.z,side,morph);
         float c=.98558477,s=-.16918235;
@@ -242,16 +322,19 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
         float pulse=(1.0-smoothstep(.025,.16,abs(signal-(t-8.7)/1.08)))*step(0.0,signal)*ease((t-8.7)/.15)*(1.0-ease((t-9.7)/.3));
         pulse=max(pulse,(1.0-smoothstep(.02,.14,abs(signal-u_signal/1.5)))*step(0.0,signal)*ease(u_signal/.18)*(1.0-ease((u_signal-1.5)/.3)));
         float size=mix(a_style.x,abs(pointSize),morph);
-        gl_PointSize=max(1.25,size*3.1*u_layout.w*perspective*mix(.78,1.0,converge)*(1.0+touch*.045+pulse*.16+arc*.055));
+        gl_PointSize=max(1.25,size*3.1*u_layout.w*perspective*mix(.78,1.0,converge)*(1.0+touch*.045+pulse*.16+loose*.09+wake*.065));
         float surface=mix(a_style.w,mix(.64,1.0,ease((65.0-local.z)/130.0)),morph);
         float alpha=mix(1.0,.55,side)*mix(mix(.46,.34,u_night),1.0,converge)*clamp(1.0-depth/680.0,.45,1.0)*mix(1.0,surface,converge);
+        alpha*=1.0-loose*.31;
+        float glint=loose*(1.0-smoothstep(.0,.37,abs(sin(phase+u_morph*3.2))));
+        accent=mix(accent,1.0,.28*loose+.52*glint);
         vec3 ink=mix(vec3(.13,.20,.34),vec3(.14,.32,.67),accent);
         ink=mix(ink,vec3(.2,.48,.95),max(pulse,touch*.12));
         vec3 night=mix(vec3(.74,.86,.99),vec3(.34,.87,1.),accent);
         ink=mix(ink,mix(night,vec3(.94,.99,1.),pulse),u_night);
         // Reveal connections only when their particles have arrived; avoid flying diagonal wires.
         if(u_lines>.5){
-          float reveal=u_lines>1.5?1.0-smoothstep(0.0,.14,u_morph):smoothstep(.665,.965,u_morph);
+          float reveal=u_lines>1.5?1.0-ease((u_morph-.116*exitX)/.105):ease((u_morph-.687-.202*enterX)/.111);
           alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.86)/.14)*settle*reveal;
         }
         alpha=min(1.0,alpha*(1.0+pulse*.65)*(1.0+.22*u_night));
@@ -279,7 +362,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
     bindForm();
-    uniforms={night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
+    uniforms={current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
   }catch{staticFallback();}
@@ -289,14 +372,15 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
     gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
+    gl.uniform4fv(uniforms.current,currents[selected]);
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);
-    if(outgoing&&morph<.14){
+    if(outgoing&&morph<.221){
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,outgoing.indexBuffer);
       gl.uniform1f(uniforms.lines,2);gl.drawElements(gl.LINES,outgoing.lines.length*2,gl.UNSIGNED_SHORT,0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,forms[selected].indexBuffer);
     }
-    if(clock>6.8&&morph>.665){gl.uniform1f(uniforms.lines,1);gl.drawElements(gl.LINES,lines.length*2,gl.UNSIGNED_SHORT,0);}
+    if(clock>6.8&&morph>.687){gl.uniform1f(uniforms.lines,1);gl.drawElements(gl.LINES,lines.length*2,gl.UNSIGNED_SHORT,0);}
   }
   function resize(){
     if(fallback)return;

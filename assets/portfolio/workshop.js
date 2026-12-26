@@ -345,7 +345,7 @@ function plant(topic,g){
     path([plot(198,80),plot(242,80),plot(242,54)],0);
     for(const [y,x] of [[36,231],[17,292]]){
       line(plot(200,y),plot(x-7,y),2);line(plot(x+7,y),plot(323,y),1);
-      circle(x,y,76,6,2,'xy');
+      circle(...plot(x,y),6,2,'xy');
     }
   }
   if(topic==='graphics'){

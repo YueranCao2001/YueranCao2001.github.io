@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-10';
+import {cloudViewer} from './particles.js?v=folio-11';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});

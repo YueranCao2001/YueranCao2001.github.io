@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-10';
+import {cloudViewer} from './particles.js?v=folio-11';
 export const stories=[
  [
   "workspace",
@@ -658,7 +658,7 @@ export function mountGallery(root,t,initial='',detail=false){
       article.querySelector('p').textContent=t(...entry[4]);
       article.querySelector('ol').innerHTML=t(entry[5],entry[6]).map(step=>'<li>'+step+'</li>').join('');
       const jump=article.querySelector('.case-jump');
-      const chart={workspace:0,generation:1,forecast:2,vision:3,efficiency:4}[id];
+      const chart={workspace:0,assembly:0,generation:1,forecast:2,vision:3,efficiency:4}[id];
       const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'learning-record/blob/main/practice/rag-baseline/closeout-20261222.md'}[id];
       jump.replaceChildren();
       if(chart!==undefined){
@@ -667,7 +667,7 @@ export function mountGallery(root,t,initial='',detail=false){
         b.onclick=()=>{
           const tab=document.querySelector('[data-diagram="'+chart+'"]');
           tab.click();
-          if(id==='efficiency'||id==='workspace')document.querySelector('#study-detail [data-mode="0"]')?.click();
+          document.querySelector('#study-detail [data-mode="0"]')?.click();
           tab.focus({preventScroll:true});
           document.getElementById('project-studies').scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
         };
