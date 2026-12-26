@@ -35,7 +35,7 @@ function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t('相邻手术阶段可能使用同一种器械，单看一帧画面很难区分。SurgClip 使用轻量适配器调整 CLIP 特征，让模型从七条候选描述中识别当前阶段。实验比较了适配前后的检索排名，也检验了量化后文件大小和推理速度的变化。','The same instrument can appear in consecutive phases of surgery. SurgClip adapts CLIP to rank seven phase descriptions for each frame. Separate tests measure how adaptation changes the rankings and how quantization affects file size and inference time.')}</p>
+    <p class="project-description">${t('SurgClip 通过轻量适配器改善手术视频帧与阶段描述的匹配。单独测试适配器时，INT8 量化将文件缩小了 74.7%，CPU 单次推理耗时却从 0.0474 毫秒增至 0.1605 毫秒。','SurgClip uses a lightweight CLIP adapter to match surgical video frames to phase descriptions. In an adapter-only CPU benchmark, INT8 quantization cut file size by 74.7% but increased latency from 0.0474 to 0.1605 ms per call.')}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
@@ -64,10 +64,10 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
-    <a href="#projects/workspace"><span>${t('平台开发','AI applications')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t('查找设计依据，发起三维建模','Find specifications and start 3D modeling jobs')}</p></a>
-    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','3D assemblies')}</strong><p>${t('调整尺寸，检查零件能否装配','Check how a dimension change affects fit')}</p></a>
+    <a href="#projects/workspace"><span>${t('平台开发','AI applications')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t('核对参数来源，再发起建模','Verify inputs before starting a modeling job')}</p></a>
+    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','3D assemblies')}</strong><p>${t('检查尺寸变更对装配间隙的影响','Check how a dimension change affects fit')}</p></a>
     <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Process simulation')}</strong><p>${t('比较工艺调整的风险与成本','Weigh quality risk against adjustment cost')}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Integration')}</strong><p>${t('排查设备应答后读数未变的原因','Trace a delayed sensor response')}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Integration')}</strong><p>${t('区分通信故障与工艺时滞','Distinguish signal faults from process delays')}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</span> →</a></div>${projectCard()}</section>
@@ -105,7 +105,7 @@ function projects(){
       </a>
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t('读错图表和算错结果都可能让模型答错同一道题。为区分这两类错误，实验分别测试读数和计算。检索问答逐条核对引文能否支持结论，推理压测则把排队时间与生成时间分开测量。','These independent experiments trace errors and delays to specific steps. Chart tests separate reading a value from calculating with it. Retrieval tests check whether citations support each answer. Inference tests measure queue time separately from generation time.')}</p>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t('评测覆盖模型输出和服务性能。图表问答分别检查读数与计算，检索问答逐条核对引文是否支持结论。本地推理压测固定平均请求速率，改变请求到达的节奏，分别测量排队和生成耗时。','The evaluation separates model errors from service bottlenecks. Chart tests isolate reading errors from calculation errors. Retrieval tests check whether each citation supports the answer. Local inference benchmarks vary traffic patterns at a fixed average rate and measure queue time separately from generation time.')}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     ${archive(t)}
@@ -147,9 +147,9 @@ function studyLinks(){
 
 function historyExtras(t){
  const pieces=[
-  ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','提取关键帧并建立标注索引，训练轻量适配器，在同一批视频帧上比较领域适配前后的检索排名。另行测量 INT8 推理延迟，估算乘积量化后的向量存储量。','Indexed labeled keyframes, trained a lightweight adapter and compared retrieval rankings on the same frames before and after adaptation. Separate tests measured INT8 latency and estimated storage for compressed vectors.','#surgclip'],
-  ['大模型训练与评测','LLM training and evaluation',t('独立实验','Independent experiments'),'围绕多模态微调、意图路由、信息抽取、跨领域迁移、检索问答和本地推理设计实验。使用未见样本、同义改写和域外请求分析错误，在突发流量下测量服务延迟。','Designed studies of multimodal fine-tuning, intent routing, extraction, domain transfer, retrieval and local inference. Held-out examples, paraphrases and out-of-scope requests exposed different failure modes. Load tests measured latency under bursts of traffic.','#projects/experiments'],
-  ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'在 Kaggle 表格预测竞赛中用分层交叉验证评估集成模型。在法律文本实体识别任务中比较知识蒸馏方法，另用卷积网络测试剪枝与量化对准确率、存储和 CPU 延迟的影响。','Evaluated ensembles with stratified cross-validation in a Kaggle competition. Separate experiments compared distillation methods for legal entity recognition and measured how pruning and quantization affected CNN accuracy, storage and CPU latency.','#projects/evaluation'],
+  ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','建立关键帧索引并训练轻量适配器。在包含训练帧的完整索引上，阶段描述检索的 Top-1 准确率从 17.77% 提升至 51.55%。另行实测 INT8 推理延迟，估算乘积量化后的向量存储量。','Indexed labeled keyframes and trained a lightweight adapter. Top-1 accuracy rose from 17.77% to 51.55% on the full index, which includes training frames. Separate experiments measured INT8 latency and estimated storage after product quantization.','#surgclip'],
+  ['大模型训练与评测','LLM training and evaluation',t('独立实验','Independent experiments'),'设计多模态微调、意图路由、信息抽取、跨领域迁移和检索问答实验。分别衡量域内准确率与域外误接率，用同义改写检验引文的一致性。针对本地推理服务，量化突发流量对排队延迟的影响。','Evaluated multimodal fine-tuning, intent routing, extraction, domain transfer and retrieval. Tracked in-scope accuracy and false acceptance of out-of-scope requests separately, tested citation consistency across paraphrases and measured the impact of traffic bursts on local inference queues.','#projects/experiments'],
+  ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'用分层交叉验证筛选集成模型，电动汽车购买预测的公开榜 ROC-AUC 达到 0.94439。在法律文本实体识别中，两阶段蒸馏将学生模型的测试集 F1 从 0.5122 提升至 0.6361。另行评估剪枝与量化对准确率、存储和 CPU 延迟的影响。','Selected ensembles by stratified cross-validation for EV purchase prediction, reaching a public leaderboard ROC-AUC of 0.94439. Two-stage distillation raised test F1 from 0.5122 to 0.6361 for a smaller legal entity recognition model. Separate benchmarks measured accuracy, storage and CPU latency after pruning and quantization.','#projects/evaluation'],
   ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'开发支持断点续传和文件校验的多线程 TCP 服务。用 OpenGL 实现层级建模与视点控制，用 Unity 制作支持场景导航、物品操作和合成的 VR 原型。','Built a multithreaded TCP service with resumable transfers and file verification. Implemented scene hierarchies and camera controls in OpenGL and built a Unity VR prototype for navigation, object handling and crafting.','#projects/archive']
  ];
  const awards=[
@@ -160,7 +160,7 @@ function historyExtras(t){
   [t('乔治城大学','Georgetown University'),t('两次优秀助教奖 · 自然语言处理与大语言模型','Two Outstanding Teaching Assistant Awards · NLP and LLMs')]
  ];
  return `<section class="section career-extra" id="practice" aria-labelledby="practice-title" translate="no">
-  <div class="section-mark"><h2 id="practice-title">${t('论文与项目实践','Research & projects')}</h2></div>
+  <div class="section-mark"><h2 id="practice-title">${t('论文与工程项目','Research & projects')}</h2></div>
   <div class="section-body">${pieces.map(([z,e,k,zh,en,href])=>`<a href="${href}"><span>${k}</span><h3>${t(z,e)} <i aria-hidden="true">↗</i></h3><p>${t(zh,en)}</p></a>`).join('')}</div></section>
   <section class="section career-extra" id="honors" aria-labelledby="honors-title" translate="no"><div class="section-mark"><h2 id="honors-title">${t('荣誉与竞赛','Honors & awards')}</h2></div><dl class="section-body">${awards.map(([name,desc])=>`<div><dt>${name}</dt><dd>${desc}</dd></div>`).join('')}</dl></section>`
 }

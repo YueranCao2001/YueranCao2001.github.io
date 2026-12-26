@@ -15,8 +15,8 @@ export const stories=[
    "Check a proposed design change against its source, calculations and drawings."
   ],
   [
-   "工程师可以在同一会话里查阅规格书、运行计算并发起三维建模。大模型从原文提取参数，程序校验单位和约束。如果建模期间尺寸又有修改，后台会在保存前检查设计版本和任务有效期。即便旧任务最后才完成，也不会覆盖新设计。",
-   "In the workspace I built, engineers can search specifications, run calculations and start 3D modeling jobs in one conversation. The language model extracts parameters, and the software checks units and constraints. Before saving a result, the worker verifies the design revision and job expiry time. An older job cannot overwrite a newer design even if it finishes last."
+   "同一会话里，工程师可以查阅规格书、运行计算并发起三维建模。大模型从原文提取参数，程序校验单位和约束，资料有冲突时由工程师确认。建模任务的完成顺序可能与提交顺序不同。为防止旧结果覆盖新设计，每个任务都绑定提交时的修订号，写回前再校验版本和任务有效期。",
+   "Engineers can search specifications, run calculations and launch 3D modeling jobs in one conversation. The language model extracts parameters. The software checks units and limits and asks the engineer to resolve conflicting values. Jobs can finish out of order, so I tied each job to the revision it started from. The worker checks the revision and its lease before saving, preventing stale results from overwriting a newer design."
   ],
   [
    "查阅规格",
@@ -46,8 +46,8 @@ export const stories=[
    "Verify citations in drafts, test generated code and check extracted values against the source."
   ],
   [
-   "技术文稿、代码与结构化记录各有一套验证方法。生成文稿时保留原文出处，便于逐条核对关键判断。生成的代码用可重复运行的测试验证。抽取数据时，分别统计漏填和误填，尤其检查原文未提供的数值是否仍然留空。",
-   "I use different tests for different outputs. Technical drafts keep their source references so reviewers can check individual claims. Generated code runs against repeatable tests. For structured records, I count missing and incorrect values separately, including cases where a field should have stayed blank."
+   "生成结果的验收方式取决于用途。技术文稿保留引文，便于审阅人逐项核实关键判断。生成的代码用可重复运行的测试验证。对结构化记录，分别统计漏填和误填，并单独检查原文没有提供的数值是否被模型擅自补全。",
+   "Reviewers can trace each claim in a generated technical draft to its source. Generated code runs against repeatable tests. For structured records, I track missing and incorrect values separately and check whether the model invented a value where the source left a field blank."
   ],
   [
    "组织输入",
@@ -77,8 +77,8 @@ export const stories=[
    "Follow a citation back to the source to verify the revision and when it applies."
   ],
   [
-   "检索系统可能找到了正确的条款，引用的却是已经失效的版本。我保留了每段原文的位置和修订信息，便于工程师核对。实验以 BM25 为基线，比较语义检索与重排的效果，分别检查是否找到了关键段落、引用的版本是否适用，以及证据不足时模型能否拒答。",
-   "A search can find the right clause in an obsolete specification. Each passage keeps its location and revision so an engineer can check the source. I compared semantic search and reranking with BM25, then tested whether answers cited the right version and whether the model declined to answer when evidence was missing."
+   "检索结果即使命中了正确条款，也可能引用已失效的版本。系统按权限限定检索范围，为每段原文保留位置和修订信息。以 BM25 为基线评估语义检索与重排时，分别核对关键段落是否召回、引用版本是否适用，以及证据不足时模型能否拒答。",
+   "A search can return the right clause from an obsolete specification. The system limits retrieval to authorized documents and preserves each passage’s location and revision. I compared semantic search and reranking against BM25, measuring whether retrieval found the key passages, answers cited the applicable revision and the model abstained when evidence was insufficient."
   ],
   [
    "文本解析",
@@ -170,8 +170,8 @@ export const stories=[
    "Reconstruct what was known at forecast time using both sample and reporting times."
   ],
   [
-   "一份样品在上午九点采集，十一点才出化验结果。回放十点的预测时，如果只看采样时间，就会误用当时还没有的数据。为避免这种信息泄漏，系统按结果实际可用的时间重建模型输入，并标记缺测、重复和补录的记录。",
-   "Suppose a sample is taken at 09:00 and the lab reports the result at 11:00. Using sample time alone would leak that result into a 10:00 forecast. I built the replay pipeline to reconstruct inputs by availability time and flag missing, duplicate and backfilled records."
+   "预测回放以数据实际可用的时间为准。例如，样品在 09:00 采集，化验结果到 11:00 才出具。回放 10:00 的预测时，系统会排除这条结果，避免把未来信息带入评估。缺测、重复和事后补录的记录另行标记，保留原始读数供复查。",
+   "Backtests reconstruct the data available at the forecast cutoff. A sample taken at 09:00 and reported at 11:00 is excluded from a 10:00 forecast. The pipeline preserves the original readings and flags missing, duplicate and backfilled records for review."
   ],
   [
    "核对时间",
@@ -201,8 +201,8 @@ export const stories=[
    "Compare each forecast with later readings to locate the point where they diverge."
   ],
   [
-   "用过去的读数和滚动统计量，预测未来多个时点的变化。按完整试验或时间段划分训练集与验证集，检查分界处是否有样本窗口重叠。再按预测步长和工况分析误差，回放偏差最大的时段，判断模型是低估了变化幅度，还是错过了转折时机。",
-   "Multi-step forecasts use lagged readings and rolling statistics. I hold out complete trials or time periods and check for overlapping windows at the boundary. Replaying the largest errors by horizon and operating condition reveals whether a model underestimated the size of a change or missed its timing."
+   "多步预测使用历史读数和滚动统计量。验证集按完整试验或连续时段留出，划分后检查边界两侧的样本窗口是否重叠。按预测步长和工况分析误差，再回放偏差最大的时段，判断模型是低估了变化幅度，还是错过了转折时机。",
+   "The forecasting models use lagged readings and rolling statistics. I hold out complete trials or time periods and check for overlapping windows at split boundaries. Breaking down errors by forecast horizon and operating conditions reveals when a model missed a turning point or underestimated the size of a change."
   ],
   [
    "对齐数据",
@@ -232,8 +232,8 @@ export const stories=[
    "Compare quality risk, resource use and adjustment costs across feasible operating plans."
   ],
   [
-   "在水处理调度原型中，我用滚动预测比较满足水质要求和设备限制的方案各需消耗多少能源。在另一项制造业研究中，用未参与训练的批次验证质量模型，再模拟生产扰动，绘制帕累托前沿，展示进一步降低质量风险需要增加多少调节成本。两项研究均在离线环境中完成。",
-   "In an offline water treatment prototype, I used rolling forecasts to compare energy use across schedules that met water quality and equipment limits. A second offline study tested a quality model on held-out production batches. Under simulated disturbances, a Pareto frontier showed the cost of reducing quality risk by adjusting process settings."
+   "水处理调度原型根据滚动预测更新候选方案，先筛选出符合水质要求和设备限制的方案，再比较能耗。在另一项制造业研究中，我用留出的完整生产批次验证质量预测模型，并模拟不同工况下的扰动。图中的曲线示意降低质量风险与增加调节成本之间的权衡。两项评估均在离线环境中完成。",
+   "A water treatment prototype uses rolling forecasts to compare energy use across schedules that meet water quality and equipment limits. In a separate manufacturing study, I validated a quality model on entire batches held out from training, then simulated process disturbances. The curve illustrates the additional adjustment cost of reducing quality risk. Both evaluations were offline."
   ],
   [
    "目标建模",
@@ -325,8 +325,8 @@ export const stories=[
    "Trace a reading to its batch record, correction history and sign-off status."
   ],
   [
-   "监控界面按时间对齐现场读数与操作记录，多人同时刷新时合并重复查询。电子批记录支持按角色填报和跨班次签核。已签核的数值发生更正时，系统保留原值和修改原因，标记受影响的记录并重新提交审核。",
-   "The monitoring dashboard aligns readings with operator actions and combines duplicate requests when several people refresh at once. Electronic batch records support role-based entry and sign-off across shifts. A correction preserves the original value and reason for the change, then sends affected entries back for review."
+   "生产监控界面按时间对齐设备读数与操作记录，多人同时刷新时合并重复查询。电子批记录按角色分配填报权限，支持跨班次签核。已签核的数据需要更正时，系统保留原值和更正原因，并将受影响的记录重新提交审核。",
+   "The monitoring dashboard aligns sensor readings with operator actions and combines duplicate queries when several people refresh at once. Electronic batch records support role-based entry and sign-off across shifts. A correction preserves the original value and the reason for the change, then routes affected records back for approval."
   ],
   [
    "实时监控",
@@ -356,8 +356,8 @@ export const stories=[
    "Compare commands, acknowledgments and sensor readings to pinpoint discrepancies."
   ],
   [
-   "设备已应答，传感器读数却没有变化。为了判断是通信出了问题，还是生产过程本身需要时间，我把指令、应答和读数放在同一条时间轴上比对。确认故障后，先在模拟器中复现，再与现场团队按原操作顺序复测，验证修复。",
-   "A machine can acknowledge a command before a sensor registers any change. I aligned commands, acknowledgments and readings on one timeline to distinguish a communication fault from a normal process delay. After reproducing a fault in a simulator, the site team and I repeated the same sequence to verify the fix."
+   "设备应答只说明指令已收到，工艺变化可能稍后才反映在传感器读数上。将指令、应答和读数对齐到同一条时间轴，可以区分通信故障与正常的工艺时滞。发现异常后，先在模拟器中复现，再与现场团队按原操作顺序验证修复，最后把故障案例纳入发布前的回归测试。",
+   "A device may acknowledge a command well before a sensor registers the effect. I aligned commands, acknowledgments and readings on one timeline to distinguish communication faults from normal process delays. After reproducing a fault in the simulator, the site team and I verified the fix using the original sequence and added the case to our release tests."
   ],
   [
    "对齐信号",
@@ -387,8 +387,8 @@ export const stories=[
    "Resume an interrupted transfer from the last saved position and verify the completed file."
   ],
   [
-   "用 Python 实现多线程 TCP 文件共享服务。接收端重启后，从保存的偏移量继续接收并校验文件。在两台 Linux 虚拟机之间，分别测试了 500 MB 单文件、含 50 个文件的目录和主动断开连接后的续传。",
-   "I built a multithreaded TCP file service in Python. After a restart, the receiver resumes from a saved offset and verifies the completed file. Tests between two Linux virtual machines covered a 500 MB file, a directory of 50 files and recovery after a deliberate disconnect."
+   "为多线程 TCP 文件服务实现断点续传。接收端按字节记录进度，重启后从已保存的偏移量继续接收，传输结束后校验文件。用两台 Linux 虚拟机分别测试 500 MB 单文件、含 50 个文件的目录和主动断线后的恢复。",
+   "I implemented resumable transfers in a multithreaded Python TCP service. The receiver saves its byte offset, resumes from that point after a restart and verifies the completed file. Tests between two Linux virtual machines covered a 500 MB file, a 50-file directory and recovery after a deliberate disconnect."
   ],
   [
    "建立连接",
@@ -418,8 +418,8 @@ export const stories=[
    "Package the software for offline installation and verify key workflows with users on site."
   ],
   [
-   "根据现场网络、硬件和软件依赖制定安装方案，记录模型、索引和软件版本。部署后与用户按约定样例逐项复测，交接文档列明验证结果、遗留问题和复现步骤。",
-   "The site’s network, hardware and software dependencies determine the installation plan. Each package records model, index and application versions. After deployment, users and engineers rerun agreed tests and document the results, outstanding issues and steps to reproduce them."
+   "根据现场硬件、网络条件与软件依赖制作离线安装包，记录模型、索引和应用版本。部署后与用户按约定的验收用例验证关键流程和中断恢复。交接文档列明验证结果、遗留问题及复现步骤，方便后续维护和复测。",
+   "I prepare offline packages for the hardware and network available on site and record the model, index and application versions. After installation, users and engineers verify key workflows and recovery from interruptions against agreed acceptance tests. Handover notes document results, outstanding issues and steps to reproduce them."
   ],
   [
    "环境评估",
@@ -496,8 +496,8 @@ const descriptions=[
   "Circular basins with a time series and forecast band"
  ],
  [
-  "相连的过程单元与调节面板",
-  "Linked process units and controls"
+  "工艺设备、方案权衡曲线与选定的运行点",
+  "Process equipment, a trade-off curve and a selected operating point"
  ],
  [
   "分解装配、轴线与尺寸标注",
@@ -508,8 +508,8 @@ const descriptions=[
   "Cutaway and wireframe of a 3D structure"
  ],
  [
-  "本地服务器与操作终端",
-  "Local servers and operator terminal"
+  "服务器与显示运行趋势、批记录签核状态的终端",
+  "Servers and a terminal showing trends and batch approvals"
  ],
  [
   "控制柜与操作终端之间的双向信号",
@@ -558,8 +558,8 @@ const captions=[
   "Water basins with a forecast interval"
  ],
  [
-  "过程单元与控制回路",
-  "Process equipment and control loops"
+  "工艺设备与方案权衡曲线",
+  "Process equipment and a trade-off curve"
  ],
  [
   "分解装配、轴线与尺寸标注",
@@ -570,8 +570,8 @@ const captions=[
   "Cutaway of a workshop"
  ],
  [
-  "服务器集群与运行监控",
-  "Server racks and a monitoring terminal"
+  "生产监控与批记录签核",
+  "Production trends and batch approvals"
  ],
  [
   "控制柜与操作终端之间的双向信号",
