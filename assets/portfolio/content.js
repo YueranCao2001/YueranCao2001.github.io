@@ -315,13 +315,15 @@ export const words = {
 
 export const bio = {
   "zh": [
-    "我做工业软件，专注于 AI 系统设计和全栈开发。",
-    "到客户现场，我会先跟着工程师走一遍流程，一起判断哪些环节值得引入 AI，怎样验证效果。方案确定后，我负责模型开发和系统集成，再回到现场完成联调与交付。",
-    "在我开发的工程设计工具里，大模型从规格书中提取参数。遇到数值冲突，系统会请工程师对照原文确认，再启动计算和三维建模。做生产优化时，我用预测和仿真帮助团队提前评估工艺调整对质量和成本的影响。"
+    "我负责工业 AI 系统的架构设计、全栈开发与现场交付。项目通常从客户现场开始，通过与业务及技术团队的深入沟通，理解实际需求与工程约束，评估技术方案的可行性和实施风险，并确定交付与验收标准。",
+    "目前的工作涵盖大模型应用、智能工程设计、三维建模与工业生产优化。其中，大模型工作台将知识检索、工程计算与三维建模整合到统一的交互环境中，支持复杂工程任务的执行、验证与追溯。",
+    "在生产优化领域，通过时序预测、数值仿真与优化算法，分析不同工艺策略对生产效率、质量和成本的影响，并结合现场数据与实际运行反馈，持续完善预测模型和控制策略。",
+    "我始终关注一项技术从研发走向实际应用的全过程。除了算法性能与计算效率，系统的可靠性、可维护性，以及技术能够为业务和工程决策带来的长期价值，同样是衡量一项工程成果的重要标准。"
   ],
   "en": [
-    "I build industrial software, specializing in AI systems and full-stack development.",
-    "On site, I work with engineers to identify where AI could help and how to measure the results. I then develop the models, integrate the software and return for commissioning and handover.",
-    "In my design tools, a language model extracts parameters from specifications. Engineers check conflicting values against the original documents before calculations and 3D modeling begin. For production teams, I use forecasting and simulation to assess how proposed changes could affect quality and cost."
+    "I design and build industrial AI systems, with responsibilities spanning system architecture, full-stack development and on-site delivery. Projects typically begin with close collaboration with clients and engineering teams to understand operational requirements, assess technical feasibility and implementation risks, and define acceptance criteria.",
+    "My current work spans large language model applications, intelligent engineering design, 3D modeling and industrial process optimization. A central part of this work is an LLM-powered workspace that integrates knowledge retrieval, engineering calculations and 3D modeling, enabling engineers to execute, verify and trace complex engineering tasks within a single environment.",
+    "In manufacturing, time-series forecasting, numerical simulation and optimization algorithms help evaluate trade-offs between production efficiency, quality and cost. Operational data and field observations inform the continuous refinement of predictive models and control strategies.",
+    "I care about the entire journey from research and development to real-world deployment. Beyond algorithmic performance and computational efficiency, the quality of an engineering solution is ultimately reflected in its reliability, maintainability and lasting contribution to business and engineering decisions."
   ]
 };

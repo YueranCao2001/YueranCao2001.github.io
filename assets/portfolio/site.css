@@ -1156,3 +1156,33 @@ main h2[tabindex="-1"]:focus-visible{outline-offset:7px}
 .folio-words .folio-bio p { margin:0; text-wrap:pretty; }
 .folio-words .folio-bio p:first-child { text-wrap:balance; }
 .folio-words .folio-bio p+p { margin-top:.7em; }
+
+/* Keep the gallery and its controls together alongside the full bio. */
+@media screen and (min-width:761px) {
+  html[lang=en] .folio-intro { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  html[lang=en] .folio-words .folio-bio { max-width:none; line-height:1.65; }
+  html[lang=en] .folio-words .folio-bio p:first-child { text-wrap:pretty; }
+  .home-showcase { align-self:start; position:sticky; top:100px; min-width:0; margin-top:clamp(24px,5vw,72px); }
+  .folio-intro .home-showcase .topic-strip { margin-top:24px; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .home-showcase .topic-groups { width:100%; max-width:440px; justify-self:center; }
+  .home-showcase .topic-choices button span { display:none; }
+  .home-showcase .topic-choices { gap:5px; }
+  .home-showcase .topic-choices button { font-size:13px; }
+  @media (max-height:740px) { .home-showcase {position:static; margin-top:12px;} }
+}
+@media screen and (min-width:761px) and (max-width:1020px) {
+  .home-showcase .topic-choices {grid-template-columns:repeat(6,1fr)}
+  .home-showcase .topic-choices button:not([hidden]) { grid-column:span 2; }
+  .home-showcase .topic-choices button:nth-child(5n+4):not([hidden]) { grid-column:2/span 2; }
+}
+@media screen and (max-width:760px) {
+  .folio-words,.folio-words .folio-bio { display:contents; }
+  .folio-intro { grid-template-columns:minmax(0,1fr); row-gap:0; }
+  .folio-intro .intro-name { grid-area:auto; }
+  .folio-words .folio-bio p {font-size:15px;line-height:1.8;color:var(--muted)}
+  .folio-intro .identity span {text-wrap:balance;}
+  html[lang=zh-CN] .folio-words .folio-bio p {text-wrap:balance;}
+  .folio-intro .intro-links { grid-row:4; }
+  .home-showcase { grid-row:5; grid-template-columns:minmax(0,1fr); display:grid; min-width:0; gap:16px; margin:18px 0 12px; }
+  .folio-words .folio-bio p:nth-child(2) {border-top:1px solid var(--line);padding-top:22px;}
+}

@@ -3,7 +3,7 @@ import {mountViews} from '/assets/portfolio/views.js?v=prism-14';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-14';
 import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-14';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-14';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-16';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-17';
 import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-14';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
@@ -57,7 +57,7 @@ function hero(){
       <div class="folio-bio">${bio[lang].map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
       <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术栈','Tech stack')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
-    ${gallery(t)}
+    <div class="home-showcase">${gallery(t)}</div>
   </section>`;
 }
 
