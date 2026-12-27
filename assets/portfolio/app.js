@@ -1,6 +1,6 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-33';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-33';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-31';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-34';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-34';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-34';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-33';
 
 // Load the technical reader and case diagrams only when they are needed.
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-33'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-33'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-34'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-33'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-34'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -25,9 +25,16 @@ function prepareMarks(){
   }));
 }
 function modulesFor(view){
-  if(view==='experience')return Promise.race([prepareMarks(),new Promise(resolve=>setTimeout(resolve,600))]);
-  if(view==='projects')return Promise.all([loadCases(),loadDiagrams(),loadNotes()]);
-  if(view==='learning')return Promise.all([loadCases(),loadNotes()]);
+  if(view==='experience'){prepareMarks();return}
+  if(view==='projects'&&(!archive||!diagrams||!mountNotes))return Promise.all([loadCases(),loadDiagrams(),loadNotes()]);
+  if(view==='learning'&&(!archive||!mountNotes))return Promise.all([loadCases(),loadNotes()]);
+}
+// The header and gallery never depend on the reader, diagrams or logo decode.
+function warmRoutes(){
+  if(navigator.connection?.saveData)return;
+  modulesFor('projects')?.catch(()=>{});
+  if('requestIdleCallback' in window)requestIdleCallback(prepareMarks,{timeout:1700});
+  else setTimeout(prepareMarks,600);
 }
 function preloadRoute(event){
   const link=event.target.closest?.('a[href^="#"]');
@@ -35,6 +42,7 @@ function preloadRoute(event){
 }
 document.addEventListener('pointerover',preloadRoute,{passive:true});
 document.addEventListener('focusin',preloadRoute);
+document.addEventListener('pointerdown',preloadRoute,{passive:true});
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -158,7 +166,11 @@ function projects(){
     <section class="case-viewer" translate="no">
       ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}
     </section>
-    ${diagrams(t,stories)}
+    <div data-project-tail><span class="flow-source" hidden></span></div>
+  </div>`;
+}
+function projectSections(){
+  return `${diagrams(t,stories)}
     <nav class="catalog-jumps after-workflow" aria-label="${t('继续浏览作品','More work')}">
       ${[['research','公开研究','Research'],['experiments','独立实验','Experiments'],['archive','项目索引','Project index']].map(([path,cn,en])=>'<a href="#projects/'+path+'">'+t(cn,en)+'<span aria-hidden="true">↓</span></a>').join('')}
     </nav>
@@ -193,8 +205,7 @@ function projects(){
         <a href="https://github.com/YueranCao2001/JobPilotAgent" target="_blank" rel="noopener noreferrer"><strong>JobPilotAgent ↗</strong><span>${t('把简历草稿中的陈述关联到原始材料，保留人工审核与导出记录。','Link résumé claims to their sources and keep a record of human review and export.')}</span></a>
       </div>
     </section>
-    ${archive(t)}
-  </div>`;
+    ${archive(t)}`;
 }
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
@@ -297,25 +308,10 @@ function onNotesUpdate(fn){
 async function render({focus=false,scroll=0,animate=true,restore=false,reference=null}={}){
   clearTimeout(saveTimer);
   const revision=++renderVersion,next=parseRoute();
-  const pending=modulesFor(next.view);
-  if(pending){
-    renderedURL=location.href;
-    main.setAttribute('aria-busy','true');
-    try{await pending}
-    catch{
-      if(revision===renderVersion){
-        main.removeAttribute('aria-busy');
-        showToast(t('页面组件未加载，请检查网络后重试。','Could not load this section. Check your connection and try again.'));
-        const fallback=main.querySelector('.entry-fallback');
-        if(fallback)fallback.hidden=false;
-      }
-      return;
-    }
-    if(revision!==renderVersion)return;
-  }
+  const waiting=main.hasAttribute('aria-busy');
   main.removeAttribute('aria-busy');
   // A section link should not rebuild the viewer or reset a selected metric.
-  const samePage=headerLang===lang&&current?.view===next.view&&next.view!=='learning'&&
+  const samePage=!waiting&&headerLang===lang&&current?.view===next.view&&next.view!=='learning'&&
     (!next.path||(next.view==='projects'&&$('.case-current')?.dataset.topic===next.path));
   if(samePage&&focus){
     current=next;renderedURL=location.href;
@@ -325,7 +321,9 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   cleanup?.();cleanup=null;current=next;renderedURL=location.href;
   root.lang=lang==='en'?'en':'zh-CN';
   $('.skip-link').textContent=t('跳到主要内容','Skip to main content');
-  chrome();main.className=animate&&!reduce.matches?'route-change':'';
+  chrome();
+  const pending=modulesFor(next.view);
+  main.className=animate&&!reduce.matches?'route-change':'';
   switch(current.view){
     case 'home':main.innerHTML=home();break;
     case 'projects':main.innerHTML=projects();break;
@@ -335,6 +333,48 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     case 'learning':main.innerHTML='<div class="container" id="notes-mount"></div>';break;
   }
   translate(main);meta();
+  let showStudy,selectedStudy,stopGallery;
+  if(next.view==='projects'){
+    for(const button of main.querySelectorAll('[data-case]')){
+      button.onclick=()=>{
+        const index=stories.findIndex(([slug])=>slug===button.dataset.case);
+        if(index>=0)main.querySelector('[data-work="'+index+'"]').click();
+      };
+    }
+    stopGallery=mountGallery($('.work-plate'),t,next.path,true,(entry,index)=>{
+      selectedStudy=[entry,index];
+      showStudy?.(entry,index);
+    });
+    cleanup=stopGallery;
+  }
+  if(pending){
+    main.setAttribute('aria-busy','true');
+    const slot=next.view==='projects'?$('[data-project-tail]'):$('#notes-mount');
+    if(next.view==='learning')slot.innerHTML='<div class="page-heading"><h1>'+t('学习笔记','Learning notes')+'</h1></div>';
+    const status=document.createElement('p');
+    status.className='route-status';status.setAttribute('role','status');
+    status.textContent=next.view==='projects'?t('正在载入图解…','Loading diagrams…'):t('正在载入笔记…','Loading notes…');
+    slot.append(status);
+    if(!restore&&!reference&&!scroll)scrollTo({top:0,behavior:'instant'});
+    let timer;
+    try{
+      await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(reject,12000)})]);
+    }catch{
+      if(revision!==renderVersion)return;
+      main.removeAttribute('aria-busy');
+      status.textContent=t('暂时无法载入。','Unable to load this section. ');
+      const retry=document.createElement('button');retry.type='button';retry.className='text-link';
+      retry.textContent=t('重试','Retry');retry.onclick=()=>location.reload();status.append(retry);
+      return;
+    }finally{clearTimeout(timer)}
+    if(revision!==renderVersion)return;
+    main.removeAttribute('aria-busy');
+    if(next.view==='learning')slot.replaceChildren();
+    else if(!next.anchor&&!restore&&!reference){
+      // Never pull the reader back to the top after a slow module arrives.
+      scroll=scrollY;if(scroll>0||main.contains(document.activeElement))focus=false;
+    }
+  }
   if(current.view==='contact'&&lang==='en'){
     const preferred=main.querySelector('a[href$="@gmail.com"]')?.closest('li');
     if(preferred)preferred.parentElement.prepend(preferred);
@@ -354,14 +394,13 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     affiliation.innerHTML=labName()+'<span class="org-place">'+icon('location')+esc(location)+'</span>';
   }
   if(current.view==='projects'){
-    for(const button of main.querySelectorAll('[data-case]')){
-      button.onclick=()=>{
-        const index=stories.findIndex(([slug])=>slug===button.dataset.case);
-        if(index>=0)main.querySelector('[data-work="'+index+'"]').click();
-      };
-    }
-    const showStudy=mountDiagrams($('#project-studies'),t,stories);
-    const stop=mountGallery($('.work-plate'),t,current.path,true,showStudy);
+    const tail=$('[data-project-tail]');
+    const links=Array.from(tail.querySelector('.flow-source').children);
+    tail.insertAdjacentHTML('beforebegin',projectSections());
+    tail.remove();
+    $('.flow-source').append(...links);
+    showStudy=mountDiagrams($('#project-studies'),t,stories);
+    showStudy(...selectedStudy);
     const archiveView=mountArchive($('.work-catalog'),t);
     let renderedStudies=studyLinks();
     const unsubscribe=onNotesUpdate(()=>{
@@ -373,7 +412,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
       holder.innerHTML=renderedStudies=html;
       archiveView.restore(holder);
     });
-    cleanup=()=>{stop();showStudy.destroy();archiveView.destroy();unsubscribe()};
+    cleanup=()=>{stopGallery();showStudy.destroy();archiveView.destroy();unsubscribe()};
   }
   if(current.view==='learning'){
     cleanup=mountNotes({resultTrace,mountArchive,container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:target=>requestAnimationFrame(()=>{
@@ -411,7 +450,8 @@ function setMetric(button){const card=button.closest('.result-card'),top5=button
 document.addEventListener('click',async event=>{const language=event.target.closest('[data-language]');if(language){const next=language.dataset.language;if(next!==lang){const y=scrollY,reference=projectPosition();
 const openStates=[...main.querySelectorAll('details')].map(d=>d.open);
   const topFive=main.querySelector('[data-retrieval-metric=top5]')?.getAttribute('aria-pressed')==='true';
-lang=next;safeSet('portfolio-language',lang);history.replaceState({...history.state,portfolioScroll:y},'',routeURL(location.hash||'#'+current.view));await render({scroll:y,animate:false,reference});
+const requested=renderVersion+1;lang=next;safeSet('portfolio-language',lang);history.replaceState({...history.state,portfolioScroll:y},'',routeURL(location.hash||'#'+current.view));await render({scroll:y,animate:false,reference});
+if(requested!==renderVersion)return;
 main.querySelectorAll('details').forEach((d,i)=>{if(i<openStates.length)d.open=openStates[i]});
   if(topFive&&main.querySelector('[data-retrieval-metric=top5]'))setMetric(main.querySelector('[data-retrieval-metric=top5]'));
   $('[data-language="'+lang+'"]')?.focus({preventScroll:true});}return;}if(event.target.closest('[data-theme-toggle]')){theme=root.dataset.theme==='dark'?'light':'dark';safeSet('portfolio-theme',theme);applyTheme();return;}const metric=event.target.closest('[data-retrieval-metric]');if(metric){setMetric(metric);return;}if(event.target.closest('.copy-bib')){
@@ -438,3 +478,4 @@ addEventListener('popstate',event=>{
 });
 addEventListener('hashchange',()=>{if(location.href!==renderedURL)render({focus:true,scroll:0});});try{history.scrollRestoration='manual'}catch{}
 applyTheme();render({animate:false});
+requestAnimationFrame(()=>setTimeout(warmRoutes,0));

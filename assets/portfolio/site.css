@@ -1865,3 +1865,5 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .home-page .bio-continuation p+p {margin:0}
 }
 .contact-phone-list {margin-bottom:24px}
+
+.route-status{color:var(--muted);padding:24px 0;min-height:5rem}

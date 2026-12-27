@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-33';
+import {cloudViewer} from './particles.js?v=prism-34';
 export const stories=[
  [
   "workspace",
@@ -621,21 +621,28 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null){
   const lastInGroup=groups.map((_,i)=>i*5);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let stopped=reduce.matches||Boolean(halted),start=null,timer,ready=false,visible=true;
-  let automatic=!detail&&!initial&&!stopped;
+  let automatic=!detail&&!initial&&!stopped,pausedSelection=false;
+  const hoverCapable=matchMedia('(hover:hover) and (pointer:fine)');
+  function controls(){
+    // A stationary illustration has only a replay button.
+    motion.hidden=reduce.matches||(!automatic&&!stopped&&ready);
+    replay.hidden=reduce.matches;
+  }
   function schedule(){
     clearTimeout(timer);
-    if(automatic&&!stopped&&visible&&ready&&!document.hidden&&chapter<stories.length-1){
+    if(automatic&&!stopped&&visible&&ready&&!document.hidden){
       timer=setTimeout(()=>{
-        if(root.matches(':hover,:focus-within')||parent.querySelector('.topic-strip:is(:hover,:focus-within)'))schedule();
+        if((hoverCapable.matches&&(root.matches(':hover')||parent.querySelector('.topic-strip:hover')))||
+           root.querySelector(':focus-visible')||parent.querySelector('.topic-strip :focus-visible'))schedule();
         else choose(chapter+1,false);
       },8000);
     }
   }
-  const field=cloudViewer(area,()=>{ready=true;schedule()});
+  const field=cloudViewer(area,()=>{ready=true;controls();schedule()});
   function choose(n,manual=true,init=false){
     const next=(n+stories.length)%stories.length;
     if(!init&&manual&&next===chapter){
-      automatic=false;clearTimeout(timer);return;
+      automatic=false;clearTimeout(timer);controls();return;
     }
     $('figcaption').setAttribute('aria-live',manual?'polite':'off');
     chapter=next;
@@ -645,7 +652,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null){
     groups.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===group)));
     buttons.forEach((b,i)=>b.hidden=Math.floor(i/5)!==group);
     if(manual)automatic=false;
-    ready=false;clearTimeout(timer);
+    ready=false;pausedSelection=stopped;clearTimeout(timer);controls();
     const entry=stories[chapter],id=entry[0];
     if(!init&&(detail||location.hash.startsWith('#showcase/'))){
       const hash=(detail?'#projects/':'#showcase/')+id;
@@ -692,7 +699,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null){
     motion.title=value?t('播放动效','Play motion'):t('暂停动效','Pause motion');
     motion.setAttribute('aria-label',motion.title);
     motion.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="${value?'M4 2L14 8 4 14Z':'M4 3h2.5v10H4zM9.5 3H12v10H9.5z'}"/></svg>`;
-    motion.hidden=replay.hidden=reduce.matches;
+    controls();
     field.pause(value);schedule();
   }
   groups.forEach((b,i)=>{
@@ -714,8 +721,20 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null){
   });
   $('.next-work').onclick=()=>choose(chapter+1);
   $('.previous-work').onclick=()=>choose(chapter-1);
-  motion.onclick=()=>{halted=!stopped;pause(halted);if(!halted&&ready&&!detail){automatic=true;schedule()}};
-  replay.onclick=()=>{if(reduce.matches)return;automatic=false;ready=false;halted=false;pause(false);field.show(stories[chapter][0],true)};
+  motion.onclick=()=>{
+    if(reduce.matches)return;
+    halted=!stopped;
+    if(!halted&&pausedSelection){replay.onclick();return}
+    pause(halted);
+  };
+  replay.onclick=()=>{
+    if(reduce.matches)return;
+    automatic=false;pausedSelection=false;halted=false;
+    // Releasing a paused, snapped frame may synchronously signal its rest.
+    // Reset the new playback state after that callback, before starting it.
+    pause(false);ready=false;controls();
+    field.show(stories[chapter][0],true);
+  };
   root.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();choose(chapter+(e.key==='ArrowRight'?1:-1));

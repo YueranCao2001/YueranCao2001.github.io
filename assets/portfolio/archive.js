@@ -1,4 +1,4 @@
-import {plot,dispose} from './ink.js?v=prism-33';
+import {plot,dispose} from './ink.js?v=prism-34';
 // [Repository, titles in Chinese and English, summaries in Chinese and English]
 const groups=[
   [
@@ -726,7 +726,9 @@ export function mountArchive(root,t){
     const button=event.target.closest('.index-toggle,[data-trace]');
     if(!button)return;
     const item=button.closest('.index-work');
-    if(button.hasAttribute('data-trace'))step(item,Number(button.dataset.trace));
+    if(button.hasAttribute('data-trace')){
+      if(button.getAttribute('aria-pressed')!=='true')step(item,Number(button.dataset.trace));
+    }
     else toggle(item,0);
   }
   function navigate(event){

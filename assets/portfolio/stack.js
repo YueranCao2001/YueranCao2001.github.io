@@ -142,11 +142,16 @@ export function mountStack(root,t){
    brush.fillStyle=gradient;brush.fillRect(0,0,192,192);
    return surface;
  }
- let theme,activeHalo,idleHalo;
+ let theme,activeHalo,idleHalo,shades;
+ function fade(a,b,n){
+   const channel=k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-n)+parseInt(b.slice(k,k+2),16)*n);
+   return 'rgb('+channel(1)+','+channel(3)+','+channel(5)+')';
+ }
  function palette(){
    if(!ctx)return;
    theme=document.documentElement.dataset.theme==='dark'?['#81bbff','#c8eeff','#568ec7','#81eee8','#345e86']:['#1f58a6','#0b2d59','#5e86b4','#117693','#a8c0db'];
    activeHalo=halo(theme[0]);idleHalo=halo(theme[2]);
+   shades=Array.from({length:65},(_,i)=>[fade(theme[2],theme[0],i/64),fade(theme[0],theme[3],i/64),fade(theme[1],theme[3],i/64)]);
    invalidate()
  }
  function dot(x,y,size,color,alpha){
@@ -167,7 +172,6 @@ export function mountStack(root,t){
    if(!w||!h||!ctx||!theme)return;
    const [blue,ink,soft,lit,pale]=theme;
    ctx.clearRect(0,0,w,h);
-   const current=hover>=0?hover:choice;
    const ox=cx+angleX*r*.094,oy=cy+angleY*r*.094;
    const scale=mobile?.8:1;
    glow(ox,oy,r*2.6,activeHalo,.11);
@@ -178,7 +182,7 @@ export function mountStack(root,t){
    for(let i=0;i<8;i++){
      const [x,y]=positions[i],dx=x-ox,dy=y-oy,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
      const bend=(i%2?-1:1)*Math.min(len*.22,64)*scale,hot=strength[i];
-     const c=hot>.5?blue:soft;
+     const [c,pulseColor,core]=shades[Math.round(hot*64)];
      for(let j=0;j<filaments[i].length;j++){
        const [p,q,v,u]=filaments[i][j],mid=j===0;
        const off=(mid?0:p*r*.93),last=mid?0:q*r*.2;
@@ -197,11 +201,12 @@ export function mountStack(root,t){
        if(mid)for(let k=0;k<2;k++){
          const z=(clock*.155+k/2+.07*i)%1;
          const pulse=Math.min(1,z*5,(1-z)*6)*(.16+hot*.64);
-         particleAt(z,scale*(1.7+.8*hot),hot>.4?lit:blue,pulse);
+         particleAt(z,scale*(1.7+.8*hot),pulseColor,pulse);
        }
      }
      const size=(13+hot*3.5)*scale;
-     glow(x,y,size*2.6,hot>.5?activeHalo:idleHalo,.15+hot*.2);
+     if(hot<1)glow(x,y,size*2.6,idleHalo,(1-hot)*.15);
+     if(hot>0)glow(x,y,size*2.6,activeHalo,hot*.35);
      for(let k=0;k<2;k++){
        ctx.strokeStyle=c;ctx.lineWidth=.8;ctx.globalAlpha=(k===0?.72:.29)+.2*hot;
        ctx.beginPath();ctx.arc(x,y,size*(k?1.33:1),.25*i+clock*.22,clock*.22+.25*i+(k?4.7:tau));ctx.stroke()
@@ -211,7 +216,7 @@ export function mountStack(root,t){
        const q=a+clock*(.15+d*.29),rr=b*size*.83;
        dot(x+Math.cos(q)*rr,y+Math.sin(q)*rr,scale*(.4+u*.86),d>.62?ink:c,.5+.45*u)
      }
-     dot(x,y,scale*(2.8+hot),i===current?lit:ink,1)
+     dot(x,y,scale*(2.8+hot),core,1)
    }
    ctx.save();ctx.translate(ox,oy);
    for(let j=0;j<3;j++){
@@ -243,7 +248,7 @@ export function mountStack(root,t){
    if(!disabled)elapsed+=dt*.001;
    prev=now;
    const ease=disabled?1:1-Math.exp(-dt/185);
-   angleX+=(tx-angleX)*ease;angleY+=(ty-angleY)*ease;
+   if(!disabled){angleX+=(tx-angleX)*ease;angleY+=(ty-angleY)*ease}
    const current=hover<0?choice:hover;
    for(let i=0;i<strength.length;i++)strength[i]+=((i===current?1:0)-strength[i])*ease;
    draw(elapsed)
@@ -255,8 +260,11 @@ export function mountStack(root,t){
  function refresh(){
    if(ended||board.hidden)return;
    const box=stage.getBoundingClientRect();w=box.width;h=box.height;if(!w||!h)return;
+   if(mobile!==(w<760)){hover=-1;tx=ty=0}
    mobile=w<760;dpr=Math.min(mobile?1.5:2,window.devicePixelRatio||1);
-   if(ctx){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+   const width=Math.round(w*dpr),height=Math.round(h*dpr);
+   const resized=ctx&&(canvas.width!==width||canvas.height!==height);
+   if(resized){canvas.width=width;canvas.height=height;ctx.setTransform(dpr,0,0,dpr,0,0)}
    cx=w*.5;cy=h*.5;r=mobile?Math.min(w*.123,56):Math.min(w*.073,75);
    const layout=mobile?[[.405,.105],[.595,.105],[.67,.341],[.67,.659],[.595,.895],[.405,.895],[.33,.659],[.33,.341]]:[[.299,.225],[.5,.192],[.701,.225],[.771,.5],[.701,.775],[.5,.808],[.299,.775],[.229,.5]];
    positions=layout.map(([a,b],i)=>{
@@ -266,6 +274,7 @@ export function mountStack(root,t){
      node.style.setProperty('--space',Math.min(x,w-x)+'px');
      return [x,y]
    });
+   if(resized&&active)draw(elapsed);
    invalidate()
  }
  function select(i){
@@ -288,7 +297,7 @@ export function mountStack(root,t){
    prev=0;invalidate()
  }
  function layout(i){
-   listView=Boolean(i)||!ctx;
+   hover=-1;tx=ty=0;listView=Boolean(i)||!ctx;
    list.hidden=!listView;board.hidden=listView;
    layouts[0].disabled=!ctx;
    layouts.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===Number(listView))));

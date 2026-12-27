@@ -1,4 +1,4 @@
-import {plot,replay,dispose} from './ink.js?v=prism-33';
+import {plot,replay,dispose} from './ink.js?v=prism-34';
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.
 function examples(t){
@@ -1121,7 +1121,7 @@ export function mountDiagrams(root,t,stories){
       id==='vision'?t('检索示意 · 非真实手术画面','Retrieval example · Illustrated frame'):t('流程示意','Illustrative example');
     $('.flow-note').textContent=note;
   }
-  const set=(i,state=false)=>{stage=i;alt=state;update()};
+  const set=(i,state=false)=>{if(i===stage&&state===alt)return;stage=i;alt=state;update()};
   steps.forEach((btn,i)=>{
     btn.onclick=()=>set(i,i===3&&alt);
     btn.onkeydown=e=>{

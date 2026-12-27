@@ -100,13 +100,18 @@ function createViewer(viewport,onRest,ids,initial){
     Object.assign(form,{slot,mask,samples});
   }
   const fromData=new Float32Array(pointCount*8);
+  let lineStart=1,lineAge=0,lineGain=1;
   let morph=1,morphing=false,signalClock=1.8,elapsed=0,outgoing=null;
   // Keep the same choreography on 60, 90 and 120 Hz displays.
   const formationMs=7600,transitionMs=5400;
-  // Limit the outward swing of wide silhouettes while the camera turns.
-  // The interrupt snapshot and vertex shader must agree on this envelope.
-  const swing={contact:.18,generation:.02,transfer:.08,assembly:.18,vision:.24,decisions:.17};
-  const spreadForScene=()=>swing[ids[selected]]??.38;
+  // The three currents separate only the loose cloud. During capture, every
+  // point turns about a common origin, including edges across the old bands.
+  const turnAngle=.45, pullback=.095, bridgeDensity=.40;
+  function arrival(p,t){
+    const sweep=Math.max(0,Math.min(1,.5+p.x/640));
+    const height=Math.max(0,Math.min(1,(p.y+215)/450));
+    return ease((t-3.31-.61*sweep-.36*height-.31*p.detail)/3.23);
+  }
   // Generate a schematic for each field. A grain keeps its slot all the way
   // from the outgoing drawing through the moving schematic to the next drawing.
   const motifs=new Map();
@@ -190,26 +195,27 @@ function createViewer(viewport,onRest,ids,initial){
     if(t>=10)return[p.x,p.y,p.z];
     const side=p.tank>=.5?1:0,right=p.tank>=1.5?1:0,center=[side?(right?147:-137):0,0,side?(right?104:100):-44];
     const local=[p.x-center[0],p.y,p.z-center[2]],azimuth=Math.atan2(local[2],local[0]),ribbon=p.tank-1;
-    const flow=ease((t-.35-p.delay*.2)/3.1),heightDelay=Math.max(0,Math.min(1,(p.y+215)/450))*.45;
-    const converge=ease((t-3.35-p.tank*.42-heightDelay-p.detail*.55)/3.6),settle=ease((t-5.6-p.tank*.26-p.detail*.18)/2.6);
+    const flow=ease((t-.35-p.delay*.2)/3.1);
+    const converge=arrival(p,t),settle=ease((t-5.56)/2.94);
     const theta=azimuth+local[1]*.012+t*.24+ribbon*.38,radius=181+ribbon*24+local[1]*.1+22*Math.sin(theta*2+t*.16+ribbon),fx=Math.cos(theta)*radius;
     const current=[fx+22*Math.sin(theta*2)+p.sx*.017,Math.sin(theta)*82+Math.sin(theta*2+ribbon*.32)*34-fx*.24+ribbon*19+local[1]*.075+p.sy*.017+Math.sin(p.phase*3+t*.38)*3,Math.sin(theta)*91+Math.cos(theta*2+ribbon)*42+p.sz*.017];
     const chaotic=[p.sx+Math.sin(t*.4+p.phase)*30,p.sy+Math.cos(t*.32+p.phase)*27,p.sz+Math.sin(t*.28+p.phase)*32];
-    const turn=(1-settle)*(.82+side*.16),ct=Math.cos(turn),st=Math.sin(turn),spread=1+(1-settle)*spreadForScene();
-    const contour=[center[0]+(local[0]*ct-local[2]*st)*spread,local[1],center[2]+(local[0]*st+local[2]*ct)*spread];
+    const turn=(1-settle)*turnAngle,ct=Math.cos(turn),st=Math.sin(turn),scale=1-(1-settle)*pullback;
+    const contour=[(p.x*ct-p.z*st)*scale,p.y*scale,(p.x*st+p.z*ct)*scale];
     return contour.map((v,i)=>mix(mix(chaotic[i],current[i],flow),v,converge));
   }
   // A click can interrupt the release, the current or the rebuild. Evaluate
   // the same path as the vertex shader just once to seed the next transition.
-  const carry={size:1,tint:0,alpha:1};
+  const carry={size:1,tint:0,alpha:1,surface:1,bridge:0};
   function snapshot(p,k,initialAlpha,bridge,m){
-    const [x,y,z]=positionAt(p,clock);
+    const [x,y,z]=clock<10?positionAt(p,clock):[p.x,p.y,p.z];
+    carry.surface=1;carry.bridge=0;
     if(!morphing){
       fromData[k]=x;fromData[k+1]=y;fromData[k+2]=z;
       carry.size=1;carry.alpha=1;carry.tint=0;
       if(clock<10){
-        const h=Math.max(0,Math.min(1,(p.y+215)/450))*.45;
-        const settled=ease((clock-3.35-p.tank*.42-h-p.detail*.55)/3.6);
+        const settled=arrival(p,clock);
+        carry.surface=settled;
         carry.size=mix(.78,1,settled);
         carry.alpha=mix(initialAlpha,1,settled);
       }
@@ -233,6 +239,7 @@ function createViewer(viewport,onRest,ids,initial){
     fromData[k+1]=mix(mix(fromData[k+1],sy,lift),y,land)+wake*27*Math.sin(p.phase);
     fromData[k+2]=mix(mix(fromData[k+2],sz,lift),z,land)+wake*.31*p.sz;
     const loose=lift*(1-land),v=Math.min(1,Math.abs(Math.sin(p.phase+u*3.2))/.37);
+    carry.bridge=loose*.78;
     carry.size=1+loose*.09+wake*.065;
     carry.alpha=1-loose*.31;
     carry.tint=loose*(.28+.52*(1-v*v*(3-2*v)));
@@ -259,17 +266,24 @@ function createViewer(viewport,onRest,ids,initial){
     reported=false;
     if(index===selected)return;
     const source=forms[selected],initialAlpha=document.documentElement.dataset.theme==='dark'?.34:.46;
-    outgoing=clock>=8.9&&morph>=.96?source:null;
+    // Retain the current line envelope across interruptions. A partly
+    // released frame still refers to the *previous* index buffer.
+    if(morph>=.687&&clock>6.8){
+      outgoing=source;lineStart=morph;lineAge=0;
+      lineGain=ease((clock-6.8)/1.9)*ease((clock-5.56)/2.94);
+    }else if(outgoing&&lineAge+morph<.221){
+      lineAge+=morph;
+    }else outgoing=null;
     const m=motion(currents[selected],morph);
     if(!fallback)for(let i=0;i<pointCount;i++){
       const p=source.samples[i],k=i*8;
       const progress=snapshot(p,k,initialAlpha,source.bridge,m);
-      fromData[k+3]=mix(fromData[k+3],source.mask[i],progress)*carry.alpha;
+      fromData[k+3]=mix(mix(fromData[k+3],source.mask[i],progress),bridgeDensity,carry.bridge)*carry.alpha;
       fromData[k+4]=mix(fromData[k+4],p.size,progress)*carry.size;
       fromData[k+5]=mix(mix(fromData[k+5],Number(p.accent),progress),1,carry.tint);
       fromData[k+6]=mix(fromData[k+6],p.tank?1:0,progress);
       const localZ=p.z-(p.tank===0?-44:p.tank===1?100:104);
-      fromData[k+7]=mix(fromData[k+7],.64+.36*ease((65-localZ)/130),progress);
+      fromData[k+7]=mix(fromData[k+7],mix(1,.64+.36*ease((65-localZ)/130),carry.surface),progress);
     }
     pointer.until=0;stop();selected=index;points=forms[index].points;lines=forms[index].lines;
     clock=10;finished=true;morph=0;morphing=true;signalClock=1.8;report();
@@ -318,7 +332,6 @@ function createViewer(viewport,onRest,ids,initial){
       form.indexBuffer=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,form.indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
   }
   function bindForm(){
-    gl.uniform1f(uniforms.spread,spreadForScene());
     if(!forms[selected].vertexBuffer)upload(forms[selected]);
     gl.bindBuffer(gl.ARRAY_BUFFER,forms[selected].vertexBuffer);
     for(const[name,size,offset]of[['a_target',3,0],['a_scatter',3,12],['a_seed',4,24],['a_meta',4,40],['a_bridge',4,56]])gl.vertexAttribPointer(attributes[name],size,gl.FLOAT,false,72,offset);
@@ -339,7 +352,7 @@ function createViewer(viewport,onRest,ids,initial){
       uniform vec4 u_layout;
       uniform vec4 u_pointer;
       uniform float u_time;
-      uniform float u_spread;
+      uniform vec3 u_previous;
       uniform float u_night;
       uniform float u_morph;
       uniform vec4 u_current;
@@ -358,9 +371,10 @@ function createViewer(viewport,onRest,ids,initial){
         vec3 p=a_target;
         if(t<10.0){
         float flow=ease((t-.35-delay*.2)/3.1);
-        float heightDelay=clamp((a_target.y+215.0)/450.0,0.0,1.0)*.45;
-        converge=ease((t-3.35-tank*.42-heightDelay-detail*.55)/3.6);
-        settle=ease((t-5.6-tank*.26-detail*.18)/2.6);
+        float height=clamp((a_target.y+215.0)/450.0,0.0,1.0);
+        float sweep=clamp(.5+a_target.x/640.0,0.0,1.0);
+        converge=ease((t-3.31-.61*sweep-.36*height-.31*detail)/3.23);
+        settle=ease((t-5.56)/2.94);
 
         // Broad, folded ribbons share a slow current, with depth and a soft irregular edge.
         // No fixed rows: the current continues moving while the model starts to emerge.
@@ -376,9 +390,9 @@ function createViewer(viewport,onRest,ids,initial){
         vec3 chaotic=a_scatter+vec3(sin(t*.4+phase)*30.0,cos(t*.32+phase)*27.0,sin(t*.28+phase)*32.0);
 
         // Capture follows a curved, slowly unwinding path around each model, not a straight snap.
-        float release=1.0-settle,turn=release*(.82+side*.16);
-        float ct=cos(turn),st=sin(turn),spread=1.0+release*u_spread;
-        vec3 contour=center+vec3((local.x*ct-local.z*st)*spread,local.y,(local.x*st+local.z*ct)*spread);
+        float release=1.0-settle,turn=release*${turnAngle};
+        float ct=cos(turn),st=sin(turn),scale=1.0-release*${pullback};
+        vec3 contour=vec3(a_target.x*ct-a_target.z*st,a_target.y,a_target.x*st+a_target.z*ct)*scale;
         p=mix(mix(chaotic,current,flow),contour,converge);
         }
         // A travelling release, then a brief shared motif before the next assembly.
@@ -432,11 +446,17 @@ function createViewer(viewport,onRest,ids,initial){
         ink=mix(ink,mix(night,vec3(.94,.99,1.),pulse),u_night);
         // Reveal connections only when their particles have arrived; avoid flying diagonal wires.
         if(u_lines>.5){
-          float reveal=u_lines>1.5?1.0-ease((u_morph-.116*exitX)/.105):ease((u_morph-.687-.202*enterX)/.111);
+          float reveal=ease((u_morph-.687-.202*enterX)/.111);
+          if(u_lines>1.5){
+            float previous=ease((u_previous.x-.687-.202*exitX)/.111);
+            reveal=previous*u_previous.z*(1.0-ease((u_morph+u_previous.y-.116*exitX)/.105));
+          }
           alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.86)/.14)*settle*reveal;
         }
         alpha=min(1.0,alpha*(1.0+pulse*.65)*(1.0+.22*u_night));
-        alpha*=mix(a_from.w,step(0.0,pointSize),morph);
+        // Match opacity through the shared motif even for sparse diagrams.
+        float coverage=mix(a_from.w,step(0.0,pointSize),morph);
+        alpha*=mix(coverage,${bridgeDensity},.78*loose);
         v_color=vec4(ink,alpha);
       }`;
     const fragmentSource=`
@@ -459,7 +479,7 @@ function createViewer(viewport,onRest,ids,initial){
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
-    uniforms={spread:gl.getUniformLocation(program,'u_spread'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
+    uniforms={previous:gl.getUniformLocation(program,'u_previous'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
   }catch{staticFallback();}
@@ -472,7 +492,8 @@ function createViewer(viewport,onRest,ids,initial){
     gl.uniform4fv(uniforms.current,motion(currents[selected],morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);
-    if(outgoing&&morph<.221){
+    if(outgoing&&lineAge+morph<.221){
+      gl.uniform3f(uniforms.previous,lineStart,lineAge,lineGain);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,outgoing.indexBuffer);
       gl.uniform1f(uniforms.lines,2);gl.drawElements(gl.LINES,outgoing.lines.length*2,gl.UNSIGNED_SHORT,0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,forms[selected].indexBuffer);

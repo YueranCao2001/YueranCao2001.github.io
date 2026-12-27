@@ -3,6 +3,8 @@ import {build} from './geometry.js?v=prism-31';
 // Geometry is sampled into particles. Preserve selectable labels plus fine
 // dimension guides on orthographic drawings, never an image of the model.
 const renderers=new WeakMap();
+// The route owns its observers. Only the detached GPU surface is reusable.
+let spare=null;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const tones=[
   [[28,53,89],[23,90,203],[1,114,108],[187,65,15],[78,112,158]],
@@ -43,7 +45,7 @@ function gpu(canvas){
       vec3 p=mix(a_from.xyz,a_pos.xyz,land);
       // Continue along the infeed curve through the stagger. Shared points
       // have no displacement and remain registered across the transition.
-      float travel=moving*(1.-land);
+      float travel=moving*(1.-land)*mix(1.,smoothstep(0.,.2,t),release);
       float drive=phase*.83+t*5.2;
       p.xy+=travel*vec2(sin(drive+phase)*9.+21.*sin(t*4.1),sin(drive)*12.0);
       p.xy+=vec2(-delta.y,delta.x)*swell*a_move.z;
@@ -96,6 +98,7 @@ function gpu(canvas){
       gl.uniform4f(input,touch.x,touch.y,touch.amount,id==='retrieval'?124:width*.5);
       gl.uniform3fv(palette,swatch[night]);gl.drawArrays(gl.POINTS,0,count);
     },
+    usable:()=>!gl.isContextLost(),
     destroy(){gl.deleteBuffer(buffer);gl.deleteProgram(program)}
   };
 }
@@ -114,13 +117,16 @@ function software(canvas){
       let last=-1;
       for(let j=0;j<d.length;j+=16){
         const delay=d[j+12]*.55;
-        const u=Math.min(1,Math.max(0,(t*1.09-delay)/(1-delay)));
+        const u=Math.min(1,Math.max(0,(t*(d[j+9]===0?1.4:1.09)-delay)/(1-delay)));
         const f=u*u*(3-2*u),a=d[j+7]*(1-f)+d[j+9]*f;
         if(a<.035)continue;
         const dx=d[j+4]-d[j],dy=d[j+5]-d[j+1],curl=4*f*(1-f)*d[j+14];
         const theta=(1-f)*d[j+15];
         let x=d[j]+dx*(1-f)-dy*curl,y=d[j+1]+dy*(1-f)+dx*curl;
-        if(Math.abs(dx)+Math.abs(dy)>1)y+=Math.sin(d[j+13]+t*5.2)*(1-f)*6;
+        if(Math.abs(dx)+Math.abs(dy)>1){
+          const rise=d[j+9]===0?Math.min(1,t*5):1;
+          y+=Math.sin(d[j+13]+t*5.2)*(1-f)*6*rise*rise*(3-2*rise);
+        }
         if(theta)x+=(Math.cos(theta)-1)*(d[j]-ox)-Math.sin(theta)*d[j+2];
         if(touch.amount>.005){
           const vx=x-touch.x,vy=y-touch.y,mag=touch.amount*.34*Math.exp(-(vx*vx+vy*vy)/1350);
@@ -135,11 +141,52 @@ function software(canvas){
     destroy(){}
   };
 }
+// A diagram may be interrupted at any frame. Sample the driver only at
+// that boundary, so the outgoing points start where the reader saw them.
+function visiblePoints(d,model,t,software){
+  const cols=[],ox=model.id==='retrieval'?124:model.width/2;
+  const smooth=u=>u*u*(3-2*u);
+  for(let j=0;j<d.length;j+=16){
+    const target=d[j+9],release=target===0,delay=d[j+12]*.55;
+    const u=Math.min(1,Math.max(0,(t*(release?1.4:1.09)-delay)/(1-delay)));
+    const f=software?smooth(u):.83*u*u*u*(u*(6*u-15)+10)+.17*u*(2-u);
+    const a=d[j+7]*(1-f)+target*f;
+    if(a<.024)continue;
+    const dx=d[j+4]-d[j],dy=d[j+5]-d[j+1],dz=d[j+6]-d[j+2],phase=d[j+13];
+    const theta=(1-f)*(software?1:1-t*.22)*d[j+15];
+    const moving=smooth(Math.min(1,Math.max(0,(Math.hypot(dx,dy)-.1)/8.9)));
+    const swell=software?4*f*(1-f):Math.sin(Math.PI*f)*moving;
+    const arc=swell*d[j+14],out=release?smooth(Math.min(1,t*5)):1;
+    let x=d[j]+dx*(1-f)-dy*arc,y=d[j+1]+dy*(1-f)+dx*arc,z=d[j+2]+dz*(1-f);
+    if(software){
+      if(Math.abs(dx)+Math.abs(dy)>1)y+=Math.sin(phase+t*5.2)*(1-f)*6*out;
+    }else{
+      const drive=phase*.83+t*5.2,travel=moving*(1-f)*out;
+      x+=travel*(Math.sin(drive+phase)*9+21*Math.sin(t*4.1));
+      y+=travel*Math.sin(drive)*12;
+      z+=31*arc;
+    }
+    if(theta){
+      const c=Math.cos(theta)-1,s=Math.sin(theta);
+      x+=c*(d[j]-ox)-s*d[j+2];
+      if(!software)z+=s*(d[j]-ox)+c*d[j+2];
+    }
+    if(!software){
+      x+=(x-model.width*.5)*swell*z*.001;y+=(y-model.height*.5)*swell*z*.001;
+    }
+    cols.push([x,y,z,d[j+8],a*(software?1:1-swell*.24),d[j+3]]);
+  }
+  return {...model,cols};
+}
 function particles(cloud,before){
   const {cols,width:w,height:h,id,kind,n}=cloud,keep=before?.id===id;
   const key=p=>((Math.round(p[0]*5)*2048+Math.round(p[1]*5))*5+p[3]);
   const prior=new Map();
-  if(keep)for(const p of before.cols)prior.set(key(p),p);
+  // Multiple samples can share one coordinate (occluded edges and seams).
+  if(keep)for(const p of before.cols){
+    const k=key(p),bucket=prior.get(k);
+    if(bucket)bucket.push(p);else prior.set(k,[p]);
+  }
   let seed=311;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
   const data=new Float32Array((cols.length+(before?.cols.length||0))*16);
@@ -147,7 +194,7 @@ function particles(cloud,before){
   function place(p,leaving){
     const [x,y,z,c,a,size]=p;
     const phase=rand()*Math.PI*2,r=rand(),k=rand();
-    const held=!leaving&&prior.has(key(p));
+    const held=!leaving&&prior.get(key(p))?.pop();
     const nx=x/w,ny=y/h;
     let sx,sy,sz,spin=0,delay,arc;
     if(id==='transfer'&&x>139&&x<348&&y>76&&y<118){
@@ -179,21 +226,22 @@ function particles(cloud,before){
       sy=h*(.5+.28*Math.sin(a*2.)-.12*Math.cos(a))+(k-.5)*28;sz=sinDepth(a);
       delay=.27*nx+.14*ny+.14*k;arc=.23*Math.sin(phase);
     }
-    const sourceAlpha=before ? .13:.27+.23*r;
+    const sourceAlpha=before ? 0:.27+.23*r;
     const beam=kind===1?nx:kind===2?1-ny:nx*.56+ny*.44;
     if(held){
-      prior.delete(key(p));sx=x;sy=y;sz=z;spin=0;arc=0;delay=0;
+      [sx,sy,sz]=held;spin=0;arc=0;delay=0;
     }
     if(leaving){
       data.set([sx,sy,sz,size,x,y,z,a,c,0,1,beam,0,phase,-arc,0],j);
     }else{
-      const level=held?a:sourceAlpha;
-      data.set([x,y,z,size,sx,sy,sz,level,c,a,.9+.2*k,beam,delay,phase,arc,spin],j);
+      const level=held?held[4]:sourceAlpha;
+      data.set([x,y,z,size,sx,sy,sz,level,c,a,1,beam,delay,phase,arc,spin],j);
     }
     j+=16;
   }
   for(const p of cols)place(p,false);
-  if(before)for(const p of (keep?prior.values():before.cols))place(p,true);
+  if(keep){for(const bucket of prior.values())for(const p of bucket)place(p,true)}
+  else if(before)for(const p of before.cols)place(p,true);
   return data.subarray(0,j);
 }
 function sinDepth(v){return Math.sin(v)*94}
@@ -221,13 +269,20 @@ function create(host){
   frame.className='instrument';
   let canvas=document.createElement('canvas'),driver=null,model=null,current=null;
   let request=0,buildId=0,elapsed=0,began=0,last=0,duration=0,active=false,closed=false;
-  let lastChange=-Infinity;
+  let samples,usingSoftware=false;
   const finger={x:-80,y:-80,amount:0,until:0};
   const compact=host.classList.contains('trace-plate');
+  let pendingBuild=null,near=false;
+  if(!compact&&spare){
+    if(spare.driver.usable()){
+      canvas=spare.canvas;driver=spare.driver;canvas.hidden=true;
+    }else spare.driver.destroy();
+    spare=null;
+  }
   const fallback=()=>{
     const replacement=document.createElement('canvas');
     canvas.replaceWith(replacement);canvas=replacement;
-    canvas.setAttribute('aria-hidden','true');driver=software(canvas);
+    canvas.setAttribute('aria-hidden','true');driver=software(canvas);usingSoftware=true;
   };
   canvas.setAttribute('aria-hidden','true');
   frame.append(canvas);host.replaceChildren(frame);
@@ -249,22 +304,26 @@ function create(host){
   function tick(now){
     request=0;
     if(!active||closed||!host.isConnected)return;
-    if(!began){began=now-elapsed;last=now}
-    elapsed=Math.min(duration,now-began);
+    if(!began){began=now;last=now}
+    elapsed=Math.min(duration,elapsed+Math.min(64,Math.max(0,now-last)));
     const strength=now<finger.until?1:0;
     finger.amount+=(strength-finger.amount)*(1-Math.exp(-Math.max(1,now-last)*.012));
     if(!strength&&finger.amount<.006)finger.amount=0;
     last=now;
     if(elapsed>=duration*.61)frame.classList.add('labeled');
+    if(elapsed===duration)samples=null;
     paint();
     if(elapsed<duration||finger.amount>0||strength)queue();
     else frame.classList.add('resolved');
   }
   function start(next,prev,instant){
+    const still=instant||motion.matches;
+    if(!still&&prev&&elapsed<duration&&samples)prev=visiblePoints(samples,prev,elapsed/duration,usingSoftware);
     duration=compact?1150:prev?1770:2560;
     began=last=0;elapsed=instant||motion.matches?duration:0;
     finger.until=finger.amount=0;
-    driver.upload(particles(next,instant||motion.matches?null:prev));
+    samples=particles(next,still?null:prev);
+    driver.upload(samples);
     model=next;
     frame.classList.toggle('labeled',elapsed===duration);
     frame.classList.toggle('resolved',elapsed===duration);
@@ -277,6 +336,17 @@ function create(host){
     if(active){began=0;queue()}
     else {cancelAnimationFrame(request);request=0}
   }
+  // Avoid compiling a diagram below the fold while the user is navigating.
+  function scheduleBuild(){
+    if(!pendingBuild||!near||closed||buildId)return;
+    buildId=requestAnimationFrame(()=>{
+      buildId=0;
+      if(!near||closed)return;
+      const run=pendingBuild;pendingBuild=null;run?.();
+    });
+  }
+  const proximity=new IntersectionObserver(([e])=>{near=e.isIntersecting;scheduleBuild()},{rootMargin:'180px 0px'});
+  proximity.observe(host);
   const io=new IntersectionObserver(view,{threshold:0});
   const ro=new ResizeObserver(resize);
   const colors=new MutationObserver(paint);
@@ -297,13 +367,12 @@ function create(host){
   const resume=()=>{if(!document.hidden){began=0;queue()}};
   document.addEventListener('visibilitychange',resume);
   const lost=event=>{
-    event.preventDefault();if(closed||!model)return;
-    fallback();start(model,null,true);
+    event.preventDefault();if(closed)return;
+    fallback();if(model)start(model,null,true);
   };
   canvas.addEventListener('webglcontextlost',lost);
   return {
     show(markup,id,n,instant,spacing){
-      cancelAnimationFrame(buildId);
       if(current)current.remove();
       frame.insertAdjacentHTML('beforeend',markup);
       const svg=current=frame.lastElementChild;
@@ -317,11 +386,7 @@ function create(host){
           }
           const next=build(svg,id,n,spacing);
           if(!next.cols.length)throw Error('Missing geometry');
-          // During rapid keyboard or pointer selection the newest stage wins.
-          // Avoid restarting from the last frame's still-unformed target.
-          const now=performance.now();
-          start(next,model,instant||now-lastChange<180);
-          lastChange=now;
+          start(next,model,instant);
           keepAnnotations(svg,id,n);
           svg.classList.add('point-labels');canvas.hidden=false;
         }catch(e){
@@ -329,15 +394,18 @@ function create(host){
           console.warn('Using accessible vector fallback',e.message);
         }finally{svg.classList.remove('sampling')}
       };
-      buildId=requestAnimationFrame(construct);
+      pendingBuild=construct;scheduleBuild();
     },
     replay(){if(model&&!motion.matches)start(model,null,false)},
     close(){
       closed=true;cancelAnimationFrame(request);cancelAnimationFrame(buildId);
-      io.disconnect();ro.disconnect();colors.disconnect();motion.removeEventListener('change',changed);
+      io.disconnect();proximity.disconnect();pendingBuild=null;ro.disconnect();colors.disconnect();motion.removeEventListener('change',changed);
       host.removeEventListener('pointermove',touch);host.removeEventListener('pointerdown',touch);
       document.removeEventListener('visibilitychange',resume);
-      canvas.removeEventListener('webglcontextlost',lost);driver?.destroy();
+      canvas.removeEventListener('webglcontextlost',lost);
+      if(!compact&&driver?.usable?.()&&!spare){
+        canvas.remove();spare={canvas,driver};
+      }else driver?.destroy();
       renderers.delete(host);
     }
   };

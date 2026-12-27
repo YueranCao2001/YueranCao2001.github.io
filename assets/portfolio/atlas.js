@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-31';
+import {stack,mountStack} from './stack.js?v=prism-34';
 // All examples are written at the method level.
 const tracks = [
   [
