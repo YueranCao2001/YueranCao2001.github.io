@@ -52,6 +52,12 @@ function projectCard(){
   </figure></a>`;
 }
 function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(noteLabel(n,lang))+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
+function labName(){
+  return t(
+    '<span class="org-part">上海交通大学</span><span class="org-part">人工智能与微结构实验室</span>',
+    '<span class="org-part">Artificial Intelligence and</span> <span class="org-part">Micro Structure Laboratory <span class="lab-code">(AIMS-Lab),</span></span> <span class="school-name">Shanghai Jiao Tong University</span>'
+  );
+}
 function hero(){
   const name=t('曹越然','Evren Cao');
   const alternate=t('Yueran (Evren) Cao','Yueran Cao · <span lang="zh-CN">曹越然</span>');
@@ -67,7 +73,7 @@ function hero(){
       </div>
       <ul class="identity">
         <li>${icon('work')}<span>${t('金珵科技','Jincheng Technology')}</span></li>
-        <li>${icon('university')}<span>${t('上海交通大学<wbr>人工智能与微结构实验室','Artificial Intelligence and <span class="lab-part">Micro Structure Laboratory (AIMS-Lab),</span> <span class="school-name">Shanghai Jiao Tong University</span>')}</span></li>
+        <li>${icon('university')}<span>${labName()}</span></li>
         <li>${icon('location')}<span>${t('上海闵行','Minhang, Shanghai')}</span></li>
       </ul>
       <div class="folio-bio">${bio[lang].map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
@@ -236,6 +242,9 @@ function render({focus=false,scroll=0,animate=true,restore=false}={}){
     mark.replaceWith(lockup);
     const type=mark.cloneNode(false);type.className='company-letters';
     lockup.append(mark,type);
+    const affiliation=$('.org-pair .org-line:last-child > span:last-child');
+    const location=affiliation.lastElementChild.textContent.replace(/^·\s*/, '');
+    affiliation.innerHTML=labName()+'<span class="org-place">'+icon('location')+esc(location)+'</span>';
   }
   if(current.view==='projects'){
     mountDiagrams($('.exhibit'),t);
