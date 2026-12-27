@@ -1273,3 +1273,26 @@ html[lang=en] .folio-bio { line-height:1.66; }
   .home-page .highlights p {font-size:12.5px}
 }
 @media print { .folio-intro .intro-links { display:none; } }
+
+/* Justify prose, leaving short lines, labels and controls at natural spacing. */
+main :is(
+  .entry-fallback p, .folio-bio p, #branch-readout p, .track-display p, .project-description,
+  .case-current > p, .study-description p, .study-caption, .benchmarks p, .lab-link p, .archive li span,
+  .experience-body > p:not(.date, .organization, .history-credit), .research-role > p,
+  .fde-responsibilities p, .career-extra p, .education-item .description,
+  .guide-doc p, .topic-description, .notes-language, .markdown-body :is(p, li),
+  .project-page :is(.intro, .section-body > p:not(.table-caption, .sources),
+    .mini-grid p, .method-list p, .metric h3 + p, .research-note p, .insight p),
+  .contact-text, .interests
+) {
+  text-align: justify;
+  text-align-last: start;
+  text-wrap: pretty;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+}
+main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
+  -webkit-hyphens: none;
+  hyphens: none;
+}
