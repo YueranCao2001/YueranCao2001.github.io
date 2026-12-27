@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-12';
+import {cloudViewer} from './particles.js?v=prism-26';
 export const stories=[
  [
   "workspace",
@@ -590,11 +590,11 @@ const captions=[
   "VR headset and tracked controllers"
  ]
 ];
-export function gallery(t,detail=false){
+export function gallery(t,detail=false,copy=''){
   const subjects=[['AI 与模型','AI & models'],['工业工程','Industrial'],['软件系统','Software']];
   const sections=subjects.map(([zh,en],i)=>`<button type="button" data-chapter="${i}">${t(zh,en)}</button>`).join('');
   const tabs=stories.map((x,i)=>`<button type="button" data-work="${i}" title="${t(...x[1])}"><span>${String(i+1).padStart(2,'0')}</span>${t(...x[2])}</button>`).join('');
-  return `<figure id="showcase" class="work-plate" translate="no" aria-label="${t('按技术方向浏览作品','Browse work by topic')}" aria-roledescription="${t('轮播图','carousel')}">
+  const figure=`<figure id="showcase" class="work-plate" translate="no" aria-label="${t('按技术方向浏览作品','Browse work by topic')}" aria-roledescription="${t('轮播图','carousel')}">
     <div class="work-drawing">
       <div class="artboard" role="img"></div>
       <div class="plate-heading"><span class="work-number"></span></div>
@@ -607,11 +607,12 @@ export function gallery(t,detail=false){
       ${detail?'<span class="scene-title"></span>':'<a class="piece-title" href="#projects"></a>'}
       <button class="next-work" type="button" aria-label="${t('下一组','Next topic')}">→</button></div>
     </figcaption>
-  </figure>
-  <div class="topic-strip" role="group" aria-label="${t('切换场景','Change scene')}"><div class="topic-groups" role="group" aria-label="${t('方向','Field')}">${sections}</div><div class="topic-choices">${tabs}</div></div>`;
+  </figure>`;
+  const strip=`<div class="topic-strip" role="group" aria-label="${t('切换场景','Change scene')}"><div class="topic-groups" role="group" aria-label="${t('方向','Field')}">${sections}</div><div class="topic-choices">${tabs}</div></div>`;
+  return detail?strip+copy+figure:figure+strip;
 }
 let homeChapter=0,halted=null,homeShown=false;
-export function mountGallery(root,t,initial='',detail=false){
+export function mountGallery(root,t,initial='',detail=false,showStudy=null){
   const requested=stories.findIndex(s=>s[0]===initial);
   let chapter=requested!==-1?requested:detail?0:homeChapter;
   const $=s=>root.querySelector(s),area=$('.artboard'),motion=$('.work-motion'),replay=$('.reform');
@@ -656,29 +657,18 @@ export function mountGallery(root,t,initial='',detail=false){
       article.id='case-'+id;
       article.querySelector('h2').textContent=t(...entry[1]);
       article.querySelector('p').textContent=t(...entry[4]);
-      article.querySelector('ol').innerHTML=t(entry[5],entry[6]).map(step=>'<li>'+step+'</li>').join('');
       const jump=article.querySelector('.case-jump');
-      const chart={workspace:0,assembly:0,generation:1,forecast:2,vision:3,efficiency:4}[id];
-      const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'learning-record/blob/main/practice/rag-baseline/closeout-20261222.md'}[id];
-      jump.replaceChildren();
-      if(chart!==undefined){
-        const b=document.createElement('button');
-        b.type='button';b.textContent=[t('查看如何拦截旧版结果','See how stale results are blocked'),t('查看文稿生成与审阅流程','Explore draft review'),t('回放预测与实测曲线','Replay the forecast'),t('对比检索排名','Compare retrieval results'),t('比较量化前后的延迟','Compare inference times')][chart]+' ↓';
-        b.onclick=()=>{
-          const tab=document.querySelector('[data-diagram="'+chart+'"]');
-          tab.click();
-          document.querySelector('#study-detail [data-mode="0"]')?.click();
-          tab.focus({preventScroll:true});
-          document.getElementById('project-studies').scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
-        };
-        jump.append(b);
-      }else if(repo){
+      const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'learning-record/blob/main/practice/rag-baseline/closeout-20261222.md',forecast:'time-series-process-forecast-optimization',efficiency:'cnn-approx-compression',graphics:'computer_graphics'}[id];
+      const target='#projects/'+id+'/flow';
+      jump.innerHTML='<a class="flow-link" href="'+target+'">'+t('查看流程图解','Explore the workflow')+' <span aria-hidden="true">↓</span></a>';
+      if(repo||id==='vision'){
         const link=document.createElement('a');
-        link.href='https://github.com/YueranCao2001/'+repo;
-        link.target='_blank';link.rel='noopener noreferrer';
-      link.textContent=({retrieval:t('查看模拟售后条款的引文测试','Citation tests on synthetic support policies'),decisions:t('相关独立实验 · 约束优化','Related independent study · Constrained optimization'),immersive:t('查看 VR 原型','VR prototype'),transfer:t('查看文件传输项目','File transfer project')})[id]+' ↗';
+        link.href=repo?'https://github.com/YueranCao2001/'+repo:'#surgclip';
+        if(repo){link.target='_blank';link.rel='noopener noreferrer'}
+        link.textContent=({retrieval:t('引文核验实验','Citation tests'),decisions:t('独立优化实验','Optimization study'),immersive:t('VR 原型','VR prototype'),graphics:t('图形学项目','Graphics project'),vision:t('论文与评估','Paper & evaluation'),efficiency:t('压缩实验','Benchmark'),forecast:t('预测实验','Forecast study'),transfer:t('文件传输项目','Transfer project')})[id]+' ↗';
         jump.append(link);
       }
+      showStudy?.(entry,chapter);
       article.dataset.topic=id;
       $('.scene-title').textContent=t(...captions[chapter]);
     }else{

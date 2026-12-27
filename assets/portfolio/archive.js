@@ -161,6 +161,255 @@ const groups=[
   ]
 ];
 
+const traces={
+  "legalbert-kd-ner": [["模型规模","蒸馏","对照"],["Size","Distill","Compare"],["两种学生模型的参数量相同，约为教师的 61.5%。","只用教师的输出分数进行蒸馏，学生模型的测试 F1 为 0.5122。","两阶段蒸馏将 F1 提高到 0.6361，与教师仍相差 0.1446。"],["Both students have about 61.5% as many parameters as the teacher.","With logits alone, the student scores 0.5122 on test F1.","Two-stage distillation lifts F1 to 0.6361, still 0.1446 below the teacher."]],
+  "Kaggle-EV-Purchase-Prediction": [["划分","编码","集成"],["Split","Encode","Blend"],["分层划分五折，轮流保留一折做验证。","每轮只用训练折统计频率，再对验证折应用同一编码。","在公开榜上，集成后的 ROC-AUC 比 CatBoost 高 0.00328。"],["Each of the five stratified folds takes a turn as the validation set.","Learn category frequencies from the training folds only, then encode the held-out fold.","The ensemble gains 0.00328 ROC-AUC over CatBoost on the public leaderboard."]],
+  "chart-vlm": [["读图","微调前","微调后"],["Read","Baseline","LoRA"],["图中没有直接标数，需要根据刻度读出数值。","固定回答格式，基线在 48 道合成题中答对 35 道。","LoRA 微调后答对 44 道，净增的 9 道都来自未标数的图表。"],["An unlabeled chart requires reading the values from the axis.","With the answer format fixed, the baseline gets 35 of 48 synthetic questions right.","After LoRA, the model gets 44 right. All nine additional correct answers come from unlabeled charts."]],
+  "intent-routing": [["请求分组","域内识别","域外误接"],["Requests","In scope","False accepts"],["分别评估 330 条域内请求和 200 条域外请求。","域内宏平均 F1 提升了 2.74 个百分点。","域外请求中，模型误接的数量从 2 条增加到 4 条。"],["Evaluate 330 in-scope and 200 out-of-scope requests separately.","In-scope macro F1 rises by 2.74 percentage points.","The tuned model accepts four out-of-scope requests in error, up from two."]],
+  "sft-extraction": [["抽取","字段全对","空值检查"],["Extract","Exact match","Blanks"],["从每条合成通知中提取三个字段。","追加监督微调后，三个字段全部正确的通知从 40 条增至 59 条。","逐项检查原文未给出的信息。应当为空的 28 个字段全部留空。"],["Extract three fields from each synthetic notice.","Additional supervised fine-tuning raises exact matches from 40 to 59 of 64 notices.","All 28 fields missing from the source stay blank."]],
+  "industrial-maintenance": [["标注","字段校验","复核"],["Annotate","Validate","Review"],["分别标注待执行与已完成的操作。","逐项核对原文依据，删除没有出处的部件或告警码。","固定模型权重，五个字段全部正确的工单增加了 3 条。"],["Label planned and completed actions separately.","Remove part names and alarm codes that lack support in the source.","With the same model weights, three more records match on all five fields."]],
+  "rag-baseline": [["改写","自由生成","结构化"],["Rephrase","Free form","Structured"],["同一问题写成两种问法，共 12 对。","检查回答是否完整、引文是否支持结论。自由生成时有 13 条同时通过。","结构化回答的 24 条结果全部通过两项检查。"],["Twelve questions each have two equivalent phrasings.","Check completeness and citation support together. Thirteen free-form answers pass both.","All 24 structured responses pass both checks."]],
+  "local-inference": [["均匀到达","突发到达","排队耗时"],["Steady","Bursts","Queue"],["以每秒 1.25 次的平均速率均匀发送请求，共 80 次。","改为每批同时发送 4 个请求。总数和平均速率保持不变。","相同平均速率下，突发请求的 P90 排队时间超过均匀发送时的 200 倍。"],["Space 80 requests evenly at an average rate of 1.25 per second.","Send four requests together per burst, keeping the same total count and mean rate.","At the same mean rate, P90 queue time is more than 200 times as long under bursts."]],
+
+  "time-series-process-forecast-optimization": [
+    ["试验划分","预测","寻优"],
+    ["Split","Forecast","Optimize"],
+    ["按完整试验划分，136 组用于训练，35 组留作验证。","预测未来六步的趋势和调节响应。","离线筛去越界或步幅过大的调节方案。"],
+    ["Keep 136 trials for training and reserve 35 complete trials.","Forecast six steps of trend and response.","Exclude moves beyond the allowed range or step size."]
+  ],
+  "employee-attrition-prediction": [
+    ["特征","交叉验证","选参"],
+    ["Features","Folds","Tuning"],
+    ["比较随机森林给出的特征重要性。","五折轮换，每轮留出一折做验证。","比较不同参数组合的验证表现。"],
+    ["Inspect feature importance from a random forest.","Rotate the validation fold across five runs.","Compare validation scores across the parameter grid."]
+  ],
+  "election-integrity-analytics": [
+    ["样本","孤立","复查"],
+    ["Sample","Isolate","Inspect"],
+    ["每个点代表一个模拟选区。","随机切分可较早分离偏离密集区的点。","结合原始指标复核被标记的选区。"],
+    ["Each dot represents a simulated district.","Random splits can separate a distant point early.","Inspect the flagged district alongside its indicators."]
+  ],
+  "DP_Final_Project": [
+    ["抽样","频繁项","区间"],
+    ["Sample","Recover","Interval"],
+    ["从同一分布反复抽样。","比较 SFP 与 TrieHH 找到的高频项。","用置信区间呈现多次评估的不确定性。"],
+    ["Draw repeated samples from the same distribution.","Compare the frequent items recovered by SFP and TrieHH.","Use confidence intervals to express uncertainty across runs."]
+  ],
+  "COSC-5455-Group-Project-Team7": [
+    ["参考图","微调","生成"],
+    ["Reference","Tune","Generate"],
+    ["选定参考图里的主体。","用 DreamBooth 微调扩散模型。","在新构图中观察主体特征是否保留。"],
+    ["Identify the subject in the reference images.","Fine-tune the diffusion model with DreamBooth.","Check whether the subject stays recognizable in a new scene."]
+  ],
+  "cnn-approx-compression": [
+    ["基线","剪枝","量化"],
+    ["Baseline","Prune","Quantize"],
+    ["先测量原始网络的精度、大小和延迟。","删减部分权重，再测量同一组指标。","单独测量剪枝后的 ResNet-18 加入动态量化的影响。"],
+    ["Measure accuracy, size and latency before compression.","Prune weights and repeat the measurements.","Isolate dynamic quantization on the pruned ResNet-18."]
+  ],
+  "cnn-model-design-tradeoffs": [
+    ["参数量","准确率","对比"],
+    ["Weights","Accuracy","Compare"],
+    ["两种网络的参数量相差约 5.5 倍。","两者在 MNIST 上的准确率都超过 99%。","约 1.05 亿个额外参数对应 0.14 个百分点的准确率差距。"],
+    ["The larger model has about 5.5 times as many parameters.","Both classifiers exceed 99% accuracy on MNIST.","About 105 million additional parameters separate models just 0.14 percentage points apart."]
+  ],
+  "hybrid-3d-human-reconstruction": [
+    ["深度","遮挡","估计"],
+    ["Depth","Occlusion","Estimate"],
+    ["单台 RGB-D 相机提供可见表面的观测。","遮挡造成局部观测缺失。","研究方案结合关节关系和时序信息估计缺失运动。"],
+    ["One RGB-D camera observes visible surfaces.","An obstruction leaves part of the motion unobserved.","The proposal uses spatial and temporal context to estimate the missing motion."]
+  ],
+  "ENLP_Project_Group3": [
+    ["原文","实体","评估"],
+    ["Text","Entities","Evaluate"],
+    ["将法律文本划分为可标注的片段。","按实体边界和类别对照片段。","加入回译的 LegalBERT 在 InLegalNER 上取得最高实体级 F1。"],
+    ["Segment the legal text for annotation.","Compare the predicted spans and their entity types.","LegalBERT with back-translation achieved the highest entity-level F1 on InLegalNER."]
+  ],
+  "TripWeaverAgent": [
+    ["规划","规则","恢复"],
+    ["Plan","Rules","Resume"],
+    ["先为各个站点安排访问顺序。","根据已实现的硬性约束检查行程。","从中断的位置继续，单独验证恢复逻辑。"],
+    ["Plan the order of visits.","Check the itinerary against the implemented hard constraints.","Resume at the interruption to test recovery separately."]
+  ],
+  "JobPilotAgent": [
+    ["材料","核对","导出"],
+    ["Source","Verify","Export"],
+    ["每条经历都对应一份原始材料。","改写后，重新核对数字及其出处。","用户确认后导出 Word 文档。"],
+    ["Link each claim to source material.","Recheck numbers and citations after editing.","Export the Word document after user approval."]
+  ],
+  "text-mining-tfidf-pipeline": [
+    ["清洗","词干","矩阵"],
+    ["Clean","Stem","Matrix"],
+    ["清洗文本并拆分词项。","词干提取合并部分形态变化。","按文档和词项组织权重，仅存储非零项。"],
+    ["Clean the text and separate terms.","Map inflected forms to shared stems.","Store nonzero TF-IDF weights by document and term."]
+  ],
+  "left_file_sharing": [
+    ["传输","中断","续传"],
+    ["Send","Interrupt","Resume"],
+    ["接收方按字节记录传输进度。","连接中断，保留已写入的位置。","恢复连接后只传输余下的字节。"],
+    ["Track the received byte offset.","Preserve the last written offset through a disconnect.","Send only the remaining bytes after reconnecting."]
+  ],
+  "vr-survival-crafting-game": [
+    ["拾取","合成","寻路"],
+    ["Pick up","Craft","Navigate"],
+    ["在头显中检查拿取物品的反馈。","将材料组合成新物品。","检查 NavMesh 路径能否绕过障碍。"],
+    ["Check pickup feedback in the headset.","Combine materials to craft an item.","Inspect a NavMesh path around an obstacle."]
+  ],
+  "computer_graphics": [
+    ["建模","纹理","视点"],
+    ["Model","Texture","Camera"],
+    ["用层级关系组织几何体。","将纹理坐标映射到表面。","切换观察角度，检查不同朝向的表面。"],
+    ["Organize geometry into a hierarchy.","Map texture coordinates onto the surface.","Change the camera angle to inspect a different face."]
+  ],
+  "2D_Game_Space_Fighter": [
+    ["输入","转向","反馈"],
+    ["Input","Turn","Feedback"],
+    ["接收飞行控制输入。","脚本更新飞行器的方向。","观察位置变化与场景反馈是否一致。"],
+    ["Read the flight control input.","Update the craft’s heading in the script.","Compare the resulting motion with the scene feedback."]
+  ],
+  "reservation": [
+    ["选择","处理","存取"],
+    ["Select","Process","Storage"],
+    ["在界面选择教室和时间。","控制器将预约请求交给业务层。","通过 DAO 访问 MySQL 中的预约记录。"],
+    ["Choose a room and time in the view.","Pass the booking request from the controller to the application layer.","Access MySQL booking records through the DAO."]
+  ],
+  "Java_Data_Structure": [
+    ["初始","插入","移除"],
+    ["Start","Insert","Remove"],
+    ["以栈为例，先标记当前栈顶。","插入元素后，栈顶移到新元素。","移除最后插入的元素，复核原栈顶是否恢复。"],
+    ["Use a stack to inspect the current top element.","Push an item to move the top of the stack.","Pop the last item and check that the previous top is restored."]
+  ]
+};
+
+// The small illustrations describe the operation; only labeled measurements are results.
+function plate(repo,s) {
+  const ink='var(--text)',accent='var(--accent)',soft='var(--surface-soft)',line='var(--line)',paper='var(--bg)';
+  const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const p=(d,c=ink,w=1.6,f='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'"/>';
+  const rect=(x,y,w,h,f=soft,c=line)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+f+'" stroke="'+c+'"/>';
+  const dot=(x,y,r=3,c=accent)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+  const txt=(x,y,label,c=ink)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'">'+label+'</text>';
+  const page=(x,y)=>rect(x,y,72,78,paper,ink)+loop(5,i=>p('M'+(x+10)+' '+(y+14+12*i)+'h'+[45,36,51,43,28][i],line,3));
+  const base=p('M24 94H276',line);
+  let g='';
+  // Quantitative comparisons share a zero baseline. Keep full values in the labels.
+  function bars(rows,max){
+    return rows.map(([name,n,suffix=''],i)=>{
+      const y=rows.length===3?17+38*i:25+54*i;
+      return txt(54,y,name)+txt(231,y,n+suffix)+rect(15,y+7,270,9)+rect(15,y+7,270*Number(n)/max,9,i===rows.length-1?accent:ink);
+    }).join('');
+  }
+  const cells=(total,correct,columns)=>loop(total,i=>rect(150-columns*10+(i%columns)*20,7+Math.floor(i/columns)*13,15,10,i<correct?accent:soft))+txt(150,113,correct+' / '+total);
+  switch(repo){
+    case 'legalbert-kd-ner':
+      g=s===0?bars([['Teacher',108,'M'],['Student',66.4,'M']],108):
+        bars([['Teacher',0.7807],['Logits',0.5122],...(s===2?[['Two-stage',0.6361]]:[])],1);
+      break;
+    case 'Kaggle-EV-Purchase-Prediction':
+      g=s===2?bars([['CatBoost',0.94111],['Ensemble',0.94439]],1):
+        loop(5,i=>rect(24+i*52,18,43,30,i===4?accent:soft)+txt(46+i*52,38,i+1,i===4?paper:ink))+
+        (s===0?loop(4,i=>loop(5,j=>rect(24+j*52,57+i*13,43,9,i===j?accent:soft))):
+          p('M45 54V64H201V54M97 54V64M149 54V64M123 64V86H253V54l-5 6m5 -6l5 6',accent,2)+txt(117,107,'Frequency'));
+      break;
+    case 'chart-vlm':
+      g=s?cells(48,s===1?35:44,8):p('M43 14V95H266')+loop(4,i=>p('M39 '+(95-i*24)+'H265',line)+txt(24,99-i*24,i*10))+loop(4,i=>rect(60+i*53,95-[48,36,72,60][i],28,[48,36,72,60][i],i===2?accent:soft))+txt(180,16,'?');
+      break;
+    case 'intent-routing':
+      g=s===0?bars([['In',330],['Out',200]],330):s===1?bars([['Base','95.60','%'],['QLoRA','98.34','%']],100):
+        loop(2,i=>txt(51,36+55*i,i?'QLoRA':'Base')+loop(4,j=>dot(128+j*41,31+55*i,10,i||j<2?accent:line))+txt(275,36+55*i,i?4:2));
+      break;
+    case 'sft-extraction':
+      g=s===0?page(32,19)+loop(3,i=>p('M108 58H132L167 '+(26+i*31),accent)+rect(167,14+i*31,99,24)+txt(215,31+i*31,'F'+(i+1))):
+        s===1?bars([['DPO',40,' / 64'],['+ SFT',59,' / 64']],64):
+          loop(28,i=>rect(40+(i%7)*32,9+Math.floor(i/7)*21,26,16,paper,accent))+txt(150,111,'28 / 28');
+      break;
+    case 'industrial-maintenance':
+      g=s===0?page(35,20)+p('M107 59H139V32H168M139 59V85H168',accent)+rect(168,18,96,29)+txt(216,37,'Planned')+rect(168,70,96,29)+txt(216,89,'Done'):
+        s===1?page(32,19)+loop(5,i=>rect(153,9+i*21,98,16)+p('M107 58L153 '+(17+i*21),line)+txt(202,22+i*21,i===2?'—':'✓',i===2?ink:accent)):
+         bars([['Model',38,' / 64'],['+ Checks',41,' / 64']],64);
+      break;
+    case 'rag-baseline':
+      g=s===0?loop(12,i=>{const x=34+(i%6)*46,y=20+Math.floor(i/6)*55;return p('M'+x+' '+y+'v24',line)+dot(x,y,6)+dot(x,y+24,6,ink)}):
+        loop(24,i=>rect(35+(i%8)*30,16+Math.floor(i/8)*25,20,19,i<13||s===2?accent:soft))+txt(150,111,(s===1?13:24)+' / 24');
+      break;
+    case 'local-inference':
+      g=s===2?bars([['Steady',7.24,' ms'],['Bursts','1482.70',' ms']],1500):
+        base+loop(16,i=>dot(s===0?32+i*15.7:54+Math.floor(i/4)*63,s===0?82:82-(i%4)*16,5))+txt(150,15,'1.25 req/s');
+      break;
+    case 'time-series-process-forecast-optimization':
+      g=s===0?rect(26,44,197,22,accent)+rect(224,44,50,22)+txt(124,35,'136')+txt(249,35,'35'):
+        base+p('M26 76L50 67L70 70L92 49L116 57L140 37')+p('M140 18V94',line)+p('M140 37L162 35L184 28L206 39L228 51L250 50L272 63',accent,2)+[35,28,39,51,50,63].map((y,i)=>dot(162+i*22,y)).join('')+(s===2?p('M140 24H276M140 71H276',ink)+p('M140 37L162 39L184 45L206 48L228 54L250 55L272 58',ink,2):'');
+      break;
+    case 'employee-attrition-prediction':
+      g=s===0?loop(5,i=>rect(43,14+i*19,208-i*40,10,i===0?accent:soft)):s===1?
+        loop(5,i=>loop(5,j=>rect(45+j*43,14+i*18,38,14,i===j?accent:soft))):
+        loop(4,i=>loop(6,j=>rect(57+j*32,12+i*24,27,19,i===1&&j===3?accent:soft)));
+      break;
+    case 'election-integrity-analytics':
+      g=base+loop(31,i=>dot(112+Math.cos(i*2.4)*(12+i*1.8),54+Math.sin(i*2.4)*(7+i*.8),2.7,ink))+dot(236,30,4,s?accent:ink)+(s?p('M197 10V94',line,2):'')+(s===2?p('M236 38V53H213M213 62H239M213 71H264M213 80H231',accent,3):'');
+      break;
+    case 'DP_Final_Project':
+      g=s<2?base+loop(8,i=>rect(36+i*29,94-[54,70,21,16,48,22,13,9][i],20,[54,70,21,16,48,22,13,9][i],s&&[0,1,4].includes(i)?accent:soft)):
+        txt(58,40,'SFP')+txt(58,81,'TrieHH')+loop(2,i=>p('M108 '+(35+i*41)+'h132m0 -6v12m-132 0v-12',ink)+dot(174,35+i*41,5));
+      break;
+    case 'COSC-5455-Group-Project-Team7':
+      g=loop(3,i=>rect(20+i*91,21,78,76,paper,i===s?accent:line)+p('M'+(28+i*91)+' 86l22-24 8 9 12-15 20 30Z',line,1,soft)+dot(54+i*91+s*i*3,44+i*6,10,accent))+(s===1?loop(14,i=>dot(122+(i*17)%58,30+(i*29)%58,1.8,ink)):'');
+      break;
+    case 'cnn-approx-compression':
+      g=loop(4,i=>loop(9,j=>s&&(i+j)%2?dot(45+j*26,21+i*24,2,line):rect(36+j*26,12+i*24,18,18,s===2?accent:soft,s===2?accent:ink)))+(s===2?txt(150,112,'INT8'):'');
+      break;
+    case 'cnn-model-design-tradeoffs':
+      g=loop(2,i=>{let y=34+i*47;return txt(51,y,['Bottleneck','VGG'][i])+rect(96,y-12,129,12)+rect(96,y-12,s===1?128:i?129:23.5,12,accent)+txt(258,y,s===0?['23.5M','128.8M'][i]:['99.40%','99.54%'][i])});
+      break;
+    case 'hybrid-3d-human-reconstruction':
+      g=loop(3,i=>{const x=57+91*i;return dot(x,22,8,ink)+p('M'+x+' 34v30l-15 28m15-28 15 28M'+(x-23)+' 60l23-18 23 '+(18-i*20),ink,2.5)})+(s?rect(154,8,36,57):'')+(s===2?p('M148 42l23-2',accent,3)+dot(171,40,5):'');
+      break;
+    case 'ENLP_Project_Group3':
+      g=s===2?txt(150,36,'LegalBERT + BT')+txt(150,63,'F1  0.8613',accent)+loop(14,i=>rect(40+16*i,80,10,10,soft,ink)):loop(3,i=>loop(6,j=>rect(30+j*41,26+i*24,35,12,s&&((i===0&&j<2)||(i===1&&j===4))?accent:soft)));
+      break;
+    case 'TripWeaverAgent':
+      g=p('M28 82L88 35L143 66L202 25L271 75',line,3)+p(['M28 82L88 35','M28 82L88 35L143 66','M143 66L202 25L271 75'][s],accent,3)+[82,35,66,25,75].map((y,i)=>dot([28,88,143,202,271][i],y,6,ink)).join('')+(s===1?p('M132 87l7 7 15-18',accent,3):'');
+      break;
+    case 'JobPilotAgent':
+      g=page(35,18)+page(192,18)+p('M45 56H100L202 44H244',accent,2)+(s?p('M131 76l7 7 13-17',accent,3):'')+(s===2?txt(227,113,'DOCX'):'');
+      break;
+    case 'text-mining-tfidf-pipeline':
+      g=s===2?loop(5,i=>loop(10,j=>rect(47+j*21,10+i*20,16,16,(i*11+j*3)%7===0?accent:soft))):['play','playing','played'].map((v,i)=>txt(74,31+i*28,v)+p('M117 '+(26+i*28)+'L180 54',s?accent:line)).join('')+txt(216,59,s?'play':'?',accent);
+      break;
+    case 'left_file_sharing':
+      g=loop(12,i=>rect(24+i*21,44,16,26,i<6?ink:s===2?accent:soft))+(s?p('M147 30V85',accent,2)+txt(147,103,'offset'):p('M26 27h112l-7-6m7 6-7 6'));
+      break;
+    case 'vr-survival-crafting-game':
+      g=s===2?rect(120,32,65,55)+p('M29 72L106 19H205L272 66',accent,3)+dot(29,72,5)+dot(272,66,5):
+        rect(44,25,31,31,soft,ink)+dot(110,79,15,ink)+(s===1?p('M139 59h43l-7-6m7 6-7 6')+p('M222 28l32 30-32 30-32-30Z',accent,2,soft):p('M34 20v-7h49v7M34 60v7h49v-7',accent,2));
+      break;
+    case 'computer_graphics':
+      g='<g transform="translate(150 57) scale('+(s===2?'-1.15 1':'1 1')+')">'+p('M-59-22L-12-43L59-27L13-6ZM-59-22V23L13 41V-6M13 41L59 19V-27',ink,2,soft)+(s?loop(4,i=>p('M-59 '+(-13+i*9)+'l72 17',accent)):'')+'</g>';
+      break;
+    case '2D_Game_Space_Fighter':
+      g=loop(18,i=>dot(16+i*16,11+(i*31)%95,1.7,line))+(s===2?p('M70 98L190 44',line,3):'')+'<g transform="translate('+(s===2?'209 40':'110 66')+') rotate('+(s?-25:0)+')">'+p('M-22-18L26 0L-22 18L-12 0Z',accent,2,soft)+p('M-32 0H-64',ink,3)+'</g>';
+      break;
+    case 'reservation':
+      g=loop(3,i=>{let x=23+91*i;return rect(x,24,70,67,s===i?paper:soft,s===i?accent:line)+txt(x+35,63,['View','Controller','DAO'][i],i===s?accent:ink)})+p('M95 57h16m76 0h16',accent,2);
+      break;
+    case 'Java_Data_Structure':
+      g=p('M101 10V106H198V10')+loop(s===1?4:3,i=>rect(106,83-i*23,87,19,i===(s===1?3:2)?accent:soft))+p('M215 '+(s===1?23:46)+'h42m-42 0l7-6m-7 6 7 6')+txt(235,s===1?45:68,'top')+(s===2?p('M106 31h77m-7-6 7 6-7 6',accent,2):'');
+      break;
+  }
+  return '<svg viewBox="0 0 300 118" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+g+'</svg>';
+}
+
+// Build each diagram only when the reader opens that project.
+const expanded=new Map();
+function row([repo,z,e,desc,enDesc],t){
+  const label=t(z,e),id='trace-'+repo;
+  return `<li class="index-work" data-repo="${repo}">
+    <div class="index-heading"><button type="button" class="index-toggle" aria-expanded="false" aria-controls="${id}"><strong>${label}</strong><small>${t('图解','Explore')}</small></button>
+    <a target="_blank" rel="noopener noreferrer" href="https://github.com/YueranCao2001/${repo}" aria-label="${label} · GitHub">${t('源码','Code')} ↗</a></div>
+    <div class="index-body" id="${id}" hidden><span>${t(desc,enDesc)}</span></div>
+   </li>`;
+}
+
 export function archive(t){
   const total=groups.reduce((a,g)=>a+g[1].length,0);
   return `<section class="home-section archive" id="project-archive" translate="no" aria-labelledby="project-index">
@@ -168,7 +417,68 @@ export function archive(t){
     <span class="folio-index">${total} ${t('个补充项目','additional projects')}</span></div>
     ${groups.map(([[zh,en],rows,id],i)=>`<details${id?' id="'+id+'"':''} ${i===0?'open':''}>
       <summary><span>${t(zh,en)}</span><small>${String(rows.length).padStart(2,'0')}</small></summary>
-      <ul>${rows.map(([repo,z,e,desc,enDesc])=>`<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/YueranCao2001/${repo}"><strong>${t(z,e)}</strong><span>${t(desc,enDesc)}</span><i aria-hidden="true">↗</i></a></li>`).join('')}</ul>
+      <ul>${rows.map(item=>row(item,t)).join('')}</ul>
     </details>`).join('')}
-  </section>`
+  </section>`;
+}
+
+export function resultTrace(id,t){
+  if(!Object.hasOwn(traces,id))return '';
+  return `<div class="index-work study-trace" data-repo="${id}">
+    <button type="button" class="index-toggle" aria-expanded="false" aria-controls="trace-${id}"><small>${t('实验图解','Experiment steps')}</small></button>
+    <div class="index-body" id="trace-${id}" hidden></div>
+  </div>`;
+}
+
+export function mountArchive(root,t){
+  function step(item,n){
+    const {repo}=item.dataset,[zh,en,zNote,eNote]=traces[repo];
+    let viz=item.querySelector('.index-viz');
+    if(!viz){
+      viz=document.createElement('figure');
+      viz.className='index-viz';
+      viz.innerHTML=`<div class="trace-options" role="group" aria-label="${t('图解步骤','Illustration steps')}">${t(zh,en).map((label,i)=>`<button type="button" data-trace="${i}">${label}</button>`).join('')}</div>
+          <div class="trace-plate"></div><figcaption aria-live="polite"></figcaption>`;
+      item.querySelector('.index-body').append(viz);
+    }
+    viz.querySelectorAll('[data-trace]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+    viz.querySelector('.trace-plate').innerHTML=plate(repo,n);
+    viz.querySelector('figcaption').textContent=t(zNote,eNote)[n];
+    expanded.set(repo,n);
+  }
+  function toggle(item,n){
+    const panel=item.querySelector('.index-body');
+    panel.hidden=!panel.hidden;
+    item.querySelector('.index-toggle').setAttribute('aria-expanded',String(!panel.hidden));
+    if(panel.hidden)expanded.delete(item.dataset.repo);
+    else step(item,n);
+  }
+  function activate(event){
+    const button=event.target.closest('.index-toggle,[data-trace]');
+    if(!button)return;
+    const item=button.closest('.index-work');
+    if(button.hasAttribute('data-trace'))step(item,Number(button.dataset.trace));
+    else toggle(item,0);
+  }
+  function navigate(event){
+    const b=event.target.closest('[data-trace]');
+    if(!b)return;
+    const options=b.parentElement.children;
+    const i=Number(b.dataset.trace);
+    const pos={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:options.length-1}[event.key];
+    if(pos===undefined)return;
+    event.preventDefault();
+    const next=options[(pos+options.length)%options.length];
+    next.focus({preventScroll:true});
+    next.click();
+  }
+  function restore(scope){
+    scope.querySelectorAll('.index-work').forEach(item=>{
+      if(expanded.has(item.dataset.repo)&&item.querySelector('.index-body').hidden)toggle(item,expanded.get(item.dataset.repo));
+    });
+  }
+  restore(root);
+  root.addEventListener('click',activate);
+  root.addEventListener('keydown',navigate);
+  return {restore,destroy(){root.removeEventListener('click',activate);root.removeEventListener('keydown',navigate)}};
 }

@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=folio-12';
+import {cloudViewer} from './particles.js?v=prism-26';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -106,11 +106,11 @@ export function mountViews(main,view,t){
   const io=new IntersectionObserver(entries=>{
     for(const e of entries)if(e.isIntersecting){
       io.unobserve(e.target);
-      if(!reduce.matches&&!e.target.contains(document.activeElement))e.target.classList.add('enter-section');
+      if(!reduce.matches&&e.boundingClientRect.top>0&&e.boundingClientRect.top>innerHeight*.65&&!e.target.contains(document.activeElement))e.target.classList.add('enter-section');
     }
   },{rootMargin:'0px 0px 32px 0px'});
   for(const el of main.querySelectorAll('.home-section,.education-item,.experience:not(.current),.method-list li,.metric,.guide-row,.contact-email-row')){
-    if(el.getBoundingClientRect().top>innerHeight)io.observe(el);
+    io.observe(el);
   }
   return ()=>{io.disconnect();close?.()};
 }

@@ -2,7 +2,42 @@
 // Geometry, camera framing, theme and gallery integration are specific to this site.
 import {cloud} from './workshop.js?v=folio-7';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive"];
+// A gallery and the contact drawing are never mounted twice at the same time.
+// Keep their canvases and GPU buffers across routes, but release page references.
+const parked = new Map();
 export function cloudViewer(viewport,onRest,ids=galleryIds){
+  const key=ids.join(',');
+  let renderer,dead=false,pending,paused=false,visible=false,frame,timer;
+  function mount(){
+    if(dead||!pending||!viewport.isConnected)return;
+    renderer=parked.get(key);
+    parked.delete(key);
+    if(renderer && renderer.reusable())renderer.attach(viewport,onRest);
+    else renderer=createViewer(viewport,onRest,ids,pending[0]);
+    renderer.pause(paused);
+    renderer.show(...pending);
+    renderer.visible(visible);
+  }
+  // Paint navigation, text and controls before starting a new WebGL context.
+  frame=requestAnimationFrame(()=>{timer=setTimeout(mount,0)});
+  return {
+    show(...args){pending=args;renderer?.show(...args)},
+    pause(value){paused=value;renderer?.pause(value)},
+    visible(value){visible=value;renderer?.visible(value)},
+    touch(event){renderer?.touch(event)},
+    leave(){renderer?.leave()},
+    destroy(){
+      dead=true;cancelAnimationFrame(frame);clearTimeout(timer);
+      if(!renderer)return;
+      if(renderer.reusable()){
+        renderer.park();
+        parked.set(key,renderer);
+      }else renderer.destroy();
+      renderer=null;
+    }
+  };
+}
+function createViewer(viewport,onRest,ids,initial){
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
   viewport.replaceChildren(canvas);
@@ -19,9 +54,12 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   let points=[],lines=[],detail=0;
   function point(x,y,z,accent=false,tank=0){points.push({x,y,z,accent,tank,detail,signal:-1,sx:(random()-.5)*690,sy:(random()-.5)*450,sz:(random()-.5)*330,phase:random()*Math.PI*2,delay:random()*.7,size:.6+random()*.6});return points.length-1;}
 
-  const forms=ids.map(id=>{
-    const model=cloud(id);
-    points=[];lines=model.edges;
+  const forms=new Array(ids.length);
+  function prepare(i){
+    if(forms[i])return forms[i];
+    const id=ids[i],model=cloud(id);
+    seed=1207+i*1237;
+    const oldPoints=points;points=[];
     for(const [u,v,d,c] of model.pts){
       // Undo camera foreshortening so technical drawings keep their measured proportions.
       const depth=-.51*d,zoom=1+depth/900,rx=u*zoom,ry=v*zoom;
@@ -32,10 +70,15 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       p.size*=c===0?.64:c===2?1.13:.9;
       if(c===2||c===3)p.signal=Math.min(1,Math.max(0,(u+310)/620));
     }
-    return {points,lines,id,model};
-  });
-  points=forms[0].points;lines=forms[0].lines;
-  const pointCount=Math.max(...forms.map(form=>form.points.length));
+    forms[i]={points,lines:model.edges,id,model};
+    points=oldPoints;
+    return forms[i];
+  }
+  // The largest scene uses 9497 points. A shared slot budget preserves the
+  // morph correspondence without generating all 15 models to compute the max.
+  let selected=Math.max(0,ids.indexOf(initial));
+  const pointCount=ids.length===1?prepare(selected).points.length:10000;
+  ({points,lines}=prepare(selected));
   // Match equal-population regions in screen space. Extra slots share a neighbour's
   // position with zero coverage. Only the GPU order changes, never the model or its edges.
   function mapSlots(form){
@@ -57,7 +100,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     Object.assign(form,{slot,mask,samples});
   }
   const fromData=new Float32Array(pointCount*8);
-  let selected=0,morph=1,morphing=false,signalClock=1.8,elapsed=0,outgoing=null;
+  let morph=1,morphing=false,signalClock=1.8,elapsed=0,outgoing=null;
   // Keep the same choreography on 60, 90 and 120 Hz displays.
   const formationMs=7600,transitionMs=5400;
   // Generate a schematic for each field. A grain keeps its slot all the way
@@ -405,13 +448,12 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
-    bindForm();
     uniforms={current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
   }catch{staticFallback();}
   function draw(){
-    if(fallback||!width||!height)return;
+    if(!viewport||!initialized||fallback||!width||!height)return;
     report();
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
     gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
@@ -427,10 +469,10 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     if(clock>6.8&&morph>.687){gl.uniform1f(uniforms.lines,1);gl.drawElements(gl.LINES,lines.length*2,gl.UNSIGNED_SHORT,0);}
   }
   function resize(){
-    if(fallback)return;
+    if(fallback||!viewport||!initialized)return;
     const r=viewport.getBoundingClientRect(),nextDpr=Math.min(Math.max(1.5,devicePixelRatio||1),dprLimit);
-    if(width===r.width&&height===r.height&&dpr===nextDpr)return;
-    width=r.width;height=r.height;dpr=nextDpr;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);gl.viewport(0,0,canvas.width,canvas.height);draw();
+    if(width===r.width&&height===r.height&&dpr===nextDpr)return false;
+    width=r.width;height=r.height;dpr=nextDpr;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);gl.viewport(0,0,canvas.width,canvas.height);draw();return true;
   }
   function frame(now){
     frameId=0;if(paused||!visible||document.hidden||fallback)return;
@@ -465,11 +507,28 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
   const resizer=new ResizeObserver(resize);resizer.observe(viewport);
   const observer=new MutationObserver(()=>draw());
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  const lost=event=>{event.preventDefault();staticFallback()};
+  const lost=event=>{event.preventDefault();if(viewport)staticFallback();else fallback=true};
   canvas.addEventListener('webglcontextlost',lost);
   return {
+    reusable(){return !fallback&&!disposed&&gl&&!gl.isContextLost()},
+    park(){
+      visible=false;stop();initialized=false;
+      resizer.disconnect();observer.disconnect();
+      pointer.amount=0;pointer.until=0;outgoing=null;
+      canvas.remove();viewport=null;onRest=null;
+    },
+    attach(host,callback){
+      viewport=host;onRest=callback;reported=false;
+      viewport.replaceChildren(canvas);
+      resizer.observe(viewport);
+      observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    },
     show(key,replay=false,snap=false){
       const i=ids.indexOf(key);if(i<0)return;
+      prepare(i);
+      if(forms[i].points.length>pointCount){
+        selected=i;lines=forms[i].lines;staticFallback();return;
+      }
       if(initialized&&i!==selected&&!snap&&!fallback&&!replay){changeForm(i);return}
       initialized=true;resetPointer();stop();selected=i;
       ({points,lines}=forms[i]);outgoing=null;morph=1;morphing=false;signalClock=1.8;reported=false;
@@ -477,7 +536,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       elapsed=finished?formationMs:0;
       clock=formationTime(elapsed);
       if(fallback){staticFallback();return}
-      bindForm();resize();draw();start();
+      bindForm();if(!resize())draw();start();
     },
     pause(v){paused=v;if(v)stop();else if(initialized)start()},
     visible(v){visible=v;if(v)start();else{resetPointer();stop()}},
@@ -492,6 +551,7 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       canvas.removeEventListener('webglcontextlost',lost);
       if(gl&&!gl.isContextLost()){
         for(const form of forms){
+          if(!form)continue;
           if(form.vertexBuffer)gl.deleteBuffer(form.vertexBuffer);
           if(form.indexBuffer)gl.deleteBuffer(form.indexBuffer);
         }

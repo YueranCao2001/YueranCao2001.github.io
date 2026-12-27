@@ -1,7 +1,7 @@
-import {archive} from '/assets/portfolio/archive.js?v=prism-14';
-import {mountViews} from '/assets/portfolio/views.js?v=prism-14';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-14';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-14';
+import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-26';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-26';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-26';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-26';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-19';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-19';
 import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-19';
@@ -27,17 +27,34 @@ function translate(scope){if(lang!=='en')return;const walker=document.createTree
 function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='experience/timeline'||raw==='experience/practice'||raw==='experience/honors')return{view:'experience',path:'',anchor:raw.slice(11)};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
 if(raw==='projects/archive')return {view:'projects',path:'',anchor:'project-archive'};
 if(raw==='projects/archive/software')return {view:'projects',path:'',anchor:'archive-software'};
+if(raw==='projects/research')return {view:'projects',path:'',anchor:'public-research'};
 if(raw==='projects/studies')return {view:'projects',path:'',anchor:'project-studies'};
 if(raw==='projects/evaluation')return {view:'projects',path:'',anchor:'public-evaluation'};
 if(raw==='projects/experiments')return {view:'projects',path:'',anchor:'public-experiments'};
-if(view==='projects'&&slash>0){const slug=raw.slice(slash+1);if(stories.some(x=>x[0]===slug))return{view:'projects',path:slug,anchor:null};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
+if(view==='projects'&&slash>0){const [slug,section]=raw.slice(slash+1).split('/');if(stories.some(x=>x[0]===slug))return{view:'projects',path:slug,anchor:section==='flow'?'project-studies':null};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
 function basePath(view){return view==='surgclip'?'/projects/surgclip/'+(lang==='en'?'en/':''):(lang==='en'?'/en/':'/');}
 function routeURL(hash){const r=parseRoute(hash);const params=new URLSearchParams(location.search);params.delete('lang');params.delete('release');const query=params.toString();return basePath(r.view)+(query?'?'+query:'')+hash;}
-function savePosition(){try{history.replaceState({...history.state,portfolioScroll:scrollY},'',location.href)}catch{}}
+let saveTimer;
+function savePosition(){
+  clearTimeout(saveTimer);
+  if(history.state?.portfolioScroll===scrollY)return;
+  try{history.replaceState({...history.state,portfolioScroll:scrollY},'',location.href)}catch{}
+}
 function navigate(hash){if(!hash.startsWith('#'))return;savePosition();if(location.hash!==hash||location.pathname!==basePath(parseRoute(hash).view))history.pushState({portfolioScroll:0},'',routeURL(hash));render({focus:true,scroll:0});}
 window.orbitNavigate=navigate;
 function applyTheme(){root.dataset.theme=theme==='system'?(systemDark.matches?'dark':'light'):theme;$('meta[name="theme-color"]').content=root.dataset.theme==='dark'?'#101f23':'#f7f5ee';const button=$('[data-theme-toggle]');if(button){const dark=root.dataset.theme==='dark';button.innerHTML=icon(dark?'sun':'moon');button.setAttribute('aria-label',dark?t('切换为浅色外观','Switch to light appearance'):t('切换为深色外观','Switch to dark appearance'));button.title=button.getAttribute('aria-label');}}
-function chrome(){header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><svg class="evren-sign" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true"> <path class="sign-spine" d="M4 11 13 5 9 30 1 35Z" fill="currentColor"/> <path class="sign-top" d="M4 11 13 5H33L26 11Z" fill="var(--sea)"/> <path class="sign-middle" d="m3 23 8-6h15l-7 6Z" fill="var(--accent)"/> <path class="sign-base" d="m1 35 8-6h22l-8 6Z" fill="currentColor"/> <g fill="var(--sea)">  <circle cx="30" cy="15.4" r="1.85"/><circle cx="34.5" cy="11.4" r="1.4"/>  <circle cx="38" cy="7.2" r=".95"/><circle cx="26.7" cy="20.5" r="1.3"/>  <circle cx="33.2" cy="21" r="1"/><circle cx="37.8" cy="16" r=".7"/> </g></svg><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('项目与研究','Projects & research')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
+let headerLang;
+function chrome(){
+  if(headerLang===lang){
+    const hash='#'+(current.view==='surgclip'?'projects':current.view);
+    for(const link of header.querySelectorAll('.primary-nav a')){
+      if(link.hash===hash)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    return;
+  }
+  headerLang=lang;
+  header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><svg class="evren-sign" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true"> <path class="sign-spine" d="M4 11 13 5 9 30 1 35Z" fill="currentColor"/> <path class="sign-top" d="M4 11 13 5H33L26 11Z" fill="var(--sea)"/> <path class="sign-middle" d="m3 23 8-6h15l-7 6Z" fill="var(--accent)"/> <path class="sign-base" d="m1 35 8-6h22l-8 6Z" fill="currentColor"/> <g fill="var(--sea)">  <circle cx="30" cy="15.4" r="1.85"/><circle cx="34.5" cy="11.4" r="1.4"/>  <circle cx="38" cy="7.2" r=".95"/><circle cx="26.7" cy="20.5" r="1.3"/>  <circle cx="33.2" cy="21" r="1"/><circle cx="37.8" cy="16" r=".7"/> </g></svg><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('项目与研究','Projects & research')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
 function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
@@ -100,32 +117,29 @@ function home(){
 
 function projects(){
   return `<div class="container work-catalog">
-    <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1><div class="catalog-jumps"><a href="#projects/studies">${t('交互图解','Interactive studies')} ↓</a><a href="#projects/archive">${t('项目索引','Project index')} ↓</a></div></div>
+    <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1><div class="catalog-jumps"><a href="#projects/research">${t('公开研究','Research')} ↓</a><a href="#projects/experiments">${t('独立实验','Experiments')} ↓</a><a href="#projects/archive">${t('项目索引','Project index')} ↓</a></div></div>
     <section class="case-viewer" translate="no">
-      <article class="case-current" aria-live="polite">
-        <h2></h2><p></p><ol></ol><div class="case-jump"></div>
-        </article>
-      ${gallery(t,true)}
+      ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}
     </section>
-    ${diagrams(t)}
-    <section class="home-section"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
+    ${diagrams(t,stories)}
+    <section class="home-section" id="public-research"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
     <section id="public-evaluation" class="home-section evidence" translate="no">
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2></div>
       <div class="benchmarks">
-      <a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
+      <article><a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
         <h3>${t('法律文本实体识别 · 知识蒸馏','Distillation for legal NER')} ↗</h3>
         <p>${t("在法律文本命名实体识别任务中，两种学生模型的参数量均为 6,640 万。仅用教师模型的输出分数（logits）进行蒸馏时，测试集 F1 为 0.5122。采用两阶段蒸馏方案时，F1 为 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","For named entity recognition in legal documents, both student models had 66.4 million parameters. Test F1 was 0.5122 for the logits-only baseline and 0.6361 for the two-stage approach. The 108-million-parameter teacher scored 0.7807.")}</p>
         <div class="bench-measure"><span>LegalBERT</span><i style="--rate:100%"></i><b>108M</b></div>
         <div class="bench-measure"><span>${t('学生模型','Student')}</span><i style="--rate:61.48%"></i><b>66.4M</b></div>
         <small>${t('模型参数量','Model parameters')}</small>
-      </a>
-      <a href="https://github.com/YueranCao2001/Kaggle-EV-Purchase-Prediction" target="_blank" rel="noopener noreferrer">
+      </a>${resultTrace("legalbert-kd-ner",t)}</article>
+      <article><a href="https://github.com/YueranCao2001/Kaggle-EV-Purchase-Prediction" target="_blank" rel="noopener noreferrer">
         <h3>${t('电动汽车购买预测 · 模型集成','EV purchase prediction · Ensembles')} ↗</h3>
         <p>${t("在分层五折交叉验证中，每一折的频率编码只用该折训练集拟合。融合多个模型的预测概率后，公开榜 ROC-AUC 达到 0.94439，比 CatBoost 基线高 0.00328。","In stratified five-fold cross-validation, I fitted frequency encodings on the training portion of each fold. Blending the predicted probabilities yielded a public leaderboard ROC-AUC of 0.94439, up 0.00328 over CatBoost.")}</p>
         <div class="bench-measure"><span>CatBoost</span><i style="--rate:94.111%"></i><b>0.94111</b></div>
         <div class="bench-measure"><span>${t('集成模型','Ensemble')}</span><i style="--rate:94.439%"></i><b>0.94439</b></div>
         <small>${t('公开榜 ROC-AUC · 0 至 1','Public ROC-AUC · 0 to 1')}</small>
-      </a>
+      </a>${resultTrace("Kaggle-EV-Purchase-Prediction",t)}</article>
       </div>
     </section>
     <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("把模型答错和服务响应慢分开排查。图表问答区分读数错误与计算错误，检索问答核对引文能否支持结论。推理压测保持平均请求速率不变，比较均匀请求和突发请求的排队时间与生成耗时。","These experiments separate model errors from service delays. In chart tasks, I checked reading and arithmetic separately. In retrieval tasks, I verified the citations behind each answer. For local inference, I measured queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
@@ -164,7 +178,7 @@ const studyFindings={
 function studyLinks(){
   return projectIndex().map((p,i)=>{
     const result=Object.hasOwn(studyFindings,p.id)?t(...studyFindings[p.id]):p.description?.[lang];
-    return `<a href="#learning/${encodeURIComponent(p.page)}"><small>${String(1+i).padStart(2,'0')}</small><div><strong>${esc(p[lang])}</strong>${result?'<p style="margin:6px 0 0;font-size:14px;line-height:1.65">'+esc(result)+'</p>':''}</div><span>↗</span></a>`;
+    return `<article><a href="#learning/${encodeURIComponent(p.page)}"><small>${String(1+i).padStart(2,'0')}</small><div><strong>${esc(p[lang])}</strong>${result?'<p style="margin:6px 0 0;font-size:14px;line-height:1.65">'+esc(result)+'</p>':''}</div><span>↗</span></a>${resultTrace(p.id,t)}</article>`;
   }).join('');
 }
 
@@ -196,7 +210,17 @@ function meta(){
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }
-function positionView(revision,focus,scroll,restore){
+// Anchor a language change to the project in view, even when copy wraps differently.
+function projectPosition(){
+  if(current?.view!=='projects'||!scrollY)return null;
+  const cutoff=header.getBoundingClientRect().bottom+36;
+  const visible=el=>{const b=el.getBoundingClientRect();return b.height&&b.bottom>cutoff&&b.top<innerHeight};
+  const item=Array.from(main.querySelectorAll('.index-work')).find(el=>el.querySelector('[aria-expanded=true]')&&visible(el));
+  const section=item||Array.from(main.querySelectorAll('.work-catalog > section[id]')).find(visible);
+  if(!section||section.getBoundingClientRect().top>innerHeight*.55)return null;
+  return {selector:item?'[data-repo="'+CSS.escape(item.dataset.repo)+'"]':'#'+section.id,top:section.getBoundingClientRect().top};
+}
+function positionView(revision,focus,scroll,restore,smooth=false,reference=null){
   if(current.anchor==='archive-software')document.getElementById('archive-software').open=true;
   requestAnimationFrame(()=>{
     if(revision!==renderVersion)return;
@@ -205,26 +229,38 @@ function positionView(revision,focus,scroll,restore){
       const title=(anchor&&(anchor.id==='timeline'?anchor:anchor.querySelector('h2,summary')||anchor))||$('h1',main);
       if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
     }
-    if(current.anchor&&!restore&&(focus||!scroll)){
+    const target=reference&&main.querySelector(reference.selector);
+    if(target){
+      scrollBy({top:target.getBoundingClientRect().top-reference.top,behavior:'instant'});
+    }else if(current.anchor&&!restore&&(focus||!scroll)){
       const anchor=document.getElementById(current.anchor);
-      anchor?.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+      anchor?.scrollIntoView({block:'start',behavior:smooth&&!reduce.matches?'smooth':'instant'});
     }else if(current.view!=='learning'){scrollTo({top:scroll||0,behavior:'instant'});}
     updateProgress();
   });
 }
-function render({focus=false,scroll=0,animate=true,restore=false}={}){
+// The initial list is already in the HTML, so skip the eager subscription callback.
+function onNotesUpdate(fn){
+  let mounted=false;
+  const stop=subscribeNotes(()=>{if(mounted)fn()});
+  mounted=true;
+  return stop;
+}
+function render({focus=false,scroll=0,animate=true,restore=false,reference=null}={}){
+  clearTimeout(saveTimer);
   const revision=++renderVersion,next=parseRoute();
   // A section link should not rebuild the viewer or reset a selected metric.
-  const samePage=current?.view===next.view&&next.view!=='learning'&&!next.path;
-  if(samePage&&focus&&(next.anchor||restore)){
+  const samePage=current?.view===next.view&&next.view!=='learning'&&
+    (!next.path||(next.view==='projects'&&$('.case-current')?.dataset.topic===next.path));
+  if(samePage&&focus){
     current=next;renderedURL=location.href;
-    positionView(revision,focus,scroll,restore);
+    positionView(revision,focus,scroll,restore,true);
     return;
   }
   cleanup?.();cleanup=null;current=next;renderedURL=location.href;
   root.lang=lang==='en'?'en':'zh-CN';
   $('.skip-link').textContent=t('跳到主要内容','Skip to main content');
-  chrome();main.className='';
+  chrome();main.className=animate&&!reduce.matches?'route-change':'';
   switch(current.view){
     case 'home':main.innerHTML=home();break;
     case 'projects':main.innerHTML=projects();break;
@@ -247,10 +283,19 @@ function render({focus=false,scroll=0,animate=true,restore=false}={}){
     affiliation.innerHTML=labName()+'<span class="org-place">'+icon('location')+esc(location)+'</span>';
   }
   if(current.view==='projects'){
-    mountDiagrams($('.exhibit'),t);
-    const stop=mountGallery($('.work-plate'),t,current.path,true);
-    const unsubscribe=subscribeNotes(()=>{const holder=$('.study-links');if(holder)holder.innerHTML=studyLinks()});
-    cleanup=()=>{stop();unsubscribe()};
+    const showStudy=mountDiagrams($('#project-studies'),t,stories);
+    const stop=mountGallery($('.work-plate'),t,current.path,true,showStudy);
+    const archiveView=mountArchive($('.work-catalog'),t);
+    let renderedStudies=studyLinks();
+    const unsubscribe=onNotesUpdate(()=>{
+      const holder=$('.study-links');
+      if(!holder)return;
+      const html=studyLinks();
+      if(html===renderedStudies)return;
+      holder.innerHTML=renderedStudies=html;
+      archiveView.restore(holder);
+    });
+    cleanup=()=>{stop();archiveView.destroy();unsubscribe()};
   }
   if(current.view==='learning'){
     cleanup=mountNotes({container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:target=>requestAnimationFrame(()=>{
@@ -261,27 +306,26 @@ function render({focus=false,scroll=0,animate=true,restore=false}={}){
     })});
   }else if(current.view==='home'){
     const stopStack=mountAtlas($('#skills'),t);
-    const unsubscribe=subscribeNotes(()=>{const list=$('#latest-notes');if(list)list.innerHTML=latestNotes();const count=$('#study-count');if(count)count.textContent=t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies');});
+    const unsubscribe=onNotesUpdate(()=>{const list=$('#latest-notes');if(list)list.innerHTML=latestNotes();const count=$('#study-count');if(count)count.textContent=t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies');});
     const stop=mountGallery($('.work-plate'),t,current.path);
     cleanup=()=>{stop();stopStack?.();unsubscribe?.();};
   }
   const stopViews=mountViews(main,current.view,t),stopPage=cleanup;
   cleanup=()=>{stopViews();stopPage?.()};
-  if(animate&&!reduce.matches){main.classList.remove('page-enter');void main.offsetWidth;main.classList.add('page-enter');}
-  positionView(revision,focus,scroll,restore);
+  positionView(revision,focus,scroll,restore,false,reference);
 }
 function showToast(message){clearTimeout(toastTimer);const el=$('#toast');el.textContent=message;el.hidden=false;toastTimer=setTimeout(()=>{el.hidden=true;},3000);}
 async function copy(value){try{await navigator.clipboard.writeText(value);return true;}catch{return false;}}
 function setMetric(button){const card=button.closest('.result-card'),top5=button.dataset.retrievalMetric==='top5',base=top5?83.96:17.77,adapted=top5?96.18:51.55,delta=top5?'12.22':'33.78';for(const b of card.querySelectorAll('[data-retrieval-metric]'))b.setAttribute('aria-pressed',String(b===button));$('.score',card).innerHTML='+'+delta+'<small>pp</small>';const rows=card.querySelectorAll('.bar-row');for(const [i,value] of [base,adapted].entries()){$('strong',rows[i]).textContent=value.toFixed(2)+'%';$('.fill',rows[i]).style.width=value+'%';}const label=(top5?'Top-5':'Top-1')+t(' 准确率提升 ',' accuracy rose by ')+delta+t(' 个百分点。全量评估包含训练数据。',' percentage points. The full index includes training data.');card.setAttribute('aria-label',label);$('.metric-feedback',card).textContent=label;}
-document.addEventListener('click',async event=>{const language=event.target.closest('[data-language]');if(language){const next=language.dataset.language;if(next!==lang){const y=scrollY;
+document.addEventListener('click',async event=>{const language=event.target.closest('[data-language]');if(language){const next=language.dataset.language;if(next!==lang){const y=scrollY,reference=projectPosition();
 const openStates=[...main.querySelectorAll('details')].map(d=>d.open);
   const topFive=main.querySelector('[data-retrieval-metric=top5]')?.getAttribute('aria-pressed')==='true';
-lang=next;safeSet('portfolio-language',lang);history.replaceState({...history.state,portfolioScroll:y},'',routeURL(location.hash||'#'+current.view));render({scroll:y,animate:false});
+lang=next;safeSet('portfolio-language',lang);history.replaceState({...history.state,portfolioScroll:y},'',routeURL(location.hash||'#'+current.view));render({scroll:y,animate:false,reference});
 main.querySelectorAll('details').forEach((d,i)=>{if(i<openStates.length)d.open=openStates[i]});
   if(topFive)setMetric(main.querySelector('[data-retrieval-metric=top5]'));
   $('[data-language="'+lang+'"]')?.focus({preventScroll:true});}return;}if(event.target.closest('[data-theme-toggle]')){theme=root.dataset.theme==='dark'?'light':'dark';safeSet('portfolio-theme',theme);applyTheme();return;}const metric=event.target.closest('[data-retrieval-metric]');if(metric){setMetric(metric);return;}const copyButton=event.target.closest('.copy-email');if(copyButton){showToast(await copy(copyButton.dataset.email)?t('邮箱已复制','Email copied'):t('请选中邮箱手动复制','Please select the address to copy it'));return;}if(event.target.closest('.share-project')){showToast(await copy(location.origin+basePath('surgclip'))?t('项目链接已复制','Project link copied'):t('请复制浏览器中的网址','Please copy the address from your browser'));return;}const a=event.target.closest('a[href^="#"]');if(!a||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||a.closest('#notes-mount'))return;if(a.classList.contains('skip-link')){event.preventDefault();main.focus({preventScroll:true});main.scrollIntoView({block:'start'});return;}event.preventDefault();navigate(a.getAttribute('href'));});
 function updateProgress(){progressFrame=0;const visible=current?.view==='surgclip'||current?.view==='learning'&&current.path;const el=$('#reading-progress');el.hidden=!visible;if(visible){const total=document.documentElement.scrollHeight-innerHeight;el.style.transform='scaleX('+Math.max(0,Math.min(1,total>0?scrollY/total:0))+')';}}
-addEventListener('scroll',()=>{if(!progressFrame)progressFrame=requestAnimationFrame(()=>{updateProgress();savePosition();})},{passive:true});addEventListener('resize',updateProgress,{passive:true});systemDark.addEventListener('change',()=>{if(theme==='system')applyTheme();});
+addEventListener('scroll',()=>{if(!progressFrame)progressFrame=requestAnimationFrame(()=>{updateProgress();clearTimeout(saveTimer);saveTimer=setTimeout(savePosition,120);})},{passive:true});addEventListener('resize',updateProgress,{passive:true});systemDark.addEventListener('change',()=>{if(theme==='system')applyTheme();});
 addEventListener('popstate',event=>{
   // Back and Forward keep the selected language, including on a later reload.
   const path=basePath(parseRoute().view);
