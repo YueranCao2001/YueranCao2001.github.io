@@ -1,4 +1,66 @@
 import {cloudViewer} from './particles.js?v=prism-34';
+const flowLabels={
+  "workspace": [
+    "模拟断线与任务接管",
+    "Simulate a worker handoff"
+  ],
+  "generation": [
+    "验证建模工具调用",
+    "Test a modeling request"
+  ],
+  "retrieval": [
+    "核对回答与引用",
+    "Trace an answer to its source"
+  ],
+  "vision": [
+    "比较检索排名",
+    "Compare retrieval rankings"
+  ],
+  "efficiency": [
+    "对比压缩前后的性能",
+    "Compare size and latency"
+  ],
+  "alignment": [
+    "还原预测时可用的数据",
+    "Rebuild a forecast input"
+  ],
+  "forecast": [
+    "比较不同预测步长",
+    "Compare forecast horizons"
+  ],
+  "decisions": [
+    "调整风险上限，比较方案",
+    "Test a risk limit"
+  ],
+  "assembly": [
+    "检查装配间隙",
+    "Check the assembly fit"
+  ],
+  "graphics": [
+    "检查设备拆装空间",
+    "Inspect removal clearance"
+  ],
+  "systems": [
+    "追溯批记录更正过程",
+    "Trace a record correction"
+  ],
+  "integration": [
+    "回放指令与设备响应",
+    "Replay the response trace"
+  ],
+  "transfer": [
+    "模拟传输中断与恢复",
+    "Resume a transfer"
+  ],
+  "deployment": [
+    "验证离线部署",
+    "Test an offline install"
+  ],
+  "immersive": [
+    "回放抓取与放置",
+    "Replay a VR interaction"
+  ]
+};
 export const stories=[
  [
   "workspace",
@@ -667,7 +729,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null){
       const jump=article.querySelector('.case-jump');
       const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'learning-record/blob/main/practice/rag-baseline/closeout-20261222.md',forecast:'time-series-process-forecast-optimization',graphics:'computer_graphics'}[id];
       const target='#projects/'+id+'/flow';
-      jump.innerHTML='<a class="flow-link" href="'+target+'">'+t('查看流程图解','Explore the workflow')+' <span aria-hidden="true">↓</span></a>';
+      jump.innerHTML='<a class="flow-link" href="'+target+'">'+t(...flowLabels[id])+' <span aria-hidden="true">↓</span></a>';
       const source=parent.closest('.work-catalog').querySelector('.flow-source');
       source.replaceChildren();
       if(repo||id==='vision'||id==='efficiency'){

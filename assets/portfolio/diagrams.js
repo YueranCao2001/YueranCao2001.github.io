@@ -8,13 +8,13 @@ function examples(t){
       t(...[["一句修改要求，哪些内容该变？","工程师在工作台里提出“按规范 A 调整型材宽度，保留其余截面尺寸”。大模型从规范中找到 120 mm，把这条依据关联到草图的宽度参数。工程师能同时看到原文、准备修改的尺寸和保持不变的部分。"],["A design edit with a precise scope","An engineer asks the workspace to set a section’s width to specification A while preserving the rest of its profile. The LLM locates the 120 mm requirement and links the passage to the width in the sketch. The engineer can review the source and the proposed edit together."]]),
       t(...[["先解决两份规范的冲突","同一项目中，另一份规范把宽度写成 0.14 m。换算成毫米后，两份要求仍差 20 mm。工作台把冲突放到同一张草图上，暂停建模。工程师核对适用范围，确认采用 A，系统随任务保存这次选择。"],["Two specifications disagree by 20 mm","A second specification calls for 0.14 m. Converting both dimensions to millimetres exposes a 20 mm difference. The workspace holds the modeling job and shows both widths on the sketch. The engineer confirms that A applies, and the job records that choice."]]),
       t(...[["浏览器断开，建模继续","确认后的参数随设计版本 R1 一起提交。浏览器收到第 1 条进度后断线，计算进程仍在运行。重连时，工作台从已收到的事件编号继续订阅，补齐第 2、3 条进度。工程师回到原任务，无需重新发起计算。"],["One job survives a dropped connection","The engineer submits revision R1 and loses the connection after the first progress update. Modeling continues on a separate worker. On reconnect, the browser sends its last event ID and receives the missing updates, 2 and 3, over the same job’s event stream."]]),
-      t(...[["模型写入前再查一次设计","任务完成时，服务端核对两件事。工程师当前使用的设计仍是 R1，提交结果的进程也仍持有任务的写入权。两项都通过，120 mm 的模型才进入当前设计。试试在计算期间修改设计，观察同一份结果的去向。"],["Which result belongs in the workspace?","The service checks that R1 is still active and that the worker returning the geometry still owns the job. With both checks satisfied, it attaches the 120 mm model to the design. Change the design while the job is running to see how the same result is handled."]]),
+      t(...[["版本和任务归属同时匹配，才允许写入","进程 A 提交了基于 R1 计算的模型。当前设计仍是 R1，任务也仍归 A 执行，服务端接受这次提交。切换任务归属或设计版本，就能看到两项检查各自拦截哪类冲突。"],["Two checks before a model can be saved","Worker A returns geometry for R1. The design is still on R1, and A still owns the job, so the service accepts the result. Hand the job to B or change the design mid-run to see which check prevents a stale write."]]),
       t(...[["旧模型不能覆盖新设计","假设计算时工程师已把宽度改为 150 mm，并保存为 R2。原进程即使仍有写入权，算出的也是 R1 的 120 mm 模型。版本检查会拒绝这次写入，保留 R2 的参数，供下一次计算使用。"],["A valid worker can return an obsolete model","While R1 is running, the engineer changes the width to 150 mm and saves R2. The worker still owns the job, but its 120 mm model belongs to R1. The service refuses the write and leaves the new inputs intact for the next calculation."]])
     ]},
     generation: {compare:t(...["移除间隙要求","Omit the clearance"]), steps:[
       t(...[["从对话中分清已知量和待求量","“保留这根轴，把单侧间隙调到 1 mm，更新模型和图纸。”大模型需要从现有零件读取轴径，把 1 mm 识别为间隙要求，并把孔径留给求解器计算。三类参数各有来源，工程师可以在执行前逐项确认。"],["What should the model decide?","“Keep the shaft, allow 1 mm of clearance on each side, and update the model and drawing.” The LLM identifies a dimension to read from the part, a constraint supplied by the engineer and an unknown for the solver. Each input has a source the engineer can inspect."]]),
       t(...[["让工具按依赖关系协作","读取轴径和查询设计要求可以并行。求解器需要两项输入，建模工具需要经过校验的孔径，制图工具则依赖更新后的零件。把先后关系写入执行计划后，某个输入变化时就能追踪哪些结果需要重算。"],["Build the execution plan around dependencies","Reading the shaft and retrieving the clearance requirement can run in parallel. The solver needs both inputs. The modeling tool needs a verified diameter, and the drawing depends on the updated part. This dependency graph also identifies which outputs a later change invalidates."]]),
-      t(...[["在工具调用前发现少算的 1 mm","轴径是 24 mm，左右各留 1 mm，孔径应为 26 mm。若生成的调用参数是 25 mm，截面校验就会发现它只算了一侧。平台核对单位、尺寸关系和操作权限后，再把确认过的参数交给建模工具。"],["Catch a plausible but wrong tool argument","The shaft is 24 mm across. A 1 mm gap on each side requires a 26 mm bore. A proposed diameter of 25 mm would count only one gap. The platform checks dimensions, units and permissions before passing the verified argument to the modeling tool."]]),
+      t(...[["把设计约束落实到每次工具调用","执行前，平台核对单位和尺寸关系，再检查工程师是否确认了变更。按 24 mm 轴径与 26 mm 孔径反算，单侧间隙恰好是 1 mm。两项检查都通过后，建模工具才会收到请求。"],["Check the proposed call against the design","The platform checks the units and geometry, then verifies approval. A 26 mm bore around a 24 mm shaft leaves the specified 1 mm on each side. The modeling tool receives the request only when the dimensions and authorization both check out."]]),
       t(...[["用导出的模型复核计算结果","建模工具报告执行成功后，重新打开导出文件，在剖面上独立测量孔径。实测值、求解结果和图纸标注在这里都是 26 mm。这个检查能发现参数传递、几何构造或文件导出时引入的差异。"],["Measure the exported part independently","A successful tool call tells us the job finished. Reopening the exported geometry and measuring the bore in section checks what it produced. Here the measured diameter, solver result and drawing all read 26 mm. A discrepancy would point to a problem in parameter transfer, modeling or export."]]),
       t(...[["缺了间隙要求，哪些步骤还能做？","轴径仍能从零件中读取，但只知道 24 mm 无法确定配合关系。工作台保留已经核实的输入，向工程师追问目标间隙。求解、建模和出图都等待这个值，避免模型自行补出一个看似合理的尺寸。"],["Stop only the dependent calls","The platform can still read the shaft diameter, but 24 mm alone cannot specify the fit. It preserves the verified measurement and asks the engineer for the missing clearance. Sizing, modeling and drawing wait for that decision."]])
     ]},
@@ -85,7 +85,7 @@ function examples(t){
       t(...[["指令已发出，设备为何还没动？","联调时先与现场工程师确认三个信号的含义。应用发出指令、控制器确认接收、传感器检测到变化，各自对应一条记录。将三路日志对齐到同一时钟，以发送时刻为零点，才能判断时间消耗在哪一段。"],["A command went out. What happened next?","I map three signals with the site team before analyzing a delayed response. The application logs transmission, the controller acknowledges receipt and a sensor records a physical change. Aligning all three clocks to the command gives each interval a clear meaning."]]),
       t(...[["收到应答后，还需确认什么？","控制器在第 1 秒返回接收确认，传感器仍未变化。这一秒是通信往返时间。按本例的接口约定，应答只能证明指令已送达，操作是否完成还要看执行状态和后续现场读数。"],["What the acknowledgment confirms","The controller acknowledges the request at one second. The sensor has yet to change. This gives a one-second round trip. Under this interface contract, confirming execution still requires the device state and the subsequent sensor trace."]]),
       t(...[["用回放区分通信延迟与设备响应时间","我在本地模拟器中重现相同的操作顺序。第 1 秒收到应答，第 4 秒读数开始上升，间隔为 3 秒。这段时间可能包括执行、过程变化和采样延迟，单凭两条时间戳还不能归因给某一台设备。"],["Isolate the three seconds after receipt","In the simulator, the reply arrives at one second and the sensor starts rising at four. The remaining three seconds can include actuation, process dynamics and sampling delay. These timestamps isolate the interval worth investigating without assigning it to a particular device."]]),
-      t(...[["用两条曲线核对现场复测结果","现场与模拟读数均在第 4 秒开始上升，说明响应起点符合预期。随后两条曲线逐渐分开。若验收要求覆盖变化幅度与稳定时间，还需分别对照允许偏差，才能判断整段响应是否合格。"],["Compare the field trace with the replay","Both traces begin to rise at four seconds, meeting the onset criterion. Their amplitudes then diverge. If the acceptance test also specifies response magnitude or settling time, each needs its own tolerance check before the team can sign off."]]),
+      t(...[["用两条曲线核对现场复测结果","以发送时刻为起点，现场与模拟读数均在第 4 秒开始上升，说明响应起点符合预期。随后两条曲线逐渐分开。若验收要求覆盖变化幅度与稳定时间，还需分别对照允许偏差，才能判断整段响应是否合格。"],["Compare the field trace with the replay","Both traces begin to rise at four seconds, meeting the onset criterion. Their amplitudes then diverge. If the acceptance test also specifies response magnitude or settling time, each needs its own tolerance check before the team can sign off."]]),
       t(...[["没有应答时，先查最后一条确定的事件","应用只留下发送记录，既没有应答，也没有可见的读数变化。此时不能判断是请求未送达，还是应答丢失。先核对设备端的接收与发送日志，再决定复现哪一段，避免盲目重发导致重复执行。"],["Find the last confirmed event","The application logged a send, but there is neither a reply nor a sensor change. The command may have failed to arrive, or the reply may have been lost. Checking the device logs for receipt and transmission narrows the fault and avoids blindly repeating a command that may already have run."]])
     ]},
     transfer: {compare:t(...["改变第 9 块内容","Alter block 9"]), steps:[
@@ -452,45 +452,60 @@ function systemsArt(id,n,alt,t){
   const lock=(x,y,c)=>path(`M${x-5} ${y+1}v-5a5 5 0 0 1 10 0v5`,c,2.3)+rect(x-8,y-1,16,12,c,'none',2)+dot(x,y+4,1.8,white)+path(`M${x} ${y+4}v3`,white,1.5);
 
   if(id==='systems'){
-    // The source instrument never changes. Compare each state against the same sample.
-    const dial=(a,r)=>[95+Math.cos(a)*r,125+Math.sin(a)*r];
-    const instrument=rect(24,201,142,17,'none',sub,2)+
-      many(2,i=>rect(37+i*106,197,10,25,pale,sub,1))+
-      rect(83,183,24,26,pale,ink,2)+
-      dot(95,125,65,'none',ink,1.8)+dot(95,125,60,'none',sub,1)+
-      many(29,i=>{const a=(.75+1.5*i/28)*Math.PI;return line(dial(a,i%4===0?45:49),dial(a,54),i<20?sea:sub,i%4===0?2.4:1.3)})+
-      path('M54 166A58 58 0 0 1 145 96',sea,2.8)+
-      txt(95,130,'68',sea,34)+txt(95,155,'09:00',ink,16,500);
-    const panel=instrument+label(95,33,t('仪表采样','Instrument'),sub)+line([183,20],[183,230],hair,1);
+    // The instrument and the compressed sparkline keep the very same sample in view.
+    const dial=(a,r)=>[88+Math.cos(a)*r,120+Math.sin(a)*r];
+    const pipe=path('M27 205H158V223H27Z',ink,1.2,steel)+
+      faint(.4,many(3,i=>line([27,208+i*5],[158,208+i*5],sub,.9)))+
+      many(2,i=>{const x=35+i*104;return rect(x,201,11,26,face,ink,1,1.2)+
+        path(`M${x-3} 201h17M${x-3} 227h17M${x+5.5} 202v24`,sub,1.5)})+
+      path('M78 180v24h22v-24M73 205v12h32v-12',ink,1.3,'none')+
+      many(3,i=>line([75,188+i*5],[103,188+i*5],ink,1.6));
+    const gauge=path('M88 56L108 52A64 64 0 0 1 108 180L88 184',ink,1.6)+
+      faint(.65,many(4,i=>path(`M${92+i*4} ${56-i*.8}a64 64 0 0 1 0 128`,sub,1.1)))+
+      many(9,i=>{const a=-1.15+i*.285;const start=dial(a,64);return line(start,[start[0]+20,start[1]-4],sub,1)})+
+      ring(88,120,64,64,'none',ink,1.9)+ring(88,120,60,60,'none',sub,1.35)+
+      ring(88,120,51,51,'none',sub,1.2)+
+      many(8,i=>dot(...dial((i+.5)*Math.PI/4,55.5),2.3,white,ink,1.15))+
+      many(27,i=>{const a=(.75+1.5*i/26)*Math.PI;return line(dial(a,i%4===0?37:41),dial(a,45),i<19?sea:sub,i%4===0?2.3:1.3)})+
+      signal('M54 154A48 48 0 0 1 129 95',sea,2)+
+      txt(88,126,'68',sea,31)+txt(88,150,'09:00',ink,15,500);
+    const panel=pipe+gauge+label(94,33,t('仪表采样','Instrument'),sub)+line([188,20],[188,230],hair,1);
     const detail=(key,value,c=sea)=>line([22,246],[498,246],hair,1)+label(24,278,key,sub,'start',16)+label(496,278,value,c,'end',19);
-    const sample=label(208,33,t('设备日志','Equipment log'),ink,'start')+
-      signal('M210 87L222 80 244 83 257 75 280 80 291 77 307 72 327 75 340 69 351 58 364 65 380 64 395 69 409 65 427 67 440 61 451 62 477 57 492 58',blue,2)+
-      dot(351,58,4.6,sea,white,1)+label(487,33,'68',sea,'end',21);
+    const points=[[210,166],[222,148],[244,155],[257,136],[280,148],[291,141],[307,129],[327,135],[340,121],[351,93],[364,111],[380,107],[395,120],[409,110],[427,116],[440,100],[451,103],[477,90],[492,94]];
+    const trace=small=>{
+      const samples=points.map(([x,y])=>[x,small?58+(y-93)*.4:y]);
+      return signal('M'+samples.map(point).join('L'),blue,small?1.9:2.3)+
+        (small?'':samples.map(([x,y],i)=>i===9?'':dot(x,y,2.2,white,blue,1.15)).join(''))+
+        dot(351,small?58:93,4.6,sea,white,1.25)+ring(351,small?58:93,8,8,'none',sea,1.4);
+    };
+    const sample=label(209,33,t('设备日志','Equipment log'),ink,'start')+
+      trace(true)+label(487,33,'68',sea,'end',21);
     if(!n){
-      const trend='M210 166L222 148 244 155 257 136 280 148 291 141 307 129 327 135 340 121 351 93 364 111 380 107 395 120 409 110 427 116 440 100 451 103 477 90 492 94';
       return finish(panel+label(208,33,t('批次趋势','Batch trend'),ink,'start')+
         many(4,j=>line([210,63+j*40],[492,63+j*40],hair,1,dash))+
-        signal(trend,blue,2.4)+
-        path('M351 93V195',sea,1.8,'none',dash)+dot(351,93,6,sea,white,2)+
-        label(351,79,'68',sea,'middle',20)+label(351,221,'09:00',ink,'middle',18)+
+        path('M351 101V195',sea,1.7,'none',dash)+trace(false)+
+        label(351,76,'68',sea,'middle',20)+label(351,221,'09:00',ink,'middle',18)+
         detail(t('设备与日志','Instrument and log'),t('读数相符','Readings agree')));
     }
     if(n===1){
       return finish(panel+sample+
-        path('M351 64V175',sub,1.35,'none',dash)+
-        label(329,127,'09:00',ink,'end',17)+line([210,180],[487,180],hot,1.5)+
-        dot(351,180,4.6,hot,white,1)+lock(220,209,sub)+
+        path('M351 67V166',sub,1.45,'none',dash)+label(329,126,'09:00',ink,'end',17)+
+        line([210,175],[487,175],hot,1.6)+ring(351,175,8,8,white,hot,1.7)+
+        dot(351,175,4.6,hot,white,1)+lock(220,209,sub)+
         label(243,215,t('已签记录','Signed entry'),ink,'start')+label(487,215,'86',hot,'end',21)+
         detail(t('填报偏差','Entry error'),t('两位数字颠倒','Digits reversed'),hot));
     }
     const approved=n===3&&!alt,traceColor=alt?hot:approved?sea:blue;
     const stage=alt?t('退回','Returned'):approved?t('批准','Approved'):t('待审','Pending');
+    const decision=approved?
+      signal('M379 213V232H477V242',sea,1.9)+path('M472 237l5 5 5-5',sea,1.9):
+      alt?signal('M379 213V228H310V219',hot,1.9)+path('M305 224l5-5 5 5',hot,1.9):'';
     return finish(panel+sample+line([209,101],[492,101],hair,1)+
       label(209,133,t('原签值','Signed'),sub,'start')+
       label(209,207,t('拟改值','Proposed'),ink,'start')+
       txt(310,135,'86',sub,22)+txt(310,209,'68',traceColor,22)+
       path('M332 128H466',sub,1.5,'none',dash)+lock(480,127,sub)+
-      signal('M332 202H368',traceColor,2.1)+
+      signal('M332 202H368',traceColor,2.1)+decision+
       (approved?check(379,202):alt?cross(379,202):clock(379,202))+
       label(497,207,stage,traceColor,'end',16)+
       detail(t('报表生效值','Value in report'),approved?t('更新为 68','Updated to 68'):t('仍为 86','Still 86'),approved?sea:alt?hot:blue));
@@ -538,64 +553,113 @@ function systemsArt(id,n,alt,t){
   if(id==='deployment'){
     const heading=(left,right)=>label(25,33,left,ink,'start',17)+label(495,33,right,sub,'end')+line([24,48],[496,48],hair,1);
     const foot=(text,c=sea)=>line([24,241],[496,241],hair,1)+label(260,277,text,c,'middle',18);
-    const pointAt=(x,y,c)=>dot(x,y,4,white,c,2);
     const link=(a,b,y,c)=>signal(`M${a} ${y}H${b}`,c,1.8)+arrow(b,y,c);
-    const sheet=(x,y,c)=>{
-      const body=path(`M${x} ${y}h31l12 12v42h-43Z`,c,1.6,'none')+path(`M${x+31} ${y}v12h12`,c,1.5);
-      return body+many(4,i=>line([x+8,y+20+i*7],[x+(i===3?24:34),y+20+i*7],c,1.4));
+    // Oblique projection. The right plane and top carry a quieter density of points.
+    const block=(x,y,w,h,d,c=ink)=>{
+      const X=x+w,Y=y+h,z=d*.48;
+      return shape([[x,y],[x+d,y-z],[X+d,y-z],[X,y]],'none',c,1.2)+
+        shape([[X,y],[X+d,y-z],[X+d,Y-z],[X,Y]],edge,c,1.15)+
+        rect(x,y,w,h,'none',c,1,1.45)+
+        faint(.35,many(Math.floor(d/4),i=>line([X+2+4*i,y+1-(2+4*i)*.48],[X+2+4*i,Y-(2+4*i)*.48],sub,1)))+
+        faint(.42,many(Math.floor(w/7),i=>line([x+4+i*7,y-1],[x+d+2+i*7,y-z],sub,.85)));
     };
+    const host=(x,y,k=1)=>local(x,y,
+      block(0,0,128,124,54)+
+      many(2,j=>path(`M${6+j*106} 124v6h15v-6`,ink,1.4))+
+      many(4,j=>{
+        const v=7+j*28;
+        return rect(7,v,114,23,'none',sub,2)+
+          many(3,r=>rect(12+r*22,v+5,18,12,'none',j===0?blue:sub,1)+line([16+r*22,v+9],[25+r*22,v+9],sub,1.3))+
+          many(6,r=>line([82+r*3.5,v+6],[82+r*3.5,v+17],sub,1.2))+
+          dot(112,v+11.5,2.8,j===0?blue:sea);
+      })+
+      many(2,j=>many(5,i=>line([138,33+i*5+j*43],[169,18+i*5+j*43],ink,1.75))),k);
+    const index=(x,y,k=1)=>local(x,y,
+      many(3,i=>{
+        const Y=13+i*17;
+        return path(`M0 ${Y}v12a34 10 0 0 0 68 0v-12`,sea,1.6)+
+          path(`M0 ${Y}a34 10 0 0 0 68 0`,sea,1.3)+
+          faint(.42,many(16,j=>{const a=(j+.5)*Math.PI/16,X=34+34*Math.cos(a),v=Y+10*Math.sin(a);
+            return line([X,v+1],[X,v+11],sea,1.1)}))+
+          dot(15,Y+14,1.8,sea);
+      })+ring(34,13,34,10,'none',sea,1.65)+ring(34,13,18,5,'none',sub,1),k);
+    const libraries=(x,y,k=1,c=blue)=>local(x,y,
+      many(2,i=>path(`M${16-i*8} ${i*8}h54v46h-8`,sub,1.35))+
+      rect(0,16,54,46,'none',c,2,1.7)+
+      path('M0 26H54M17 35l-8 8 8 8M37 35l8 8-8 8M30 32l-6 22',c,1.85)+
+      many(3,i=>dot(7+i*6,21,1.4,c)),k);
+    const page=(x,y,c=sea)=>local(x,y,path('M0 0H27L39 12V47H0ZM27 0V12H39',c,1.7)+
+      path('M6 0V-4H32L44 8V42H39',sub,1.1)+
+      many(4,i=>line([7,19+i*6],[i===3?20:32,19+i*6],c,1.35)));
+    const terminal=(x,y,k=1)=>local(x,y,block(0,0,84,52,8,blue)+
+      rect(5,6,74,39,'none',sub,1,1)+
+      path('M13 17L22 24 13 31M29 32H48',sea,2.3)+
+      path('M35 52L32 62H51L48 52M22 64H61',ink,1.5),k);
+    const model=(x,y)=>local(x,y,
+      many(3,i=>many(4,j=>faint(.45,line([0,13+i*20],[30,4+j*19],sea,1))))+
+      many(4,i=>many(2,j=>faint(.45,line([30,4+i*19],[63,20+j*25],sea,1))))+
+      many(3,i=>dot(0,13+i*20,4.5,white,sea,1.7))+
+      many(4,i=>dot(30,4+i*19,4.5,white,sea,1.65))+
+      many(2,i=>dot(63,20+i*25,4.6,sea,white,1)));
     if(!n){
-      const chip=(x,y)=>rect(x,y,42,42,pale,blue,3,1.5)+rect(x+7,y+7,28,28,white,blue,3)+
-        many(6,i=>path(`M${x+6*i+6} ${y-5}v5m0 42v5M${x-5} ${y+6*i+6}h5m42 0h5`,blue,1.5));
-      const host=shape([[29,95],[59,79],[175,79],[145,95]],'none',ink,1.5)+
-        shape([[145,95],[175,79],[175,191],[145,207]],'none',ink,1.5)+rect(29,95,116,112,'none',ink,2,1.4)+
-        many(3,j=>path(`M35 ${104+j*12}h102`,sub,1.4)+dot(123,100+j*12,2,sea))+
-        chip(43,146)+many(4,j=>rect(101+8*j,144,4,49,'none',sub,1));
-      return finish(heading(t('离线主机','Offline host'),t('兼容性检查','Compatibility'))+host+
-        many(3,j=>{const y=89+j*54,c=j?hot:sea;
-          return link(184,226,y,c)+[check(241,y),cross(241,y),cross(241,y)][j]+
-            label(267,y+6,[t('已有版本可用','Compatible'),t('版本冲突','Version conflict'),t('本机缺失','Missing dependency')][j],j?hot:sea,'start');
+      return finish(heading(t('离线主机','Offline host'),t('兼容性检查','Compatibility'))+
+        host(30,89,1.05)+
+        many(3,j=>{
+          const y=91+j*55,c=j?hot:sea;
+          return link(232,272,y,c)+(j===0?check(288,y):j===1?
+            path('M277 142h21l-6-6M298 150h-21l6 6',hot,2):cross(288,y))+
+            label(312,y+6,[t('已有版本可用','Compatible'),t('版本冲突','Version conflict'),t('本机缺失','Missing dependency')][j],c,'start',16);
         })+foot(t('准备兼容版本与缺失依赖','Bundle replacements and missing files')));
     }
     if(n===1){
-      const levels=[t('应用','App'),t('模型','Model'),t('索引','Index'),t('运行库','Runtime')];
+      const names=[t('应用','App'),t('模型','Model'),t('索引','Index'),t('运行库','Runtime')];
+      // Four different payloads, each with its own version lock in the same manifest.
       return finish(heading(t('离线包','Offline bundle'),t('版本清单','Version manifest'))+
-        levels.map((s,j)=>{
-          const y=76+j*43,c=j%2?sea:blue;
-          return shape([[30,y],[67,y-15],[185,y-15],[148,y]],'none',c,1.45)+
-            path(`M30 ${y}v12h118v-12m0 12 37-15v-12`,c,1.5)+
-            many(6,i=>path(`M${46+i*16} ${y}l36-15`,hair,1))+
-            link(201,249,y,c)+label(271,y+6,s,ink,'start',17)+
-            many(7,i=>line([378+i*8,y-4-j%2*3],[378+i*8,y+4+((i+2*j)%4)*2],c,2))+
-            lock(472,y,c);
+        terminal(47,75,.86)+model(174,69)+index(287,66)+libraries(402,71)+
+        path('M52 200H71M101 200H190M220 200H306M336 200H421M451 200H469',sub,1.2)+
+        names.map((s,j)=>{
+          const X=[86,205,321,436][j],c=j===0||j===3?blue:sea;
+          return label(X,160,s,ink,'middle',17)+signal(`M${X} 168V189`,c,1.8)+
+            dot(X,200,15,white,c,1.45)+lock(X,199,c);
         }).join('')+foot(t('安装后核对实际加载版本','Check the loaded versions against the manifest')));
     }
     if(n===2){
-      const row=(y,left)=>label(24,y+5,left,ink,'start')+
-        dot(160,y-5,12,'none',blue,2)+path(`M168 ${y+4}l12 12`,blue,2.2)+
-        link(192,237,y,blue)+
-        many(3,i=>path(`M248 ${y-10+i*10}l27-10 27 10-27 10Z`,sea,1.5))+
-        link(317,366,y,sea)+sheet(382,y-27,sea)+check(467,y);
+      // Keep both runs on identical axes, including the query and expected document.
+      const query=(y,s)=>label(25,y+6,s,ink,'start')+
+        ring(154,y-4,12,12,'none',blue,2)+path(`M162 ${y+5}l12 12`,blue,2.4)+
+        link(188,235,y,blue)+index(250,y-30,.84)+link(323,368,y,sea)+
+        page(383,y-21)+check(466,y);
       return finish(heading(t('相同查询','Same query'),t('目标文档','Expected document'))+
-        row(88,t('首次运行','First run'))+row(204,t('恢复后','After restart'))+
-        line([26,146],[150,146],hair,1,dash)+line([370,146],[494,146],hair,1,dash)+
-        label(204,152,t('中断','Stop'),hot)+link(239,279,146,sub)+label(327,152,t('重启','Restart'),blue)+
+        query(88,t('首次运行','First run'))+query(202,t('恢复后','After restart'))+
+        line([26,146],[151,146],hair,1.2,dash)+line([372,146],[494,146],hair,1.2,dash)+
+        label(202,152,t('中断','Stop'),hot)+link(239,279,146,sub)+label(327,152,t('重启','Restart'),blue)+
         foot(t('两次均命中预期文档','Expected document retrieved on both runs')));
     }
     if(alt){
       return finish(heading(t('故障复现','Fault test'),t('缺少运行库','Missing runtime'))+
-        rect(42,74,118,36,'none',hot,4,1.4)+cross(64,92)+label(87,98,t('缺失','Missing'),hot,'start')+
-        rect(42,182,118,36,'none',sea,4,1.4)+check(64,200)+label(87,206,t('补装','Install'),sea,'start')+
-        signal('M101 112V172',blue,1.6)+path('M96 166l5 6 5-6',blue,1.7)+
-        signal('M171 200H205V86H246',blue,1.7)+arrow(244,86,blue)+path('M265 96V136M265 156V196',sea,1.5)+
-        many(3,i=>check(265,86+i*60)+label(290,92+i*60,[t('重新核对版本','Verify versions'),t('再查目标文档','Repeat query'),t('复测重启恢复','Retest restart')][i],ink,'start'))+
+        block(36,73,139,82,12,ink)+rect(42,79,127,66,'none',sub,1,1.2)+
+        path('M95 155l-3 11h27l-3-11M78 168h53',ink,1.65)+
+        rect(53,89,43,46,'none',hot,1,1.6)+cross(74,112)+
+        label(103,117,t('缺失','Missing'),hot,'start')+
+        libraries(49,182,.75,sea)+signal('M74 189V141',sea,1.85,dash)+path('M69 147l5-6 5 6',sea,1.8)+
+        label(118,211,t('补装','Install'),sea,'start')+
+        signal('M189 206H236V83H254',blue,1.8)+arrow(254,83,blue)+path('M270 94V132M270 154V192',sea,1.5)+
+        many(3,i=>check(270,83+i*60)+label(294,89+i*60,[t('重新核对版本','Verify versions'),t('再查目标文档','Repeat query'),t('复测重启恢复','Retest restart')][i],ink,'start'))+
         foot(t('以修复后的环境为验收依据','Record the corrected installation')));
     }
-    const report=path('M46 70H139L166 97V221H46ZM139 70V97H166',blue,1.8)+
-      many(3,j=>{const y=103+j*46;return pointAt(65,y,sea)+line([78,y],[119,y],blue,1.9)+line([78,y+9],[111+j*11,y+9],sub,1.4)});
-    return finish(heading(t('运维交接','Handover'),t('可复现的验收依据','Acceptance baseline'))+report+
-      many(3,i=>{const y=103+i*46;
-        return link(176,246,y,blue)+label(264,y+6,[t('已安装版本','Installed versions'),t('查询与恢复结果','Query and restart results'),t('待复测项','Open checks')][i],i===2?hot:ink,'start')})+
+    const consoleView=local(27,93,block(0,0,165,101,13,ink)+
+      rect(6,6,153,86,'none',sub,1,1.2)+
+      path('M6 25H159M61 25V92M68 56H151',sub,1)+
+      many(3,i=>dot(15+i*9,15,2.4,i===2?sea:blue))+
+      many(3,i=>rect(13,34+i*19,38,12,'none',i===2?hot:sub,1,1.15)+
+        line([19,40+i*19],[35+i*4,40+i*19],i===2?hot:blue,1.35))+
+      signal('M70 46h17l10-11 13 11h9l9-9 9 9h14',blue,1.8)+
+      signal('M70 80h19v-11h13v11h25V69h12v11h12',sea,1.8)+
+      path('M68 101l-4 17h36l-4-17M44 121h76',ink,1.65));
+    return finish(heading(t('运维交接','Handover'),t('可复现的验收依据','Acceptance baseline'))+
+      consoleView+path('M208 142H221V84H237M221 142H237M221 142V201H237',sub,1.4)+
+      lock(252,84,blue)+check(252,142)+dot(252,201,10,white,hot,1.6)+path('M252 195v6l4 3',hot,1.8)+
+      many(3,i=>label(277,90+i*58,[t('已安装版本','Installed versions'),t('查询与恢复结果','Query and restart results'),t('待复测项','Open checks')][i],i===2?hot:ink,'start',16))+
       foot(t('升级后重放相同测试','Repeat the same checks after an upgrade')));
   }
   return '';
@@ -671,20 +735,32 @@ function draw(id,n,alt,t,value){
           (n?line('M286 116V223H401V116Z',hot,1.6,'4 4')+l(285,164,293,164,hot,3)+l(394,164,402,164,hot,3)+end(496,221,'140 mm',hot,16,650):sign(289,124,blue))+
           summary(n?t('宽度差','Difference'):t('变更范围','Edit scope'),n?'140 − 120 = 20 mm':t('仅调整宽度','Width only'),n?hot:sea);
       }else if(n===2){
-        art=columns(t('建模任务','Modeling job'),t('R1 · 继续执行','R1 · in progress'))+
-          tx(23,94,t('计算进程','Worker'),ink)+tx(23,200,t('浏览器','Browser'),ink)+
-          run('M118 88H492',blue,2.25)+run('M118 194H192M351 194H492',sea,2.3)+
-          l(193,194,351,194,hot,1.6,'3 6')+mid(270,222,t('连接中断','Disconnected'),hot,16,600)+
-          seq(4,i=>{const x=[147,218,284,467][i],dest=[147,369,409,467][i],c=i===1||i===2?hot:sub;return dot(x,88,5,blue)+num(x,73,'0'+(i+1),blue,15,'middle')+
-           run('M'+x+' 94 C'+x+' 149 '+dest+' 134 '+dest+' 186',c,1.65,i===1||i===2?'5 3':'')+
-           dot(dest,194,5,sea)+num(dest,222,'0'+(i+1),sea,15,'middle')})+
-          summary(t('补收事件','Replayed events'),'02  →  03');
+        const cut=value===1,positions=[145,222,298,461],delivery=cut?[145,365,405,461]:positions;
+        art=columns(t('建模任务','Modeling job'),t('R1 · 计算进程 A','R1 · worker A'))+
+          tx(23,94,t('任务事件','Job log'),ink)+tx(23,200,t('浏览器','Browser'),ink)+
+          run('M118 88H492',blue,2.25)+run(cut?'M118 194H192M351 194H492':'M118 194H492',sea,2.3)+
+          (cut?l(193,194,351,194,hot,1.6,'3 6')+mid(270,221,t('连接中断','Offline'),hot,16,600):'')+
+          seq(4,i=>{const x=positions[i],dest=delivery[i],later=cut&&(i===1||i===2),c=later?hot:sub;
+            return dot(x,88,5,blue)+num(x,73,'0'+(i+1),blue,15,'middle')+
+            run('M'+x+' 94 C'+x+' 149 '+dest+' 134 '+dest+' 186',c,1.65,later?'5 3':'')+
+            dot(dest,194,5,sea)+num(dest,222,'0'+(i+1),sea,15,'middle')})+
+          summary(t('重放事件','Replayed events'),cut?'02  →  03':t('无需补收','None'));
       }else{
-        art=columns(t('计算结果','Worker output'),t('当前设计','Active design'))+
-          beam(41,106,.8)+at(alt?289:316,106,g(beam(0,0,.8),alt?'transform="scale(1.25 1)"':''))+
-          mid(118,231,'R1 · 120 mm',blue,17,650)+mid(392,231,alt?'R2 · 150 mm':'R1 · 120 mm',alt?hot:sea,17,650)+
-          run('M205 142H241',blue)+(alt?line('M245 131L267 153M245 153L267 131',hot,3):run('M240 142H298L288 135M298 142L288 149',sea,2.5))+
-          mid(254,104,alt?'R1 ≠ R2':'R1 = R1',alt?hot:sea,16,650)+summary(t('进程有写入权','Worker authorized'),alt?t('保留 R2，拒绝旧结果','Keep R2 · reject R1'):t('保存至 R1','Save to R1'),alt?hot:sea);
+        const takeover=value===1,ok=!alt&&!takeover,c=ok?sea:hot;
+        const test=(y,title,pair,reject)=>{
+          const tone=reject?hot:sea;
+          return run('M153 143C178 143 178 '+y+' 206 '+y,tone,1.7)+
+            run('M388 '+y+'C418 '+y+' 408 143 439 143',tone,1.9,reject?'4 4':'')+
+            rect(206,y-33,182,66,card,7,tone,1.3)+
+            mid(297,y-8,title,sub,16,570)+num(297,y+19,pair,tone,20,'middle');
+        };
+        art=columns(t('进程 A 提交模型','Worker A submits'),t('写入前核验','Commit checks'))+
+          beam(29,113,.59)+mid(89,221,'R1 · 120 mm',blue,16,630)+
+          test(95,t('设计版本','Design revision'),alt?'R1 ≠ R2':'R1 = R1',alt)+
+          test(193,t('任务归属','Job owner'),takeover?'A ≠ B':'A = A',takeover)+
+          dot(465,143,26,pale,c,1.8)+dot(465,143,31,'none',c,1)+
+          line(ok?'M453 142l9 9 15-18':'M455 133l20 20M475 133l-20 20',c,3.2)+
+          summary(t('写入检查','Commit decision'),ok?t('允许 A 写入 R1','Accept A · R1'):alt?t('拒绝 A，保留 R2','Reject A · keep R2'):t('拒绝 A，仅 B 可写入','Reject A · B owns job'),c);
       }
       break;
     }
@@ -714,13 +790,17 @@ function draw(id,n,alt,t,value){
           block(199,113,t('参数求解','Sizing'),'Ø26 mm',blue)+block(371,62,t('三维建模','Model'),'3D',blue)+block(371,164,t('工程图纸','Drawing'),'2D',sea)+
           summary(t('执行条件','Execution gate'),t('上游结果通过校验','Validated inputs'));
       }else if(n===2){
-        art=columns(t('参数校验','Parameter validation'),t('径向间隙 → 孔径','Clearance → bore'))+
-          dot(122,143,85,pale,blue,1.3)+dot(122,143,73,wash,sea,1.5)+dot(122,143,64,metal,blue,1.2)+l(29,143,214,143,sub,1,'6 3')+l(122,55,122,232,sub,1,'6 3')+
-          run('M178 102L209 72H240',sea)+dot(178,102,3,sea)+
-          tx(251,79,t('单侧间隙','Radial gap'),sub,16)+num(494,79,'1 mm',sea,18,'end')+
-          tx(251,122,t('轴径','Shaft'),sub,16)+num(494,122,'24 mm',ink,18,'end')+
-          l(248,142,498,142)+num(250,176,'24 + 2 × 1',blue,22)+num(496,214,'= 26 mm',blue,26,'end')+
-          summary(t('建模调用','Modeling call'),t('校验通过 · 已授权','Valid · authorized'));
+        const wrong=value===1,hold=value===2,shade=wrong?hot:sea,bore=wrong?25:26,radius=bore*3;
+        art=columns(t('工具调用参数','Tool arguments'),t('轴径 24 mm','Shaft Ø24 mm'))+
+          dot(122,143,91,pale,blue,1.3)+dot(122,143,91,hatch,blue,1.2)+
+          dot(122,143,radius,wash,shade,2)+dot(122,143,72,metal,blue,1.35)+
+          l(25,143,217,143,sub,1,'6 3')+l(122,49,122,237,sub,1,'6 3')+
+          seq(8,j=>{const a=j*Math.PI/4;return dot(122+84.5*Math.cos(a),143+84.5*Math.sin(a),3.7,card,blue,1.1)})+
+          run('M177 93L219 62H239',shade)+sign(177,93,shade)+
+          seq(3,i=>{const y=79+i*43;return tx(249,y,[t('提议孔径','Bore'),t('单侧间隙','Radial gap'),t('工程师确认','Approval')][i],sub,16)+
+            end(496,y,[bore+' mm',wrong?'0.5 mm':'1 mm',wrong?'—':hold?t('等待确认','Pending'):t('已确认','Granted')][i],i<2?shade:wrong?sub:hold?hot:sea,18,620)})+
+          l(249,183,496,183)+num(496,217,'('+bore+' − 24) ÷ 2 = '+(wrong?'0.5':'1'),shade,19,'end')+
+          summary(t('建模调用','Modeling call'),wrong?t('退回求解','Return to solver'):hold?t('等待授权','Await approval'):t('允许执行','Ready to run'),wrong||hold?hot:sea);
       }else if(!alt){
         art=columns(t('孔径复核','Bore diameter'),t('三处尺寸一致','All three match'))+
           wheel(25,145,.9)+
@@ -736,43 +816,87 @@ function draw(id,n,alt,t,value){
       break;
     }
     case 'retrieval':{
+      // Use the same folded passage in the source, dependency graph and review.
+      const leaf=(x,y,c,variant=0)=>at(x,y,
+        line('M0 0H17L25 8V31H0ZM17 0V8H25',c,1.5)+
+        l(5,8,12,8,c,1.4)+l(5,15,20,15,variant?sub:c,1.35)+
+        l(5,20,variant?16:20,20,variant?c:sub,1.35)+l(5,25,14,25,rule,1.2));
+      const focus=(x,y,w,h,c)=>at(x,y,
+        line('M0 11V0H11M'+(w-11)+' 0H'+w+'V11M'+w+' '+(h-11)+'V'+h+'h-11M11 '+h+'H0v-11',c,2.1));
       if(n===0){
-        const page=(x,y,k,focus)=>at(x,y,
-          line('M0 0H114L142 28V172H0ZM114 0V28H142',focus?blue:rule,1.5,'',card)+
-          seq(3,i=>l(13,22+11*i,[76,124,100][i],22+11*i,i?rule:sub,i?2:3))+
-          seq(4,i=>l(13,63+i*11,128,63+i*11,sub,1))+seq(3,i=>l(13+i*57.5,63,13+i*57.5,96,sub,1))+
-          (focus?rect(9,106,123,37,wash,3,sea,1.5):'')+
-          seq(4,i=>l(15,116+10*i,[122,117,87,124][i],116+10*i,i<3?sea:rule,1.65)),k);
+        const sheet=at(40,77,
+          line('M0 0H108L134 26V148H0ZM108 0V26H134',sub,1.65)+
+          line('M108 0L134 26H108Z',blue,1.15,'',blue)+
+          line('M13 16H63M70 16H89',blue,2.8)+
+          line('M13 28H78M85 28H100M13 36H46M51 36H79M84 36H118',sub,1.1)+
+          rect(13,46,108,36,'none',0,sub,1.2)+
+          rect(13,46,108,10,pale,0)+
+          line('M13 56H121M13 69H121M48 46V82M89 46V82',sub,1)+
+          seq(2,i=>at(0,63+i*12,line('M18 0H37M55 0H75M96 0H113',rule,2.25)))+
+          focus(8,91,118,38,sea)+
+          line('M15 100H62M68 100H113M15 110H36M43 110H92M98 110H119M15 120H79',sea,1.9)+
+          line('M14 138H56M62 138H90M102 138H120',rule,1.5));
         art=columns(t('文档识别','Document parsing'),t('可引用片段','Source passage'))+
-          page(66,55,.87,false)+page(36,65,.93,true)+
-          run('M159 164L263 96M159 199L263 190',sea,1.35,'4 3')+
-          rect(263,76,231,132,card,6,sea)+tx(280,108,t('例外条款','Exception'),sea,18,'start',650)+
-          seq(3,j=>l(281,126+j*11,[470,452,423][j],126+j*11,sub,1.7))+
-          tx(280,187,t('引用基础规则','Refers to base rule'),ink,16)+
+          seq(2,i=>at(40+10*(i+1),77-9*(i+1),
+            line('M0 7V0H108L134 26V148H126',i?rule:sub,1.35)))+
+          sheet+
+          run('M166 168L263 84M166 206L263 208',sea,1.55,'4 5')+
+          focus(263,76,230,141,sea)+
+          tx(282,107,t('例外条款','Exception'),sea,19,'start',650)+
+          line('M282 124H360M368 124H468M282 136H317M326 136H408M417 136H469M282 148H399',sub,1.9)+
+          line('M282 164H474',rule,1)+
+          run('M284 177V188H301',blue,1.6)+line('M296 183L301 188L296 193',blue,1.6)+
+          tx(312,194,t('引用基础规则','Refers to base rule'),ink,16)+
           summary(t('引文定位','Citation'),t('原页与段落位置','Page + passage'));
       }else if(n===1){
+        const link=at(313,100,g(
+          rect(-25,-8,30,16,'none',8,blue,2.6)+rect(-5,-8,30,16,'none',8,blue,2.6),'transform="rotate(-36)"'));
+        const calendar=at(313,191,rect(-19,-16,38,33,'none',4,sea,1.7)+
+          line('M-19 -6H19M-10 -21V-12M10 -21V-12',sea,2.1)+
+          seq(2,i=>seq(3,j=>dot(-10+10*j,1+9*i,1.85,i===1&&j===1?sea:sub))));
         art=columns(t('原文快照','Source snapshots'),t('联合证据','Evidence set'))+
-          seq(4,i=>{const y=77+i*45,c=i<2?blue:sea;return rect(24,y-15,184,33,card,4,rule)+tx(37,y+7,[t('基础条款','Base rule'),t('例外条款','Exception'),t('原适用版本','Earlier revision'),t('新适用版本','Later revision')][i],c,16)+
-            run('M208 '+y+'C262 '+y+' 268 '+(100+(i>1?90:0))+' 321 '+(100+(i>1?90:0)),c,1.8)})+
-          seq(2,i=>{const y=100+i*90;return rect(321,y-30,176,60,i?wash:pale,5)+mid(409,y-4,i?t('日期适用性','Effective dates'):t('规则依赖','Rule dependency'),i?sea:blue,16,610)+mid(409,y+19,i?t('比较生效区间','Compare intervals'):t('两条引文','Cite both'),sub,15)})+
+          seq(4,i=>{const y=78+i*45,c=i<2?blue:sea,join=i<2?100:191;
+            return leaf(28,y-16,c,i%2)+
+              tx(68,y+6,[t('基础条款','Base rule'),t('例外条款','Exception'),t('原适用版本','Earlier revision'),t('新适用版本','Later revision')][i],ink,16)+
+              dot(202,y,3,c)+run('M202 '+y+'C239 '+y+' 230 '+join+' 268 '+join,c,1.8)+
+              (i%2?dot(268,join,4,c)+l(273,join,285,join,c,1.5):'')})+
+          link+calendar+
+          seq(2,i=>{const y=100+i*91;return tx(353,y-4,i?t('日期适用性','Effective dates'):t('规则依赖','Rule dependency'),i?sea:blue,16,'start',630)+
+            tx(353,y+18,i?t('比较生效区间','Compare intervals'):t('两条引文','Cite both'),sub,15)})+
           summary(t('引文定位','Citation anchor'),t('原文与偏移量','Source + offset'));
       }else if(n===2){
+        const die=at(83,133,
+          rect(-40,-40,80,80,'none',6,blue,1.7)+rect(-30,-30,60,60,pale,3,sub,1.15)+
+          seq(4,j=>g(seq(7,k=>l(-27+9*k,-41,-27+9*k,-50,blue,1.9)),
+            'transform="rotate('+(j*90)+')"'))+
+          dot(-34,-34,2.2,blue)+
+          seq(5,j=>l(-20+j*9,-18,-15+j*9,-18,sub,1.8)+l(-20+j*9,18,-15+j*9,18,sub,1.8)))+mid(83,139,'LLM',blue,20,690);
+        const fields=at(219,154,rect(-23,-14,46,32,'none',3,sea,1.7)+
+          seq(3,j=>dot(-15,-6+j*8,1.5,sea)+l(-8,-6+j*8,15-4*j,-6+j*8,sea,1.5)));
+        const rules=at(419,154,
+          line('M0 -19L20 0L0 19L-20 0Z',sea,1.8)+
+          run('M-9 0L-2 7L10 -6',sea,2.2));
         art=columns(t('同一问题与证据','Same query and evidence'),'Qwen3 8B')+
-          rect(22,105,105,77,pale,6)+mid(74,137,'LLM',blue,21,670)+mid(74,163,t('本地推理','Local'),sub,16)+
-          run('M127 143C168 143 143 88 189 88',sub,2)+run('M127 143C168 143 143 194 189 194',sea,2)+
-          rect(189,59,304,58,card,5,rule)+mid(341,94,t('直接生成结论与引文','Generate answer and citations'),ink,17)+
-          rect(189,154,128,77,wash,5,sea)+mid(253,184,t('字段选择','Select fields'),sea,17,630)+mid(253,208,t('类型与日期','Type + date'),sub,15)+
-          run('M318 194H366',sea,2)+rect(366,154,127,77,wash,5,sea)+mid(429,184,t('规则执行','Apply rules'),sea,17,630)+mid(429,208,t('版本与引文','Check cites'),sub,15)+
+          die+mid(83,214,t('本地推理','Local'),sub,16)+
+          run('M133 133H151V95Q151 80 166 80H195',blue,1.8)+dot(151,133,3.5,blue)+
+          leaf(206,64,blue)+tx(247,86,t('直接生成结论与引文','Generate answer and citations'),ink,16,'start',610)+
+          run('M151 133V139Q151 154 166 154H195',sea,1.9)+fields+
+          run('M242 154H399',sea,2.1)+line('M385 148L393 154L385 160',sea,2)+rules+
+          mid(219,198,t('字段选择','Select fields'),sea,17,630)+mid(219,220,t('类型与日期','Type + date'),sub,15)+
+          mid(419,198,t('规则执行','Apply rules'),sea,17,630)+mid(419,220,t('版本与引文','Check cites'),sub,15)+
           summary(t('对照变量','Comparison'),t('端到端问答流程','Entire pipeline'));
       }else if(!alt){
         art=columns(t('合成问题 · 最终批次','Final synthetic batch'),t('12 对同义问题','12 pairs'))+
-          seq(2,i=>{const y=88+i*90,c=i?sea:blue,v=i?24:13;return tx(24,y,i?t('结构化决策','Structured decision'):t('自由生成','Free generation'),ink,18,'start',610)+num(494,y,v+' / 24',c,22,'end')+
-          seq(24,j=>rect(25+19.6*j,y+14,16.5,23,j<v?c:hatch,2,j<v?'none':rule))+run('M26 '+(y+37)+'h'+(v*19.6-4),c,1.2)})+
+          seq(2,i=>{const y=84+i*90,c=i?sea:blue,v=i?24:13;return tx(24,y,i?t('结构化决策','Structured decision'):t('自由生成','Free generation'),ink,18,'start',610)+num(494,y,v+' / 24',c,22,'end')+
+          seq(24,j=>at(25+19.6*j,y+13,
+            line('M0 0H10L15 5V24H0Z',j<v?c:rule,1.25,'',j<v?c:'none')+
+            (j<v?line('M3 10H12M3 15H10',c,1.55):line('M3 12H12',rule,1.2))))+
+          run('M25 '+(y+43)+'h'+(v*19.6-4),c,1.45)})+
           summary(t('新增通过 / 退化','Gains / regressions'),'+11  /  0');
       }else{
         art=columns(t('新增通过的 11 题','Eleven additional passes'),t('按失败类型','Failure class'))+
           seq(3,i=>{const y=84+i*58,v=[8,2,1][i],c=[blue,sea,hot][i];return tx(22,y+5,[t('日期与版本','Date and version'),t('例外与基础规则','Linked rules'),t('缺少适用日期','Missing date')][i],ink,16)+
-          bar(211,y-11,29*v,20,c)+run('M211 '+(y-1)+'h'+29*v,c,1)+num(496,y+6,v,c,20,'end')})+
+          seq(v,j=>leaf(209+31*j,y-16,c,j%2))+num(496,y+6,v,c,20,'end')})+
           summary(t('合成评测','Synthetic test'),t('11 = 8 + 2 + 1','11 = 8 + 2 + 1'));
       }
       break;
@@ -825,36 +949,84 @@ function draw(id,n,alt,t,value){
     case 'efficiency':{
       const pair=(y,a,b,label,leftGood)=>{
         const c=leftGood?sea:blue,d=leftGood?blue:sea;
-        return tx(24,y,label,ink,16)+num(330,y,a,c,17,'end')+num(493,y,b,d,17,'end')+l(24,y+16,495,y+16,rule,1);
+        return tx(24,y,label,ink,16)+num(330,y,a,c,17,'end')+num(493,y,b,d,17,'end')+
+          dot(leftGood?249:413,y-6,3.5,sea)+l(24,y+16,495,y+16,rule,1);
       };
       if(n===0){
-        const slab=(x,y,c)=>at(x,y,seq(4,k=>at(k*7,-k*7,
-          line('M0 0L98 0L130 18H32Z',c,1.45,'',card)+seq(6,j=>l(9+j*15,2,35+j*15,16,c,.75)))));
+        // Separate the unchanged encoder stack from the adapter's weight representation.
+        const mat=(x,y,c,top)=>at(x,y,
+          line('M0 0L75 27L150 0V7L75 34L0 7ZM75 27V34',c,1.5)+
+          (top?line('M0 0L75 -27L150 0',c,1.65)+
+            seq(5,j=>{const d=(j+1)*12.5;return l(d,-d*.36,d+75,27-d*.36,sub,.9)+
+              l(150-d,-d*.36,75-d,27-d*.36,sub,.9)})+
+            line('M50 0L75 -9L100 0L75 9Z',blue,1.8,'',blue):
+            line('M0 0L19 -7M131 -7L150 0',c,1.4))+
+          seq(7,j=>l(5+j*9,4+3.24*j,5+j*9,7+3.24*j,c,1.35)));
+        const weights=(y,compact)=>{
+          const c=compact?sea:blue,count=compact?1:4;
+          return at(267,y,
+            seq(count,i=>{
+              const v=15*i-(count-1)*7.5;
+              return at(0,v,
+                line('M0 -5H112L124 -11V-1L112 5H0ZM112 -5V5',c,1.25,'',c)+
+                seq(7,k=>l(14+k*14,-5,14+k*14,5,paper,.9))+
+                (i===0?line('M0 -5L12 -11H124',c,1.2)+seq(7,k=>l(14+k*14,-5,26+k*14,-11,c,.9)):''));
+            }))+num(414,y+6,compact?'INT8':'FP32',c,21);
+        };
         art=columns(t('固定主干与评估集','Fixed backbone and data'),t('只换适配器','Adapter only'))+
-          slab(25,133,sub)+mid(101,191,t('CLIP 主干','CLIP backbone'),ink,17,600)+
-          run('M177 131C247 131 200 85 273 85',blue,2)+run('M177 131C247 131 200 184 273 184',sea,2)+
-          seq(2,i=>{let y=85+99*i,c=i?sea:blue;return seq(8,j=>seq(i?2:8,k=>rect(275+j*10,y-23+k*6,7,4,c,.5)))+
-            tx(377,y+(i?-9:6),i?'INT8':'FP32',c,19,'start',650)})+
+          seq(4,j=>mat(24,159-j*20,j===3?blue:sub,j===3))+
+          mid(99,221,t('CLIP 主干','CLIP backbone'),ink,17,600)+
+          run('M174 140H190C227 140 211 98 258 98',blue,2.1)+
+          run('M190 140C227 140 211 193 258 193',sea,2.1)+
+          dot(190,140,3.2,sub)+line('M251 93L258 98L251 103',blue,2)+line('M251 188L258 193L251 198',sea,2)+
+          weights(98,false)+weights(193,true)+
           summary(t('逐项比较','Measure'),t('体积 · 质量 · 时间','Size · quality · time'));
+      }else if(n===1){
+        // Both file volumes have the same cross-section. Length alone encodes MiB.
+        const amount=[2.006,.507],scale=327/amount[0];
+        const volume=(y,i)=>{
+          const w=scale*amount[i],c=i?sea:blue;
+          return num(23,y+18,i?'INT8':'FP32',c,19)+num(488,y-24,amount[i].toFixed(3),ink,20,'end')+
+            at(119,y,
+              line('M0 0h'+w+'v27H0Z',c,1.5,'',c)+
+              line('M0 0L20 -11H'+(w+20)+'L'+w+' 0M'+w+' 27l20 -11v-27',c,1.7)+
+              seq(Math.floor((w-2)/20),j=>line('M'+20*(j+1)+' 27V0l20 -11',c,1.15))+
+              run('M0 32H'+w,c,1.6)+
+              (i?l(w+22,15,347,15,rule,1.1,'5 5')+l(347,7,347,23,rule,1.5):''));
+        };
+        art=columns(t('适配器文件','Adapter file'),'MiB')+
+          volume(96,0)+volume(193,1)+summary(t('文件缩小','File reduction'),'74.7%');
       }else if(n===2||alt){
         art=tx(23,33,n===2?t('检索复测','Retrieval test'):t('部署对照','Deployment'),sub,16)+
           end(330,33,'FP32',ink,17,650)+end(493,33,'INT8',ink,17,650)+l(22,47,498,47)+
           (n===2?
-            pair(93,'51.55%','51.03%','Top-1',true)+pair(176,'96.18%','95.75%','Top-5',true)+
-            seq(2,i=>{let y=i?201:118;return tx(24,y+8,i?'−0.43 pp':'−0.52 pp',hot,15)+
-              run('M189 '+(y+3)+'H'+(i?430:480),hot,3)+dot(i?430:480,y+3,4,hot)})+
+            pair(86,'51.55%','51.03%','Top-1',true)+pair(170,'96.18%','95.75%','Top-5',true)+
+            seq(2,i=>{
+              const y=i?211:127,span=(i?0.43:0.52)/.52*302;
+              return tx(24,y+5,i?'−0.43 pp':'−0.52 pp',hot,16)+
+                l(176,y,478,y,rule,1.1,'5 5')+
+                seq(5,j=>l(176+j*75.5,y-6,176+j*75.5,y+6,rule,1.15))+
+                run('M478 '+y+'h-'+span,hot,2.3)+
+                dot(478,y,4,'none',sub)+sign(478-span,y,hot);
+            })+
             summary(t('相同评估集','Same index'),t('含训练帧','Includes training frames')):
             pair(87,'2.006','0.507',t('文件 / MiB','File / MiB'),false)+
             pair(145,'51.55%','51.03%','Top-1',true)+
             pair(205,'0.0474','0.1605',t('耗时 / ms','CPU / ms'),true)+
             summary(t('绿色标记','Teal'),t('该项更优','Better on this metric')));
       }else{
-        const speed=n===3,values=speed?['0.0474','0.1605']:['2.006','0.507'],best=speed?0:1;
-        art=columns(speed?t('适配器单次调用','Adapter call'):t('适配器文件','Adapter file'),speed?'CPU  /  ms':'MiB')+
-          seq(2,i=>{let y=90+i*91,c=i===best?sea:blue,w=365*values[i]/values[1-best];return num(22,y+15,i?'INT8':'FP32',c,20)+
-            rect(122,y,365,23,pale,3)+bar(122,y,Math.max(3,w),23,c)+
-            run('M122 '+(y+11)+'h'+w,c,1)+num(490,y-10,values[i],ink,20,'end')})+
-          summary(speed?t('INT8 耗时','INT8 latency'):t('文件缩小','File reduction'),speed?t('为 FP32 的 3.39 倍','3.39× FP32'):'74.7%',speed?hot:sea);
+        const values=['0.0474','0.1605'];
+        art=columns(t('适配器单次调用','Adapter call'),'CPU  /  ms')+
+          seq(2,i=>{
+            const y=107+i*91,c=i?blue:sea,w=350*Number(values[i])/Number(values[1]);
+            return num(22,y+5,i?'INT8':'FP32',c,20)+
+              l(122,y,472,y,rule,1.25)+
+              seq(21,j=>l(122+17.5*j,y+15,122+17.5*j,y+(j%5===0?25:20),sub,1.1))+
+              bar(122,y-6,w,12,c)+run('M122 '+y+'h'+w,c,2)+
+              l(122+w,y-15,122+w,y+14,c,1.6)+sign(122+w,y,c)+
+              num(491,y-22,values[i],ink,20,'end');
+          })+
+          summary(t('INT8 耗时','INT8 latency'),t('为 FP32 的 3.39 倍','3.39× FP32'),hot);
       }
       break;
     }
@@ -988,37 +1160,52 @@ function draw(id,n,alt,t,value){
       break;
     }
     case 'integration':{
-      // Keep the time scale fixed. A missing acknowledgment is a separate outcome.
+      // The three timelines use one clock. A dashed lead is an unknown future, not a measured delay.
       const X=i=>118+46*i,reply=n>=1&&!alt,level=n>=2&&!alt;
+      const second=n===2?1+2*(value||0):1,ack=X(second),late=second>4,replyColor=late?hot:sea;
       const trace='M118 224H302Q324 224 338 207C365 179 391 176 420 179S465 175 486 175';
-      const axis=seq(9,i=>l(X(i),46,X(i),233,rule,1,'3 5')+num(X(i),31,i+'s',sub,15,'middle'))+
-        seq(3,i=>{let y=75+i*69;return tx(20,y,[t('发送','Send'),t('应答','Reply'),t('读数','Sensor')][i],sub,16)+l(118,y+11,486,y+11,rule)});
-      art=axis+run('M111 86H118V55H139V86H486',blue,2.3)+dot(118,55,4,blue)+
-        (reply?run('M118 155H164V124H185V155H486',sea,2.3)+dot(164,124,4,sea):l(118,155,486,155,alt?hot:sub,1.3,'5 4'))+
-        (level?run(trace,blue,2.3,n===3?'7 4':'')+sign(302,224,sea):
-          l(118,224,486,224,alt?hot:sub,1.5,'5 4'));
+      const timeline=seq(9,i=>{
+        const accent=i===0?blue:i===second&&reply?replyColor:i===4&&level?sea:sub;
+        return l(X(i),45,X(i),232,rule,1,'3 5')+l(X(i),37,X(i),42,accent,1.4)+num(X(i),27,i+'s',accent,15,'middle');
+      });
+      const lanes=seq(3,i=>{
+        const y=75+i*69;
+        return tx(20,y,[t('发送','Send'),t('应答','Reply'),t('读数','Sensor')][i],sub,16)+l(118,y+11,486,y+11,rule);
+      });
+      const pulse=(x,y,c)=>run('M111 '+(y+31)+'H'+x+'V'+y+'h21v31H486',c,2.4)+sign(x,y,c);
+      const empty=(y,c)=>l(118,y,486,y,c,1.45,'5 5');
+      const aligned=level?(n===2?l(ack,133,ack,175,replyColor,1.3,'4 4'):'')+l(302,153,302,215,sea,1.4,'4 4'):'';
+      art=timeline+lanes+aligned+pulse(118,55,blue)+
+        (reply?pulse(ack,124,replyColor):empty(155,alt?hot:sub))+
+        (level?run(trace,blue,2.4,n===3?'7 4':'')+sign(302,224,sea):
+          alt?run('M118 224H486',hot,1.9):empty(224,sub));
       if(!n){
         art+=mid(330,67,t('应用发出指令','Command issued'),blue,17)+
           mid(330,135,t('控制器接收确认','Controller receipt'),sub,16)+mid(330,204,t('传感器反馈','Sensor feedback'),sub,16);
       }else if(alt){
         art+=mid(339,65,t('已确认发送','Send logged'),blue,17)+
-          mid(339,133,t('未收到应答','No reply'),hot,17)+mid(339,201,t('未检测到变化','No change detected'),hot,17);
+          mid(339,133,t('未收到应答','No reply'),hot,17)+mid(339,201,t('未检测到变化','No change detected'),hot,17)+
+          line('M157 148l14 14m0-14-14 14',hot,2)+l(164,46,164,143,hot,1.5,'4 4');
       }else if(n===1){
-        art+=l(118,88,118,119,sea,1.2)+l(164,89,164,119,sea,1.2)+run('M118 107H164',sea,2)+
-          tx(182,113,t('1 秒后确认接收','Receipt at 1 s'),sea,17)+
+        art+=l(118,89,118,114,sea,1.2)+l(164,88,164,114,sea,1.2)+run('M118 104H164',sea,2)+
+          line('M125 100l-7 4 7 4M157 100l7 4-7 4',sea,1.9)+
+          tx(182,111,t('1 秒后确认接收','Receipt at 1 s'),sea,17)+
+          run('M118 224H164',sub,2.2)+dot(164,224,3.5,sea)+
           mid(340,202,t('等待现场反馈','Awaiting sensor response'),sub,16);
       }else if(n===2){
-        art+=dim(164,302,184,'3 s',sea)+l(302,194,302,214,sea,1.4,'4 3')+
-          mid(345,116,t('按发送时刻对齐','Aligned to send time'),blue,16);
+        art+=dim(Math.min(ack,302),Math.max(ack,302),189,Math.abs(4-second)+' s',replyColor)+
+          mid(324,65,t('按发送时刻对齐','Aligned to send time'),blue,16)+
+          dot(486,175,4,blue,card,1);
       }else{
         art+=run('M118 224H302Q321 224 340 219C372 200 397 205 418 207S469 201 486 198',sea,2.7)+
           line('M276 65H304',blue,2.3,'6 4')+tx(316,71,t('模拟回放','Simulation'),blue,16)+
           run('M276 119H304',sea,2.7)+tx(316,125,t('现场复测','Field retest'),sea,16)+
-          pathHint();
+          dot(486,175,4,blue,card,1)+dot(486,198,4,sea,card,1)+
+          l(497,175,497,198,sub,1.2)+l(493,175,501,175,sub,1.2)+l(493,198,501,198,sub,1.2)+
+          end(279,197,t('同一响应起点','Same onset'),sea,16);
       }
-      function pathHint(){return l(302,158,302,215,sea,1.5,'4 3')+end(280,197,t('同一响应起点','Same onset'),sea,16)}
-      art+=summary([t('时间基准','Time origin'),t('通信往返','Round trip'),t('应答至读数变化','Response lag'),alt?t('先查设备日志','Device logs'):t('复测结果','Field test')][n],
-        [t('指令发出  0 s','Command at 0 s'),'1 s','4 − 1 = 3 s',alt?t('核对收发状态','Check receipt and reply'):t('均在第 4 秒响应','Both rise at 4 s')][n],alt?hot:sea);
+      art+=summary([t('时间基准','Time origin'),t('通信往返','Round trip'),late?t('读数早于应答','Sensor leads by'):t('应答至读数变化','After reply'),alt?t('先查设备日志','Device logs'):t('复测结果','Field test')][n],
+        [t('指令发出  0 s','Command at 0 s'),'1 s',late?'5 − 4 = 1 s':'4 − '+second+' = '+(4-second)+' s',alt?t('核对收发状态','Check receipt and reply'):t('均在第 4 秒响应','Both rise at 4 s')][n],alt||late?hot:sea);
       break;
     }
     case 'systems':case 'transfer':case 'deployment':art=systemsArt(id,n,alt,t);break;
@@ -1088,6 +1275,45 @@ const alternateStep={
   "Out of bounds"
  ]
 };
+// Values here determine both the narrative and the drawing. These cases use illustrative inputs.
+const scenarios=new Map();
+function scenario(id,n,alt,t){
+  if(id==='workspace'&&n===2)return {
+    label:t('浏览器连接','Client connection'),
+    options:t(['持续在线','断线后重连'],['Connected','Disconnect & resume']),initial:1,
+    explain:i=>i?null:t(
+      ['浏览器订阅进度，后台持有任务','确认后的尺寸和设计版本 R1 随任务一起提交。计算进程依次记录四条进度事件，浏览器按编号接收。断线时，可以用最后收到的编号定位漏掉的进度，避免重复提交任务。'],
+      ['One job, one stream of updates','The job stores the approved dimensions and revision R1. As the worker runs, it records four numbered events. The browser receives them in order. If the connection drops, the last event ID tells the service which updates to replay without restarting the job.'])
+  };
+  if(id==='workspace'&&n===3)return {
+    label:t('任务归属','Current job owner'),
+    options:t(['原进程 A','接管进程 B'],['Original worker A','Replacement B']),
+    explain:i=>!i?null:alt?t(
+      ['版本和任务归属都已改变','工程师已改用 R2，进程 B 也已接管任务。这时进程 A 才交回 R1 的结果。服务端拒绝本次写入。即使随后由 B 提交，基于 R1 计算的模型也不能覆盖 R2。'],
+      ['Both checks fail','Worker A returns its R1 model after B has taken over and the engineer has moved on to R2. The service rejects the write. Even B would have to compute against the new revision before its geometry could replace the active design.']):
+      t(['同一版设计，只有接管进程能写入','进程 A 失联后，B 接管了同一份 R1 任务。A 恢复后也交回了结果，单看设计版本，两份结果都符合条件。服务端再核对当前任务归属，拒绝 A 的写入，只允许 B 提交。'],
+      ['The revision matches, but ownership has changed','Worker B takes over after A stops responding. When A recovers, both workers have a result for R1. A revision check alone would let either one write. Checking ownership at commit time prevents A from overwriting B’s work.'])
+  };
+  if(id==='integration'&&n===2)return {
+    label:t('应用收到应答的时刻','Reply arrival time'),
+    options:[1,3,5].map(s=>t('应答 '+s+' 秒','Reply at '+s+' s')),
+    explain:i=>!i?null:i===1?t(
+      ['应答晚到两秒，读数仍在第 4 秒变化','保持发送时刻和传感器曲线不变，把应答推迟到第 3 秒。应答与首次读数变化只相隔 1 秒，但从发送到观测到变化仍为 4 秒。仅用应答作为计时起点，会把通信时延误判为设备性能的变化。'],
+      ['A later reply makes the measured gap shorter','Move the reply to three seconds and keep the sensor trace fixed. The gap shrinks to one second, yet the first change still comes four seconds after the command. Starting the clock at acknowledgement would make the same process appear faster.']):
+      t(['读数先变，应答随后才到','传感器在第 4 秒出现变化，应用到第 5 秒才收到应答。两条消息的到达顺序不能证明设备的执行顺序。排查时应核对设备侧时间戳、采集链路和时钟偏差，避免把晚到的应答当作执行失败。'],
+      ['The sensor update arrives before the reply','The application sees a change at four seconds and receives the reply at five. Message arrival order does not establish execution order. Check device timestamps, clock offsets and the two communication paths before treating a late reply as a failed command.'])
+  };
+  if(id==='generation'&&n===2)return {
+    label:t('建模请求','Modeling request'),
+    options:t(['参数正确','孔径偏小','尚未授权'],['Valid call','Small bore','No approval']),
+    explain:i=>i===0?null:i===1?t(
+      ['参数类型正确，装配关系却不成立','传入的孔径是 25 mm，单位和数据类型都正确。用实际轴径反算，单侧间隙只有 0.5 mm，低于要求的 1 mm。校验器将偏差返回求解环节，阻止这次调用继续生成模型和图纸。'],
+      ['A valid number can still violate the design','The proposed 25 mm bore passes the type and unit checks. Subtracting the shaft diameter and halving the difference gives 0.5 mm of clearance per side. The validator returns the discrepancy to the solver before it reaches the model or drawing.']):
+      t(['尺寸通过校验，设计仍待确认','26 mm 的孔径满足间隙要求，但修改当前设计还需要工程师确认。工作台保留计算结果和变更范围，暂停写入。确认后，建模工具才能据此更新零件，制图工具再根据新模型出图。'],
+      ['A feasible change still needs approval','A 26 mm bore meets the clearance requirement. The workspace keeps the calculation and the scope of the proposed change available for review. Writing to the active design waits for the engineer’s approval. The drawing depends on that update.']),
+    remedy:i=>i===1?t('重新求解孔径','Recalculate bore'):t('确认变更','Approve change')
+  };
+}
 const progress=new Map(),relatedSteps=new Map();
 const pad=n=>String(n).padStart(2,'0');
 export function diagrams(t,stories){
@@ -1109,6 +1335,7 @@ export function diagrams(t,stories){
       <div class="flow-copy">
         <h3 id="step-heading"></h3>
         <p aria-live="polite" aria-atomic="true" aria-labelledby="step-heading"></p>
+        <div class="flow-choices" role="group" hidden></div>
         <div class="flow-control" hidden>
           <div class="range-label"><label for="flow-parameter"><span></span></label><output for="flow-parameter"></output></div>
           <input type="range" id="flow-parameter" step="1" aria-describedby="flow-readout">
@@ -1135,11 +1362,11 @@ const implications={
   "workspace": [
     [
       "把会话、计算和设计版本分开管理",
-      "我将对话记录、后台任务和设计版本分别保存。断线时按事件编号恢复进度，进程失联时由新进程接管任务。即便两个进程使用同一版输入，写入前的任务归属检查仍能挡住迟到的旧进程。"
+      "对话记录保留工程师的意图，任务记录保存执行进度，设计版本确定计算依据。把这三类状态分开后，用户可以在重连时恢复进度，也可以在计算尚未结束时修改设计，无需等旧任务退出。"
     ],
     [
-      "Three kinds of state, three recovery rules",
-      "I keep conversation history, job state and design revisions separate. Event IDs let the client resume, and a replacement worker can take over a stalled job. A final ownership check prevents the original worker from writing after a handoff, even when both workers used the same revision."
+      "Why separate the chat, job and design?",
+      "Conversation history captures the engineer’s intent, the job log records progress and the design revision identifies the inputs. Separating them lets engineers reconnect to a running job or keep editing while a previous calculation finishes."
     ]
   ],
   "generation": [
@@ -1467,7 +1694,29 @@ export function mountDiagrams(root,t,stories){
   const steps=Array.from(root.querySelectorAll('[data-step]'));
   let id,stage=0,alt=false;
   const slider=$('.flow-control input'),control=$('.flow-control'),output=$('.flow-control output');
-  let setting;
+  let setting,mode,option;
+  const picks=$('.flow-choices');
+  function options(){
+    mode=scenario(id,stage,alt,t);
+    picks.hidden=!mode;
+    if(!mode){option=undefined;return}
+    const key=id+'-'+stage;
+    option=scenarios.get(key)??mode.initial??0;
+    if(picks.dataset.key!==key){
+      picks.dataset.key=key;
+      picks.setAttribute('aria-label',mode.label);
+      picks.replaceChildren(...mode.options.map((text,i)=>{
+        const btn=document.createElement('button');
+        btn.type='button';btn.dataset.choice=String(i);btn.textContent=text;
+        btn.onclick=()=>{
+          if(i===option)return;
+          scenarios.set(key,i);update();
+        };
+        return btn;
+      }));
+    }
+    Array.from(picks.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===option)));
+  }
   function adjust(value,live){
     if(!setting)return;
     const [,min,max,initial]=setting;
@@ -1506,17 +1755,18 @@ export function mountDiagrams(root,t,stories){
     }
     progress.set(id,[stage,alt]);
     steps.forEach((el,i)=>{el.setAttribute('aria-pressed',String(i===stage));el.toggleAttribute('data-done',i<stage)});
-    const [title,body]=info.steps[alt?4:stage];
+    options();
+    const [title,body]=mode?.explain(option)??info.steps[alt?4:stage];
     $('.flow-copy h3').textContent=title;
     $('.flow-copy p').textContent=body;
     const labels=stories[+opts.value];
     const names=t(labels[5],labels[6]);
     const nextName=names[stage+1];
     steps[3].lastElementChild.textContent=alt?t(...alternateStep[id]):names[3];
-    $('[data-advance]').textContent=stage<3?t('下一步 · '+nextName+' →','Next · '+nextName+' →'):t('从头查看 ↺','Restart ↺');
+    $('[data-advance]').textContent=mode?.remedy&&option?mode.remedy(option):stage<3?t('下一步 · '+nextName+' →','Next · '+nextName+' →'):t('从头查看 ↺','Restart ↺');
     $('[data-advance]').classList.toggle('restart',stage===3);
     $('[data-compare]').hidden=stage!==3;
-    $('[data-compare]').textContent=alt?t('返回原结果','Original result'):info.compare;
+    $('[data-compare]').textContent=id==='workspace'?(alt?t('恢复设计 R1','Restore R1'):t('改为设计 R2','Switch to R2')):alt?t('返回原结果','Original result'):info.compare;
     $('[data-compare]').setAttribute('aria-pressed',String(alt));
     setting=experiment(id,stage,alt,t);
     control.hidden=!setting;
@@ -1525,7 +1775,7 @@ export function mountDiagrams(root,t,stories){
       slider.min=String(setting[1]);slider.max=String(setting[2]);
       adjust(saved??setting[3],false);
     }
-    plot($('.flow-art'),draw(id,stage,alt,t,setting?Number(slider.value):undefined),id,stage);
+    plot($('.flow-art'),draw(id,stage,alt,t,setting?Number(slider.value):option),id,stage);
     $('.flow-plot').setAttribute('aria-label',steps[stage].lastElementChild.textContent+' · '+$('.flow-copy p').textContent);
     const note=id==='vision'&&stage===3?t('SurgClip · 含训练帧的完整评估集','SurgClip · Full set including training frames'):
       id==='efficiency'?t('SurgClip · 压缩实验','SurgClip · Compression study'):
@@ -1535,7 +1785,15 @@ export function mountDiagrams(root,t,stories){
       id==='vision'?t('检索示意 · 非真实手术画面','Retrieval example · Illustrated frame'):t('示意数据','Illustrative example');
     $('.flow-note').textContent=note;
   }
-  const set=(i,state=false)=>{if(i===stage&&state===alt)return;stage=i;alt=state;update()};
+  const set=(i,state=false)=>{
+    if(i===stage&&state===alt)return;
+    if(i===0||id==='generation'&&i===3){scenarios.delete(id+'-2');scenarios.delete(id+'-3')}
+    stage=i;alt=state;update();
+    const prefix='#projects/'+id+'/flow';
+    if(location.hash===prefix||location.hash.startsWith(prefix+'/')){
+      history.replaceState(history.state,'',prefix+'/'+(i+1));
+    }
+  };
   steps.forEach((btn,i)=>{
     btn.onclick=()=>set(i,i===3&&alt);
     btn.onkeydown=e=>{
@@ -1544,7 +1802,10 @@ export function mountDiagrams(root,t,stories){
       e.preventDefault();steps[idx].focus({preventScroll:true});set(idx,idx===3&&alt);
     };
   });
-  $('[data-advance]').onclick=()=>set((stage+1)%4);
+  $('[data-advance]').onclick=()=>{
+    if(mode?.remedy&&option){scenarios.delete(id+'-'+stage);update();return}
+    set((stage+1)%4);
+  };
   $('[data-compare]').onclick=()=>{
     if(id==='decisions'&&!alt&&Number(slider.value)!==55){adjust(55,true);return}
     set(3,!alt);
@@ -1560,8 +1821,13 @@ export function mountDiagrams(root,t,stories){
   }
   opts.onchange=()=>select(+opts.value);
   root.querySelectorAll('[data-skip]').forEach(el=>el.onclick=()=>select(+opts.value+Number(el.dataset.skip)));
-  const show=(entry,index)=>{
-    id=entry[0];opts.value=String(index);root.dataset.project=id;
+  const show=(entry,index,start)=>{
+    id=entry[0];
+    if(start&&id===start.path){
+      progress.set(id,[start.step,false]);
+      scenarios.delete(id+'-2');scenarios.delete(id+'-3');
+    }
+    opts.value=String(index);root.dataset.project=id;
     const prior=progress.get(id)||[0,false];
     [stage,alt]=prior;
     const labels=t(entry[5],entry[6]);

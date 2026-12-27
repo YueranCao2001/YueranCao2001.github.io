@@ -1,5 +1,5 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-34';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-39';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-40';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-36';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-36';
 
@@ -13,7 +13,7 @@ async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-39'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-39'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-40'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -69,7 +69,7 @@ if(raw==='projects/research')return {view:'projects',path:'',anchor:'public-rese
 if(raw==='projects/studies')return {view:'projects',path:'',anchor:'project-studies'};
 if(raw==='projects/evaluation')return {view:'projects',path:'',anchor:'public-evaluation'};
 if(raw==='projects/experiments')return {view:'projects',path:'',anchor:'public-experiments'};
-if(view==='projects'&&slash>0){const [slug,section]=raw.slice(slash+1).split('/');if(stories.some(x=>x[0]===slug))return{view:'projects',path:slug,anchor:section==='flow'?'project-studies':null};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
+if(view==='projects'&&slash>0){const [slug,section,step]=raw.slice(slash+1).split('/');if(stories.some(x=>x[0]===slug))return{view:'projects',path:slug,step:section==='flow'&&/^[1-4]$/.test(step)?Number(step)-1:undefined,anchor:section==='flow'?'project-studies':null};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
 function basePath(view){return view==='surgclip'?'/projects/surgclip/'+(lang==='en'?'en/':''):(lang==='en'?'/en/':'/');}
 function routeURL(hash){const r=parseRoute(hash);const params=new URLSearchParams(location.search);params.delete('lang');params.delete('release');const query=params.toString();return basePath(r.view)+(query?'?'+query:'')+hash;}
 let saveTimer;
@@ -367,7 +367,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   // A section link should not rebuild the viewer or reset a selected metric.
   const samePage=!waiting&&headerLang===lang&&current?.view===next.view&&(next.view!=='learning'||(!current.path&&!next.path))&&
     (!topic||(next.view==='projects'&&$('.case-current')?.dataset.topic===topic));
-  if(samePage&&focus){
+  if(samePage&&focus&&(next.step===undefined||restore)){
     current=next;renderedURL=location.href;
     restoreView(saved);
     positionView(revision,focus,scroll,restore,true);
@@ -455,7 +455,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     tail.remove();
     $('.flow-source').append(...links);
     showStudy=mountDiagrams($('#project-studies'),t,stories);
-    showStudy(...selectedStudy);
+    showStudy(...selectedStudy,!restore&&next.step!==undefined?next:null);
     const archiveView=mountArchive($('.work-catalog'),t);
     let renderedStudies=studyLinks();
     const unsubscribe=onNotesUpdate(()=>{
