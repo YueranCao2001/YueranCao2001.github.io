@@ -1,4 +1,4 @@
-import {plot,dispose} from './ink.js?v=prism-31';
+import {plot,dispose} from './ink.js?v=prism-33';
 // [Repository, titles in Chinese and English, summaries in Chinese and English]
 const groups=[
   [

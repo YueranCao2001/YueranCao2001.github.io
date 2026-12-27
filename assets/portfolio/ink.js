@@ -150,15 +150,7 @@ function particles(cloud,before){
     const held=!leaving&&prior.has(key(p));
     const nx=x/w,ny=y/h;
     let sx,sy,sz,spin=0,delay,arc;
-    if(held){
-      prior.delete(key(p));sx=x;sy=y;sz=z;arc=0;delay=0;
-    }else if(keep){
-      // A step reveals local changes in place. Keep the longer entry paths
-      // for a fresh instrument or a deliberate replay of its construction.
-      sx=x-(kind===2?13*Math.cos(phase):20+24*r);
-      sy=y+(kind===2?20+14*r:18*Math.sin(phase));
-      sz=z+(k-.5)*26;arc=.09*Math.sin(phase);delay=.19*nx+.1*r;
-    }else if(id==='transfer'&&x>139&&x<348&&y>76&&y<118){
+    if(id==='transfer'&&x>139&&x<348&&y>76&&y<118){
       sx=130+r*10;sy=97+Math.sin(phase)*8;sz=z;delay=.42*nx;arc=.04*Math.sin(phase);
     }else if(kind===1){
       // The acquisition front moves with the sample clock.
@@ -177,7 +169,7 @@ function particles(cloud,before){
       const a=phase*.42+nx*4.3+ny*1.9;
       sx=w*.5+Math.cos(a)*w*(.3+.14*r);
       sy=h*(.67+.2*Math.sin(a))+(k-.5)*44;sz=sinDepth(a);
-      spin=.38*(k+.35);
+      spin=(id==='workspace' ? .93:.38)*(k+.35);
       delay=(1-ny)*.32+.17*r;arc=.25*Math.cos(phase);
     }else{
       // Documents and ranked results pass through the source column.
@@ -189,10 +181,13 @@ function particles(cloud,before){
     }
     const sourceAlpha=before ? .13:.27+.23*r;
     const beam=kind===1?nx:kind===2?1-ny:nx*.56+ny*.44;
+    if(held){
+      prior.delete(key(p));sx=x;sy=y;sz=z;spin=0;arc=0;delay=0;
+    }
     if(leaving){
       data.set([sx,sy,sz,size,x,y,z,a,c,0,1,beam,0,phase,-arc,0],j);
     }else{
-      const level=held?a:keep?0:sourceAlpha;
+      const level=held?a:sourceAlpha;
       data.set([x,y,z,size,sx,sy,sz,level,c,a,.9+.2*k,beam,delay,phase,arc,spin],j);
     }
     j+=16;
@@ -260,13 +255,13 @@ function create(host){
     finger.amount+=(strength-finger.amount)*(1-Math.exp(-Math.max(1,now-last)*.012));
     if(!strength&&finger.amount<.006)finger.amount=0;
     last=now;
-    if(elapsed>=65)frame.classList.add('labeled');
+    if(elapsed>=duration*.61)frame.classList.add('labeled');
     paint();
     if(elapsed<duration||finger.amount>0||strength)queue();
     else frame.classList.add('resolved');
   }
   function start(next,prev,instant){
-    duration=compact?620:prev?700:1380;
+    duration=compact?1150:prev?1770:2560;
     began=last=0;elapsed=instant||motion.matches?duration:0;
     finger.until=finger.amount=0;
     driver.upload(particles(next,instant||motion.matches?null:prev));

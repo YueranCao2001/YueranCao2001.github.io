@@ -1850,3 +1850,18 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
 .org-pair .pending-marks{visibility:hidden}
 .org-line:has(.marks-unavailable){grid-template-columns:1fr}
 .org-marks.marks-unavailable{display:none}
+
+/* Keep the full profile in reading order without displacing the gallery. */
+.home-page .folio-intro .bio-continuation {
+  grid-column:1/-1;grid-row:auto;align-self:start;
+  margin-top:.82em;padding-top:0;border:0;
+}
+.home-page .bio-continuation p:first-child {color:inherit}
+@media(min-width:1001px) {
+  .home-page .folio-intro .bio-continuation {
+    display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(32px,4vw,60px);
+    max-width:none;margin:0;padding-top:24px;
+  }
+  .home-page .bio-continuation p+p {margin:0}
+}
+.contact-phone-list {margin-bottom:24px}

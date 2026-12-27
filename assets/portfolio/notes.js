@@ -1,7 +1,7 @@
 const REPO = 'YueranCao2001/learning-record';
 const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
 const GIT = 'https://github.com/' + REPO + '/blob/main/';
-const CACHE_KEY = 'evren-notes-index-v5';
+const CACHE_KEY = 'evren-notes-index-v6';
 const PREF_KEY = 'evren-notes-view-v1';
 const TTL = 30 * 60 * 1000;
 export const topics = [
@@ -20,8 +20,8 @@ const studies=[
     "zh": "中文图表问答",
     "en": "Chart question answering",
     "description": {
-      "zh": "统一回答格式后，LoRA 微调让模型在 48 道留出的合成图表题上从答对 35 道提高到 44 道。净增的 9 道全部来自未标注数值的图表。",
-      "en": "With the answer format fixed, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine net gains came from charts without printed values."
+      "zh": "分别评估图表读数和数值计算，比较多模态微调前后两类错误的变化。",
+      "en": "Compare chart reading and arithmetic errors before and after multimodal fine-tuning."
     }
   },
   {
@@ -29,8 +29,8 @@ const studies=[
     "zh": "英语客服意图路由",
     "en": "Intent routing",
     "description": {
-      "zh": "在 330 条域内请求上，QLoRA 把宏平均 F1 从 95.60% 提高到 98.34%。但对服务范围以外的 200 条请求，误接数量也从 2 条增至 4 条。",
-      "en": "QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope requests. The trade-off surfaced on a separate set of 200 unsupported requests, where false acceptances doubled from two to four."
+      "zh": "调整判定阈值，观察模型能否正确分派请求，并识别超出服务范围的问题。",
+      "en": "Vary the decision threshold to see which requests are routed correctly and which fall outside the service scope."
     }
   },
   {
@@ -38,8 +38,8 @@ const studies=[
     "zh": "中文通知信息抽取",
     "en": "Structured extraction",
     "description": {
-      "zh": "每条通知的三个字段必须全部正确。在 64 条合成通知中，DPO 模型答对 40 条，继续监督微调后答对 59 条。原文未提供信息的 28 个字段均正确留空。",
-      "en": "A notice passed only if all three fields matched. The initial DPO model passed 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59 and kept all 28 unsupported fields blank."
+      "zh": "统计漏填和误填，检查原文未提供的信息是否保留为空。",
+      "en": "Measure missed and incorrect fields and check whether absent information stays blank."
     }
   },
   {
@@ -47,8 +47,8 @@ const studies=[
     "zh": "领域适配与迁移",
     "en": "Domain adaptation",
     "description": {
-      "zh": "区分维修计划与已完成的操作后，固定模型权重，单独检验字段校验的作用。64 条工单中五项全对的从 38 条增至 41 条，改正的都是原文未提及的部件或告警码。",
-      "en": "The labels distinguish planned work from completed repairs. With model weights fixed, field checks raised exact five-field matches from 38 to 41 of 64 work orders. All three gains came from removing unsupported part names or alarm codes."
+      "zh": "对照计划、执行记录和操作规范，检查模型能否区分计划中的操作与已经完成的工作。",
+      "en": "Check whether the model distinguishes planned work from completed actions and operating instructions."
     }
   },
   {
@@ -56,8 +56,8 @@ const studies=[
     "zh": "政策检索问答",
     "en": "Retrieval and citations",
     "description": {
-      "zh": "围绕虚构政策设计 12 对同义问题，逐条检查回答是否完整、引文能否支持结论。自由生成的答案有 13/24 通过两项检查，结构化流程在这组小样本上达到 24/24。",
-      "en": "Twelve pairs of paraphrased questions tested answers about fictional policies. On this small diagnostic set, 13 of 24 free-form answers were both complete and supported by citations. All 24 structured answers passed both checks."
+      "zh": "核对引文的来源、适用范围和有效期，追查找到正确段落后仍然答错的原因。",
+      "en": "Check the source, scope and effective dates of citations to explain errors even when retrieval succeeds."
     }
   },
   {
@@ -65,8 +65,8 @@ const studies=[
     "zh": "本地推理服务压测",
     "en": "Inference under load",
     "description": {
-      "zh": "两轮压测各完成 80 次请求，平均每秒 1.25 次。将等间隔发送改为每批同时发送 4 条请求，排队时间的第 90 百分位（P90）从 7.24 毫秒升至 1,482.70 毫秒。",
-      "en": "Both runs completed 80 requests at an average of 1.25 per second. Sending requests in bursts of four instead of at even intervals raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms."
+      "zh": "分别记录排队时间、首个词元返回时间和生成耗时，比较不同并发负载下的延迟。",
+      "en": "Compare queue time, time to first token and generation time under different loads."
     }
   },
   {
@@ -1430,15 +1430,12 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
   let [file,sectionID]=normalizedPath.split('#');
   normalizedPath=file;
   const header=element('header','page-heading');
-  const sectionName=t('工程笔记与评测','Engineering Notes & Benchmarks');
+  const sectionName=t('学习笔记','Learning notes');
   const title=element('h1','',sectionName);
   header.append(title);container.append(header);
   if(!normalizedPath){
     header.classList.add('map-heading');
-    header.append(element('p','notes-language',t(
-      '先看大模型对照实验、推理压测和失败案例，再按主题或日期查阅实验记录、论文笔记与代码实现。',
-      'Explore controlled LLM evaluations, inference load tests and failure analyses. Browse by topic or date. Full notes are in Chinese (ZH).'
-    )));
+    header.append(element('p','notes-language',t('按主题浏览论文笔记、代码实现和对照实验，也可以按日期查看更新。正文从 GitHub 同步。','Browse papers, implementations and experiments by topic or date. The full notes are in Chinese and sync from GitHub.')));
   }
 
   function cleanup(){

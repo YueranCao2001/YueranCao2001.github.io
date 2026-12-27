@@ -1,19 +1,19 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-31';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-32';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-33';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-33';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-31';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-31';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-33';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-31'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-33'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-31'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-33'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-31'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-33'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -123,10 +123,11 @@ function hero(){
         <li>${icon('university')}<span>${labName()}</span></li>
         <li>${icon('location')}<span>${t('上海闵行','Minhang, Shanghai')}</span></li>
       </ul>
-      <div class="folio-bio">${bio[lang].map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
+      <div class="folio-bio">${bio[lang].slice(0,2).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
       <div class="intro-links"><a href="#projects">${t('代表作品','Projects')} <span aria-hidden="true">↗</span></a><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#contact">${t('联系我','Contact')} <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="home-showcase">${gallery(t)}</div>
+    <div class="folio-bio bio-continuation">${bio[lang].slice(2).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
   </section>`;
 }
 
@@ -195,9 +196,36 @@ function projects(){
     ${archive(t)}
   </div>`;
 }
+// Short findings from the published offline studies. New topics use their live descriptions.
+const studyFindings={
+  "chart-vlm": [
+    "固定回答格式，在 48 道未参与训练的合成题上比较图表问答效果。LoRA 微调后，答对的题目从 35 道增至 44 道，净增的 9 道均来自未标注数值的图表。",
+    "With the answer format fixed, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine additional correct answers came from charts without printed values."
+  ],
+  "intent-routing": [
+    "QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 提高到 98.34%。同时，200 条域外请求中被错误接受的数量从 2 条增至 4 条。评估时还需单独考察系统拒绝域外请求的能力。",
+    "QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope requests. False acceptances rose from 2 to 4 among 200 out-of-scope requests, revealing a trade-off between classification quality and rejection of unsupported requests."
+  ],
+  "sft-extraction": [
+    "以三个字段均提取正确为通过标准。在 64 条合成通知中，初始 DPO 模型通过 40 条，继续监督微调后通过 59 条。原文未提供信息的 28 个字段均正确留空。",
+    "A notice counted as correct only if all three fields matched. The initial DPO model passed 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59. All 28 fields without source information remained blank."
+  ],
+  "industrial-maintenance": [
+    "在 64 条测试工单中区分计划与已执行的操作。保持模型权重不变，增加字段校验后，五个字段全对的工单由 38 条增至 41 条。新增通过的 3 条均纠正了原文未提及的部件或告警码。手册问答另用独立样本评估。",
+    "The annotations distinguish planned from completed work. With model weights held fixed, field validation raised the number of fully correct five-field records from 38 to 41 out of 64. All three gains came from clearing unsupported component names or alarm codes. Manual-based questions used a separate test set."
+  ],
+  "rag-baseline": [
+    "针对虚构政策设计 12 对同义问题，检验不同问法下答复是否完整、引用是否正确。结构化流程的 24 条答复全部通过两项检查，自由生成的 24 条答复中有 13 条通过。",
+    "Twelve pairs of paraphrased questions about fictional policies tested whether answers remained complete and correctly cited across phrasings. All 24 structured answers passed both checks, compared with 13 of 24 free-form answers."
+  ],
+  "local-inference": [
+    "两组压测各完成 80 次请求，平均速率均为每秒 1.25 次。将均匀请求改为每次集中发送 4 条，排队时间的第 90 百分位（P90）从 7.24 毫秒升至 1,482.70 毫秒。",
+    "Each run completed 80 requests at an average rate of 1.25 per second. Sending requests in bursts of four instead of at even intervals raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms."
+  ]
+};
 function studyLinks(){
   return projectIndex().map((p,i)=>{
-    const result=p.description?.[lang];
+    const result=Object.hasOwn(studyFindings,p.id)?t(...studyFindings[p.id]):p.description?.[lang];
     return `<article><a href="#learning/${encodeURIComponent(p.page)}"><small>${String(1+i).padStart(2,'0')}</small><div><strong>${esc(p[lang])}</strong>${result?'<p style="margin:6px 0 0;font-size:14px;line-height:1.65">'+esc(result)+'</p>':''}</div><span>↗</span></a><div class="study-actions">${p.overviewPage?`<a class="study-overview" href="#learning/${encodeURIComponent(p.overviewPage)}">${t("项目概览","Overview")} ↗</a>`:""}${resultTrace(p.id,t)}</div></article>`;
   }).join('');
 }
@@ -226,7 +254,7 @@ function experience(){
 }
 
 function meta(){
-  const titles={home:t('工业 AI 与工程软件','Industrial AI & engineering software'),projects:t('工程与研究','Engineering & research'),experience:t('个人经历','Experience'),learning:t('工程笔记与评测','Engineering Notes & Benchmarks'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
+  const titles={home:t('工业 AI 与工程软件','Industrial AI & engineering software'),projects:t('工程与研究','Engineering & research'),experience:t('个人经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }
@@ -308,8 +336,8 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   }
   translate(main);meta();
   if(current.view==='contact'&&lang==='en'){
-    const emails=$('.contact-email-list');
-    emails.prepend(emails.lastElementChild);
+    const preferred=main.querySelector('a[href$="@gmail.com"]')?.closest('li');
+    if(preferred)preferred.parentElement.prepend(preferred);
   }
   if(current.view==='experience'){
     for(const tray of main.querySelectorAll('.org-marks')){

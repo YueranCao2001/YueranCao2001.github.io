@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-31';
+import {cloudViewer} from './particles.js?v=prism-33';
 export const stories=[
  [
   "workspace",
@@ -11,12 +11,12 @@ export const stories=[
    "Workspace"
   ],
   [
-   "从规范条款追溯设计参数，验证后台生成的模型能否写入当前版本。",
-   "Trace dimensions to their sources and check whether a finished model still belongs to the current design."
+   "修改设计参数时，核对原始要求、计算依据和受影响的图纸。",
+   "Check a proposed design change against its source, calculations and drawings."
   ],
   [
-   "我为工程师开发了 Web 和桌面端的大模型工作台。模型从规范中提取参数并标明出处，专用工具负责校核、计算和三维建模。如果两份规范相互矛盾，计算会暂停，等工程师确认。后台任务独立运行，断线后可接续查看进度。写入模型前，系统还会核对设计修订号和任务租约。",
-   "I built a web and desktop workspace where a language model extracts parameters and cites the relevant specifications. Dedicated tools validate inputs, run calculations and build 3D models. Conflicts require an engineer’s decision. Background jobs survive disconnects, and clients can resume the progress stream. Before saving a model, the system checks the design revision and the worker’s lease."
+   "把技术资料检索、工程计算和三维建模接入同一个大模型工作台。模型从文档中提取参数并标明出处，计算和建模由专用工具执行。参数冲突时交由工程师确认。耗时任务支持断线重连，结果写入前再核对设计版本，避免旧计算影响已经修改的图纸。",
+   "I built an engineering workspace that connects document retrieval, calculations and 3D modeling. The language model identifies parameters and their sources. Dedicated tools run the calculations and build the geometry. Engineers resolve conflicting inputs. Long jobs survive a disconnected session, and a revision check keeps results tied to the design that produced them."
   ],
   [
    "提取参数",
@@ -46,8 +46,8 @@ export const stories=[
    "Verify citations in drafts, test generated code and check extracted values against the source."
   ],
   [
-   "一份计划能证明测试已安排，却不能证明测试已通过。针对这类错误，我把技术简报拆成单独的陈述，逐项核对引文和事件状态。结构化抽取要区分漏填、误填和无依据补全，代码生成则用自动化测试验证。调整上下文、输出约束或训练样本后，再用同一组输入复测。",
-   "A test plan can establish a date, but it cannot prove the test passed. I check each claim in a technical draft against the passage it cites. For extracted fields, I track omissions, errors and unsupported additions separately. Generated code goes through automated tests. After changing the context, output constraints or training examples, I rerun the same cases."
+   "技术写作、代码生成和信息抽取各有不同的验证标准。我把文稿拆成可以核实的陈述，逐条对照引文，用可重复执行的测试检查生成代码。对结构化结果，分别统计漏填、误填和无依据补全，再判断该改进上下文、输出约束还是训练样本。",
+   "For technical drafts, I check individual claims against their sources. Generated code has to pass repeatable tests. For structured extraction, the evaluation separates omissions, incorrect values and unsupported additions. These distinctions help determine whether to change the context, constrain the output or revise the training examples."
   ],
   [
    "阅读记录",
@@ -77,8 +77,8 @@ export const stories=[
    "Follow a citation back to the source to verify the revision and when it applies."
   ],
   [
-   "检索前，系统根据访问权限和文档版本限定搜索范围。解析时保留的页码和段落位置让读者能从引文直接查回原文。我以 BM25 为基线，对比语义检索与重排的效果，分别检查关键条款是否召回、引文能否支持答案，以及资料不足时系统是否拒答。",
-   "The system checks access rights and document revisions before retrieval. Page and passage references let readers inspect the original clause. I compared semantic search and reranking against BM25, testing whether the right passage surfaced, whether it supported the answer and whether the system withheld a claim when evidence was missing."
+   "技术问答要能追溯到当前用户有权查阅、且适用于该问题的原文。文档解析时保留页码和段落位置，检索时按权限与版本筛选。我以 BM25 为基线评估语义检索和重排，分开检查关键段落能否召回、引文能否支持结论，以及证据不足时系统能否拒答。",
+   "A technical answer needs an applicable source the reader can inspect. The retrieval pipeline preserves page and passage locations and filters documents by permission and revision. I benchmarked semantic retrieval and reranking against BM25, checking passage recall, citation support and whether the system withheld answers when evidence was missing."
   ],
   [
    "查询规格",
@@ -135,8 +135,8 @@ export const stories=[
    "Efficiency"
   ],
   [
-   "对比量化前后的文件大小、向量存储和 CPU 耗时，判断哪项优化能缓解部署瓶颈。",
-   "Compare adapter size, vector storage and CPU latency to locate the deployment bottleneck."
+   "模型压缩后，分别测量准确率、文件大小和实际推理耗时。",
+   "Measure accuracy, file size and inference time on the target hardware after compression."
   ],
   [
    "在 SurgClip 中，我分别评估了模型量化和索引压缩。INT8 让适配器文件缩小了 74.7%，同一台 CPU 上的单次调用却更慢。另一组实验用乘积量化压缩图像向量，计入码本后，估算存储量约为原来的 1/150。这两项结果对应不同的部署限制。",
@@ -325,8 +325,8 @@ export const stories=[
    "Trace a reading to its batch record, correction history and sign-off status."
   ],
   [
-   "跨班次交接时，接班人需要查清一条数据由谁填报、何时更正、依据是什么。我把设备读数、操作和签核记录按时间关联，按角色区分填报与复核权限。更正以追加记录的方式保留原值和原因，受影响的批次记录退回复核。多人同时查看监控页面时，服务端合并重复查询。",
-   "The next shift needs to know who corrected a reading and why. I linked instrument readings, operator actions and sign-offs on a common timeline. Separate roles govern entry and review. A correction appends the reason, preserves the original value and sends affected records back for review. The service coalesces duplicate queries during concurrent refreshes."
+   "把设备读数、现场操作和批次记录按时间关联，支持从监控界面追溯到当时的操作与签核。多人同时刷新时，服务端合并重复查询。批次填报和签核按角色分工，已签记录的更正保留原值、变更理由及复核结果，便于跨班次查证。",
+   "The monitoring interface links instrument readings to operator actions and batch records. The service coalesces duplicate queries when users refresh concurrently. Role-based entry and sign-off keep responsibilities clear across shifts. Corrections retain the original value, reason for the change and review outcome so the next team can reconstruct what happened."
   ],
   [
    "仪表读数",
@@ -356,8 +356,8 @@ export const stories=[
    "Compare commands, acknowledgments and sensor readings to pinpoint discrepancies."
   ],
   [
-   "设备已应答，现场读数却没有变化，问题出在哪一段？联调时，我把指令发送、设备应答和传感器反馈放在同一条时间轴上，区分通信异常与工艺时滞。对能复现的故障，先在本地模拟器中验证修复，再与现场团队按相同步骤复测，把触发条件和预期响应保留为回归用例。",
-   "A device can acknowledge a command before any sensor registers a change. During commissioning, I align commands, acknowledgments and readings on one timeline to distinguish communication failures from expected process delays. For reproducible faults, I verify the fix in a local simulator, repeat the sequence on site and keep the trigger and expected response as a regression test."
+   "现场联调时，我沿着应用指令、设备应答和传感器反馈逐段核对时间与状态，区分通信异常和正常的工艺时滞。对可复现的问题，先在模拟器中重放并验证修复，再与现场团队按原步骤复测，把确认过的故障场景纳入回归测试。",
+   "During commissioning, I trace commands from the application through device acknowledgments to sensor readings. Comparing timestamps distinguishes communication faults from expected process delays. For reproducible issues, I verify the fix in a simulator, repeat the same sequence with the site team and turn the case into a regression test."
   ],
   [
    "发送指令",
