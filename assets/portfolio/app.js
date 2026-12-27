@@ -7,7 +7,7 @@ import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-33';
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-33'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-35'));
 }
 async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-34'));
@@ -73,12 +73,53 @@ if(view==='projects'&&slash>0){const [slug,section]=raw.slice(slash+1).split('/'
 function basePath(view){return view==='surgclip'?'/projects/surgclip/'+(lang==='en'?'en/':''):(lang==='en'?'/en/':'/');}
 function routeURL(hash){const r=parseRoute(hash);const params=new URLSearchParams(location.search);params.delete('lang');params.delete('release');const query=params.toString();return basePath(r.view)+(query?'?'+query:'')+hash;}
 let saveTimer;
-function savePosition(){
-  clearTimeout(saveTimer);
-  if(history.state?.portfolioScroll===scrollY)return;
-  try{history.replaceState({...history.state,portfolioScroll:scrollY},'',location.href)}catch{}
+// Keep expanded sections and the selected result with their history entry.
+function viewState(){
+  const view=current?.view;
+  if(view==='projects'||view==='experience'||view==='surgclip'||(view==='learning'&&current.path)){
+    return {
+      view,open:[...main.querySelectorAll('details')].map(d=>d.open),
+      topFive:$('[data-retrieval-metric=top5]',main)?.getAttribute('aria-pressed')==='true',
+      topic:$('.case-current',main)?.dataset.topic
+    };
+  }
+  return null;
 }
-function navigate(hash){if(!hash.startsWith('#'))return;savePosition();if(location.hash!==hash||location.pathname!==basePath(parseRoute(hash).view))history.pushState({portfolioScroll:0},'',routeURL(hash));render({focus:true,scroll:0});}
+function restoreView(state){
+  if(!state||current.view!==state.view)return;
+  main.querySelectorAll('details').forEach((d,i)=>{if(i<state.open.length)d.open=state.open[i]});
+  if(current.view==='surgclip'){
+    const metric=$(state.topFive?'[data-retrieval-metric=top5]':'[data-retrieval-metric=top1]',main);
+    if(metric&&metric.getAttribute('aria-pressed')!=='true')setMetric(metric);
+  }
+}
+function savePosition(withView=false){
+  clearTimeout(saveTimer);
+  const previous=history.state,top=scrollY;
+  const state={...previous,portfolioScroll:top};
+  if(withView)state.portfolioView=viewState();
+  if(previous?.portfolioScroll===top&&(!withView||
+    JSON.stringify(previous.portfolioView??null)===JSON.stringify(state.portfolioView)))return;
+  try{history.replaceState(state,'',location.href)}catch{}
+}
+main.addEventListener('toggle',event=>{
+  if(event.target.matches('details')&&event.target.isConnected)savePosition(true);
+},true);
+function navigate(hash,{returnToList=false}={}){
+  if(!hash.startsWith('#'))return;
+  const destination=parseRoute(hash),scroll=returnToList?history.state?.listScroll||0:0;
+  savePosition(true);
+  if(location.hash!==hash||location.pathname!==basePath(destination.view)){
+    const state={portfolioScroll:scroll};
+    // Only the reader's Back link should resume the originating list.
+    if(destination.view==='learning'&&destination.path&&current?.view==='learning'){
+      state.listScroll=current.path?history.state?.listScroll||0:scrollY;
+    }
+    if(destination.view===current?.view&&destination.anchor)state.portfolioView=history.state?.portfolioView;
+    history.pushState(state,'',routeURL(hash));
+  }
+  render({focus:true,scroll});
+}
 window.orbitNavigate=navigate;
 function applyTheme(){root.dataset.theme=theme==='system'?(systemDark.matches?'dark':'light'):theme;$('meta[name="theme-color"]').content=root.dataset.theme==='dark'?'#101f23':'#f7f5ee';const button=$('[data-theme-toggle]');if(button){const dark=root.dataset.theme==='dark';button.innerHTML=icon(dark?'sun':'moon');button.setAttribute('aria-label',dark?t('切换为浅色外观','Switch to light appearance'):t('切换为深色外观','Switch to dark appearance'));button.title=button.getAttribute('aria-label');}}
 let headerLang;
@@ -269,10 +310,21 @@ function meta(){
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }
-// Anchor a language change to the project in view, even when copy wraps differently.
-function projectPosition(){
-  if(current?.view!=='projects'||!scrollY)return null;
+// Preserve the visible block when the toolbar or surrounding copy changes height.
+function readingPosition(){
+  if(!scrollY)return null;
   const cutoff=header.getBoundingClientRect().bottom+36;
+  if(current?.view==='learning'&&current.path){
+    const article=$('.markdown-body',main);
+    if(!article||article.getBoundingClientRect().top>cutoff)return null;
+    for(const [i,block] of Array.from(article.children).entries()){
+      const rect=block.getBoundingClientRect();
+      if(rect.height&&rect.bottom>cutoff){
+        return {selector:'.markdown-body > :nth-child('+(i+1)+')',top:rect.top};
+      }
+    }
+  }
+  if(current?.view!=='projects')return null;
   const visible=el=>{const b=el.getBoundingClientRect();return b.height&&b.bottom>cutoff&&b.top<innerHeight};
   const item=Array.from(main.querySelectorAll('.index-work')).find(el=>el.querySelector('[aria-expanded=true]')&&visible(el));
   const section=item||Array.from(main.querySelectorAll('.work-catalog > section[id]')).find(visible);
@@ -288,13 +340,13 @@ function positionView(revision,focus,scroll,restore,smooth=false,reference=null)
       const title=(anchor&&(anchor.id==='timeline'?anchor:anchor.querySelector('h2,summary')||anchor))||$('h1',main);
       if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
     }
-    const target=reference&&main.querySelector(reference.selector);
+    const target=current.view!=='learning'&&reference&&main.querySelector(reference.selector);
     if(target){
       scrollBy({top:target.getBoundingClientRect().top-reference.top,behavior:'instant'});
     }else if(current.anchor&&!restore&&(focus||!scroll)){
       const anchor=document.getElementById(current.anchor);
       anchor?.scrollIntoView({block:'start',behavior:smooth&&!reduce.matches?'smooth':'instant'});
-    }else if(current.view!=='learning'){scrollTo({top:scroll||0,behavior:'instant'});}
+    }else if(current.view!=='learning'||!current.path){scrollTo({top:scroll||0,behavior:'instant'});}
     updateProgress();
   });
 }
@@ -308,13 +360,16 @@ function onNotesUpdate(fn){
 async function render({focus=false,scroll=0,animate=true,restore=false,reference=null}={}){
   clearTimeout(saveTimer);
   const revision=++renderVersion,next=parseRoute();
+  const saved=restore?history.state?.portfolioView:null;
+  const topic=next.path||(next.view==='projects'&&saved?.view==='projects'?saved.topic:'');
   const waiting=main.hasAttribute('aria-busy');
   main.removeAttribute('aria-busy');
   // A section link should not rebuild the viewer or reset a selected metric.
-  const samePage=!waiting&&headerLang===lang&&current?.view===next.view&&next.view!=='learning'&&
-    (!next.path||(next.view==='projects'&&$('.case-current')?.dataset.topic===next.path));
+  const samePage=!waiting&&headerLang===lang&&current?.view===next.view&&(next.view!=='learning'||(!current.path&&!next.path))&&
+    (!topic||(next.view==='projects'&&$('.case-current')?.dataset.topic===topic));
   if(samePage&&focus){
     current=next;renderedURL=location.href;
+    restoreView(saved);
     positionView(revision,focus,scroll,restore,true);
     return;
   }
@@ -341,7 +396,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
         if(index>=0)main.querySelector('[data-work="'+index+'"]').click();
       };
     }
-    stopGallery=mountGallery($('.work-plate'),t,next.path,true,(entry,index)=>{
+    stopGallery=mountGallery($('.work-plate'),t,topic,true,(entry,index)=>{
       selectedStudy=[entry,index];
       showStudy?.(entry,index);
     });
@@ -415,12 +470,29 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     cleanup=()=>{stopGallery();showStudy.destroy();archiveView.destroy();unsubscribe()};
   }
   if(current.view==='learning'){
-    cleanup=mountNotes({resultTrace,mountArchive,container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:target=>requestAnimationFrame(()=>{
+    // A late image or response must not undo a reader's own scroll or chapter choice.
+    const pendingJump=new AbortController();
+    if(current.path){
+      const cancel=()=>pendingJump.abort();
+      const passive={passive:true,signal:pendingJump.signal};
+      window.addEventListener('wheel',cancel,passive);
+      window.addEventListener('touchmove',cancel,passive);
+      main.addEventListener('click',cancel,{...passive,capture:true});
+      window.addEventListener('keydown',e=>{
+        if(['ArrowUp','ArrowDown','Home','End','PageUp','PageDown',' '].includes(e.key))cancel();
+      },passive);
+    }
+    const unmountNotes=mountNotes({resultTrace,mountArchive,container:$('#notes-mount'),lang,path:current.path,readingBlock:reference?.selector,onNavigate:navigate,onReady:target=>requestAnimationFrame(()=>{
       if(revision!==renderVersion)return;
-      if(target&&!restore){if(focus){target.tabIndex=-1;target.focus({preventScroll:true})}target.scrollIntoView({block:'start',behavior:'instant'})}
+      if(pendingJump.signal.aborted){updateProgress();return}
+      pendingJump.abort();
+      const block=reference&&main.querySelector(reference.selector);
+      if(block)scrollBy({top:block.getBoundingClientRect().top-reference.top,behavior:'instant'});
+      else if(target&&!restore){if(focus){target.tabIndex=-1;target.focus({preventScroll:true})}target.scrollIntoView({block:'start',behavior:'instant'})}
       else scrollTo({top:scroll||0,behavior:'instant'});
       updateProgress();
     })});
+    cleanup=()=>{pendingJump.abort();unmountNotes()};
   }else if(current.view==='home'){
     const stopStack=mountAtlas($('#skills'),t);
     const holder=$('#latest-notes');
@@ -442,19 +514,20 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   }
   const stopViews=mountViews(main,current.view,t),stopPage=cleanup;
   cleanup=()=>{stopViews();stopPage?.()};
+  restoreView(saved);
   positionView(revision,focus,scroll,restore,false,reference);
 }
 function showToast(message){clearTimeout(toastTimer);const el=$('#toast');el.textContent=message;el.hidden=false;toastTimer=setTimeout(()=>{el.hidden=true;},3000);}
 async function copy(value){try{await navigator.clipboard.writeText(value);return true;}catch{return false;}}
 function setMetric(button){const card=button.closest('.result-card'),top5=button.dataset.retrievalMetric==='top5',base=top5?83.96:17.77,adapted=top5?96.18:51.55,delta=top5?'12.22':'33.78';for(const b of card.querySelectorAll('[data-retrieval-metric]'))b.setAttribute('aria-pressed',String(b===button));$('.score',card).innerHTML='+'+delta+'<small>pp</small>';const rows=card.querySelectorAll('.bar-row');for(const [i,value] of [base,adapted].entries()){$('strong',rows[i]).textContent=value.toFixed(2)+'%';$('.fill',rows[i]).style.width=value+'%';}const label=(top5?'Top-5':'Top-1')+t(' 准确率提升 ',' accuracy rose by ')+delta+t(' 个百分点。全量评估包含训练数据。',' percentage points. The full index includes training data.');card.setAttribute('aria-label',label);$('.metric-feedback',card).textContent=label;}
-document.addEventListener('click',async event=>{const language=event.target.closest('[data-language]');if(language){const next=language.dataset.language;if(next!==lang){const y=scrollY,reference=projectPosition();
-const openStates=[...main.querySelectorAll('details')].map(d=>d.open);
-  const topFive=main.querySelector('[data-retrieval-metric=top5]')?.getAttribute('aria-pressed')==='true';
-const requested=renderVersion+1;lang=next;safeSet('portfolio-language',lang);history.replaceState({...history.state,portfolioScroll:y},'',routeURL(location.hash||'#'+current.view));await render({scroll:y,animate:false,reference});
-if(requested!==renderVersion)return;
-main.querySelectorAll('details').forEach((d,i)=>{if(i<openStates.length)d.open=openStates[i]});
-  if(topFive&&main.querySelector('[data-retrieval-metric=top5]'))setMetric(main.querySelector('[data-retrieval-metric=top5]'));
-  $('[data-language="'+lang+'"]')?.focus({preventScroll:true});}return;}if(event.target.closest('[data-theme-toggle]')){theme=root.dataset.theme==='dark'?'light':'dark';safeSet('portfolio-theme',theme);applyTheme();return;}const metric=event.target.closest('[data-retrieval-metric]');if(metric){setMetric(metric);return;}if(event.target.closest('.copy-bib')){
+document.addEventListener('click',async event=>{const language=event.target.closest('[data-language]');if(language){const next=language.dataset.language;if(next!==lang){const y=scrollY,reference=readingPosition();
+  const requested=renderVersion+1;
+  savePosition(true);
+  lang=next;safeSet('portfolio-language',lang);
+  history.replaceState(history.state,'',routeURL(location.hash||'#'+current.view));
+  await render({scroll:y,animate:false,reference,restore:true});
+  if(requested!==renderVersion)return;
+  $('[data-language="'+lang+'"]')?.focus({preventScroll:true});}return;}if(event.target.closest('[data-theme-toggle]')){theme=root.dataset.theme==='dark'?'light':'dark';safeSet('portfolio-theme',theme);applyTheme();return;}const metric=event.target.closest('[data-retrieval-metric]');if(metric){setMetric(metric);savePosition(true);return;}if(event.target.closest('.copy-bib')){
     const code=main.querySelector('#publication pre');
     if(await copy(code.textContent))showToast(t('已复制 BibTeX 引用','BibTeX citation copied'));
     else{

@@ -958,7 +958,6 @@ const libraries = new Map();
 let index = SEED.map(e=>({...e}));
 let loadedTree=SEED_REVISION;
 let indexTime = 0, syncState = 'seed', syncPromise = null;
-let listSnapshot = {scroll:0};
 let preferences = {mode:'date',query:'',topic:'all'};
 const enc = p=>p.split('/').map(encodeURIComponent).join('/');
 const route = p=>'#learning/' + encodeURIComponent(p);
@@ -1396,7 +1395,7 @@ function languageBadge(){
   badge.title='Full article in Chinese';
   return badge;
 }
-function renderNoteRow(entry,lang,navigate,savePosition,topicVisible=true) {
+function renderNoteRow(entry,lang,topicVisible=true) {
   const row=element('a','note-row');row.href=route(entry.path);
   const date=element('time','note-date',entry.date);date.dateTime=entry.date;
   const title=element('span','note-title',noteLabel(entry,lang));
@@ -1404,10 +1403,6 @@ function renderNoteRow(entry,lang,navigate,savePosition,topicVisible=true) {
   row.append(date,title);
   if(topicVisible)row.append(element('span','note-topic',label(entry.topic,lang)));
   const arrow=element('span','note-arrow','→');arrow.setAttribute('aria-hidden','true');row.append(arrow);
-  row.addEventListener('click',event=>{
-    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();event.stopPropagation();savePosition();navigate(route(entry.path));
-  });
   return row;
 }
 // Adapt machine-specific commands and links in the public reader, leaving the source intact.
@@ -1415,15 +1410,13 @@ function readerText(markdown){
   return markdown.replace(/&\s+['"][a-z]:[\\/][^'"\r\n]*[\\/]python(?:\d(?:\.\d+)?)?\.exe['"]/gi,'python')
     .replace(/^.*私有实验分支.*$/gm,line=>line.replace(/\[[\da-f]{7,40}\]\(https:\/\/huggingface\.co\/[^)\s]+\)/gi,'（需访问权限）'));
 }
-export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resultTrace,mountArchive}) {
+export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,onReady,resultTrace,mountArchive}) {
   lang=lang==='en'?'en':'zh';
   const t=(zh,en)=>translate(lang,zh,en);
   const navigate=typeof onNavigate==='function'?onNavigate:hash=>{location.hash=hash;};
   const controller=new AbortController();
   let disposed=false,readerVersion=0,guideView;
   const events={signal:controller.signal};
-  const timers=new Set();
-  const later=(fn,ms)=>{const id=setTimeout(()=>{timers.delete(id);if(!disposed)fn();},ms);timers.add(id);return id;};
   container.replaceChildren();
   let normalizedPath=path||'';
   if(normalizedPath&&!validPath(normalizedPath)){try{normalizedPath=decodeURIComponent(normalizedPath);}catch{}}
@@ -1439,9 +1432,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
   }
 
   function cleanup(){
-    if(!normalizedPath)listSnapshot.scroll=window.scrollY;
     disposed=true;readerVersion++;controller.abort();
-    for(const id of timers)clearTimeout(id);
     subscribers.delete(onIndexUpdate);
     guideView?.destroy();
   }
@@ -1450,7 +1441,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
     header.classList.add('reader-header');
 
     const back=element('a','reader-back text-link',t('← 返回笔记','← Back to notes'));
-    back.href='#learning';back.addEventListener('click',event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();event.stopPropagation();navigate('#learning');}});
+    back.href='#learning';back.addEventListener('click',event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();event.stopPropagation();navigate('#learning',{returnToList:true});}});
     header.prepend(back);
     const controls=element('div','notes-toolbar');
     const original=external(t('GitHub 原文 ↗','View on GitHub ↗'),GIT+enc(normalizedPath));
@@ -1513,14 +1504,19 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
         }
           readerStatus.textContent=entry?[entry.date,label(entry.topic,lang)].join(' · '):t('主题概览','Topic overview');
           prepareArticle(article,toc,normalizedPath,lang,navigate,current);
-          if(sectionID){
-            const images=Array.from(article.querySelectorAll('img'));
-            for(const img of images)img.loading='eager';
-            await Promise.race([Promise.all(images.map(img=>new Promise(resolve=>{
-              const until=performance.now()+2900;
-              const check=()=>{if(performance.now()>until||!current()||!img.isConnected||(img.complete&&img.naturalWidth))resolve();else setTimeout(check,80)};
-              check();
-            }))),new Promise(resolve=>setTimeout(resolve,3100))]);
+          // Only images preceding a linked heading can move its destination.
+          const target=readingBlock?container.querySelector(readingBlock):sectionID&&document.getElementById('note-'+sectionID);
+          if(target){
+            const images=[...article.querySelectorAll('img')].filter(img=>
+              !img.complete&&(img.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING));
+            if(images.length){
+              for(const img of images)img.loading='eager';
+              let timer;
+              await Promise.race([Promise.allSettled(images.map(img=>img.decode())),
+                new Promise(resolve=>{timer=setTimeout(resolve,1600)})]);
+              clearTimeout(timer);
+              if(!current())return;
+            }
           }
           renderMath(article,current);
         }
@@ -1542,6 +1538,12 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
     return cleanup;
   }
 
+  // Use the same router for the reading guide, project links and note rows.
+  container.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#learning/"]');
+    if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();event.stopPropagation();navigate(link.getAttribute('href'));
+  },events);
   const guide=element('section','study-guide');
   const paths=element('div','guide-paths');
   function openGuide(label,file,cls,mark=false){
@@ -1648,13 +1650,11 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
     header.append(heading);
     if(topic){
       const link=element('a','text-link',t('主题概览 ↗','Topic overview ↗'));link.href=route(topicPage(topic));
-      link.addEventListener('click',event=>{if(event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();event.stopPropagation();savePosition();navigate(link.getAttribute('href'));}});
       header.append(link);
     }
     return header;
   }
-  function savePosition(){listSnapshot.scroll=window.scrollY;}
-  function renderResults(reset=false){
+  function renderResults(){
     if(disposed)return;
     dateButton.setAttribute('aria-pressed',String(preferences.mode==='date'));
     topicButton.setAttribute('aria-pressed',String(preferences.mode==='topic'));
@@ -1664,7 +1664,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
     if(!entries.length){
       const empty=element('div','notes-empty');empty.append(element('h2','',t('没有找到匹配的笔记','No matching notes')),element('p','',t('试试其他关键词，或重置筛选。','Try another keyword or reset the filters.')));
       const clear=button(t('重置筛选','Reset filters'));
-      clear.addEventListener('click',()=>{preferences.query='';preferences.topic='all';search.value='';select.value='all';rememberPreferences();renderResults(true);search.focus();});
+      clear.addEventListener('click',()=>{preferences.query='';preferences.topic='all';search.value='';select.value='all';rememberPreferences();renderResults();search.focus();});
       empty.append(clear);frag.append(empty);
     }else if(preferences.mode==='date'){
       const groups=new Map();
@@ -1674,7 +1674,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
         const [year,number]=month.split('-').map(Number);
         const monthTitle=lang==='en'?new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(year,number-1,1))):year+' 年 '+number+' 月';
         section.append(groupHeading(monthTitle,items.length));
-        for(const item of items)section.append(renderNoteRow(item,lang,navigate,savePosition));
+        for(const item of items)section.append(renderNoteRow(item,lang));
         frag.append(section);
       }
     }else{
@@ -1685,18 +1685,17 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
         const section=element('section','topic-section');section.dataset.topic=topic.id;
         section.append(groupHeading(topic[lang],items.length,topic.id==='other'?null:topic));
         if(topic.description)section.append(element('p','topic-description',topic.description[lang]));
-        for(const item of items)section.append(renderNoteRow(item,lang,navigate,savePosition,false));
+        for(const item of items)section.append(renderNoteRow(item,lang,false));
         frag.append(section);
       }
     }
     results.replaceChildren(frag);renderStatus(entries.length);mapGroups();
-    if(reset)listSnapshot.scroll=0;
   }
-  function setMode(mode){if(preferences.mode===mode)return;preferences.mode=mode;rememberPreferences();renderResults(true);}
+  function setMode(mode){if(preferences.mode===mode)return;preferences.mode=mode;rememberPreferences();renderResults();}
   dateButton.addEventListener('click',()=>setMode('date'),events);
   topicButton.addEventListener('click',()=>setMode('topic'),events);
-  search.addEventListener('input',()=>{preferences.query=search.value;rememberPreferences();renderResults(true);},events);
-  select.addEventListener('change',()=>{preferences.topic=select.value;rememberPreferences();renderResults(true);},events);
+  search.addEventListener('input',()=>{preferences.query=search.value;rememberPreferences();renderResults();},events);
+  select.addEventListener('change',()=>{preferences.topic=select.value;rememberPreferences();renderResults();},events);
   refresh.addEventListener('click',()=>syncIndex(true),events);
   onIndexUpdate=()=>{
     if(syncState==='ready'){
@@ -1704,10 +1703,9 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resul
       for(const item of topics){const option=element('option','',item[lang]);option.value=item.id;select.append(option)}
       select.append(other);select.value=preferences.topic;
     }
-    renderResults(false);
+    renderResults();
   };subscribers.add(onIndexUpdate);
   renderResults();
-  later(()=>window.scrollTo({top:listSnapshot.scroll,behavior:'instant'}),0);
   checkForUpdates();
   return cleanup;
 }
