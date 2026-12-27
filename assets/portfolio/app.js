@@ -7,7 +7,7 @@ import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-36';
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-35'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-37'));
 }
 async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-36'));

@@ -1590,10 +1590,23 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
   const search=element('input');search.type='search';search.placeholder=t('搜索标题和主题','Search titles and topics');search.setAttribute('aria-label',search.placeholder);search.value=preferences.query;search.maxLength=200;search.autocomplete='off';search.spellcheck=false;
   searchLabel.append(search);
   const select=element('select','topic-filter');select.setAttribute('aria-label',t('筛选主题','Filter by topic'));
-  const all=element('option','',t('全部主题','All topics'));all.value='all';select.append(all);
-  for(const item of topics){const option=element('option','',item[lang]);option.value=item.id;select.append(option);}
-  const other=element('option','',t('其他记录','Other notes'));other.value='other';select.append(other);
-  select.value=preferences.topic;
+  function renderTopics(){
+    const available=new Set(index.map(entry=>entry.topic));
+    const choices=[{id:'all',zh:'全部主题',en:'All topics'},...topics,{id:'other',zh:'其他记录',en:'Other notes'}];
+    select.replaceChildren();
+    for(const item of choices){
+      if(item.id!=='all'&&!available.has(item.id))continue;
+      const option=element('option','',item[lang]);
+      option.value=item.id;
+      select.append(option);
+    }
+    if(preferences.topic!=='all'&&!available.has(preferences.topic)){
+      preferences.topic='all';
+      rememberPreferences();
+    }
+    select.value=preferences.topic;
+  }
+  renderTopics();
   toolbar.append(segmented,searchLabel,select);
   const actions=element('div','notes-toolbar notes-actions');
   const refresh=button(t('同步更新','Refresh notes'));
@@ -1699,9 +1712,8 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
   refresh.addEventListener('click',()=>syncIndex(true),events);
   onIndexUpdate=()=>{
     if(syncState==='ready'){
-      renderGuide();select.replaceChildren(all);
-      for(const item of topics){const option=element('option','',item[lang]);option.value=item.id;select.append(option)}
-      select.append(other);select.value=preferences.topic;
+      renderGuide();
+      renderTopics();
     }
     renderResults();
   };subscribers.add(onIndexUpdate);
