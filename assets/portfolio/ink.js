@@ -1,4 +1,4 @@
-import {build} from './geometry.js?v=prism-31';
+import {build} from './geometry.js?v=prism-36';
 
 // Geometry is sampled into particles. Preserve selectable labels plus fine
 // dimension guides on orthographic drawings, never an image of the model.

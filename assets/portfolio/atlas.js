@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "从用户请求中提取参数，编排资料检索、工程计算和三维建模，记录工具调用的输入与结果。会话中断不影响后台任务，恢复连接后继续推送进度。计算完成时先核对设计版本，再决定结果能否写入。",
-      "The workspace extracts parameters and coordinates retrieval, calculation and 3D modeling. Each tool call records its inputs and outputs. Jobs continue across disconnects, and a revision check prevents outdated results from entering the design."
+      "以项目和设计版本管理多轮会话、资料和工具调用。将耗时计算交给可恢复的后台任务，分别处理重复请求、执行进程失联和设计改版，确保只有当前任务能提交有效结果。",
+      "I tie conversations, references and tool calls to a project and a design revision. Recoverable jobs handle long computations. Request deduplication, worker leases and revision checks address retries, failed workers and concurrent edits separately."
     ],
     [
       "组织上下文",
@@ -44,8 +44,8 @@ const tracks = [
       "Generative AI"
     ],
     [
-      "按输出用途设计验证方法。技术文稿逐项核对引文，抽取字段回查原文，生成代码运行测试。根据错误来源调整示例、约束输出或微调模型，再用相同样本复测。",
-      "Technical claims are checked against citations, fields against source text and code against tests. The failure mode determines whether to revise examples, constrain the output or fine-tune the model. Each change is evaluated on the same inputs."
+      "根据输出用途设计模型与程序的分工。模型提取带来源的参数，求解器执行计算，几何工具生成可独立复测的产物。对代码生成、结构化抽取和多模态问答，分别用执行测试、字段对照和分项评测定位误差。",
+      "I decide which parts of a task call for a model and which need deterministic software. Models extract traceable inputs, solvers compute values and geometry tools produce measurable artifacts. Code execution tests, field comparisons and separate visual and reasoning scores expose different failure modes."
     ],
     [
       "上下文设计",
@@ -77,8 +77,8 @@ const tracks = [
       "Language model engineering"
     ],
     [
-      "在 OCR 和版面解析阶段保留原文位置，以 BM25 为基线评估语义检索与重排。用同一组问题比较基座模型与微调模型，分别检查请求路由、关键段落召回和引文准确性。",
-      "OCR and layout parsing preserve source locations. BM25 serves as a baseline for retrieval and reranking. A common question set compares routing, passage recall and citation accuracy before and after fine-tuning."
+      "将扫描件识别、版面解析、混合检索和重排串联起来，保留证据在原页的位置。用固定证据检验生成结果，再用完整链路检验权限、版本适用性、引文完整性和拒答质量。",
+      "I connect OCR, layout parsing, hybrid retrieval and reranking while preserving page references. Fixed evidence isolates generation errors. End-to-end tests check access scope, revision selection, citation coverage and when to abstain."
     ],
     [
       "文档解析",
@@ -176,8 +176,8 @@ const tracks = [
       "Perception & inference"
     ],
     [
-      "以同一事件为时间基准，对齐视频、传感器读数和设备状态。分别测试遮挡、信号延迟和数据缺失对结果的影响，在现场算力与响应时间限制下选择融合方法。",
-      "Shared events anchor video, sensor readings and equipment states on one timeline. Tests isolate the effects of occlusion, delayed signals and missing data. Available computing capacity and latency requirements guide the choice of fusion method."
+      "面向视频、点云和设备信号，先解决传感器标定、坐标映射与时间同步，再评估检测、跟踪和事件判断。方案评审关注遮挡、丢帧、低置信度和边缘推理延迟，明确哪些异常需要人工复核。",
+      "For video, point clouds and equipment signals, I start with calibration, coordinate mapping and timing. Design reviews cover detection, tracking and event inference under occlusion, dropped frames, low confidence and edge latency, including when to request human review."
     ],
     [
       "感知跟踪",
@@ -209,8 +209,8 @@ const tracks = [
       "Simulation & data generation"
     ],
     [
-      "通过参数化模型追踪尺寸变更对零件位置和装配间隙的影响。针对现场记录较少的工况，可用数字孪生和合成数据补充测试，检验模型对扰动的响应。",
-      "Parametric models show how dimension changes affect part positions and assembly clearances. Where field observations are scarce, digital twins and synthetic data can extend testing to a wider range of disturbances."
+      "以参数和约束描述部件关系，沿依赖关系评估设计变更。三维评审结合装配分解、剖面和净空测量，独立复测导出的几何。仿真与合成数据可用于补充现场样本较少的工况。",
+      "I model component dependencies and use exploded assemblies, sections and clearance measurements to assess a change. Independent checks verify exported geometry. Simulation and synthetic data can supplement tests for operating conditions with few field observations."
     ],
     [
       "参数建模",

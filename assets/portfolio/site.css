@@ -1867,3 +1867,13 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
 .contact-phone-list {margin-bottom:24px}
 
 .route-status{color:var(--muted);padding:24px 0;min-height:5rem}
+
+/* Project plates share a coordinate system across screen sizes and zoom. */
+.flow-lab {
+ --d-ink:#112e4a;--d-sub:#47627b;--d-sea:#00766e;--d-blue:#2358a6;--d-hot:#a04318;
+ --d-hair:#c0d0de;--d-paper:#f6f9fc;--d-pale:#dceafa;--d-wash:#d9f0eb;--d-white:#fff;
+}
+:root[data-theme=dark] .flow-lab {
+ --d-ink:#edf5ff;--d-sub:#a9c4db;--d-sea:#58dec1;--d-blue:#91beff;--d-hot:#ffae73;
+ --d-hair:#36516a;--d-paper:#0a1c2b;--d-pale:#183651;--d-wash:#0f383b;--d-white:#112738;
+}

@@ -117,10 +117,10 @@ export function solids(id,n,spacing,put){
 // The diagram primitives define paths and numeric extents, never a sprite.
 // Sample each segment by arc length in model space, then project its points.
 const tone=s=>!s||s==='none'?-1:
-  /--flag|amber|wf-alert|gold\)/.test(s)?3:
-  /teal|#8bfe|jade\)/.test(s)?2:
+  /--d-hot|--flag|amber|wf-alert|gold\)/.test(s)?3:
+  /--d-sea|wf-sea|teal|#8bfe|jade\)/.test(s)?2:
   /accent|blue\)|#92c3ff|^#(?:[348]b|6c)/.test(s)?1:
-  /--line|--wf-grid|--wf-track|--surface|--bg|glass\)|^#(?:f|e|d)/.test(s)?4:0;
+  /--d-(hair|pale|wash|white|paper)|--line|--wf-grid|--wf-track|--surface|--bg|glass\)|^#(?:f|e|d)/.test(s)?4:0;
 
 export function build(svg,id,n,spacing){
   const {width,height}=svg.viewBox.baseVal,mini=width===300;
@@ -240,6 +240,6 @@ export function build(svg,id,n,spacing){
     }
   }
   walk(svg,new DOMMatrix());
-  if(!mini)solids(id,n,spacing,put);
+  if(width===480)solids(id,n,spacing,put);
   return {cols,width,height,mini,id,n,kind:timing?1:machining?2:id==='retrieval'||perspective?3:0};
 }

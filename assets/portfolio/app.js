@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-34';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-34';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-34';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-33';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-36';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-36';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-36';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-35'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-34'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-36'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-34'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-36'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -221,14 +221,14 @@ function projectSections(){
       <div class="benchmarks">
       <article><a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
         <h3>${t('法律文本实体识别 · 知识蒸馏','Distillation for legal NER')} ↗</h3>
-        <p>${t("在法律文本命名实体识别任务中，固定学生模型的参数量为 6,640 万，比较两种蒸馏策略。仅蒸馏教师模型的输出分数（logits）时，测试集 F1 为 0.5122。两阶段蒸馏将 F1 提高到 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","Two distillation strategies were evaluated on legal named entity recognition with student models fixed at 66.4 million parameters. Two-stage distillation raised test F1 from 0.5122 for the logits-only baseline to 0.6361. The 108-million-parameter teacher scored 0.7807.")}</p>
+        <p>${t("在法律文本命名实体识别任务中，固定学生模型的参数量为 6,640 万，比较两种蒸馏策略。仅蒸馏教师模型的输出分数（logits）时，测试集 F1 为 0.5122。结合中间层表征与标签监督的两阶段蒸馏将 F1 提高到 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","Two distillation strategies were evaluated on legal named entity recognition with student models fixed at 66.4 million parameters. Two-stage distillation with intermediate representations and label supervision raised test F1 from 0.5122 for the logits-only baseline to 0.6361. The 108-million-parameter teacher scored 0.7807.")}</p>
         <div class="bench-measure"><span>LegalBERT</span><i style="--rate:100%"></i><b>108M</b></div>
         <div class="bench-measure"><span>${t('学生模型','Student')}</span><i style="--rate:61.48%"></i><b>66.4M</b></div>
         <small>${t('模型参数量','Model parameters')}</small>
       </a>${resultTrace("legalbert-kd-ner",t)}</article>
       <article><a href="https://github.com/YueranCao2001/Kaggle-EV-Purchase-Prediction" target="_blank" rel="noopener noreferrer">
         <h3>${t('电动汽车购买预测 · 模型集成','EV purchase prediction · Ensembles')} ↗</h3>
-        <p>${t("采用分层五折交叉验证，每折仅用训练样本拟合频率编码，避免验证数据影响特征构造。融合多个模型的预测概率后，公开榜 ROC-AUC 达到 0.94439，比 CatBoost 基线高 0.00328。","Fitting frequency encodings only on training rows within each of five stratified folds kept validation data out of feature construction. Blending predictions raised public leaderboard ROC-AUC to 0.94439, a gain of 0.00328 over CatBoost.")}</p>
+        <p>${t("采用分层五折交叉验证，在每折的训练集内计算收入值频率，避免验证信息进入特征。结合特征改进与多模型概率融合，公开榜 ROC-AUC 由 CatBoost 基线的 0.94111 提高到 0.94439。","I computed income-value frequencies within each training fold of a stratified five-fold split. Feature changes and probability blending together raised public leaderboard ROC-AUC from 0.94111 for CatBoost to 0.94439.")}</p>
         <div class="bench-measure"><span>CatBoost</span><i style="--rate:94.111%"></i><b>0.94111</b></div>
         <div class="bench-measure"><span>${t('集成模型','Ensemble')}</span><i style="--rate:94.439%"></i><b>0.94439</b></div>
         <small>${t('公开榜 ROC-AUC · 0 至 1','Public ROC-AUC · 0 to 1')}</small>
