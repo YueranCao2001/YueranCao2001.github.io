@@ -1,5 +1,5 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-31';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-31';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-32';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-31';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-31';
 
@@ -150,9 +150,9 @@ function projects(){
     <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1></div>
     <div class="featured-cases" role="group" aria-label="${t('代表作品','Selected work')}" translate="no">
       <button type="button" data-case="workspace"><strong>${t('大模型工作台','LLM workspace')}</strong><span>${t('规范、计算与三维模型','Specifications to 3D models')}</span></button>
+      <button type="button" data-case="assembly"><strong>${t('参数化装配','Parametric assemblies')}</strong><span>${t('尺寸变更与装配间隙','Check the fit after a design change')}</span></button>
       <button type="button" data-case="decisions"><strong>${t('预测与生产优化','Process optimization')}</strong><span>${t('工艺约束下的方案比较','Compare feasible plans')}</span></button>
       <button type="button" data-case="integration"><strong>${t('监控与现场联调','Commissioning')}</strong><span>${t('设备应答与实际响应','Trace commands and feedback')}</span></button>
-      <button type="button" data-case="vision"><strong>SurgClip</strong><span>${t('视觉语言检索 · CSCWD 2026','Visual retrieval · CSCWD 2026')}</span></button>
     </div>
     <section class="case-viewer" translate="no">
       ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}

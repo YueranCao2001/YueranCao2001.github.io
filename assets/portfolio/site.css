@@ -1470,7 +1470,7 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
   @keyframes route-show {from{opacity:.74}to{opacity:1}}
 }
 .work-catalog .case-viewer {row-gap:clamp(14px,1.9vw,28px);padding-bottom:clamp(20px,2vw,32px)}
-.work-catalog .case-viewer .topic-strip {grid-column:1/-1;grid-row:1;margin:0}
+.work-catalog .case-viewer .topic-strip {grid-column:1/-1;margin:0}
 .case-viewer .work-plate {max-width:530px;justify-self:center}
 .case-viewer .case-current {align-self:center}
 .case-current h2 {line-height:1.25}

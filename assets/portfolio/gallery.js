@@ -609,7 +609,7 @@ export function gallery(t,detail=false,copy=''){
     </figcaption>
   </figure>`;
   const strip=`<div class="topic-strip" role="group" aria-label="${t('切换场景','Change scene')}"><div class="topic-groups" role="group" aria-label="${t('方向','Field')}">${sections}</div><div class="topic-choices">${tabs}</div></div>`;
-  return detail?strip+copy+figure:figure+strip;
+  return detail?copy+figure+strip:figure+strip;
 }
 let homeChapter=0,halted=null,homeShown=false;
 export function mountGallery(root,t,initial='',detail=false,showStudy=null){
