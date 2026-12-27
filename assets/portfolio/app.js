@@ -51,9 +51,11 @@ function hero(){
   const alternate=t('Yueran (Evren) Cao','Yueran Cao · <span lang="zh-CN">曹越然</span>');
   return `<section class="folio-intro" aria-labelledby="home-title" translate="no">
     <div class="folio-words">
-      <div class="intro-name"><h1 id="home-title">${name}</h1><p class="alternate-name">${alternate}</p></div>
-      <div class="identity"><img decoding="async" width="56" height="56" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
-      <div><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海交通大学人工智能与微结构实验室 · 上海闵行','Jincheng Technology · Artificial Intelligence and Micro Structure Laboratory (AIMS-Lab), Shanghai Jiao Tong University · Minhang, Shanghai')}</span></div></div>
+      <div class="intro-name">
+        <img decoding="async" width="88" height="88" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
+        <div><h1 id="home-title">${name}</h1><p class="alternate-name">${alternate}</p></div>
+      </div>
+      <div class="identity"><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海交通大学<wbr>人工智能与微结构实验室 · 上海闵行','Jincheng Technology · Artificial Intelligence and Micro Structure Laboratory <span class="keep">(AIMS-Lab),</span> <span class="keep">Shanghai Jiao Tong University</span> · <span class="keep">Minhang, Shanghai</span>')}</span></div>
       <div class="folio-bio">${bio[lang].map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
       <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术栈','Tech stack')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
