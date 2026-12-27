@@ -1,5 +1,5 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-34';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-36';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-39';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-36';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-36';
 
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-37'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-36'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-39'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-38'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-39'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -172,10 +172,10 @@ function hero(){
         <li>${icon('university')}<span>${labName()}</span></li>
         <li>${icon('location')}<span>${t('上海闵行','Minhang, Shanghai')}</span></li>
       </ul>
-      <div class="folio-bio">${bio[lang].slice(0,2).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
       <div class="intro-links"><a href="#projects">${t('代表作品','Projects')} <span aria-hidden="true">↗</span></a><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#contact">${t('联系我','Contact')} <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="home-showcase">${gallery(t)}</div>
+    <div class="folio-bio">${bio[lang].slice(0,2).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
     <div class="folio-bio bio-continuation">${bio[lang].slice(2).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
   </section>`;
 }

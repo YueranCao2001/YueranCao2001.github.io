@@ -1,4 +1,4 @@
-import {build} from './geometry.js?v=prism-36';
+import {build} from './geometry.js?v=prism-39';
 
 // Geometry is sampled into particles. Preserve selectable labels plus fine
 // dimension guides on orthographic drawings, never an image of the model.
@@ -32,42 +32,24 @@ function gpu(canvas){
     float ease(float u){u=clamp(u,0.,1.);return u*u*u*(u*(6.*u-15.)+10.);}
     void main(){
       float t=u_view.z;
-      float release=step(.001,a_from.w)*step(a_ink.y,.00001);
-      float delay=a_move.x*.55;
-      float progress=clamp((t*mix(1.09,1.4,release)-delay)/(1.-delay),0.,1.);
-      float land=mix(ease(progress),progress*(2.-progress),.17);
-      vec2 delta=a_from.xy-a_pos.xy;
-      float moving=smoothstep(.1,9.,length(delta));
-      float swell=sin(3.141593*land)*moving;
-      float phase=a_move.y;
-      float theta=(1.-land)*(1.-t*.22)*a_move.w;
-      float wave=sin(4.*progress+phase);
-      vec3 p=mix(a_from.xyz,a_pos.xyz,land);
-      // Continue along the infeed curve through the stagger. Shared points
-      // have no displacement and remain registered across the transition.
-      float travel=moving*(1.-land)*mix(1.,smoothstep(0.,.2,t),release);
-      float drive=phase*.83+t*5.2;
-      p.xy+=travel*vec2(sin(drive+phase)*9.+21.*sin(t*4.1),sin(drive)*12.0);
-      p.xy+=vec2(-delta.y,delta.x)*swell*a_move.z;
-      p.z+=swell*31.*a_move.z;
-      if(abs(theta)>.0001){
-        vec2 r=a_pos.xz-vec2(u_input.w,0.);
-        p.xz+=mat2(cos(theta),sin(theta),-sin(theta),cos(theta))*r-r;
-      }
+      float u=clamp((t-a_move.x)/a_move.y,0.,1.);
+      float f=ease(u);
+      float envelope=4.*f*(1.-f);
+      vec3 p=mix(a_from.xyz,a_pos.xyz,f);
+      vec2 delta=a_pos.xy-a_from.xy;
+      p.xy+=vec2(-delta.y,delta.x)*a_move.z*envelope;
+      // The leading edge follows the chart's sample clock or the actual
+      // parameterized stroke. A hovered measurement never shifts on its axis.
       vec2 local=p.xy-u_input.xy;
-      float hit=u_input.z*exp(-dot(local,local)/1350.);
-      p.xy+=u_input.z*p.z*vec2(.073,.055)*(u_input.xy/u_view.xy-.5);
-      p.xy+=hit*(local*.34+vec2(cos(phase),sin(phase))*2.);
-      p.xy+=(p.xy-u_view.xy*.5)*swell*p.z*.001;
-      gl_Position=vec4(2.*p.x/u_view.x-1.,1.-2.*p.y/u_view.y,0.,1.);
-      float beam=moving*smoothstep(.5,.85,t)*(1.-smoothstep(.94,1.,t))*(1.-smoothstep(.015,.088,abs((t-.55)*2.6-a_ink.w)));
+      float hit=u_input.z*exp(-dot(local,local)/1120.);
+      float beam=a_move.w*smoothstep(.38,.73,u)*(1.-smoothstep(.79,1.,u));
       vec3 color=u_palette[int(a_ink.x)];
-      color=mix(color,u_palette[1],(.34+.24*wave)*swell);
-      color=mix(color,u_palette[2],min(.68,hit*.56+beam*.44));
-      float alpha=mix(a_from.w,a_ink.y,land)*(1.-swell*.24);
-      float scale=clamp(1.+p.z*.003,.76,1.28);
-      gl_PointSize=max(1.5,u_view.w*a_pos.w*scale*(1.+.22*hit+.16*beam+.17*swell));
-      v_rgba=vec4(color,min(1.,alpha*(1.+.4*beam+.16*hit)*a_ink.z));
+      if(a_ink.x<2.5)color=mix(color,u_palette[2],min(.68,.53*hit+.39*beam));
+      float alpha=mix(a_from.w,a_ink.y,smoothstep(.03,.81,u));
+      float scale=clamp(1.+p.z*.003,.82,1.16);
+      gl_Position=vec4(2.*p.x/u_view.x-1.,1.-2.*p.y/u_view.y,0.,1.);
+      gl_PointSize=max(1.5,u_view.w*a_pos.w*scale*(1.+.17*hit+.19*beam));
+      v_rgba=vec4(color,min(1.,alpha*(1.+.37*beam+.17*hit)*a_ink.z));
     }
   `);
   shader(gl.FRAGMENT_SHADER,`
@@ -110,11 +92,24 @@ function software(canvas){
   let points;
   return {
     upload(v){points=v},
-    draw({width,height,id},t,touch,night){
+    draw({width,height,id,mini},t,touch,night){
       const s=canvas.width/width,ox=id==='retrieval'?124:width/2;
       ctx.setTransform(s,0,0,s,0,0);ctx.clearRect(0,0,width,height);
       const d=points;
       let last=-1;
+      if(!mini){
+        const pt=[];
+        for(let j=0;j<d.length;j+=16){
+          position(d,j,t,pt);
+          if(pt[4]<.025)continue;
+          if(pt[3]!==last){last=pt[3];ctx.fillStyle=palette[night][last]}
+          const dx=pt[0]-touch.x,dy=pt[1]-touch.y;
+          const hit=touch.amount*Math.exp(-(dx*dx+dy*dy)/1120);
+          ctx.globalAlpha=Math.min(1,pt[4]*(1+.17*hit+.37*pt[6]));
+          ctx.beginPath();ctx.arc(pt[0],pt[1],pt[5]*.41*(1+.17*hit+.19*pt[6]),0,Math.PI*2);ctx.fill();
+        }
+        return;
+      }
       for(let j=0;j<d.length;j+=16){
         const delay=d[j+12]*.55;
         const u=Math.min(1,Math.max(0,(t*(d[j+9]===0?1.4:1.09)-delay)/(1-delay)));
@@ -141,44 +136,103 @@ function software(canvas){
     destroy(){}
   };
 }
-// A diagram may be interrupted at any frame. Sample the driver only at
-// that boundary, so the outgoing points start where the reader saw them.
-function visiblePoints(d,model,t,software){
-  const cols=[],ox=model.id==='retrieval'?124:model.width/2;
-  const smooth=u=>u*u*(3-2*u);
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=u=>u*u*(3-2*u);
+// Same local coordinate interpolation as the shader for a handoff at any frame.
+function position(d,j,t,p){
+  const u=clamp((t-d[j+12])/d[j+13]),f=u*u*u*(u*(u*6-15)+10);
+  const bend=4*f*(1-f)*d[j+14];
+  const x=d[j+4],y=d[j+5],z=d[j+6],dx=d[j]-x,dy=d[j+1]-y;
+  p[0]=x+dx*f-dy*bend;
+  p[1]=y+dy*f+dx*bend;
+  p[2]=z+(d[j+2]-z)*f;
+  p[3]=d[j+8];
+  p[4]=d[j+7]+(d[j+9]-d[j+7])*smooth(clamp((u-.03)/.78));
+  p[5]=d[j+3];
+  p[6]=d[j+15]*smooth(clamp((u-.38)/.35))*(1-smooth(clamp((u-.79)/.21)));
+}
+function visiblePoints(d,model,t){
+  const cols=[],p=[];
   for(let j=0;j<d.length;j+=16){
-    const target=d[j+9],release=target===0,delay=d[j+12]*.55;
-    const u=Math.min(1,Math.max(0,(t*(release?1.4:1.09)-delay)/(1-delay)));
-    const f=software?smooth(u):.83*u*u*u*(u*(6*u-15)+10)+.17*u*(2-u);
-    const a=d[j+7]*(1-f)+target*f;
-    if(a<.024)continue;
-    const dx=d[j+4]-d[j],dy=d[j+5]-d[j+1],dz=d[j+6]-d[j+2],phase=d[j+13];
-    const theta=(1-f)*(software?1:1-t*.22)*d[j+15];
-    const moving=smooth(Math.min(1,Math.max(0,(Math.hypot(dx,dy)-.1)/8.9)));
-    const swell=software?4*f*(1-f):Math.sin(Math.PI*f)*moving;
-    const arc=swell*d[j+14],out=release?smooth(Math.min(1,t*5)):1;
-    let x=d[j]+dx*(1-f)-dy*arc,y=d[j+1]+dy*(1-f)+dx*arc,z=d[j+2]+dz*(1-f);
-    if(software){
-      if(Math.abs(dx)+Math.abs(dy)>1)y+=Math.sin(phase+t*5.2)*(1-f)*6*out;
-    }else{
-      const drive=phase*.83+t*5.2,travel=moving*(1-f)*out;
-      x+=travel*(Math.sin(drive+phase)*9+21*Math.sin(t*4.1));
-      y+=travel*Math.sin(drive)*12;
-      z+=31*arc;
-    }
-    if(theta){
-      const c=Math.cos(theta)-1,s=Math.sin(theta);
-      x+=c*(d[j]-ox)-s*d[j+2];
-      if(!software)z+=s*(d[j]-ox)+c*d[j+2];
-    }
-    if(!software){
-      x+=(x-model.width*.5)*swell*z*.001;y+=(y-model.height*.5)*swell*z*.001;
-    }
-    cols.push([x,y,z,d[j+8],a*(software?1:1-swell*.24),d[j+3]]);
+    // A retiring cloud never propagates beyond one transition.
+    if(d[j+9]===0)continue;
+    position(d,j,t,p);
+    if(p[4]>.055)cols.push(p.slice(0,6));
   }
   return {...model,cols};
 }
-function particles(cloud,before){
+function diagramParticles(cloud,before){
+  const {cols,width,height,id,kind,n}=cloud;
+  const key=p=>(Math.round(p[0]*5)*2048+Math.round(p[1]*5))*5+p[3];
+  const prior=new Map();
+  const related=before?.id===id;
+  if(related)for(const p of before.cols)prior.set(key(p),p);
+  const buffer=new Float32Array((cols.length+(before?.cols.length||0))*16);
+  let j=0;
+  const spatial=kind===2||(id==='generation'&&n>=2);
+  const sweep=kind===1;
+  const reverse=before&&related&&before.n>n;
+  for(const p of cols){
+    const [x,y,z,c,a,size,along]=p,match=prior.get(key(p));
+    const nx=x/width,ny=y/height;
+    // Deterministic microvariation prevents a rigid wipe while keeping whole
+    // groups together. Motion never departs more than a local part's scale.
+    const hash=Math.imul(Math.round(x*51),73856093)^Math.imul(Math.round(y*73),19349663);
+    const r=(hash>>>0)/4294967296,k=((hash>>>9)&1023)/1023;
+    const axis=reverse?1-nx:nx;
+    let phase=spatial ? .72*(1-ny)+.28*axis:sweep?nx:.73*axis+.27*ny;
+    const signal=along!=null;
+    const guide=c===4&&!signal;
+    if(signal)phase=sweep?nx:.58*phase+.42*along;
+    const held=match&&Math.abs(match[0]-x)+Math.abs(match[1]-y)<.3;
+    const span=held? .28:guide? .30:signal? .34: .46;
+    let delay=guide ? .12*phase:signal ? .25+.39*phase+.015*k:.43*phase+.045*r;
+    if(before&&!held)delay+=.035;
+    else if(!before&&!signal)delay=Math.max(0,delay-.085);
+    delay=held?0:Math.min(delay,.985-span);
+    const distance=(before ? .72:1)*(guide?4:signal?8:13+8*r);
+    const drift=(k-.5)*(signal?1.8:3.6);
+    let dx=(reverse?1:-1)*distance,dy=drift;
+    if(spatial){
+      dx=(nx-.5)*distance*.7+drift;
+      dy=distance*.81;
+    }else if(!sweep){
+      dy=drift+(ny-.5)*distance*.68;
+    }
+    const datum=!before&&guide;
+    const sx=held?match[0]:datum?x:x+dx,sy=held?match[1]:datum?y:y+dy;
+    if(held)prior.delete(key(p));
+    const pulse=held||guide?0:signal?1:.66;
+    buffer.set([x,y,z,size,sx,sy,held?match[2]:z-12,held?match[4]:datum?a*.52:!before&&!signal&&r<.22?a*.24:0,
+      c,a,1,phase,delay,span,held||guide?0:(r-.5)*.29,pulse],j);
+    j+=16;
+  }
+  if(before){
+    for(const [x,y,z,c,a,size] of related?prior.values():before.cols){
+      const yBias=(y/height-.5)*7;
+      buffer.set([x+(reverse?-5:5),y+yBias,z,size,x,y,z,a,c,0,1,0,0,.25,0,0],j);
+      j+=16;
+    }
+  }
+  return buffer.subarray(0,j);
+}
+function compactSnapshot(d,model,t){
+  const cols=[],ox=model.id==='retrieval'?124:model.width/2;
+  for(let j=0;j<d.length;j+=16){
+    const target=d[j+9],delay=d[j+12]*.55;
+    const f=smooth(clamp((t*(target===0?1.4:1.09)-delay)/(1-delay)));
+    const a=d[j+7]*(1-f)+target*f;
+    if(a<.024)continue;
+    const dx=d[j+4]-d[j],dy=d[j+5]-d[j+1],curl=4*f*(1-f)*d[j+14];
+    const theta=(1-f)*d[j+15];
+    let x=d[j]+dx*(1-f)-dy*curl,y=d[j+1]+dy*(1-f)+dx*curl;
+    if(Math.abs(dx)+Math.abs(dy)>1)y+=Math.sin(d[j+13]+t*5.2)*(1-f)*6*(target===0?smooth(Math.min(1,t*5)):1);
+    if(theta)x+=(Math.cos(theta)-1)*(d[j]-ox)-Math.sin(theta)*d[j+2];
+    cols.push([x,y,d[j+2]*f+d[j+6]*(1-f),d[j+8],a,d[j+3]]);
+  }
+  return {...model,cols};
+}
+function compactParticles(cloud,before){
   const {cols,width:w,height:h,id,kind,n}=cloud,keep=before?.id===id;
   const key=p=>((Math.round(p[0]*5)*2048+Math.round(p[1]*5))*5+p[3]);
   const prior=new Map();
@@ -248,6 +302,12 @@ function sinDepth(v){return Math.sin(v)*94}
 
 function keepAnnotations(svg,id,n){
   const section=(id==='assembly'||id==='graphics')&&n>=2;
+  if(svg.viewBox.baseVal.width===520){
+    for(const label of svg.querySelectorAll('text')){
+      const fill=label.getAttribute('fill')||'';
+      if(fill[0]==='#')label.setAttribute('fill',/^(#65380b|#72350b|#ffae52)$/i.test(fill)?'var(--d-hot)':'var(--d-ink)');
+    }
+  }
   for(const el of svg.querySelectorAll('defs,path,rect,ellipse,circle,polygon,line,clipPath')){
     const stroke=el.getAttribute('stroke');
     if(section&&['var(--accent)','var(--flag)','var(--text)','var(--muted)'].includes(stroke)){
@@ -269,7 +329,10 @@ function create(host){
   frame.className='instrument';
   let canvas=document.createElement('canvas'),driver=null,model=null,current=null;
   let request=0,buildId=0,elapsed=0,began=0,last=0,duration=0,active=false,closed=false;
-  let samples,usingSoftware=false;
+  let samples;
+  // A recent step or comparison can replay without walking its paths again.
+  const geometryCache=new Map();
+  let cachedPoints=0;
   const finger={x:-80,y:-80,amount:0,until:0};
   const compact=host.classList.contains('trace-plate');
   let pendingBuild=null,near=false;
@@ -282,7 +345,7 @@ function create(host){
   const fallback=()=>{
     const replacement=document.createElement('canvas');
     canvas.replaceWith(replacement);canvas=replacement;
-    canvas.setAttribute('aria-hidden','true');driver=software(canvas);usingSoftware=true;
+    canvas.setAttribute('aria-hidden','true');driver=software(canvas);
   };
   canvas.setAttribute('aria-hidden','true');
   frame.append(canvas);host.replaceChildren(frame);
@@ -310,7 +373,7 @@ function create(host){
     finger.amount+=(strength-finger.amount)*(1-Math.exp(-Math.max(1,now-last)*.012));
     if(!strength&&finger.amount<.006)finger.amount=0;
     last=now;
-    if(elapsed>=duration*.61)frame.classList.add('labeled');
+    if(elapsed>=duration*(compact ? .61:duration>2000 ? .20:.14))frame.classList.add('labeled');
     if(elapsed===duration)samples=null;
     paint();
     if(elapsed<duration||finger.amount>0||strength)queue();
@@ -318,11 +381,11 @@ function create(host){
   }
   function start(next,prev,instant){
     const still=instant||motion.matches;
-    if(!still&&prev&&elapsed<duration&&samples)prev=visiblePoints(samples,prev,elapsed/duration,usingSoftware);
-    duration=compact?1150:prev?1770:2560;
+    if(!still&&prev&&elapsed<duration&&samples)prev=(compact?compactSnapshot:visiblePoints)(samples,prev,elapsed/duration);
+    duration=compact?1150:prev?1550:2480;
     began=last=0;elapsed=instant||motion.matches?duration:0;
     finger.until=finger.amount=0;
-    samples=particles(next,still?null:prev);
+    samples=(compact?compactParticles:diagramParticles)(next,still?null:prev);
     driver.upload(samples);
     model=next;
     frame.classList.toggle('labeled',elapsed===duration);
@@ -384,7 +447,19 @@ function create(host){
             if(!compact)try{driver=gpu(canvas)}catch{driver=null}
             if(!driver)fallback();
           }
-          const next=build(svg,id,n,spacing);
+          const key=!compact&&[id,n,spacing,markup].join('|');
+          let next=key&&geometryCache.get(key);
+          if(!next){
+            next=build(svg,id,n,spacing);
+            if(key&&next.cols.length){
+              geometryCache.set(key,next);cachedPoints+=next.cols.length;
+              while(cachedPoints>58000||geometryCache.size>10){
+                const first=geometryCache.keys().next().value;
+                cachedPoints-=geometryCache.get(first).cols.length;
+                geometryCache.delete(first);
+              }
+            }
+          }
           if(!next.cols.length)throw Error('Missing geometry');
           start(next,model,instant);
           keepAnnotations(svg,id,n);

@@ -1,4 +1,4 @@
-import {plot,dispose} from './ink.js?v=prism-36';
+import {plot,dispose} from './ink.js?v=prism-39';
 // [Repository, titles in Chinese and English, summaries in Chinese and English]
 const groups=[
   [
@@ -163,6 +163,11 @@ const groups=[
 ];
 
 const traces={
+  "transfer-queue": [
+    ["中断时","分别续传","逐项验收"],["Disconnect","Resume","Verify"],
+    ["示意数据中，A 已完成，B 只写入 3 个块，C 尚未开始。总进度无法代替各文件的独立断点。","保留 A，从 B 的第 4 块继续，C 则从头发送。蓝色块是已保存的内容，绿色块是新写入的内容。","分别校验三份文件的长度与内容。只有全部通过，整批任务才能报告成功。"],
+    ["A is complete, B has three blocks on disk and C has not started. A single aggregate offset would lose this distinction.","Keep A, resume B at block four and start C at the beginning. Blue blocks were already present. Teal blocks are new.","Verify each file against its original length and contents. The batch is complete only when every entry passes."]
+  ],
   "legalbert-kd-ner": [
     ["固定参数量","只蒸馏输出","两阶段蒸馏"],
     ["Model size","Logits only","Two stages"],
@@ -326,9 +331,9 @@ const traces={
     ["Starting from A, B, C in bottom-to-top order, peek() should return C and leave the size at three. Comparing the full sequence before and after the call checks that the read has no side effects.","After push(D), the top becomes D, the size increases from three to four, and A, B, C retain their order. Checking all three conditions tests the insertion point and the size update together.","Calling pop() should return D, restore C to the top and reduce the size to three. Comparing the resulting sequence with the starting state detects changes below the top that a return-value check would miss."]
   ]
 };
-function plate(repo,s,t) {
+function plate(repo,s,t,scope="study") {
   // Each open project owns its paints. Replacing a step keeps the same IDs.
-  const key='study-'+repo+'-';
+  const key=scope+'-'+repo+'-';
   const ink='var(--text)',accent='var(--accent)',muted='var(--muted)',soft='var(--surface-soft)',line='var(--line)',paper='var(--bg)',surface='var(--surface)';
   const tint='var(--accent-soft)',sea='var(--trace-teal,light-dark(#06796e,#77e1d0))',warn='var(--trace-amber,light-dark(#a84a13,#ffac6c))';
   const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -702,6 +707,13 @@ function plate(repo,s,t) {
             return (i*11+j*3)%7===0?rect(x-8,y-7,16,14,j?jade:blue,'none',2):dot(x,y,1.6,line);
           }))+rect(63,23,28,89,'none',accent,3);
       break;
+    case 'transfer-queue':{
+      const size=[6,9,7],saved=[6,3,0],done=s===0?saved:s===1?[6,7,3]:size;
+      g=loop(3,i=>{const y=11+37*i;return txt(15,y+14,'ABC'[i],ink,15)+
+        loop(size[i],j=>rect(36+j*21,y,16,18,j>=done[i]?'none':s===2||j>=saved[i]?jade:blue,j>=done[i]?line:'none',2))+
+        right(287,y+14,done[i]+' / '+size[i],done[i]===size[i]?sea:accent)});
+      break;
+    }
     case 'left_file_sharing':{
       const boundary=124;
       g=left(8,18,t('接收端','Receiver'))+right(292,18,s===2?'12 / 12 KiB':'5 / 12 KiB',s===2?sea:accent)+
@@ -878,4 +890,9 @@ export function mountArchive(root,t){
   root.addEventListener('keydown',navigate);
   const release=scope=>scope.querySelectorAll('.trace-plate').forEach(dispose);
   return {restore,release,destroy(){release(root);root.removeEventListener('click',activate);root.removeEventListener('keydown',navigate)}};
+}
+
+export function relatedStudy(key,n,t){
+  const [zh,en,cnNote,enNote]=traces[key];
+  return {labels:t(zh,en),text:t(cnNote,enNote)[n],svg:plate(key,n,t,"related")};
 }

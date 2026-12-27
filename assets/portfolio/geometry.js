@@ -134,11 +134,34 @@ export function build(svg,id,n,spacing){
   const perspective=id==='vision'&&n<2;
   const base=mini?1.43:1.83;
   const ctx=document.createElement('canvas').getContext('2d');
-  function sample(el,m){
+  // Keep vector occlusion in model space. Only test particles against opaque
+  // components above them, using a spatial index for the detailed assemblies.
+  const board=width===520, stride=Math.ceil(width/32),bins=[];
+  const opaque=board&&['assembly','generation','retrieval','graphics','systems','workspace','deployment','transfer','immersive','vision'].includes(id);
+  function mask(m,x,y,w,h,inside,from){
+    if(!(w>0&&h>0))return;
+    const X=m.a*(x+w/2)+m.c*(y+h/2)+m.e,Y=m.b*(x+w/2)+m.d*(y+h/2)+m.f;
+    const dx=(Math.abs(m.a*w)+Math.abs(m.c*h))/2,dy=(Math.abs(m.b*w)+Math.abs(m.d*h))/2;
+    const test={from,inside,inv:m.inverse()};
+    for(let y=Math.max(0,(Y-dy)>>5);y<=Math.min((height-1)>>5,(Y+dy)>>5);y++){
+      for(let x=Math.max(0,(X-dx)>>5);x<=Math.min(stride-1,(X+dx)>>5);x++){
+        (bins[y*stride+x]??=[]).push(test);
+      }
+    }
+  }
+  function visible(p,i){
+    const x=p[0],y=p[1],layers=bins[(y>>5)*stride+(x>>5)];
+    if(layers)for(const {from,inside,inv:m} of layers){
+      if(i<from&&inside(m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f))return false;
+    }
+    return true;
+  }
+  function sample(el,m,opacity){
     const get=k=>Number(el.getAttribute(k)||0);
     const tag=el.localName,rect=tag==='rect',oval=tag==='ellipse'||tag==='circle';
     const fill=el.getAttribute('fill')||'none',stroke=el.getAttribute('stroke');
-    const fc=tone(fill),sc=tone(stroke),w=Number(el.getAttribute('stroke-width')||1);
+    const pigment=v=>board&&v?(/(?:#(?:6cf0c8|87e5c8|9be9ef)|sea\)|mint\))/.test(v)?2:/(?:#(?:ffae52|fc9245|ffb268|f9c16d|72350b)|amber\))/.test(v)?3:/cobalt\)|enamel\)|axle\)/.test(v)?1:/--d-sub/.test(v)?0:tone(v)):tone(v);
+    const fc=pigment(fill),sc=pigment(stroke),w=Number(el.getAttribute('stroke-width')||1);
     const x=rect?get('x'):get('cx'),y=rect?get('y'):get('cy');
     const rx=get('r')||get('rx'),ry=get('r')||get('ry'),dx=get('width'),dy=get('height');
     const faint=fc===4||/--accent-soft|--wf-alert|--surface/.test(fill);
@@ -149,15 +172,34 @@ export function build(svg,id,n,spacing){
     const pattern=dash&&dash!=='none'?dash.split(/[ ,]+/).map(Number):null;
     const cycle=pattern?.reduce((a,b)=>a+b,0);
     const clip=el.closest('[clip-path]')?.getAttribute('clip-path')==='url(#wf-lens)';
-    const emit=(u,v,c,a,size,z=0)=>{
+    const signal=board&&el.hasAttribute('data-signal');
+    const path=tag==='path'&&fc>=0&&!faint&&ctx&&window.Path2D?new Path2D(el.getAttribute('d')):null;
+    const hatch=board&&fill.includes('wf-field');
+    if(opaque&&fc>=0&&!faint&&!hatch&&!clip&&opacity>=.93&&!/glass\)|fog\)/.test(fill)){
+      if(rect&&dx*dy>72){
+        const r=Math.min(rx,dx/2,dy/2);
+        mask(m,x,y,dx,dy,(u,v)=>{
+          const a=Math.abs(u-x-dx/2)-dx/2,b=Math.abs(v-y-dy/2)-dy/2;
+          return a<-.45&&b<-.45&&(!r||Math.max(a+r,0)**2+Math.max(b+r,0)**2<r*r);
+        },cols.length);
+      }else if(oval&&rx*ry>12){
+        mask(m,x-rx,y-ry,rx*2,ry*2,(u,v)=>((u-x)/rx)**2+((v-y)/ry)**2<.985,cols.length);
+      }else if(path){
+        const b=el.getBBox();
+        if(b.width*b.height>72)mask(m,b.x,b.y,b.width,b.height,(u,v)=>ctx.isPointInPath(path,u,v),cols.length);
+      }
+    }
+    const emit=(u,v,c,a,size,z=0,along=-1)=>{
       if(clip&&u*u+v*v>85*85)return;
       const qx=m.a*u+m.c*v+m.e,qy=m.b*u+m.d*v+m.f;
-      put(qx,qy,plane+z,c,a,size);
+      const before=cols.length;
+      put(qx,qy,plane+z,c,a*opacity,size);
+      if(signal&&along>=0&&cols.length>before)cols[before].push(along);
     };
     if(fc>=0){
       if(oval){
         const r=Math.max(rx,ry);
-        const step=r<10?1.9:3.7;
+        const step=r<10?1.9:board?4.1:3.7;
         if(r<3.9)emit(x,y,fc,.98,mini?2.2:2.9);
         if(!faint){
           for(let R=r;R>0;R-=step){
@@ -173,15 +215,14 @@ export function build(svg,id,n,spacing){
         const step=mini?1.97:2.58,ns=Math.ceil(dx/step),nt=Math.ceil(dy/step);
         for(let i=0;i<=ns;i++)for(let j=0;j<=nt;j++){
           const edge=i===0||i===ns||j===0||j===nt;
-          const density=profile||dark ? .65:faint ? .17:.31;
+          const density=profile||dark ? (board&&dark&&!profile ? .41:.65):faint ? .17:board ? .21:.31;
           emit(x+dx*i/ns,y+dy*j/nt,fc,density*(edge?1.32:.81+.18*cos(j*.57)),mini?1.49:1.82,sin(i*.23)*2.5);
         }
-      }else if(tag==='path'&&!faint&&ctx&&window.Path2D){
-        const path=new Path2D(el.getAttribute('d'));
+      }else if(path){
         const b=el.getBBox(),step=mini?2.6:3.34;
         for(let v=b.y+step*.5;v<b.y+b.height;v+=step){
           for(let u=b.x+step*.5;u<b.x+b.width;u+=step){
-            if(ctx.isPointInPath(path,u,v))emit(u,v,fc,(dark ? .41:.22)+.14*cos((u-v)*.2),mini?1.09:1.42);
+            if(ctx.isPointInPath(path,u,v))emit(u,v,fc,hatch ? .13:(dark ? .41:.22)+.14*cos((u-v)*.2),mini?1.09:1.42);
           }
         }
       }
@@ -194,9 +235,9 @@ export function build(svg,id,n,spacing){
     if(!Number.isFinite(length)||length<.03)return;
     const strong=edgeTone>0&&edgeTone<4;
     const section=(id==='assembly'||id==='graphics')&&n>=2;
-    const pitch=base*(grid?1.83:w>=2.35 ? .79:pale?1.17:section ? .89:1);
+    const pitch=base*(signal ? .76:board&&strong ? .87:1)*(grid?1.83:w>=2.35 ? .79:pale?1.17:section ? .89:1);
     const steps=Math.max(1,Math.ceil(length/pitch));
-    const size=(mini ? .83:1)*(grid?1.25:pale?1.52:Math.min(2.58,1.38+w*.32));
+    const size=(mini ? .83:signal?1.11:1)*(grid?1.25:pale?1.52:Math.min(2.58,1.38+w*.32));
     const alpha=grid ? .32:pale ? .61:strong ? .99:w<1.15 ? .66:section ? .97:.91;
     const flat=tag==='path'&&/^M-?[\d.]+[ ,]-?[\d.]+[LHV]-?[\d.]+([ ,]-?[\d.]+)?$/.test(el.getAttribute('d'));
     const A=flat&&el.getPointAtLength(0),B=flat&&el.getPointAtLength(length);
@@ -217,7 +258,7 @@ export function build(svg,id,n,spacing){
       else if(flat)v={x:A.x+(B.x-A.x)*i/steps,y:A.y+(B.y-A.y)*i/steps};
       else v=el.getPointAtLength(dist);
       const z=oval?sin(i/steps*turn)*Math.min(18,rx*.26):0;
-      emit(v.x,v.y,edgeTone,alpha,size,z);
+      emit(v.x,v.y,edgeTone,alpha,size,z,i/steps);
       if(!rect&&!oval&&w>3.9&&i<steps){
         const next=el.getPointAtLength(Math.min(length,dist+1));
         const len=Math.hypot(next.x-v.x,next.y-v.y)||1;
@@ -228,18 +269,37 @@ export function build(svg,id,n,spacing){
       }
     }
   }
-  function walk(parent,m){
+  function walk(parent,m,weight=1){
     for(const el of parent.children){
       if(el.hasAttribute('data-solid'))continue;
-      if(el.localName==='g'){
+      const opacity=board?weight*Number(el.getAttribute('opacity')??1):1;
+      if(board&&el.localName==='text'){
+        const b=el.getBBox();
+        mask(m,b.x-1,b.y+1,b.width+2,b.height-2,(u,v)=>u>b.x-1&&u<b.x+b.width+1&&v>b.y+1&&v<b.y+b.height-1,Infinity);
+      }else if(el.localName==='g'){
         const transforms=el.transform.baseVal;
         let next=m;
         for(let j=0;j<transforms.numberOfItems;j++)next=next.multiply(transforms.getItem(j).matrix);
-        walk(el,next);
-      }else if(el instanceof SVGGeometryElement)sample(el,m);
+        walk(el,next,opacity);
+      }else if(el instanceof SVGGeometryElement)sample(el,m,opacity);
     }
   }
   walk(svg,new DOMMatrix());
   if(width===480)solids(id,n,spacing,put);
+  // Shared edges should be a single stroke irrespective of how many faces meet.
+  if(board){
+    const cells=new Map();
+    let j=0;
+    for(let i=0;i<cols.length;i++){
+      const p=cols[i];
+      if(!visible(p,i))continue;
+      const key=(Math.round(p[0]*1.45)*1024+Math.round(p[1]*1.45));
+      const previous=cells.get(key);
+      if(previous===undefined){cells.set(key,j);cols[j++]=p;continue}
+      const q=cols[previous];
+      if(p[6]!=null||q[6]==null&&p[4]*p[5]>=q[4]*q[5])cols[previous]=p;
+    }
+    cols.length=j;
+  }
   return {cols,width,height,mini,id,n,kind:timing?1:machining?2:id==='retrieval'||perspective?3:0};
 }

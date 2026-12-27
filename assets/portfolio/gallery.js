@@ -19,15 +19,15 @@ export const stories=[
    "I designed and built the web, desktop and service layers of an engineering design platform. Engineers can inspect specifications, revise constraints and compare alternatives without losing the calculations behind a model. Jobs persist independently of the conversation. Reconnecting clients resume the event stream, and another worker can take over a stalled job. The service checks both revision and ownership before accepting a result."
   ],
   [
-   "参数溯源",
-   "冲突裁决",
-   "任务恢复",
-   "提交校验"
+   "识别变更",
+   "核对依据",
+   "接续任务",
+   "提交模型"
   ],
   [
-   "Inputs",
-   "Conflict",
-   "Reconnect",
+   "Change",
+   "Sources",
+   "Resume",
    "Commit"
   ]
  ],
@@ -50,16 +50,16 @@ export const stories=[
    "I integrate language models with engineering solvers and 3D modeling tools. Each turn starts from the active design, separating requested changes from constraints that must hold. Component dependencies determine what needs recalculation. Once an engineer confirms the design, the platform records the tool calls and their outputs. Reopening the exported model for independent measurement lets reviewers compare the actual geometry with the calculation and drawing."
   ],
   [
-   "解析意图",
-   "编排工具",
+   "界定任务",
+   "安排调用",
    "校验参数",
-   "核对产物"
+   "独立复测"
   ],
   [
    "Intent",
-   "Plan",
+   "Tools",
    "Validate",
-   "Artifacts"
+   "Verify"
   ]
  ],
  [
@@ -81,15 +81,15 @@ export const stories=[
    "I evaluate document recognition, retrieval and answer quality separately. OCR captures the page layout and a vision model rechecks ambiguous regions. Hybrid search respects permissions and revisions, with citations linked to the source page. A separate controlled study tests dependencies between clauses, version selection and abstention when the evidence is incomplete."
   ],
   [
-   "授权召回",
-   "组合证据",
-   "约束生成",
-   "双轨评测"
+   "原页定位",
+   "补齐证据",
+   "核验规则",
+   "对照评测"
   ],
   [
-   "Retrieve",
+   "Source",
    "Evidence",
-   "Constrain",
+   "Rules",
    "Evaluate"
   ]
  ],
@@ -112,14 +112,14 @@ export const stories=[
    "As first author of SurgClip, I indexed video keyframes against phase annotations and trained a lightweight CLIP adapter to distinguish visually similar phases. I held frames and candidate descriptions fixed to measure changes in rank, ran separate tests with short labels to identify phase confusions and explored sensitivity to brightness changes and blur."
   ],
   [
-   "样本索引",
-   "特征适配",
-   "排名分析",
-   "首位命中率"
+   "帧与标注",
+   "图文匹配",
+   "检查排名",
+   "首位命中"
   ],
   [
-   "Index",
-   "Features",
+   "Frames",
+   "Matching",
    "Ranking",
    "Top-1"
   ]
@@ -143,15 +143,15 @@ export const stories=[
    "I evaluate compression against retrieval quality, storage limits and runtime on the target device. In SurgClip, I applied dynamic INT8 quantization to the adapter and measured retrieval accuracy, file size and CPU latency separately. For the vector index, I estimated the storage cost of product quantization, including shared codebooks."
   ],
   [
-   "测量范围",
-   "权重量化",
-   "向量编码",
-   "推理计时"
+   "固定基线",
+   "文件大小",
+   "检索质量",
+   "实测耗时"
   ],
   [
-   "Scope",
-   "Weights",
-   "Vectors",
+   "Baseline",
+   "Storage",
+   "Quality",
    "Latency"
   ]
  ],
@@ -174,16 +174,16 @@ export const stories=[
    "I prepare sensor streams, lab reports and manual entries for industrial forecasting and quality analysis. Each observation retains its source, measurement time and availability time. Tracing a feature through its aggregation window, quality flags and original readings lets me reconstruct the information available at a historical decision point and identify leakage from late or backfilled data."
   ],
   [
-   "时间语义",
-   "采样质量",
-   "多源对齐",
-   "历史回放"
+   "采样与到达",
+   "原始读数",
+   "特征对齐",
+   "回放十点"
   ],
   [
-   "Timing",
-   "Quality",
+   "Two clocks",
+   "Readings",
    "Alignment",
-   "Replay"
+   "10:00 replay"
   ]
  ],
  [
@@ -205,13 +205,13 @@ export const stories=[
    "I model process delays with lagged sensor readings and rolling statistics, comparing ridge regression and tree models with a last-value baseline. I hold out continuous periods or complete trials for model selection and validation. Keeping each multistep forecast lets me separate amplitude errors, late turning points and input anomalies by operating condition and forecast horizon."
   ],
   [
-   "时序验证",
-   "滞后特征",
-   "多步预测",
-   "误差诊断"
+   "验证边界",
+   "多源特征",
+   "八步预测",
+   "转折误差"
   ],
   [
-   "Split",
+   "Time split",
    "Features",
    "Forecast",
    "Peak lag"
@@ -236,15 +236,15 @@ export const stories=[
    "I studied two offline optimization problems. In water treatment and utility scheduling, I used rolling forecasts to compare energy, resource use and adjustment frequency under quality and equipment limits. For manufacturing, I validated a quality model on held-out batches, used differential evolution to explore the Pareto frontier of risk and adjustment cost, and tested candidates under simulated disturbances."
   ],
   [
-   "风险与成本",
-   "约束筛选",
-   "扰动仿真",
-   "可行解选择"
+   "候选前沿",
+   "质量约束",
+   "扰动试验",
+   "方案选择"
   ],
   [
-   "Trade-off",
+   "Frontier",
    "Limits",
-   "Stress",
+   "Stress test",
    "Selection"
   ]
  ],
@@ -267,16 +267,16 @@ export const stories=[
    "I parameterize dimensions, positions and assembly constraints so the geometry updates with each design change. Exploded views reveal mating surfaces, and sections expose clearance or interference. I trace those changes into related parts and release documents. In versioned projects, calculations, models, drawings and bills of materials share a revision for comparison and sign-off."
   ],
   [
-   "装配约束",
-   "参数联动",
-   "间隙分析",
-   "变更复核"
+   "配合基准",
+   "尺寸驱动",
+   "间隙计算",
+   "图纸复核"
   ],
   [
-   "Mates",
-   "Geometry",
+   "Mating faces",
+   "Resize",
    "Clearance",
-   "Revisions"
+   "Drawings"
   ]
  ],
  [
@@ -298,16 +298,16 @@ export const stories=[
    "I built interactive 3D views for design and site teams to review equipment layouts, access routes and maintenance space in a shared model. Reviewers can isolate layers, change viewpoints and cut local sections to investigate conflicts. I batch compatible static geometry to reduce draw calls while preserving the controls needed to inspect individual areas."
   ],
   [
-   "空间边界",
-   "图层控制",
-   "剖面选取",
-   "净距评审"
+   "整厂视图",
+   "分层查看",
+   "剖切定位",
+   "通道净宽"
   ],
   [
-   "Layout",
+   "Overview",
    "Layers",
    "Cut plane",
-   "Clearance"
+   "Aisles"
   ]
  ],
  [
@@ -329,16 +329,16 @@ export const stories=[
    "I designed and built production monitoring and electronic batch record systems. The monitoring service links equipment readings and operator actions to batches and coalesces duplicate queries during concurrent refreshes. Role-based permissions separate entry from sign-off. Corrections trigger a fresh review, preserving the original value, reason and decision in an audit trail across shifts."
   ],
   [
-   "数据追溯",
-   "签核比对",
-   "变更申请",
-   "复核生效"
+   "批次定位",
+   "差异追查",
+   "更正申请",
+   "授权生效"
   ],
   [
-   "Source",
+   "Trace",
    "Reconcile",
-   "Request",
-   "Sign-off"
+   "Propose",
+   "Approve"
   ]
  ],
  [
@@ -360,16 +360,16 @@ export const stories=[
    "I work with site engineers to verify signal definitions, interface contracts and equipment states. A shared timeline connects application commands, device acknowledgments and sensor readings. I built a local simulator to replay operations and mode changes, isolating communication faults, execution discrepancies and process delays. Confirmed cases become regression tests after field verification."
   ],
   [
-   "时序基准",
-   "通信应答",
-   "模拟回放",
+   "接口定义",
+   "接收确认",
+   "响应回放",
    "现场复测"
   ],
   [
-   "Timeline",
-   "Reply",
+   "Signals",
+   "Receipt",
    "Replay",
-   "Retest"
+   "Field test"
   ]
  ],
  [
@@ -391,15 +391,15 @@ export const stories=[
    "I implemented resumable transfers and integrity checks in a multithreaded TCP file service. Recovery uses the receiver’s contiguous write offset, with checks for duplicate or missing bytes at the boundary. I tested interrupted transfers of large files and multi-file directories between Linux virtual machines, verifying both the length and contents of the results."
   ],
   [
-   "接收状态",
-   "恢复偏移",
-   "边界校验",
-   "完整性验证"
+   "中断现场",
+   "断点协商",
+   "续传边界",
+   "内容校验"
   ],
   [
-   "State",
-   "Offset",
-   "Boundary",
+   "In flight",
+   "Resume point",
+   "Continuity",
    "Integrity"
   ]
  ],
@@ -422,15 +422,15 @@ export const stories=[
    "I plan local inference and offline installation around site hardware, connectivity and compatibility. I track application, model, index, data and library versions. Before release, I run API and browser tests for core workflows, invalid inputs and recovery, then check packaging and rollback procedures. I hand over the installed configuration, open issues and repeatable acceptance tests."
   ],
   [
-   "环境评估",
-   "依赖锁定",
-   "恢复验收",
-   "运维交接"
+   "环境盘点",
+   "离线封装",
+   "重启验证",
+   "验收移交"
   ],
   [
    "Preflight",
-   "Manifest",
-   "Recovery",
+   "Package",
+   "Restart",
    "Handover"
   ]
  ],
@@ -453,15 +453,15 @@ export const stories=[
    "I implemented scene hierarchies, texture mapping and camera controls in OpenGL. In a Unity VR prototype, I connected controller input to navigation, grabbing and crafting. To investigate interaction problems, I trace input events through spatial transforms and object state to the headset view, checking whether visible placement agrees with the active interaction region."
   ],
   [
-   "目标选取",
-   "位姿变换",
-   "空间判定",
+   "射线选取",
+   "位姿跟随",
+   "落点判断",
    "状态切换"
   ],
   [
-   "Selection",
+   "Target",
    "Transform",
-   "View",
+   "Drop zone",
    "State"
   ]
  ]
