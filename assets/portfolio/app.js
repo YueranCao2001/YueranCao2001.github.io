@@ -1,9 +1,9 @@
-import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-29';
+import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-30';
 import {mountViews} from '/assets/portfolio/views.js?v=prism-26';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-29';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-29';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-29';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-29';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-30';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-30';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-30';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-30';
 import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-19';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
@@ -59,7 +59,7 @@ function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t("同一件器械可能出现在不同手术阶段。SurgClip 只看一帧画面，从七条描述中找出最相符的一条。我为 CLIP 训练了轻量适配器，并测试了准确率、文件大小和推理速度之间的取舍。","The same instrument can appear in different phases of surgery. Given one frame, SurgClip ranks seven descriptions of what is happening. I trained a lightweight adapter for CLIP and measured how it affected accuracy, file size and inference speed.")}</p>
+    <p class="project-description">${t("同一件器械可能出现在相邻的手术阶段。SurgClip 将阶段识别转化为图文检索，按单帧画面与七条阶段描述的相似度排序。作为论文第一作者，我训练了轻量级 CLIP 适配器，分别评估检索准确率、压缩效果与推理延迟。","The same instrument may appear in adjacent surgical phases. SurgClip ranks seven phase descriptions against a single frame. As first author, I trained a lightweight CLIP adapter and measured retrieval accuracy, compression and inference latency.")}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
@@ -104,10 +104,10 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
-    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("串联资料检索、工程计算与三维建模","Connect search, calculations and 3D modeling")}</p></a>
-    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("检查尺寸变更对装配间隙的影响","See how a dimension change affects fit")}</p></a>
+    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("在同一会话中完成检索、计算和建模","Connect retrieval, calculations and 3D modeling")}</p></a>
+    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("追踪尺寸变更对零件配合的影响","Trace how a dimension change affects fit")}</p></a>
     <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("对照控制指令、设备应答与现场读数","Trace commands, replies and sensor readings")}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("对齐控制指令、设备应答与现场读数","Align commands, device replies and sensor data")}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</span> →</a></div>${projectCard()}</section>
@@ -131,21 +131,21 @@ function projects(){
       <div class="benchmarks">
       <article><a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
         <h3>${t('法律文本实体识别 · 知识蒸馏','Distillation for legal NER')} ↗</h3>
-        <p>${t("在法律文本命名实体识别任务中，两种学生模型的参数量均为 6,640 万。仅用教师模型的输出分数（logits）进行蒸馏时，测试集 F1 为 0.5122。采用两阶段蒸馏方案时，F1 为 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","For named entity recognition in legal documents, both student models had 66.4 million parameters. Test F1 was 0.5122 for the logits-only baseline and 0.6361 for the two-stage approach. The 108-million-parameter teacher scored 0.7807.")}</p>
+        <p>${t("在法律文本命名实体识别任务中，固定学生模型的参数量为 6,640 万，比较两种蒸馏策略。仅蒸馏教师模型的输出分数（logits）时，测试集 F1 为 0.5122。两阶段蒸馏将 F1 提高到 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","Two distillation strategies were evaluated on legal named entity recognition with student models fixed at 66.4 million parameters. Two-stage distillation raised test F1 from 0.5122 for the logits-only baseline to 0.6361. The 108-million-parameter teacher scored 0.7807.")}</p>
         <div class="bench-measure"><span>LegalBERT</span><i style="--rate:100%"></i><b>108M</b></div>
         <div class="bench-measure"><span>${t('学生模型','Student')}</span><i style="--rate:61.48%"></i><b>66.4M</b></div>
         <small>${t('模型参数量','Model parameters')}</small>
       </a>${resultTrace("legalbert-kd-ner",t)}</article>
       <article><a href="https://github.com/YueranCao2001/Kaggle-EV-Purchase-Prediction" target="_blank" rel="noopener noreferrer">
         <h3>${t('电动汽车购买预测 · 模型集成','EV purchase prediction · Ensembles')} ↗</h3>
-        <p>${t("在分层五折交叉验证中，每一折的频率编码只用该折训练集拟合。融合多个模型的预测概率后，公开榜 ROC-AUC 达到 0.94439，比 CatBoost 基线高 0.00328。","In stratified five-fold cross-validation, I fitted frequency encodings on the training portion of each fold. Blending the predicted probabilities yielded a public leaderboard ROC-AUC of 0.94439, up 0.00328 over CatBoost.")}</p>
+        <p>${t("采用分层五折交叉验证，每折仅用训练样本拟合频率编码，避免验证数据影响特征构造。融合多个模型的预测概率后，公开榜 ROC-AUC 达到 0.94439，比 CatBoost 基线高 0.00328。","Fitting frequency encodings only on training rows within each of five stratified folds kept validation data out of feature construction. Blending predictions raised public leaderboard ROC-AUC to 0.94439, a gain of 0.00328 over CatBoost.")}</p>
         <div class="bench-measure"><span>CatBoost</span><i style="--rate:94.111%"></i><b>0.94111</b></div>
         <div class="bench-measure"><span>${t('集成模型','Ensemble')}</span><i style="--rate:94.439%"></i><b>0.94439</b></div>
         <small>${t('公开榜 ROC-AUC · 0 至 1','Public ROC-AUC · 0 to 1')}</small>
       </a>${resultTrace("Kaggle-EV-Purchase-Prediction",t)}</article>
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("这些实验从回答质量和服务性能两方面评估大模型。图表问答区分读数与计算错误，检索问答核对引文能否支持结论。推理压测则固定平均请求速率，比较均匀与突发流量下的排队时间和生成耗时。","The experiments cover both answer quality and serving performance. Chart tasks distinguish misread values from arithmetic errors. Retrieval tests check whether citations support each answer. Local inference benchmarks compare queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("对照实验分别检验模型表现、检索质量和服务性能。图表问答将读数错误与计算错误分开统计，检索问答逐条核对引文能否支持结论。推理压测固定平均请求速率，分别比较均匀与突发流量下的排队时间和生成耗时。","Controlled experiments evaluate model behavior, retrieval quality and serving performance separately. Chart tasks separate misread values from arithmetic errors. Retrieval tests check claims against cited passages. Inference benchmarks compare queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     ${archive(t)}
@@ -154,28 +154,28 @@ function projects(){
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
   "chart-vlm": [
-    "固定回答格式后，用 48 道独立的合成题评估图表理解能力。LoRA 微调后，模型答对的题目从 35 道增至 44 道。净增加的 9 道均来自未标出数值的图表。",
-    "With the answer format held constant, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine additional correct answers came from charts without printed values."
+    "固定回答格式，在 48 道未参与训练的合成题上比较图表问答效果。LoRA 微调后，答对的题目从 35 道增至 44 道，净增的 9 道均来自未标注数值的图表。",
+    "With the answer format fixed, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine additional correct answers came from charts without printed values."
   ],
   "intent-routing": [
-    "经过 QLoRA 微调，模型在 330 条域内请求上的宏平均 F1 从 95.60% 提高到 98.34%。在 200 条域外请求中，误判为可处理的请求也从 2 条增至 4 条。",
-    "QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope requests. The model also accepted 4 of 200 out-of-scope requests in error, up from 2."
+    "QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 提高到 98.34%。同时，200 条域外请求中被错误接受的数量从 2 条增至 4 条。评估时还需单独考察系统拒绝域外请求的能力。",
+    "QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope requests. False acceptances rose from 2 to 4 among 200 out-of-scope requests, revealing a trade-off between classification quality and rejection of unsupported requests."
   ],
   "sft-extraction": [
-    "在 64 条合成通知中，早期 DPO 模型在 40 条通知上正确提取了全部三个字段，继续监督微调后这一数字升至 59 条。应当留空的 28 个字段均未误填。",
-    "The initial DPO model extracted all three fields correctly from 40 of 64 synthetic notices. After additional supervised fine-tuning, that figure rose to 59. All 28 fields that should have been empty stayed empty."
+    "以三个字段均提取正确为通过标准。在 64 条合成通知中，初始 DPO 模型通过 40 条，继续监督微调后通过 59 条。原文未提供信息的 28 个字段均正确留空。",
+    "A notice counted as correct only if all three fields matched. The initial DPO model passed 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59. All 28 fields without source information remained blank."
   ],
   "industrial-maintenance": [
-    "标注时区分计划中的操作和已完成的操作。在 64 条测试工单上，保持模型权重不变，加入字段校验规则后，五个字段全部正确的工单从 38 条增至 41 条。这 3 条工单原先都填入了原文未提及的部件或告警码。手册问答另用独立样本评估。",
-    "The annotations distinguish planned work from completed actions. With model weights held fixed, adding field checks raised the number of work orders with all five fields correct from 38 to 41 out of 64 held-out examples. In all three cases, the checks cleared fields the model had filled without evidence. A separate test covered questions about equipment manuals."
+    "在 64 条测试工单中区分计划与已执行的操作。保持模型权重不变，增加字段校验后，五个字段全对的工单由 38 条增至 41 条。新增通过的 3 条均纠正了原文未提及的部件或告警码。手册问答另用独立样本评估。",
+    "The annotations distinguish planned from completed work. With model weights held fixed, field validation raised the number of fully correct five-field records from 38 to 41 out of 64. All three gains came from clearing unsupported component names or alarm codes. Manual-based questions used a separate test set."
   ],
   "rag-baseline": [
-    "围绕虚构政策设计了 12 对问法不同、含义相同的问题。结构化流程生成的 24 条答复全部通过完整性和引用检查，自由生成的答复中有 13 条通过。",
-    "The test used 12 pairs of equivalent questions about fictional policies. All 24 structured responses passed both completeness and citation checks, compared with 13 of 24 free-form responses."
+    "针对虚构政策设计 12 对同义问题，检验不同问法下答复是否完整、引用是否正确。结构化流程的 24 条答复全部通过两项检查，自由生成的 24 条答复中有 13 条通过。",
+    "Twelve pairs of paraphrased questions about fictional policies tested whether answers remained complete and correctly cited across phrasings. All 24 structured answers passed both checks, compared with 13 of 24 free-form answers."
   ],
   "local-inference": [
-    "两组测试各完成 80 次请求，平均速率均为每秒 1.25 次。均匀发送时，排队时间的第 90 百分位为 7.24 毫秒。每次集中发送 4 个请求时，这一数值升至 1,482.70 毫秒。",
-    "Both runs completed 80 requests at an average of 1.25 requests per second. Sending requests in bursts of four raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms compared with evenly spaced requests."
+    "两组压测各完成 80 次请求，平均速率均为每秒 1.25 次。将均匀请求改为每次集中发送 4 条，排队时间的第 90 百分位（P90）从 7.24 毫秒升至 1,482.70 毫秒。",
+    "Each run completed 80 requests at an average rate of 1.25 per second. Sending requests in bursts of four instead of at even intervals raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms."
   ]
 };
 function studyLinks(){
@@ -188,7 +188,7 @@ function studyLinks(){
 function historyExtras(t){
  const pieces=[
   ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','建立关键帧索引并训练轻量适配器。在包含训练帧的完整索引上，阶段描述检索的 Top-1 准确率从 17.77% 提升至 51.55%。另行实测 INT8 推理延迟，估算乘积量化后的向量存储量。','Indexed labeled keyframes and trained a lightweight adapter. Top-1 accuracy rose from 17.77% to 51.55% on the full index, which includes training frames. Separate experiments measured INT8 latency and estimated storage after product quantization.','#surgclip'],
-  ['大模型微调与评测','LLM fine-tuning and evaluation',t('独立实验','Independent experiments'),'围绕多模态微调、意图识别、信息抽取、跨领域迁移和检索问答设计对照实验。区分域内分类效果与域外误接率，用同义改写检查引文是否一致。另测量突发请求给本地推理服务带来的排队延迟。','Evaluated multimodal fine-tuning, intent routing, extraction, domain transfer and retrieval. Measured macro F1 on in-scope requests and the false acceptance rate on out-of-scope requests. Tested citation consistency across paraphrases and measured how traffic bursts affected local inference queues.','#projects/experiments'],
+  ['大模型微调与评测','LLM fine-tuning and evaluation',t('独立实验','Independent experiments'),'围绕多模态微调、意图识别、信息抽取、跨领域迁移和检索问答设计对照实验。分别统计域内分类效果和域外请求的误接受率，用同义改写检查引文是否一致。另测量突发请求给本地推理服务带来的排队延迟。','Evaluated multimodal fine-tuning, intent routing, extraction, domain transfer and retrieval. Measured macro F1 on in-scope requests and the false acceptance rate on out-of-scope requests. Tested citation consistency across paraphrases and measured how traffic bursts affected local inference queues.','#projects/experiments'],
   ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'通过分层交叉验证选择集成方案，在电动汽车购买预测任务中取得 0.94439 的公开榜 ROC-AUC。在法律文本实体识别任务中，两阶段蒸馏的测试集 F1 为 0.6361，参数量相同的基线模型为 0.5122。另行评估剪枝与量化对准确率、存储和 CPU 延迟的影响。','Selected ensembles by stratified cross-validation for EV purchase prediction, reaching a public leaderboard ROC-AUC of 0.94439. For named entity recognition in legal documents, two-stage distillation achieved a test F1 of 0.6361, compared with 0.5122 for a logits-only baseline of the same size. Separate benchmarks measured accuracy, storage and CPU latency after pruning and quantization.','#projects/evaluation'],
   ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'开发支持断点续传和文件校验的多线程 TCP 服务。用 OpenGL 实现层级建模与视点控制，用 Unity 制作支持场景导航、物品操作和合成的 VR 原型。','Built a multithreaded TCP service with resumable transfers and file verification. Implemented scene hierarchies and camera controls in OpenGL and built a Unity VR prototype for navigation, object handling and crafting.','#projects/archive/software']
  ];
@@ -295,10 +295,11 @@ function render({focus=false,scroll=0,animate=true,restore=false,reference=null}
       if(!holder)return;
       const html=studyLinks();
       if(html===renderedStudies)return;
+      archiveView.release(holder);
       holder.innerHTML=renderedStudies=html;
       archiveView.restore(holder);
     });
-    cleanup=()=>{stop();archiveView.destroy();unsubscribe()};
+    cleanup=()=>{stop();showStudy.destroy();archiveView.destroy();unsubscribe()};
   }
   if(current.view==='learning'){
     cleanup=mountNotes({container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:target=>requestAnimationFrame(()=>{

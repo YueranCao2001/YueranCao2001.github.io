@@ -1776,22 +1776,33 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
  linear-gradient(var(--draft-stroke),var(--draft-stroke)) right 18px bottom 18px/1px 11px no-repeat;
 }
 .flow-plot figcaption{background:transparent}
-:is(.flow-art,.trace-plate) svg.plotted{animation:none}
-.plotted [filter]{filter:none}
-.plotted text{paint-order:stroke;stroke:var(--draft-paper);stroke-width:2.1px;stroke-opacity:.6}
-.plotted text:is([fill="#fff"],[fill="#ffffff"],[fill="#422308"]){fill:var(--text)}
-@media(prefers-reduced-motion:no-preference){
- .assembling .point-sheet>g{animation:register-ink .62s cubic-bezier(.2,.72,.24,1) var(--lag) backwards}
- @keyframes register-ink{
-   from{opacity:0;transform:translate(var(--dx),var(--dy))}
-   45%{opacity:.75}
-   to{opacity:1;transform:none}
- }
-}
-
-.index-viz{--ink-dot:var(--text);--flag:var(--trace-amber);--draft-paper:var(--surface)}
-.trace-plate .plotted text{stroke-width:1.35px}
+.instrument{position:relative;margin:0 auto;max-width:590px;width:100%;isolation:isolate}
+.trace-plate .instrument{max-width:398px;margin:12px auto}
+.instrument canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.instrument svg{display:block;position:relative;width:100%;height:auto;margin:0}
+.trace-plate .instrument svg{margin:0}
+.instrument svg.sampling{visibility:hidden}
+:is(.flow-art,.trace-plate) .instrument svg.point-labels{animation:none;pointer-events:none}
+.instrument .point-labels text{paint-order:stroke;stroke:var(--draft-paper);stroke-width:3px;stroke-opacity:.92}
+.instrument .point-labels text:is([fill="#fff"],[fill="#ffffff"],[fill="#422308"]){fill:var(--text)}
+.instrument .point-labels{opacity:0;transition:opacity .22s ease-out}
+.instrument.labeled .point-labels{opacity:1;transition:opacity .43s ease-out}
+.index-viz{--draft-paper:var(--surface)}
+.trace-plate .point-labels text{stroke-width:2px}
+.flow-plot [data-form-replay]{font:inherit;display:inline-flex;align-items:center;gap:5px;padding:3px 6px;color:var(--accent);min-height:32px;border:0;background:none;border-radius:6px}
+.flow-plot [data-form-replay] span{font:18px/1 var(--sans)}
+.flow-plot [data-form-replay]:hover{background:var(--accent-soft)}
+.flow-plot figcaption{padding:6px 10px;gap:2px 9px}
+@media (prefers-reduced-motion:reduce){.flow-plot [data-form-replay]{display:none}.instrument .point-labels{transition:none!important;opacity:1}}
+@media(max-height:540px) and (min-width:641px){.flow-art .instrument{max-width:calc((100svh - 210px)*1.6);min-width:min(315px,100%)}}
+@media(max-width:460px){.flow-plot figcaption{font-size:12px;padding:5px;column-gap:6px}.flow-plot [data-form-replay]{padding-inline:2px}}
 .flow-lab.adjusting .flow-copy h3{font-size:clamp(20px,1.8vw,27px)}
 @media(min-width:926px){.flow-copy p{min-height:7.2em}}
 @media(max-width:540px){.flow-copy h3{font-size:21px}.flow-copy p{line-height:1.7}.flow-art{padding:8px 5px}}
 @media(max-height:540px) and (min-width:600px){.flow-copy p{margin-bottom:10px;min-height:0}}
+
+.flow-result:not([hidden]){display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,2.45fr);gap:clamp(12px,3vw,42px);border-top:1px solid var(--line);padding:21px 0 0;margin:26px 0 0;align-items:baseline}
+.flow-result h4{font:560 clamp(18px,1.6vw,22px)/1.36 var(--display);letter-spacing:-.014em;color:var(--text);text-wrap:balance;margin:0}
+.flow-result p{font:400 var(--reading-size)/var(--reading-leading) var(--sans);color:var(--muted);text-wrap:pretty;margin:0}
+@media(max-width:740px){.flow-result:not([hidden]){grid-template-columns:1fr;gap:8px;margin:17px auto 0;max-width:545px;padding-top:16px}}
+@media print{.instrument .point-labels{opacity:1}.flow-plot [data-form-replay]{display:none}}
