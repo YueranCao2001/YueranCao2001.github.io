@@ -1610,6 +1610,23 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
   .flow-actions button {min-height:44px}
 }
 .index-viz button,.index-toggle {cursor:pointer}
-@media (max-height:520px) and (orientation:landscape) {
+@media (max-width:760px) {
+  #project-studies {scroll-margin-top:-36px}
+}
+@media (max-height:540px) and (orientation:landscape) {
   #project-studies,#project-archive,#public-research,#public-experiments,#public-evaluation {scroll-margin-top:0}
+}
+
+@media (min-width:660px) and (max-height:540px) and (orientation:landscape) {
+  .flow-lab {padding-top:10px}
+  .flow-header {margin-bottom:6px}
+  .flow-picker {width:auto;max-width:48%}
+  .flow-picker select {width:auto}
+  .flow-steps button {padding-block:6px}
+  .flow-stage {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px;padding-top:12px}
+  .flow-copy p {margin:6px 0 0;min-height:0}
+  .flow-copy h3 {font-size:20px}
+  .flow-plot {padding:8px}
+  .flow-art svg {max-width:390px}
+  .flow-plot figcaption {margin-top:4px}
 }
