@@ -246,8 +246,8 @@ const traces={
   "left_file_sharing": [
     ["传输","中断","续传"],
     ["Send","Interrupt","Resume"],
-    ["接收方按字节记录传输进度。","连接中断，保留已写入的位置。","恢复连接后只传输余下的字节。"],
-    ["Track the received byte offset.","Preserve the last written offset through a disconnect.","Send only the remaining bytes after reconnecting."]
+    ["接收方按字节记录传输进度。","在第 5 KiB 处中断，保存下一次写入的字节偏移量。","恢复连接后只传输余下的字节。"],
+    ["Track the received byte offset.","After 5 KiB, preserve the next write offset through a disconnect.","Send only the remaining bytes after reconnecting."]
   ],
   "vr-survival-crafting-game": [
     ["拾取","合成","寻路"],
@@ -282,15 +282,19 @@ const traces={
 };
 
 // The small illustrations describe the operation; only labeled measurements are results.
-function plate(repo,s) {
+function plate(repo,s,t) {
   const ink='var(--text)',accent='var(--accent)',soft='var(--surface-soft)',line='var(--line)',paper='var(--bg)';
   const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-  const p=(d,c=ink,w=1.6,f='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'"/>';
+  const p=(d,c=ink,w=1.6,f='none',dash='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'" stroke-dasharray="'+dash+'"/>';
   const rect=(x,y,w,h,f=soft,c=line)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+f+'" stroke="'+c+'"/>';
   const dot=(x,y,r=3,c=accent)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
   const txt=(x,y,label,c=ink)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'">'+label+'</text>';
   const page=(x,y)=>rect(x,y,72,78,paper,ink)+loop(5,i=>p('M'+(x+10)+' '+(y+14+12*i)+'h'+[45,36,51,43,28][i],line,3));
   const base=p('M24 94H276',line);
+  const tag=(x,y,width,word,highlight=false)=>rect(x,y,width,26,highlight?'var(--accent-soft)':soft,highlight?accent:line)+txt(x+width/2,y+18,word,highlight?accent:ink);
+  const arrow=(x,y,len)=>p('M'+x+' '+y+'h'+len+'l-5-5m5 5-5 5',accent,1.8);
+  const check=(x,y)=>p('M'+x+' '+y+'l4 4 9-11',accent,2.4);
+  const muted='var(--muted)';
   let g='';
   // Quantitative comparisons share a zero baseline. Keep full values in the labels.
   function bars(rows,max){
@@ -302,98 +306,218 @@ function plate(repo,s) {
   const cells=(total,correct,columns)=>loop(total,i=>rect(150-columns*10+(i%columns)*20,7+Math.floor(i/columns)*13,15,10,i<correct?accent:soft))+txt(150,113,correct+' / '+total);
   switch(repo){
     case 'legalbert-kd-ner':
-      g=s===0?bars([['Teacher',108,'M'],['Student',66.4,'M']],108):
-        bars([['Teacher',0.7807],['Logits',0.5122],...(s===2?[['Two-stage',0.6361]]:[])],1);
+      g=s===0?bars([[t('教师','Teacher'),108,'M'],[t('输出蒸馏','Logits'),66.4,'M'],[t('两阶段','Two-stage'),66.4,'M']],108):
+        bars([[t('教师','Teacher'),0.7807],[t('输出蒸馏','Logits'),0.5122],...(s===2?[[t('两阶段','Two-stage'),0.6361]]:[])],1);
       break;
     case 'Kaggle-EV-Purchase-Prediction':
-      g=s===2?bars([['CatBoost',0.94111],['Ensemble',0.94439]],1):
+      g=s===2?bars([['CatBoost',0.94111],[t('集成','Ensemble'),0.94439]],1):
         loop(5,i=>rect(24+i*52,18,43,30,i===4?accent:soft)+txt(46+i*52,38,i+1,i===4?paper:ink))+
         (s===0?loop(4,i=>loop(5,j=>rect(24+j*52,57+i*13,43,9,i===j?accent:soft))):
-          p('M45 54V64H201V54M97 54V64M149 54V64M123 64V86H253V54l-5 6m5 -6l5 6',accent,2)+txt(117,107,'Frequency'));
+          p('M45 54V64H201V54M97 54V64M149 54V64M123 64V86H253V54l-5 6m5 -6l5 6',accent,2)+txt(152,107,t('按训练折统计频率 → 编码验证折','Train frequencies → held-out fold')));
       break;
     case 'chart-vlm':
       g=s?cells(48,s===1?35:44,8):p('M43 14V95H266')+loop(4,i=>p('M39 '+(95-i*24)+'H265',line)+txt(24,99-i*24,i*10))+loop(4,i=>rect(60+i*53,95-[48,36,72,60][i],28,[48,36,72,60][i],i===2?accent:soft))+txt(180,16,'?');
       break;
     case 'intent-routing':
-      g=s===0?bars([['In',330],['Out',200]],330):s===1?bars([['Base','95.60','%'],['QLoRA','98.34','%']],100):
-        loop(2,i=>txt(51,36+55*i,i?'QLoRA':'Base')+loop(4,j=>dot(128+j*41,31+55*i,10,i||j<2?accent:line))+txt(275,36+55*i,i?4:2));
+      g=s===0?bars([[t('域内','In scope'),330],[t('域外','Out of scope'),200]],330):s===1?bars([[t('基线','Baseline'),'95.60','%'],['QLoRA','98.34','%']],100):
+        loop(2,i=>txt(51,36+55*i,i?'QLoRA':t('基线','Baseline'))+loop(4,j=>dot(128+j*41,31+55*i,10,i||j<2?accent:line))+txt(273,36+55*i,i?4:2));
       break;
     case 'sft-extraction':
-      g=s===0?page(32,19)+loop(3,i=>p('M108 58H132L167 '+(26+i*31),accent)+rect(167,14+i*31,99,24)+txt(215,31+i*31,'F'+(i+1))):
+      g=s===0?page(32,19)+loop(3,i=>p('M108 58H132L167 '+(26+i*31),accent)+rect(167,14+i*31,99,24)+txt(215,31+i*31,t('字段 ','Field ')+(i+1))):
         s===1?bars([['DPO',40,' / 64'],['+ SFT',59,' / 64']],64):
-          loop(28,i=>rect(40+(i%7)*32,9+Math.floor(i/7)*21,26,16,paper,accent))+txt(150,111,'28 / 28');
+          loop(28,i=>rect(40+(i%7)*32,9+Math.floor(i/7)*21,26,16,paper,accent))+txt(150,111,t('28 / 28 正确留空','28 / 28 correctly blank'));
       break;
     case 'industrial-maintenance':
-      g=s===0?page(35,20)+p('M107 59H139V32H168M139 59V85H168',accent)+rect(168,18,96,29)+txt(216,37,'Planned')+rect(168,70,96,29)+txt(216,89,'Done'):
-        s===1?page(32,19)+loop(5,i=>rect(153,9+i*21,98,16)+p('M107 58L153 '+(17+i*21),line)+txt(202,22+i*21,i===2?'—':'✓',i===2?ink:accent)):
-         bars([['Model',38,' / 64'],['+ Checks',41,' / 64']],64);
+      if(s===0)g=page(35,20)+p('M107 59H139V32H168M139 59V85H168',accent)+rect(168,18,96,29)+txt(216,37,t('待执行','Planned'))+rect(168,70,96,29)+txt(216,89,t('已完成','Done'));
+      if(s===1)g=txt(150,17,t('原文中未提及','Absent from the source'))+
+        loop(2,i=>tag(15,29+i*35,96,i?t('告警码','Alarm code'):t('部件','Part'))+
+          arrow(121,42+i*35,55)+tag(187,29+i*35,96,t('留空','Blank'),true));
+      if(s===2)g=bars([[t('模型','Model'),38,' / 64'],[t('加校验','+ Checks'),41,' / 64']],64);
       break;
     case 'rag-baseline':
-      g=s===0?loop(12,i=>{const x=34+(i%6)*46,y=20+Math.floor(i/6)*55;return p('M'+x+' '+y+'v24',line)+dot(x,y,6)+dot(x,y+24,6,ink)}):
-        loop(24,i=>rect(35+(i%8)*30,16+Math.floor(i/8)*25,20,19,i<13||s===2?accent:soft))+txt(150,111,(s===1?13:24)+' / 24');
+      if(s===0)g=loop(12,i=>{const x=68+(i%6)*40,y=15+Math.floor(i/6)*59;return p('M'+x+' '+y+'v24',line)+dot(x,y,6)+dot(x,y+24,6,ink)})+
+        loop(2,i=>txt(28,20+i*59,'A',accent)+txt(28,44+i*59,'B'));
+      else g=txt(150,15,t('同时通过完整性与引用检查','Complete and supported by citations'))+
+        loop(24,i=>rect(35+(i%8)*30,25+Math.floor(i/8)*23,20,17,i<13||s===2?accent:soft))+txt(150,111,(s===1?13:24)+' / 24');
       break;
     case 'local-inference':
-      g=s===2?bars([['Steady',7.24,' ms'],['Bursts','1482.70',' ms']],1500):
-        base+loop(16,i=>dot(s===0?32+i*15.7:54+Math.floor(i/4)*63,s===0?82:82-(i%4)*16,5))+txt(150,15,'1.25 req/s');
+      g=s===2?bars([[t('均匀','Steady'),7.24,' ms'],[t('突发','Bursts'),'1482.70',' ms']],1500):
+        txt(150,17,t('80 次请求 · 平均 1.25 次/秒','80 requests · 1.25 req/s'))+
+        loop(4,i=>p('M20 '+(40+i*18)+'H280',line)+loop(20,j=>dot(s?44+Math.floor(j/4)*52:26+j*13,s?39+i*18-4.2*(j%4):37+i*18,s?1.9:2.4)))+
+        txt(150,113,t('每行 20 次，按时间从左至右','20 per row · time →'),muted);
       break;
     case 'time-series-process-forecast-optimization':
-      g=s===0?rect(26,44,197,22,accent)+rect(224,44,50,22)+txt(124,35,'136')+txt(249,35,'35'):
-        base+p('M26 76L50 67L70 70L92 49L116 57L140 37')+p('M140 18V94',line)+p('M140 37L162 35L184 28L206 39L228 51L250 50L272 63',accent,2)+[35,28,39,51,50,63].map((y,i)=>dot(162+i*22,y)).join('')+(s===2?p('M140 24H276M140 71H276',ink)+p('M140 37L162 39L184 45L206 48L228 54L250 55L272 58',ink,2):'');
+      if(s===0){
+        g=txt(150,21,t('171 组完整试验','171 complete trials'))+rect(23,39,202,24,accent)+rect(225,39,52,24)+
+          txt(124,88,t('训练 136','Train 136'))+txt(251,88,t('验证 35','Valid. 35'));
+      }else if(s===1){
+        g=txt(52,20,t('趋势','Trend'))+txt(52,69,t('响应','Response'))+txt(52,102,t('示意','Example'),muted)+
+          p('M116 19L146 24L176 15L206 21L236 26L266 28M116 69L146 61L176 65L206 57L236 70L266 67',accent,2)+
+          loop(6,i=>dot(116+30*i,[19,24,15,21,26,28][i])+dot(116+30*i,[69,61,65,57,70,67][i])+txt(116+30*i,102,'+'+(i+1),muted));
+      }else{
+        g=loop(3,i=>{const y=10+i*36;return txt(52,y+17,[t('越界','Out of range'),t('步幅过大','Step too big'),t('可行','Feasible')][i])+rect(111,y,145,23)+
+          p(['M117 25L142 19L167 10L193 5L220 14L248 12','M117 64L142 62L167 64L193 48L220 50L248 50','M117 100L142 97L167 94L193 92L220 94L248 88'][i],i===2?accent:ink,2)+
+          (i===2?check(269,95):txt(275,y+17,'×'))});
+      }
       break;
     case 'employee-attrition-prediction':
-      g=s===0?loop(5,i=>rect(43,14+i*19,208-i*40,10,i===0?accent:soft)):s===1?
-        loop(5,i=>loop(5,j=>rect(45+j*43,14+i*18,38,14,i===j?accent:soft))):
-        loop(4,i=>loop(6,j=>rect(57+j*32,12+i*24,27,19,i===1&&j===3?accent:soft)));
+      g=s===0?txt(150,15,t('重要性排序示意','Example ranking'))+loop(5,i=>txt(40,35+i*18,'F'+(i+1))+rect(66,25+i*18,203-i*40,10,i===0?accent:muted)):s===1?
+        loop(5,i=>txt(35,22+i*18,i+1)+loop(5,j=>rect(62+j*41,10+i*18,37,14,i===j?accent:soft)))+txt(150,113,t('着色部分为验证折','Highlighted fold held out'),muted):
+        txt(150,16,t('Extra Trees · 参数组合示意','Extra Trees · sample grid'))+loop(4,i=>loop(6,j=>rect(57+j*32,25+i*22,27,17,i===1&&j===3?accent:soft)))+p('M159 56l4 4 9-11',paper,2);
       break;
     case 'election-integrity-analytics':
-      g=base+loop(31,i=>dot(112+Math.cos(i*2.4)*(12+i*1.8),54+Math.sin(i*2.4)*(7+i*.8),2.7,ink))+dot(236,30,4,s?accent:ink)+(s?p('M197 10V94',line,2):'')+(s===2?p('M236 38V53H213M213 62H239M213 71H264M213 80H231',accent,3):'');
+      g=base+loop(31,i=>dot(104+Math.cos(i*2.4)*(12+i*1.8),54+Math.sin(i*2.4)*(7+i*.8),2.7,ink))+dot(238,19,4,s?accent:ink)+
+        (s?p('M186 10V94',muted,1.5):'')+
+        (s===1?txt(237,62,t('孤立点','Isolated'),accent):'')+
+        (s===2?p('M238 26v12',accent,2)+txt(238,53,t('指标复查','Indicators'))+p('M211 62H259M211 71H245M211 80H270',accent,3):'');
       break;
     case 'DP_Final_Project':
-      g=s<2?base+loop(8,i=>rect(36+i*29,94-[54,70,21,16,48,22,13,9][i],20,[54,70,21,16,48,22,13,9][i],s&&[0,1,4].includes(i)?accent:soft)):
-        txt(58,40,'SFP')+txt(58,81,'TrieHH')+loop(2,i=>p('M108 '+(35+i*41)+'h132m0 -6v12m-132 0v-12',ink)+dot(174,35+i*41,5));
+      if(s===0){
+        g=loop(3,i=>txt(35,31+i*33,'#'+(i+1))+loop(9,j=>dot(75+j*24,26+i*33,6,[accent,ink,muted][['010201022','101001202','002101020'][i][j]])));
+      }else if(s===1){
+        g=loop(2,i=>txt(49,38+i*45,i?'TrieHH':'SFP')+loop(6,j=>rect(94+j*30,19+i*45,23,26,[[0,1,4],[0,1,3,4]][i].includes(j)?accent:soft)))+
+          txt(150,113,t('示意 · 着色项为各自识别的高频项','Example · recovered items in blue'),muted);
+      }else{
+        g=txt(184,16,t('F1 · 区间示意','F1 · illustrative intervals'))+
+          loop(2,i=>txt(49,47+i*43,i?'TrieHH':'SFP')+p(['M107 42H255M107 35V49M255 35V49','M131 85H243M131 78V92M243 78V92'][i])+dot(i?187:181,42+i*43,5));
+      }
       break;
     case 'COSC-5455-Group-Project-Team7':
-      g=loop(3,i=>rect(20+i*91,21,78,76,paper,i===s?accent:line)+p('M'+(28+i*91)+' 86l22-24 8 9 12-15 20 30Z',line,1,soft)+dot(54+i*91+s*i*3,44+i*6,10,accent))+(s===1?loop(14,i=>dot(122+(i*17)%58,30+(i*29)%58,1.8,ink)):'');
+      {
+        // The same two-tone subject appears against different backgrounds.
+        const subject=(x,y)=>rect(x-17,y-15,34,31,soft,accent)+p('M'+(x-16)+' '+(y-6)+'h32v11h-32Z',accent,1,accent)+dot(x,y,3,paper);
+        const frame=(x,y,scene)=>rect(x,y,94,69,paper,muted)+
+          (scene?p('M'+(x+5)+' '+(y+59)+'l26-33 20 18 17-21 20 36Z',line,1.6,soft)+dot(x+17,y+14,6,line):p('M'+(x+5)+' '+(y+55)+'h84',line))+
+          subject(x+(scene?61:47),y+(scene?45:39));
+        if(s===0)g=frame(26,12,false)+p('M129 30h38M129 58h38',line)+subject(219,45)+txt(72,106,t('参考图','Reference'))+txt(219,106,t('主体','Subject'),accent);
+        if(s===1)g=subject(38,56)+arrow(64,56,32)+tag(104,43,101,'DreamBooth',true)+arrow(213,56,22)+
+          loop(3,i=>loop(3,j=>dot(246+j*16,40+i*16,4,i===j?accent:muted)))+txt(150,98,t('微调扩散模型','Fine-tune the diffusion model'));
+        if(s===2)g=frame(25,10,false)+arrow(130,45,38)+frame(180,10,true)+txt(72,105,t('参考图','Reference'))+txt(227,105,t('新构图','New scene'),accent);
+      }
       break;
     case 'cnn-approx-compression':
-      g=loop(4,i=>loop(9,j=>s&&(i+j)%2?dot(45+j*26,21+i*24,2,line):rect(36+j*26,12+i*24,18,18,s===2?accent:soft,s===2?accent:ink)))+(s===2?txt(150,112,'INT8'):'');
+      if(s<2){
+        g=txt(150,16,'ResNet-18  /  MobileNetV2')+
+          loop(3,i=>loop(6,j=>s&&(i+j)%2?dot(32+j*19,38+i*19,2,line):rect(26+j*19,32+i*19,12,12,s?accent:ink)))+
+          arrow(146,56,27)+loop(3,i=>txt(231,42+i*20,[t('准确率','Accuracy'),t('模型大小','Model size'),t('推理延迟','Latency')][i],ink))+
+          txt(82,104,s?t('剪枝后','Pruned'):t('原始权重','Weights'),accent);
+      }else{
+        g=txt(150,22,t('剪枝后的 ResNet-18','Pruned ResNet-18'))+
+          tag(22,44,105,'FC · FP32')+arrow(134,57,31)+tag(173,44,105,'FC · INT8',true)+
+          txt(150,98,t('仅量化全连接层','Quantize the final layer only'));
+      }
       break;
     case 'cnn-model-design-tradeoffs':
-      g=loop(2,i=>{let y=34+i*47;return txt(51,y,['Bottleneck','VGG'][i])+rect(96,y-12,129,12)+rect(96,y-12,s===1?128:i?129:23.5,12,accent)+txt(258,y,s===0?['23.5M','128.8M'][i]:['99.40%','99.54%'][i])});
+      if(s<2)g=loop(2,i=>{
+        const y=26+i*49,m=[23.5,128.8][i],acc=[99.40,99.54][i];
+        return txt(60,y,i?'VGG':'Bottleneck')+txt(235,y,s?acc.toFixed(2)+'%':m+'M')+
+          rect(25,y+8,250,10)+rect(25,y+8,250*(s?acc/100:m/128.8),10,i?accent:ink);
+      });
+      else g=txt(150,19,'Bottleneck → VGG')+
+        tag(15,34,125,'+105.3M')+tag(160,34,125,'+0.14 pp',true)+
+        txt(77,90,t('参数量','Parameters'))+txt(222,90,t('准确率','Accuracy'));
       break;
     case 'hybrid-3d-human-reconstruction':
-      g=loop(3,i=>{const x=57+91*i;return dot(x,22,8,ink)+p('M'+x+' 34v30l-15 28m15-28 15 28M'+(x-23)+' 60l23-18 23 '+(18-i*20),ink,2.5)})+(s?rect(154,8,36,57):'')+(s===2?p('M148 42l23-2',accent,3)+dot(171,40,5):'');
+      {
+        const pose=(x,y)=>dot(x,22,7,ink)+p('M'+x+' 31v32l-14 23m14-23 14 23M'+(x-20)+' 55l20-16 22 '+y,ink,2.5);
+        if(s===0){
+          g=tag(18,37,75,'RGB-D',true)+p('M93 37L193 11M93 63L193 90',line)+pose(217,0)+
+            loop(6,i=>dot(195+((i+1)%3)*9,38+i*7,2,accent));
+        }else{
+          g=loop(3,i=>pose(49+95*i,17-17*i)+txt(49+95*i,108,['t − 1','t','t + 1'][i],muted))+
+            rect(153,12,37,54,soft,muted);
+          if(s===1)g+=txt(171,44,'?',muted);
+          if(s===2)g+=p('M144 39H166',accent,3)+dot(166,39,4)+p('M71 56L166 39L261 22',accent,1,'none','4 4');
+        }
+      }
       break;
     case 'ENLP_Project_Group3':
-      g=s===2?txt(150,36,'LegalBERT + BT')+txt(150,63,'F1  0.8613',accent)+loop(14,i=>rect(40+16*i,80,10,10,soft,ink)):loop(3,i=>loop(6,j=>rect(30+j*41,26+i*24,35,12,s&&((i===0&&j<2)||(i===1&&j===4))?accent:soft)));
+      if(s===2)g=txt(150,23,t('LegalBERT + 回译','LegalBERT + back-translation'))+txt(150,51,t('实体级 F1  0.8613','Entity F1  0.8613'),accent)+
+        loop(14,i=>rect(40+16*i,70,10,10,soft,ink))+txt(150,106,t('14 类实体','14 entity types'),muted);
+      else {
+        const tokens=['A','v.','B','2025'];
+        g=loop(4,i=>{
+          const x=[45,111,176,254][i],typed=s&&i!==1;
+          return tag(x-([38,15,30,31][i]),21,[76,30,60,62][i],tokens[i],typed)+
+            (typed?p('M'+x+' 47v20',accent)+txt(x,86,i===3?t('日期','Date'):t('当事人','Party'),accent):'');
+        });
+        if(!s)g+=txt(150,83,t('示例文本 · 划分片段','Example text · token spans'),muted);
+      }
       break;
     case 'TripWeaverAgent':
-      g=p('M28 82L88 35L143 66L202 25L271 75',line,3)+p(['M28 82L88 35','M28 82L88 35L143 66','M143 66L202 25L271 75'][s],accent,3)+[82,35,66,25,75].map((y,i)=>dot([28,88,143,202,271][i],y,6,ink)).join('')+(s===1?p('M132 87l7 7 15-18',accent,3):'');
+      {
+        const X=[28,89,148,206,271],Y=[70,30,61,23,68];
+        g=p('M28 70L89 30L148 61L206 23L271 68',s===2?line:accent,2)+
+          (s===2?p('M148 61L206 23L271 68',accent,3):'')+
+          loop(5,i=>dot(X[i],Y[i],12,s===2&&i<2?muted:ink)+txt(X[i],Y[i]+5,i+1,paper));
+        if(s===0)g+=txt(150,108,t('访问顺序示意','Example route'),muted);
+        if(s===1)g+=check(82,101)+txt(166,105,t('30 / 30 离线用例','30 / 30 offline cases'),accent);
+        if(s===2)g+=p('M149 76v9',accent)+txt(150,105,t('从此处继续','Resume here'),accent);
+      }
       break;
     case 'JobPilotAgent':
-      g=page(35,18)+page(192,18)+p('M45 56H100L202 44H244',accent,2)+(s?p('M131 76l7 7 13-17',accent,3):'')+(s===2?txt(227,113,'DOCX'):'');
+      if(s===2)g=tag(18,41,111,t('用户确认','Approved'),true)+check(67,31)+arrow(139,54,38)+tag(188,41,92,'DOCX',true);
+      else {
+        g=txt(61,17,t('原始材料','Source'))+txt(238,17,t('简历','Résumé'))+loop(3,i=>{
+          const y=27+29*i,focal=s&&i===1,label=focal?'n%':String.fromCharCode(65+i);
+          return tag(21,y,78,label,focal)+p('M99 '+(y+13)+'h102',focal?accent:line,focal?2:1)+tag(201,y,78,label,focal);
+        });
+        if(s===1)g+=check(144,61)+txt(150,88,t('核对数值','Match figure'),accent);
+      }
       break;
     case 'text-mining-tfidf-pipeline':
-      g=s===2?loop(5,i=>loop(10,j=>rect(47+j*21,10+i*20,16,16,(i*11+j*3)%7===0?accent:soft))):['play','playing','played'].map((v,i)=>txt(74,31+i*28,v)+p('M117 '+(26+i*28)+'L180 54',s?accent:line)).join('')+txt(216,59,s?'play':'?',accent);
+      if(s===0)g=txt(150,21,'“Play, playing… PLAYED!”')+p('M150 31v16l-5-5m5 5 5-5',accent)+
+        ['play','playing','played'].map((w,i)=>tag(16+i*92,59,84,w,true)).join('');
+      if(s===1)g=['play','playing','played'].map((w,i)=>tag(30,14+i*31,78,w)+p('M109 '+(27+i*31)+'L186 58',accent)).join('')+tag(186,45,78,'play',true);
+      if(s===2)g=txt(181,17,t('词项','Terms'))+loop(4,i=>txt(44,42+i*21,'D'+(i+1))+loop(9,j=>rect(78+j*22,30+i*21,17,15,(i*11+j*3)%7===0?accent:soft)));
       break;
     case 'left_file_sharing':
-      g=loop(12,i=>rect(24+i*21,44,16,26,i<6?ink:s===2?accent:soft))+(s?p('M147 30V85',accent,2)+txt(147,103,'offset'):p('M26 27h112l-7-6m7 6-7 6'));
+      g=loop(12,i=>rect(24+i*21,44,16,26,i<5?ink:s===2?accent:soft))+
+        (s?p('M126 36V84',accent,2)+txt(150,104,t('续传位置 · 5,120 字节','Resume at byte 5,120')):arrow(26,27,94)+txt(150,104,t('示例文件 · 每格 1 KiB','Example file · 1 KiB per block')))+
+        (s===1?p('M117 15L135 30M135 15L117 30',accent,2.5):s===2?arrow(133,26,137):'');
       break;
     case 'vr-survival-crafting-game':
-      g=s===2?rect(120,32,65,55)+p('M29 72L106 19H205L272 66',accent,3)+dot(29,72,5)+dot(272,66,5):
-        rect(44,25,31,31,soft,ink)+dot(110,79,15,ink)+(s===1?p('M139 59h43l-7-6m7 6-7 6')+p('M222 28l32 30-32 30-32-30Z',accent,2,soft):p('M34 20v-7h49v7M34 60v7h49v-7',accent,2));
+      if(s===2)g=rect(120,32,65,55)+p('M29 72L106 19H205L272 66',accent,3)+dot(29,72,5)+dot(272,66,5)+txt(152,65,t('障碍','Block'))+txt(150,110,'NavMesh',muted);
+      else if(s===1)g=rect(19,43,30,30,soft,ink)+txt(71,63,'+')+dot(106,58,16,ink)+arrow(139,58,43)+p('M227 28l32 30-32 30-32-30Z',accent,2,soft);
+      else g=rect(44,57,32,32,soft,ink)+arrow(98,59,64)+p('M180 36v-8h50v8M180 65v8h50v-8',accent,2)+
+        rect(189,34,32,32,soft,accent)+txt(60,109,t('物品','Item'))+txt(205,109,t('已拾取','Held'),accent);
       break;
     case 'computer_graphics':
-      g='<g transform="translate(150 57) scale('+(s===2?'-1.15 1':'1 1')+')">'+p('M-59-22L-12-43L59-27L13-6ZM-59-22V23L13 41V-6M13 41L59 19V-27',ink,2,soft)+(s?loop(4,i=>p('M-59 '+(-13+i*9)+'l72 17',accent)):'')+'</g>';
+      if(s===0)g=tag(108,4,84,t('场景','Scene'))+p('M150 30V47H75V64M150 47H225V64',accent)+
+        tag(29,64,92,t('几何体 A','Mesh A'),true)+tag(179,64,92,t('几何体 B','Mesh B'),true);
+      else {
+        // Keep the same texture attached to its surface as the camera moves.
+        const x=s===1?65:153,y=s===1?27:46,w=s===1?95:40,h=s===1?19:-19;
+        g=p(s===1?'M65 27L124 8L219 27L160 46Z':'M44 27L84 8L193 27L153 46Z',ink,1.5,soft)+
+          p(s===1?'M160 46L219 27V79L160 98Z':'M44 27L153 46V98L44 79Z',ink,1.6,soft)+
+          p('M'+x+' '+y+'l'+w+' '+h+'v52l-'+w+' '+(-h)+'Z',accent,1.6,'var(--accent-soft)')+
+          loop(3,i=>p('M'+x+' '+(y+(i+1)*13)+'l'+w+' '+h,accent,1))+
+          loop(3,i=>p('M'+(x+w*(i+1)/4)+' '+(y+h*(i+1)/4)+'v52',accent,1));
+        if(s===1)g+=txt(257,59,'UV',accent);
+        if(s===2)g+=rect(241,51,38,25,soft,accent)+p('M241 58l-14-7v25l14-7Z',accent,1.6,soft)+
+          p('M223 52L201 40M223 75L201 85',line)+txt(255,99,t('视点','Camera'),accent);
+      }
       break;
     case '2D_Game_Space_Fighter':
-      g=loop(18,i=>dot(16+i*16,11+(i*31)%95,1.7,line))+(s===2?p('M70 98L190 44',line,3):'')+'<g transform="translate('+(s===2?'209 40':'110 66')+') rotate('+(s?-25:0)+')">'+p('M-22-18L26 0L-22 18L-12 0Z',accent,2,soft)+p('M-32 0H-64',ink,3)+'</g>';
+      g=loop(18,i=>dot(16+i*16,11+(i*31)%95,1.7,line))+
+        (s===0?tag(169,24,96,t('转向 ↶','Turn ↶'),true):s===1?p('M158 69Q160 50 148 39l8 2m-8-2 1 8',accent,2):'')+
+        (s===2?p('M87 84L183 39',line,3)+dot(107,75,2,muted)+dot(130,64,3,muted)+dot(153,53,4,muted):'')+
+        '<g transform="translate('+(s===2?'209 31':'110 77')+') rotate('+(s?-25:0)+')">'+p('M-22-18L26 0L-22 18L-12 0Z',accent,2,soft)+
+        (s===2?p('M-19-7L-47 0L-19 7',accent,2):'')+'</g>';
       break;
     case 'reservation':
-      g=loop(3,i=>{let x=23+91*i;return rect(x,24,70,67,s===i?paper:soft,s===i?accent:line)+txt(x+35,63,['View','Controller','DAO'][i],i===s?accent:ink)})+p('M95 57h16m76 0h16',accent,2);
+      if(s===0)g=txt(31,17,t('教室','Room'))+loop(4,i=>txt(87+57*i,17,('0'+(8+i)).slice(-2)+':00'))+
+        loop(3,i=>txt(31,44+i*28,'ABC'[i])+loop(4,j=>rect(65+j*57,28+i*28,44,21,i===1&&j===2?accent:soft)))+
+        p('M194 66l4 4 8-10',paper,2);
+      else if(s===1)g=tag(8,43,60,t('界面','View'))+arrow(74,56,21)+tag(101,43,90,t('控制器','Controller'),true)+arrow(197,56,20)+tag(223,43,71,t('业务层','Service'),true);
+      else g=tag(19,43,72,t('业务层','Service'))+arrow(98,56,21)+tag(126,43,56,'DAO',true)+arrow(189,56,21)+
+        p('M218 36Q249 14 280 36V80Q249 100 218 80ZM218 36Q249 52 280 36',accent,1.5,soft)+txt(249,65,'MySQL',accent);
       break;
     case 'Java_Data_Structure':
-      g=p('M101 10V106H198V10')+loop(s===1?4:3,i=>rect(106,83-i*23,87,19,i===(s===1?3:2)?accent:soft))+p('M215 '+(s===1?23:46)+'h42m-42 0l7-6m-7 6 7 6')+txt(235,s===1?45:68,'top')+(s===2?p('M106 31h77m-7-6 7 6-7 6',accent,2):'');
+      g=p('M103 10V109H197V10')+
+        loop(s===1?4:3,i=>rect(108,85-i*23,84,19,i===(s===1?3:2)?accent:soft)+txt(150,99-i*23,'ABCD'[i],i===(s===1?3:2)?paper:ink))+
+        p('M213 '+(s===1?25:48)+'h42m-42 0l7-6m-7 6 7 6')+txt(235,s===1?47:70,t('栈顶','Top'))+
+        (s===0?'':s===1?txt(38,30,t('压入 D','Push D'),accent)+arrow(69,25,29):txt(38,30,t('弹出 D','Pop D'),accent)+p('M99 25H69l6-5m-6 5 6 5',accent,1.8));
       break;
   }
   return '<svg viewBox="0 0 300 118" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+g+'</svg>';
@@ -442,7 +566,7 @@ export function mountArchive(root,t){
       item.querySelector('.index-body').append(viz);
     }
     viz.querySelectorAll('[data-trace]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
-    viz.querySelector('.trace-plate').innerHTML=plate(repo,n);
+    viz.querySelector('.trace-plate').innerHTML=plate(repo,n,t);
     viz.querySelector('figcaption').textContent=t(zNote,eNote)[n];
     expanded.set(repo,n);
   }

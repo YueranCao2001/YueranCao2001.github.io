@@ -84,13 +84,13 @@ export const stories=[
    "文本解析",
    "检索重排",
    "引用核验",
-   "拒答评估"
+   "回答与拒答"
   ],
   [
    "Parse",
    "Rank",
    "Verify",
-   "Abstain"
+   "Answer"
   ]
  ],
  [
@@ -115,7 +115,7 @@ export const stories=[
    "关键帧",
    "特征编码",
    "相似度排序",
-   "误差分析"
+   "检索评估"
   ],
   [
    "Frames",
@@ -232,8 +232,8 @@ export const stories=[
    "Compare quality risk, resource use and adjustment costs across feasible operating plans."
   ],
   [
-   "在水处理调度原型中，滚动预测用于更新备选方案。先排除不满足水质要求或设备限制的方案，再比较能耗。另一项制造业研究用完整留出的生产批次验证质量模型，并模拟工况扰动。图中曲线展示降低质量风险所需的调节成本。两项评估均为离线实验。",
-   "In an offline water treatment prototype, rolling forecasts update candidate schedules. Only those that meet water quality and equipment limits enter the energy comparison. In a separate offline study, I validated a quality model on held-out production batches and simulated process disturbances. The curve illustrates the cost of reducing quality risk."
+   "在水处理调度原型中，滚动预测用于更新备选方案。先排除不满足水质要求或设备限制的方案，再比较能耗。另一项制造业研究用完整留出的生产批次验证质量模型，并模拟工况扰动。将每个方案的质量风险和调节成本放在一起比较，先看是否满足约束，再看成本。两项评估均为离线实验。",
+   "In an offline water treatment prototype, rolling forecasts update candidate schedules. Only those that meet water quality and equipment limits enter the energy comparison. In a separate offline study, I validated a quality model on held-out production batches and simulated process disturbances. I compared adjustment costs only for plans that met the risk limit."
   ],
   [
    "目标建模",
@@ -661,12 +661,14 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null){
       const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'learning-record/blob/main/practice/rag-baseline/closeout-20261222.md',forecast:'time-series-process-forecast-optimization',efficiency:'cnn-approx-compression',graphics:'computer_graphics'}[id];
       const target='#projects/'+id+'/flow';
       jump.innerHTML='<a class="flow-link" href="'+target+'">'+t('查看流程图解','Explore the workflow')+' <span aria-hidden="true">↓</span></a>';
+      const source=parent.closest('.work-catalog').querySelector('.flow-source');
+      source.replaceChildren();
       if(repo||id==='vision'){
         const link=document.createElement('a');
         link.href=repo?'https://github.com/YueranCao2001/'+repo:'#surgclip';
         if(repo){link.target='_blank';link.rel='noopener noreferrer'}
         link.textContent=({retrieval:t('引文核验实验','Citation tests'),decisions:t('独立优化实验','Optimization study'),immersive:t('VR 原型','VR prototype'),graphics:t('图形学项目','Graphics project'),vision:t('论文与评估','Paper & evaluation'),efficiency:t('压缩实验','Benchmark'),forecast:t('预测实验','Forecast study'),transfer:t('文件传输项目','Transfer project')})[id]+' ↗';
-        jump.append(link);
+        source.append(link);
       }
       showStudy?.(entry,chapter);
       article.dataset.topic=id;

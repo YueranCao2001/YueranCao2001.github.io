@@ -1547,13 +1547,11 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
   .flow-actions {gap:2px 15px}
 }
 @media (max-width:530px) {
-  .work-catalog .page-heading .catalog-jumps {width:100%;justify-content:space-between;gap:0 12px}
   .flow-steps {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
   .flow-steps button {justify-content:flex-start;gap:9px;padding:9px 2px}
   .flow-steps small {font-size:12px}
 }
 @media (max-width:365px) {
-  .work-catalog .page-heading .catalog-jumps {gap:0 6px;font-size:12px}
   .case-current .case-jump {column-gap:10px}
   .flow-picker button {width:37px}
   .flow-picker select {padding-inline:2px}
@@ -1629,4 +1627,39 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
   .flow-plot {padding:8px}
   .flow-art svg {max-width:390px}
   .flow-plot figcaption {margin-top:4px}
+}
+
+/* Continue to other work after the active project's walkthrough. */
+.work-catalog .after-workflow {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0;align-items:center;border-top:1px solid var(--line);
+  padding-block:clamp(12px,1.5vw,20px);
+}
+.after-workflow a {
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font:550 15px/1.4 var(--sans);color:var(--text);min-height:44px;
+}
+.after-workflow a+a {border-inline-start:1px solid var(--line)}
+.after-workflow a span {color:var(--accent);font-size:17px}
+.after-workflow a:hover {text-decoration:none;color:var(--accent)}
+.after-workflow a:hover span {transform:translateY(2px)}
+#project-studies {padding-bottom:clamp(22px,2.6vw,36px)}
+.flow-plot figcaption {display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;justify-content:center}
+.flow-source:empty,.flow-actions [hidden] {display:none}
+.flow-source a {color:var(--accent);text-underline-offset:3px;text-decoration-color:var(--line);padding:5px 0}
+.flow-source a:hover {text-decoration-color:currentColor}
+.flow-actions button[aria-pressed=true] {font-weight:600}
+@media (max-width:620px){
+  .after-workflow a {font-size:13px;gap:5px}
+  .after-workflow a span {font-size:14px}
+  .flow-source a {display:inline-flex;min-height:32px;align-items:center}
+}
+@media (max-width:390px){
+  html[lang=en] .after-workflow a {font-size:12px;gap:3px}
+}
+@media (max-width:355px){
+  html[lang=en] .after-workflow a span {display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .after-workflow a span {transition:transform .18s ease}
 }

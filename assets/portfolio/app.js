@@ -1,7 +1,7 @@
-import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-26';
+import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-27';
 import {mountViews} from '/assets/portfolio/views.js?v=prism-26';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-26';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-26';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-27';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-27';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-19';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-19';
 import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-19';
@@ -117,11 +117,14 @@ function home(){
 
 function projects(){
   return `<div class="container work-catalog">
-    <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1><div class="catalog-jumps"><a href="#projects/research">${t('公开研究','Research')} ↓</a><a href="#projects/experiments">${t('独立实验','Experiments')} ↓</a><a href="#projects/archive">${t('项目索引','Project index')} ↓</a></div></div>
+    <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1></div>
     <section class="case-viewer" translate="no">
       ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}
     </section>
     ${diagrams(t,stories)}
+    <nav class="catalog-jumps after-workflow" aria-label="${t('继续浏览作品','More work')}">
+      ${[['research','公开研究','Research'],['experiments','独立实验','Experiments'],['archive','项目索引','Project index']].map(([path,cn,en])=>'<a href="#projects/'+path+'">'+t(cn,en)+'<span aria-hidden="true">↓</span></a>').join('')}
+    </nav>
     <section class="home-section" id="public-research"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
     <section id="public-evaluation" class="home-section evidence" translate="no">
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2></div>
