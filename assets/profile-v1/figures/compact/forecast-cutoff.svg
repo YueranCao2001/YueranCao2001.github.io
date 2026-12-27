@@ -7,7 +7,7 @@
  .f2{animation:gather 4.2s cubic-bezier(.33,.06,.19,1) var(--lag) both,signal 12s ease-in-out calc(4.6s + var(--lag)) infinite}
  .f0{animation:gather 4.2s cubic-bezier(.33,.06,.19,1) var(--lag) both,drift 21s ease-in-out calc(5s + var(--lag)) infinite}
  @keyframes gather{
-  0%{transform:translate(var(--dx),var(--dy)) rotate(var(--turn)) scale(1.12,.84);opacity:.18}
+  0%{transform:translate(calc(var(--dx) * 0.34),calc(var(--dy) * 0.34)) rotate(calc(var(--turn) * 0.32)) scale(0.82,0.78);opacity:.18}
   100%{transform:translate(0,0) rotate(0deg) scale(1);opacity:1}}
  @keyframes sketch{0%,25%{opacity:.57}100%{opacity:1}}
  @keyframes rock{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
