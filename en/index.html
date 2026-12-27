@@ -11,7 +11,8 @@
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=evren-fold-6">
 <script>try{const p=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=p&&p!=='system'?p:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
-<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-22">
+<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-24">
+<link rel="preload" as="image" href="/assets/portfolio/avatar.jpg">
 <link rel="modulepreload" href="/assets/portfolio/archive.js?v=prism-14">
 <link rel="modulepreload" href="/assets/portfolio/views.js?v=prism-14">
 <link rel="modulepreload" href="/assets/portfolio/gallery.js?v=prism-14">
@@ -28,6 +29,16 @@
 <header class="site-header" id="site-header"></header>
 <main id="main" tabindex="-1">
   <section class="container entry-fallback">
+    <script>
+      // Keep the static profile available if startup fails, without flashing it before the interactive header.
+      (() => {
+        const fallback = document.currentScript.parentElement;
+        fallback.hidden = true;
+        const showFallback = () => { if (fallback.isConnected) fallback.hidden = false; };
+        document.addEventListener('DOMContentLoaded', showFallback, { once: true });
+        setTimeout(showFallback, 1800);
+      })();
+    </script>
     <h1>Forward Deployed Engineer</h1>
     <p>I design and build industrial AI systems, with responsibilities spanning system architecture, full-stack development and on-site delivery. Projects typically begin with close collaboration with clients and engineering teams to understand operational requirements, assess technical feasibility and implementation risks, and define acceptance criteria.</p>
     <p>My current work spans large language model applications, intelligent engineering design, 3D modeling and industrial process optimization. A central part of this work is an LLM-powered workspace that integrates knowledge retrieval, engineering calculations and 3D modeling, enabling engineers to execute, verify and trace complex engineering tasks within a single environment.</p>
@@ -43,6 +54,6 @@
 <footer class="site-footer" id="site-footer"></footer>
 <div class="reading-progress" id="reading-progress" aria-hidden="true" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/assets/portfolio/app.js?v=prism-21"></script>
+<script type="module" src="/assets/portfolio/app.js?v=prism-24"></script>
 </body>
 </html>

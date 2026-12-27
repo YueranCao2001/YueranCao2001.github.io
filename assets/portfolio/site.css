@@ -1078,6 +1078,10 @@ main h2[tabindex="-1"]:focus-visible{outline-offset:7px}
 .entry-fallback p {margin:16px 0 24px;color:var(--muted)}
 
 /* Homepage profile, gallery, and reading order */
+body[data-initial-view="home"] .entry-fallback h1 {
+  font:620 clamp(18px,4vw,27px)/1.35 var(--sans);
+  letter-spacing:-.02em;
+}
 body:has(.folio-intro){background:var(--bg)}
 .folio-intro {
   display:grid;
@@ -1090,10 +1094,10 @@ body:has(.folio-intro){background:var(--bg)}
 .intro-name {
   display:flex;
   align-items:center;
-  gap:clamp(18px,1.7vw,26px);
+  gap:clamp(30px,4vw,60px);
 }
 .intro-name img {
-  width:clamp(76px,6.6vw,92px);
+  width:clamp(84px,7.6vw,108px);
   height:auto;
   aspect-ratio:1;
   flex:none;
@@ -1117,25 +1121,29 @@ html[lang=zh-CN] .intro-name h1 {
   font:italic clamp(18px,1.65vw,22px)/1.2 var(--display);
   color:var(--accent);
 }
-.identity { margin:26px 0 20px; }
-.identity strong {
+.intro-role {
   display:block;
-  font-size:clamp(18px,1.6vw,21px);
-  font-weight:640;
+  margin-top:12px;
+  color:var(--text);
+  font-size:clamp(18px,1.52vw,20px);
+  font-weight:620;
   letter-spacing:-.02em;
   line-height:1.35;
 }
-.identity>span {
-  display:block;
-  margin-top:5px;
-  font-size:14px;
+.identity {
+  margin:16px 0 20px;
+  padding:0;
+  list-style:none;
+  display:grid;
+  gap:5px;
+  font-size:14.5px;
   color:var(--muted);
-  line-height:1.55;
-  text-wrap:pretty;
+  line-height:1.45;
 }
-.identity .keep {white-space:nowrap}
-html[lang=en] .identity>span {text-wrap:balance}
-html[lang=zh-CN] .identity>span {word-break:keep-all}
+.identity li {display:flex;gap:10px;align-items:flex-start}
+.identity .icon {flex:none;width:16px;height:16px;margin-top:calc(.725em - 8px);color:var(--sea)}
+.identity .lab-part {display:inline-block;max-width:100%;text-wrap:balance}
+.identity .school-name {display:block;text-wrap:balance}
 .folio-bio {color:var(--muted);font-size:16px;line-height:1.8}
 html[lang=en] .folio-bio { line-height:1.66; }
 .folio-bio p {margin:0;text-wrap:pretty}
@@ -1181,18 +1189,18 @@ html[lang=en] .folio-bio { line-height:1.66; }
 @media screen and (min-width:981px) and (max-width:1120px){
   .folio-intro {grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);column-gap:32px}
   .folio-bio {font-size:15px}
-  .identity>span {font-size:13px}
+  .identity {font-size:14px}
 }
 @media screen and (max-width:980px) {
   .folio-words {display:contents}
   .folio-intro {grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);grid-template-rows:1fr auto 1fr auto;gap:0 30px; padding:30px 0;}
-  .intro-name {grid-column:1;grid-row:1;align-self:end;gap:16px}
-  .intro-name img {width:64px}
+  .intro-name {grid-column:1;grid-row:1;align-self:end;justify-content:space-between;max-width:390px;gap:16px}
+  .intro-name img {width:clamp(66px,8.4vw,82px)}
   .intro-name h1,html[lang=zh-CN] .intro-name h1 {font-size:clamp(42px,5.25vw,52px)}
   .alternate-name {font-size:17px;margin-top:4px}
-  .folio-intro .identity {grid-column:1;grid-row:2;margin:22px 0 0}
-  .identity strong {font-size:18px}
-  .identity>span {font-size:13.5px;text-wrap:balance}
+  .intro-role {margin-top:6px;font-size:16px}
+  .identity {grid-column:1;grid-row:2;margin:16px 0 0;font-size:13.5px}
+  .identity li {gap:8px}
   .folio-intro .intro-links {grid-column:1;grid-row:3;align-self:start;margin-top:18px;gap:18px}
   .intro-links a {font-size:13px;gap:6px}
   .intro-links a:first-child {padding-inline:16px}
@@ -1210,10 +1218,8 @@ html[lang=en] .folio-bio { line-height:1.66; }
   .container { width:calc(100% - clamp(32px,10.25vw,64px)); }
   .folio-intro {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0;padding:27px 0 30px}
   .intro-name {gap:17px}
-  .intro-name img {width:clamp(60px,16vw,74px)}
+  .intro-name img {width:clamp(72px,19.5vw,92px)}
   .intro-name h1,html[lang=zh-CN] .intro-name h1 {font-size:clamp(40px,11.2vw,56px)}
-  .folio-intro .identity {margin:18px 0 0}
-  .identity>span {font-size:13px;line-height:1.55}
   .folio-intro .intro-links {gap:clamp(18px,5.1vw,28px);margin-top:14px}
   .home-showcase {grid-column:1;grid-row:4;width:100%;max-width:490px;margin:22px auto 0}
   .home-showcase .work-plate .work-control {gap:5px}
@@ -1235,10 +1241,10 @@ html[lang=en] .folio-bio { line-height:1.66; }
   .home-latest .note-title {grid-column:1/-1;grid-row:2;font-size:15px;line-height:1.5;text-wrap:pretty}
 }
 @media screen and (max-width:370px) {
-  .intro-name img {width:54px}
+  .intro-name img {width:clamp(56px,18vw,66px)}
   .intro-name {gap:14px}
   .intro-name h1,html[lang=zh-CN] .intro-name h1 {font-size:38px}
-  .identity strong {font-size:17px}
+  .intro-role {font-size:15px}
   .folio-intro .intro-links {gap:12px}
   .intro-links a {font-size:12px}
   .intro-links a:first-child {padding-inline:12px}

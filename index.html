@@ -11,7 +11,8 @@
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=evren-fold-6">
 <script>try{const p=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=p&&p!=='system'?p:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
-<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-22">
+<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-24">
+<link rel="preload" as="image" href="/assets/portfolio/avatar.jpg">
 <link rel="modulepreload" href="/assets/portfolio/archive.js?v=prism-14">
 <link rel="modulepreload" href="/assets/portfolio/views.js?v=prism-14">
 <link rel="modulepreload" href="/assets/portfolio/gallery.js?v=prism-14">
@@ -28,6 +29,16 @@
 <header class="site-header" id="site-header"></header>
 <main id="main" tabindex="-1">
   <section class="container entry-fallback">
+    <script>
+      // Keep the static profile available if startup fails, without flashing it before the interactive header.
+      (() => {
+        const fallback = document.currentScript.parentElement;
+        fallback.hidden = true;
+        const showFallback = () => { if (fallback.isConnected) fallback.hidden = false; };
+        document.addEventListener('DOMContentLoaded', showFallback, { once: true });
+        setTimeout(showFallback, 1800);
+      })();
+    </script>
     <h1>Forward Deployed Engineer</h1>
     <p>我负责工业 AI 系统的架构设计、全栈开发与现场交付。项目通常从客户现场开始，通过与业务及技术团队的深入沟通，理解实际需求与工程约束，评估技术方案的可行性和实施风险，并确定交付与验收标准。</p>
     <p>目前的工作涵盖大模型应用、智能工程设计、三维建模与工业生产优化。其中，大模型工作台将知识检索、工程计算与三维建模整合到统一的交互环境中，支持复杂工程任务的执行、验证与追溯。</p>
@@ -43,6 +54,6 @@
 <footer class="site-footer" id="site-footer"></footer>
 <div class="reading-progress" id="reading-progress" aria-hidden="true" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/assets/portfolio/app.js?v=prism-21"></script>
+<script type="module" src="/assets/portfolio/app.js?v=prism-24"></script>
 </body>
 </html>

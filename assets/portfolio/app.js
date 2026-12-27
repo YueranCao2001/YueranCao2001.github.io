@@ -15,7 +15,13 @@ let theme=safeGet('portfolio-theme')||'system',cleanup=null,current=null,rendere
 const $=(s,scope=document)=>scope.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const t=(zh,en)=>lang==='en'?en:zh;
-const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+({sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',moon:'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>'}[name]||'')+'</svg>';
+const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+({
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  moon:'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>',
+  work:'<rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12a27 27 0 0 0 20 0M12 13v2"/>',
+  university:'<path d="M2 8 12 3l10 5v1H2ZM5 12v5m5-5v5m4-5v5m5-5v5M3 20h18"/>',
+  location:'<path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>'
+}[name]||'')+'</svg>';
 const routes=[['home','首页','Home'],['projects','作品','Projects'],['experience','经历','Experience'],['learning','笔记','Notes'],['contact','联系','Contact']];
 function translate(scope){if(lang!=='en')return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest('script,style,pre,[translate="no"]'))continue;const raw=node.nodeValue,key=raw.trim();if(words[key])node.nodeValue=raw.replace(key,words[key]);}for(const el of scope.querySelectorAll('*'))for(const attr of ['aria-label','title','alt','placeholder']){const value=el.getAttribute(attr);if(words[value])el.setAttribute(attr,words[value]);else if(attr==='aria-label'&&value?.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));}}
 function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='experience/timeline'||raw==='experience/practice'||raw==='experience/honors')return{view:'experience',path:'',anchor:raw.slice(11)};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
@@ -52,10 +58,18 @@ function hero(){
   return `<section class="folio-intro" aria-labelledby="home-title" translate="no">
     <div class="folio-words">
       <div class="intro-name">
+        <div>
+          <h1 id="home-title">${name}</h1>
+          <p class="alternate-name">${alternate}</p>
+          <strong class="intro-role" lang="en">Forward Deployed Engineer</strong>
+        </div>
         <img decoding="async" width="88" height="88" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
-        <div><h1 id="home-title">${name}</h1><p class="alternate-name">${alternate}</p></div>
       </div>
-      <div class="identity"><strong>Forward Deployed Engineer</strong><span>${t('金珵科技 · 上海交通大学<wbr>人工智能与微结构实验室 · 上海闵行','Jincheng Technology · Artificial Intelligence and Micro Structure Laboratory <span class="keep">(AIMS-Lab),</span> <span class="keep">Shanghai Jiao Tong University</span> · <span class="keep">Minhang, Shanghai</span>')}</span></div>
+      <ul class="identity">
+        <li>${icon('work')}<span>${t('金珵科技','Jincheng Technology')}</span></li>
+        <li>${icon('university')}<span>${t('上海交通大学<wbr>人工智能与微结构实验室','Artificial Intelligence and <span class="lab-part">Micro Structure Laboratory (AIMS-Lab),</span> <span class="school-name">Shanghai Jiao Tong University</span>')}</span></li>
+        <li>${icon('location')}<span>${t('上海闵行','Minhang, Shanghai')}</span></li>
+      </ul>
       <div class="folio-bio">${bio[lang].map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
       <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术栈','Tech stack')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
     </div>
