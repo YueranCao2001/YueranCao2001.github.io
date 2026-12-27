@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-14';
+import {stack,mountStack} from './stack.js?v=prism-29';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "一个三维建模任务可能比当前会话持续得更久。工作台将会话和后台任务分开保存，用户重新连接后可继续接收进度。即使旧任务晚于新任务完成，服务也会在写回前核验修订号。",
-      "A 3D modeling job can outlast a session. The workspace stores conversations and jobs separately so clients can reconnect and resume progress updates. A revision check prevents a late result from overwriting newer work."
+      "工作台把资料检索、工程计算和建模交给对应的工具执行，记录每一步的输入与结果。耗时任务在后台运行，断线重连后继续推送进度。写入结果前，系统核对任务使用的参数是否仍与当前设计一致。",
+      "The workspace records the inputs and results of each search, calculation and modeling operation. Long jobs run in the background and progress updates resume on reconnection. Before saving a result, the service checks that the parameters still match the current design."
     ],
     [
       "组织上下文",
@@ -78,7 +78,7 @@ const tracks = [
     ],
     [
       "从 OCR 和版面分析开始保留原文位置。用 BM25 作基线比较语义检索与重排，再用同一组问题评估基座模型和微调模型，分别检查请求分派、关键段落召回和引文准确性。",
-      "Source locations survive OCR and layout analysis. BM25 provides a baseline for semantic retrieval and reranking. A shared question set tests the base and fine-tuned models for routing errors, missed evidence and unsupported citations."
+      "The pipeline preserves source locations through OCR and layout analysis. BM25 provides a baseline for semantic retrieval and reranking. A shared question set tests the base and fine-tuned models for routing errors, missed evidence and unsupported citations."
     ],
     [
       "文档解析",

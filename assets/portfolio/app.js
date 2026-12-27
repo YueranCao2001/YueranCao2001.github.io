@@ -1,9 +1,9 @@
-import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-28';
+import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-29';
 import {mountViews} from '/assets/portfolio/views.js?v=prism-26';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-28';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-28';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-19';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-19';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-29';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-29';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-29';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-29';
 import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-19';
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
@@ -104,10 +104,10 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
-    <a href="#projects/workspace"><span>${t('平台开发','AI applications')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("查到参数出处，再启动三维建模","Trace a parameter back to its source")}</p></a>
-    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("修改尺寸后，检查零件如何配合","See how a dimension change affects fit")}</p></a>
-    <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("比较不同方案的质量风险和成本","Compare quality risks and costs")}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Plant monitoring')}</strong><p>${t("分清通信故障和正常的响应延迟","Tell a fault from a normal delay")}</p></a>
+    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("串联资料检索、工程计算与三维建模","Connect search, calculations and 3D modeling")}</p></a>
+    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("检查尺寸变更对装配间隙的影响","See how a dimension change affects fit")}</p></a>
+    <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("对照控制指令、设备应答与现场读数","Trace commands, replies and sensor readings")}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</span> →</a></div>${projectCard()}</section>
@@ -145,7 +145,7 @@ function projects(){
       </a>${resultTrace("Kaggle-EV-Purchase-Prediction",t)}</article>
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("把模型答错和服务响应慢分开排查。图表问答区分读数错误与计算错误，检索问答核对引文能否支持结论。推理压测保持平均请求速率不变，比较均匀请求和突发请求的排队时间与生成耗时。","These experiments separate model errors from service delays. In chart tasks, I checked reading and arithmetic separately. In retrieval tasks, I verified the citations behind each answer. For local inference, I measured queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("这些实验从回答质量和服务性能两方面评估大模型。图表问答区分读数与计算错误，检索问答核对引文能否支持结论。推理压测则固定平均请求速率，比较均匀与突发流量下的排队时间和生成耗时。","The experiments cover both answer quality and serving performance. Chart tasks distinguish misread values from arithmetic errors. Retrieval tests check whether citations support each answer. Local inference benchmarks compare queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     ${archive(t)}
@@ -154,7 +154,7 @@ function projects(){
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
   "chart-vlm": [
-    "在统一的回答格式下，经过 LoRA 微调的模型在 48 道独立合成题中答对了 44 道，微调前为 35 道。净增加的 9 道均来自未标出数值的图表。",
+    "固定回答格式后，用 48 道独立的合成题评估图表理解能力。LoRA 微调后，模型答对的题目从 35 道增至 44 道。净增加的 9 道均来自未标出数值的图表。",
     "With the answer format held constant, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine additional correct answers came from charts without printed values."
   ],
   "intent-routing": [
@@ -163,7 +163,7 @@ const studyFindings={
   ],
   "sft-extraction": [
     "在 64 条合成通知中，早期 DPO 模型在 40 条通知上正确提取了全部三个字段，继续监督微调后这一数字升至 59 条。应当留空的 28 个字段均未误填。",
-    "The earlier DPO model got all three fields right on 40 of 64 synthetic notices. After additional supervised fine-tuning, that figure rose to 59. All 28 fields that should have been empty stayed empty."
+    "The initial DPO model extracted all three fields correctly from 40 of 64 synthetic notices. After additional supervised fine-tuning, that figure rose to 59. All 28 fields that should have been empty stayed empty."
   ],
   "industrial-maintenance": [
     "标注时区分计划中的操作和已完成的操作。在 64 条测试工单上，保持模型权重不变，加入字段校验规则后，五个字段全部正确的工单从 38 条增至 41 条。这 3 条工单原先都填入了原文未提及的部件或告警码。手册问答另用独立样本评估。",

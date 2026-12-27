@@ -1,3 +1,4 @@
+import {plot} from './ink.js?v=prism-29';
 // [Repository, titles in Chinese and English, summaries in Chinese and English]
 const groups=[
   [
@@ -10,29 +11,29 @@ const groups=[
         "time-series-process-forecast-optimization",
         "多步预测与约束优化",
         "Multi-step forecasting and constrained optimization",
-        "用未来六步的预测比较调节方案。171 组试验中，136 组用于训练，35 组完整留作验证。岭回归预测趋势，ExtraTrees 估计响应，差分进化在参数范围和单步变化幅度的限制内搜索方案。评估仅在离线环境中进行。",
-        "Compared adjustments over a six-step forecast horizon using 136 trials for training and 35 complete trials for validation. Ridge regression modeled the trend and ExtraTrees estimated the response. Differential evolution searched within parameter and rate limits. All tests were offline."
+        "将时序预测与方案选择分开处理。171 组试验中，136 组用于训练，35 组整组留作验证。岭回归预测未来六步的趋势，Extra Trees 估计调节响应。差分进化在参数范围和单步变化幅度的限制内搜索候选方案，评估限于离线环境。",
+        "Separated forecasting from the search for feasible adjustments. Of 171 trials, 136 went into training and 35 remained intact for validation. Ridge regression projected the trend six steps ahead, and Extra Trees estimated the response to each adjustment. Differential evolution searched within parameter and step-size limits. All evaluation was offline."
       ],
       [
         "employee-attrition-prediction",
         "员工离职预测",
         "Employee attrition prediction",
-        "比较多种模型预测员工离职的效果，用随机森林分析特征重要性。通过五折交叉验证和网格搜索为 Extra Trees 选择参数。",
-        "Compared employee attrition models and used a random forest to rank features. Tuned Extra Trees with grid search and five-fold cross-validation."
+        "以员工离职预测为例，分别考察哪些特征影响模型判断，以及模型在留出样本上表现如何。用随机森林分析特征重要性，比较多种分类模型，并通过五折交叉验证与网格搜索为 Extra Trees 选择参数。",
+        "Compared classification models for employee attrition and examined two questions separately. A random forest ranked the features the model relied on. Five-fold cross-validation and grid search identified which Extra Trees settings performed best on held-out samples."
       ],
       [
         "election-integrity-analytics",
         "异常模式分析",
         "Anomaly analysis",
-        "在模拟选举数据中用孤立森林标记异常选区，再通过 Streamlit 逐个检查评分及相关指标。",
-        "Flagged unusual districts in simulated election data with Isolation Forest. A Streamlit dashboard lets reviewers inspect each score alongside the underlying indicators."
+        "把异常检测和人工复核结合起来。用孤立森林为模拟选区评分，在 Streamlit 中把分数与原始指标并列展示，既能筛选值得关注的样本，也能追查具体哪些指标偏离常见范围。",
+        "Paired anomaly detection with human review. Isolation Forest scored districts in simulated election data. A Streamlit dashboard placed each score alongside the underlying indicators so reviewers could prioritize unusual cases and examine where they differed."
       ],
       [
         "DP_Final_Project",
         "隐私保护与频率估计",
         "Private frequency estimation",
-        "通过重复抽样比较 SFP 和 TrieHH 识别高频项的能力。用 F1 分数衡量识别效果，用置信区间观察结果的稳定性。",
-        "Compared SFP and TrieHH on repeated samples. F1 measured how well each method recovered frequent items, and confidence intervals showed how much the results varied."
+        "在隐私保护条件下比较 SFP 与 TrieHH 识别高频项的能力。重复抽样后，用 F1 同时考察误报和漏报，再用置信区间呈现估计的不确定性，减少单次抽样对判断的影响。",
+        "Compared SFP and TrieHH for identifying frequent items under privacy constraints. Repeated sampling exposed variation across runs. F1 captured the balance between false detections and missed items, while confidence intervals quantified uncertainty in the estimate."
       ]
     ]
   ],
@@ -46,29 +47,29 @@ const groups=[
         "COSC-5455-Group-Project-Team7",
         "个性化图像生成",
         "Personalized image generation",
-        "作为团队代表协调 DreamBooth 个性化图像生成实验，参与文献调研、扩散模型微调和成果汇报。",
-        "Coordinated a team study of personalized image generation with DreamBooth. Reviewed prior work, helped fine-tune a diffusion model and presented the findings."
+        "作为团队代表协调 DreamBooth 个性化图像生成实验，参与文献调研、扩散模型微调与成果汇报。研究重点是如何让模型记住主体的外观，同时允许背景、位置和构图发生变化。",
+        "Coordinated a team study of personalized image generation with DreamBooth. The central question was how to preserve a subject’s appearance while varying the setting and composition. My contributions included reviewing prior work, fine-tuning a diffusion model and presenting the results."
       ],
       [
         "cnn-approx-compression",
         "卷积网络压缩",
         "CNN compression",
-        "比较 ResNet-18 和 MobileNetV2 剪枝前后的准确率、模型大小和延迟。另对剪枝后的 ResNet-18 做动态 INT8 量化，单独测量这一步的影响。",
-        "Measured accuracy, model size and latency before and after pruning ResNet-18 and MobileNetV2. A separate test isolated the effect of dynamic INT8 quantization on the pruned ResNet-18."
+        "从准确率、模型大小和推理延迟三个维度评估卷积网络压缩。分别比较 ResNet-18 和 MobileNetV2 剪枝前后的表现，再单独量化已剪枝 ResNet-18 的全连接层，区分剪枝与动态 INT8 量化各自的影响。",
+        "Evaluated CNN compression in terms of accuracy, model size and inference latency. Measured ResNet-18 and MobileNetV2 before and after pruning, then tested dynamic INT8 quantization on the pruned ResNet-18’s final layer to isolate its additional effect."
       ],
       [
         "cnn-model-design-tradeoffs",
         "网络架构与参数效率",
         "Network architecture and parameter efficiency",
-        "在 MNIST 上比较四种卷积网络的参数量和准确率。瓶颈网络用 2,350 万个参数达到 99.40%，VGG 风格网络用 1.288 亿个参数达到 99.54%。",
-        "Compared four CNNs on MNIST. A bottleneck network reached 99.40% accuracy with 23.5 million parameters. A VGG-style network reached 99.54% with 128.8 million."
+        "在 MNIST 上比较四种卷积网络，考察扩大模型规模能换来多少准确率提升。瓶颈网络以 2,350 万个参数达到 99.40% 准确率，VGG 风格网络以 1.288 亿个参数达到 99.54%。",
+        "Compared four CNN architectures on MNIST to measure how accuracy varies with the parameter budget. A bottleneck network reached 99.40% with 23.5 million parameters. A VGG-style network reached 99.54% with 128.8 million."
       ],
       [
         "hybrid-3d-human-reconstruction",
         "动态人体重建 · 毕业设计",
         "Dynamic human reconstruction · Undergraduate thesis",
-        "研究如何从单台 RGB-D 相机的画面重建运动中的人体。结合图神经网络、时序编码和非刚性融合，估计被遮挡部位的运动。公开仓库收录研究方案。",
-        "Studied dynamic human reconstruction with a single RGB-D camera. The method combines graph neural networks, temporal encoding and nonrigid fusion to estimate motion under occlusion. The public repository contains the research proposal."
+        "研究单台 RGB-D 相机下的动态人体重建，重点处理遮挡造成的观测缺失。方案结合图神经网络、时序编码与非刚性融合，利用关节之间的空间关系和连续帧中的运动信息估计被遮挡部位的姿态。公开仓库收录研究方案。",
+        "Developed a research proposal for reconstructing a moving person from a single RGB-D camera. It combines graph neural networks, temporal encoding and nonrigid fusion to infer occluded poses from joint relationships and motion across frames. The public repository contains the proposal."
       ]
     ]
   ],
@@ -82,29 +83,29 @@ const groups=[
         "ENLP_Project_Group3",
         "法律文本命名实体识别",
         "Named entity recognition in legal texts",
-        "团队在 InLegalNER 上比较 RoBERTa 和 LegalBERT，并分别测试回译增强的效果。加入回译的 LegalBERT 表现最好，实体级 F1 达到 0.8613。另按 14 类实体分析识别结果。",
-        "Our team compared RoBERTa and LegalBERT on InLegalNER with and without back-translation. LegalBERT with augmentation scored highest at 0.8613 entity-level F1. We also examined scores for all 14 entity types."
+        "团队在 InLegalNER 上对比 RoBERTa 与 LegalBERT，分别测试加入回译数据前后的表现，区分模型选择与数据增强的影响。回译增强的 LegalBERT 得分最高，实体级 F1 为 0.8613。另按 14 类实体分别分析识别结果。",
+        "Our team tested RoBERTa and LegalBERT on InLegalNER with and without back-translation to distinguish model choice from the effect of augmentation. LegalBERT with back-translation scored highest at 0.8613 entity-level F1. We also examined performance across all 14 entity types."
       ],
       [
         "TripWeaverAgent",
         "多约束行程规划",
         "Travel planning under constraints",
-        "分开测试行程规划、规则校验和中断恢复。30 个固定离线用例生成的行程都满足程序已实现的硬性约束。",
-        "Tested itinerary planning, rule checks and recovery separately. In 30 fixed offline cases, every itinerary met the hard constraints implemented in the program."
+        "将多步任务拆为计划生成、规则校验与中断恢复，分别测试规划是否合规、执行能否接续。以行程规划为例，30 个固定离线用例生成的行程均满足程序已实现的硬性约束。",
+        "Separated plan generation, rule checks and recovery so that feasibility and resumption could be tested independently. In 30 fixed offline travel-planning cases, every itinerary met the hard constraints implemented in the program."
       ],
       [
         "JobPilotAgent",
         "简历生成与经历核验",
         "Resume drafting and verification",
-        "把简历中的每条陈述关联到原始材料。修改内容后重新核对数字与出处，由用户确认后导出 Word 文档。",
-        "Each résumé claim links back to the original material. After an edit, the app rechecks figures and citations before the user approves the Word export."
+        "将内容生成、事实核验和人工确认串成可追溯的文档流程。以简历为例，每条陈述都关联到原始材料，改写后重新核对数字和出处，用户确认后再导出 Word 文档。",
+        "Built a drafting workflow that preserves the source of each claim through revisions. In the résumé application, the system rechecks figures and their sources after an edit and waits for the user’s approval before exporting a Word document."
       ],
       [
         "text-mining-tfidf-pipeline",
         "文本挖掘与稀疏表示",
         "Text mining and sparse representations",
-        "将文本清洗、词干提取和特征计算整理为可复用的处理流程，输出稀疏 TF-IDF 矩阵。",
-        "Built a reusable pipeline for text cleaning, stemming and feature extraction that exports sparse TF-IDF matrices."
+        "将文本清洗、词干提取和特征计算组织为可复用的处理流程。把同一词的不同形态归并后，按文档计算 TF-IDF 权重，输出稀疏矩阵，方便在统一的特征空间中比较文档。",
+        "Built a reusable pipeline for text cleaning, stemming and feature extraction. It groups related word forms and computes TF-IDF weights, producing a sparse matrix in which documents can be compared using a shared vocabulary."
       ]
     ]
   ],
@@ -118,43 +119,43 @@ const groups=[
         "left_file_sharing",
         "支持断点续传的文件传输",
         "Resumable file transfer",
-        "用 Python 实现多线程 TCP 文件传输服务。接收端重启后可从上次保存的字节位置继续传输。在两台 Linux 虚拟机间验证大文件、批量传输和断线恢复。",
-        "Built a multithreaded TCP file service in Python. The receiver resumes from its saved byte offset after a restart. Tests between two Linux virtual machines covered large files, batches and interrupted transfers."
+        "用 Python 实现多线程 TCP 文件传输服务。接收端记录已写入的字节位置，重启后从断点继续，避免重复传输已保存的数据。在两台 Linux 虚拟机之间验证大文件传输、批量传输和断线恢复。",
+        "Built a multithreaded TCP file service in Python. The receiver tracks bytes written so a restart can resume at the saved offset without retransmitting completed data. Tests between two Linux virtual machines covered large files, batches and interrupted transfers."
       ],
       [
         "vr-survival-crafting-game",
         "沉浸式交互原型",
         "Immersive interaction prototype",
-        "用 Unity 和 C# 开发 Quest 2 原型。在头显里逐项测试物品操作、合成和基于 NavMesh 的寻路。",
-        "Built a Quest 2 prototype in Unity and C#. Tested object handling, crafting and NavMesh navigation in the headset."
+        "用 Unity 和 C# 开发 Quest 2 原型，在头显中检验手柄输入、物品状态与场景反馈是否一致。测试覆盖抓取、移动和物品合成，并通过 NavMesh 验证角色在有障碍物的场景中如何寻路。",
+        "Built a Quest 2 prototype in Unity and C# to test how controller input translates into object behavior and visual feedback. In-headset tests covered grabbing, moving and combining items, as well as NavMesh navigation around obstacles."
       ],
       [
         "computer_graphics",
         "三维场景与视点控制",
         "3D scenes and camera control",
-        "用 OpenGL 制作二维交互贺卡和三维场景。通过层级建模和纹理映射组织场景，支持旋转、缩放和多视角观察。",
-        "Created an interactive 2D card and a 3D scene in OpenGL. Hierarchical models and texture mapping support a scene that viewers can rotate, zoom and inspect from different angles."
+        "用 OpenGL 制作二维交互贺卡和三维场景。通过层级建模组织物体间的空间关系，用纹理映射定义表面外观，支持旋转、缩放和多视角观察，便于检查物体变换与相机运动对画面的影响。",
+        "Created an interactive 2D card and a 3D scene in OpenGL. Hierarchical modeling defines how objects move together, while texture mapping controls their surface appearance. Rotation, zoom and multiple viewpoints make it possible to inspect the scene from different angles."
       ],
       [
         "2D_Game_Space_Fighter",
         "游戏交互与场景逻辑",
         "Gameplay and scene logic",
-        "用 Unity 制作太空飞行原型，通过预制体和脚本实现飞行控制与场景反馈。",
-        "Built a spaceflight prototype in Unity using prefabs and scripts for flight controls and visual feedback."
+        "用 Unity 制作太空飞行原型，以预制体组织场景对象，用脚本把玩家输入转换为飞行器的转向、位移和画面反馈。沿一次操作追踪物体状态，检查操控指令与实际运动是否一致。",
+        "Built a Unity spaceflight prototype using prefabs for scene objects and scripts for flight controls and visual feedback. Tracing a turn from input through orientation and displacement makes it possible to check whether the ship moves as commanded."
       ],
       [
         "reservation",
         "资源预约系统",
         "Resource booking system",
-        "用 Java 的 MVC 架构和 DAO 模式分离界面、业务逻辑与数据访问。按第三范式设计教室预约系统的 MySQL 数据库。",
-        "Separated presentation, application logic and data access with Java MVC and DAO patterns. Designed the MySQL schema for classroom bookings in third normal form."
+        "以教室预约为例，用 Java MVC 架构和 DAO 模式划分界面、业务规则与数据访问的职责。按第三范式设计 MySQL 数据库，使预约请求从时段选择到记录读写都能对应到明确的处理层。",
+        "Built a classroom booking system in Java using MVC and data access objects to separate the interface, booking rules and persistence. Designed the MySQL schema in third normal form and traced booking requests from slot selection to database operations."
       ],
       [
         "Java_Data_Structure",
         "数据结构实现",
         "Data structures in Java",
-        "用 Java 实现常用数据结构，逐步检查每次操作前后的状态，验证实现是否符合预期。",
-        "Implemented common data structures in Java and checked state changes after each operation against expected behavior."
+        "用 Java 实现常用数据结构，通过连续操作检查返回值、元素顺序和内部状态。以栈为例，依次读取、压入和弹出元素，验证后进先出规则以及未参与操作的元素是否保持原序。",
+        "Implemented common data structures in Java and checked return values, element order and internal state across sequences of operations. The stack example tests last-in, first-out behavior and verifies that elements below the top retain their order."
       ]
     ],
     "archive-software"
@@ -163,160 +164,160 @@ const groups=[
 
 const traces={
   "legalbert-kd-ner": [
-    ["模型规模","蒸馏","对照"],
-    ["Size","Distill","Compare"],
-    ["两种蒸馏方法使用同样大小的学生模型，各有 6,640 万个参数，约为教师模型的 61.5%。","只让学生模型学习教师给出的分数，识别法律文本中实体的测试 F1 为 0.5122。","学生模型大小不变，采用两阶段蒸馏后 F1 达到 0.6361，距教师模型还差 0.1446。"],
-    ["Both students have 66.4 million parameters, about 61.5% of the teacher’s size.","Training on the teacher’s scores alone gives the student a test F1 of 0.5122 for legal entity recognition.","Two-stage distillation raises F1 to 0.6361 at the same model size. The gap to the teacher is 0.1446."]
+    ["固定规模","对齐输出","评估差距"],
+    ["Model size","Logits","F1 gap"],
+    ["教师模型有 1.08 亿个参数。两种蒸馏方法都把学生模型固定在 6,640 万个参数，约为教师的 61.5%，便于单独比较训练方法。","先让学生模型学习教师对各个标签给出的分数。法律实体识别测试中，教师的 F1 为 0.7807，学生为 0.5122。","换用两阶段蒸馏，学生模型的 F1 提升至 0.6361。模型规模相同，识别效果有了改善，与教师仍相差 0.1446。"],
+    ["Both distillation methods use a 66.4M-parameter student, about 61.5% of the 108M-parameter teacher. Holding size constant isolates the training method.","The first student learns from the teacher’s raw scores for each label. On the legal entity recognition test, it scores 0.5122 F1 against the teacher’s 0.7807.","Two-stage distillation raises student F1 to 0.6361 at the same size. The remaining gap to the teacher is 0.1446."]
   ],
   "Kaggle-EV-Purchase-Prediction": [
-    ["划分","编码","集成"],
-    ["Split","Encode","Blend"],
-    ["按购车意向的比例把样本分成五组。每轮留一组验证，其余四组用于训练。","例如用第 5 组做验证时，各类别的出现频率只从前四组计算，避免提前看到验证数据。","合并多种模型预测的购车概率，公开榜 ROC-AUC 从 0.94111 升至 0.94439，提高了 0.00328。"],
-    ["Split the data into five groups with similar purchase rates. Reserve a different group for validation on each run.","When group 5 is held out, compute category frequencies from groups 1–4 only. This keeps validation data out of training.","Blending purchase probabilities lifts public ROC-AUC from 0.94111 to 0.94439, a gain of 0.00328."]
+    ["分层划分","计算频率","融合预测"],
+    ["Stratify","Encode","Ensemble"],
+    ["按购车意向分层抽样，让五组样本中有购车意向的占比接近。蓝色标出每轮留作验证的一组。","当第 5 组用于验证时，只用前四组统计类别频率，再用这些频率编码第 5 组，避免验证数据影响训练。","合并多个模型预测的购车概率，公开榜 ROC-AUC 从单个 CatBoost 的 0.94111 提高到 0.94439，提升 0.00328。"],
+    ["Split the data into five folds with similar proportions of prospective buyers. Each row highlights the fold held out for validation that round.","With fold 5 held out, compute category frequencies on folds 1–4 and apply them to fold 5. This keeps validation data out of the frequency estimates.","Combining purchase probabilities across models raised public leaderboard ROC-AUC from 0.94111 for CatBoost alone to 0.94439, a gain of 0.00328."]
   ],
   "chart-vlm": [
-    ["读图","微调前","微调后"],
-    ["Read","Baseline","LoRA"],
-    ["第三根柱子有多高？柱顶没有数字，模型需要把它与左侧刻度对齐，才能读出 30。","每格代表一道合成题，蓝色表示答对。统一回答格式后，微调前的模型答对了 48 道中的 35 道。","同一组题目中，LoRA 微调后的模型答对 44 道。净增的 9 道都来自没有标出数值的图表。"],
-    ["How high is the third bar? With no printed value, the model must read 30 from the axis.","Each cell is one synthetic question. Blue marks a correct answer. The baseline answers 35 of 48 correctly under a fixed response format.","After LoRA tuning, the model gets 44 right. All nine additional correct answers come from charts without printed values."]
+    ["沿轴读数","统计答对数","定位提升"],
+    ["Read axis","Base score","Gains"],
+    ["图中第三根柱子没有数值标签。沿柱顶的虚线向左找到刻度 30，这道题就能检验模型能否从图形读出数值。","统一答案格式后，先测试未微调的模型。每格对应一道合成题，蓝色的 35 格代表 48 题中答对的部分。","用同一组题复测 LoRA 微调后的模型，答对数升至 44。按图表类型拆分，净增的 9 道全部来自未标数值的图表。"],
+    ["Follow the dotted line from the third bar to 30 on the axis. With no value printed on the bar, the model has to infer the number from its height.","With the answer format fixed, the base model gets 35 of 48 synthetic questions right. Each blue cell marks one correct answer.","After LoRA tuning, the model gets 44 right on the same set. Breaking down the gain by chart type shows that all nine additional correct answers came from charts without value labels."]
   ],
   "intent-routing": [
-    ["请求范围","识别意图","误接请求"],
-    ["Requests","In scope","False accepts"],
-    ["把 330 条客服可以处理的请求与 200 条超出服务范围的请求分开评估。","对于可处理的请求，QLoRA 微调让意图识别的宏平均 F1 提高了 2.74 个百分点。","识别更准也有代价。200 条本应转出的请求中，被系统误接的数量从 2 条增至 4 条。"],
-    ["Test 330 requests the service handles separately from 200 it should turn away.","For supported requests, QLoRA tuning improves macro F1 for intent recognition by 2.74 percentage points.","The gain comes with a trade-off. Of 200 requests outside the service’s scope, false accepts rise from two to four."]
+    ["区分范围","评估意图","核查误接"],
+    ["Scope","Intent F1","Misroutes"],
+    ["客服分流要做两项判断。对可处理的 330 条请求，系统能否识别意图？对超出范围的 200 条，系统能否正确转出？","先看服务范围内的请求。QLoRA 微调后，意图识别的宏平均 F1 从 95.60% 升至 98.34%，提高 2.74 个百分点。","再看应当转出的 200 条请求。橙点表示系统误接的请求，微调后从 2 条增至 4 条。只看意图识别得分就会漏掉这项代价。"],
+    ["Routing involves two decisions. Can the system classify 330 requests it supports and hand off 200 requests outside its scope?","For supported requests, QLoRA tuning raises macro F1 for intent classification from 95.60% to 98.34%, a gain of 2.74 percentage points.","Each amber dot marks a request the system should have handed off. False accepts rise from 2 to 4 out of 200, a trade-off the intent score alone misses."]
   ],
   "sft-extraction": [
-    ["抽取","字段全对","空值检查"],
-    ["Extract","Exact match","Blanks"],
-    ["把一条通知整理成三个字段。只有三项都与标注一致，才算整条提取正确。","对同一组 64 条合成通知继续评估。追加监督微调后，整条提取正确的通知从 40 条增至 59 条。","原文未给出的信息要留空。检查 28 个这样的字段，模型没有误填任何一项。"],
-    ["Extract three fields per notice. A notice counts as correct only when all three match the reference.","Additional supervised fine-tuning raises the number of exact matches from 40 to 59 on the same 64 synthetic notices.","The test includes 28 fields with no value in the source. The model correctly leaves all 28 blank."]
+    ["定义字段","整条判分","检查留空"],
+    ["Fields","Full match","Blanks"],
+    ["从一条通知中提取三个字段，逐项对照标注。任何一项有误，整条记录就判错。","在同一批 64 条合成通知上，经过 DPO 的模型有 40 条完全正确。追加监督微调（SFT）后，完全正确的记录增至 59 条。","还要检查模型会不会填入原文没有的信息。28 个应当留空的字段全部正确留空。"],
+    ["Extract three fields from each notice and compare them with the annotations. A single mismatch makes the whole record incorrect.","The DPO model matches all three fields on 40 of 64 synthetic notices. Further supervised fine-tuning (SFT) raises that count to 59 on the same set.","Missing information is a separate test. All 28 fields with no value in the source stayed blank."]
   ],
   "industrial-maintenance": [
-    ["工单状态","核对原文","比较结果"],
-    ["Annotate","Validate","Review"],
-    ["“计划检查”和“已检查”描述的状态不同，工单标注时要把两种状态分开。","把提取结果逐项与工单核对。原文没有提到的部件或告警码，直接留空。","模型本身没有改动。加上这项检查，64 条工单中五个字段全部正确的从 38 条增至 41 条。"],
-    ["A planned inspection and a completed inspection describe different states. Label them separately in the work order.","Check every extracted field against the work order. Leave part names and alarm codes blank when the text omits them.","With the model unchanged, the checks raise the count of records correct on all five fields from 38 to 41 out of 64."]
+    ["辨别状态","核实出处","复测工单"],
+    ["Status","Evidence","Retest"],
+    ["工单中“计划检查”和“已检查”对应不同的执行状态。先把待执行与已完成分开标注。","再核实每个字段能否从原文找到依据。例如，工单未提及部件或告警码时，相应字段就应留空。","保持模型不变，单独加入原文校验。64 条工单中，五个字段全部正确的记录从 38 条增至 41 条。"],
+    ["A planned inspection and a completed inspection describe different states. Label them separately even when the wording is similar.","Check each extracted value against the work order. If it names no part or alarm code, leave the corresponding field blank.","Keep the model fixed and add the source check. Across 64 work orders, the number with all five fields correct rises from 38 to 41."]
   ],
   "rag-baseline": [
-    ["改写","自由生成","结构化"],
-    ["Rephrase","Free form","Structured"],
-    ["围绕虚构政策设计 12 个问题，每个写成 A、B 两种问法，测试换种表达会不会影响回答。","答案既要完整，也要有引文支持。自由生成的 24 条回答中，13 条同时达到这两个要求。","对同样的问题，按明确结构组织回答后，24 条都满足完整性和引用要求。"],
-    ["Ask each of 12 questions about a fictional policy in two ways, A and B, to test the effect of phrasing.","Answers must be complete and supported by citations. Thirteen of 24 free-form answers pass both checks.","With a structured response format, all 24 answers to the same questions pass both checks."]
+    ["配对问法","核查引文","限定结构"],
+    ["Rephrase","Free form","Structure"],
+    ["基于虚构政策设计 12 个问题，每题保留 A、B 两种问法。每对相连的点都在问同一件事，用来检验回答对措辞变化是否敏感。","逐条核查自由生成的答案。只有内容完整、引文足以支持回答才计为通过。24 条回答中有 13 条达到两项要求。","沿用同一组问题和问法，要求模型按明确的结构作答。这次 24 条回答全部通过了完整性和引文核查。"],
+    ["Each pair of dots represents two ways to ask the same question. The 12 pairs use fictional policies to test how phrasing affects the answer.","A free-form answer passes only if it covers the question fully and the citations support it. Thirteen of 24 answers meet both requirements.","Give the model a response structure and repeat all 24 prompts. Both phrasings of every question now produce complete answers with supporting citations."]
   ],
   "local-inference": [
-    ["均匀到达","突发到达","排队耗时"],
-    ["Steady","Bursts","Queue"],
-    ["每个点代表一次请求。均匀发送 80 次请求，平均每秒 1.25 次，作为对照。","改成每次同时发送 4 个请求，共 20 批。请求总数和平均速率都保持不变。","看 90% 的请求能在多久内结束排队。均匀发送时只需 7.24 毫秒，成批发送时升至 1,482.70 毫秒，超过原来的 200 倍。"],
-    ["Each dot is a request. The reference run sends 80 evenly spaced requests at 1.25 per second.","Group the requests into 20 bursts of four, keeping the total count and average rate fixed.","The 90th percentile of queue time jumps more than 200-fold, from 7.24 ms with steady arrivals to 1,482.70 ms with bursts."]
+    ["均匀发起","模拟突发","比较等待"],
+    ["Steady load","Bursts","P90 wait"],
+    ["先等间隔发出 80 次请求，平均每秒 1.25 次。每个点代表一次请求，每行按时间顺序显示 20 次。","把同样的 80 次请求改为 20 批，每批同时发出 4 次。平均速率不变，竖向排列的点表示同时到达的请求。","比较排队时间的第 90 百分位（P90）。仅改变到达节奏，P90 就从 7.24 毫秒升至 1,482.70 毫秒，超过原来的 200 倍。"],
+    ["Send 80 requests at regular intervals, averaging 1.25 per second. Each row shows 20 requests in time order, one dot per request.","Keep the same average rate but send 20 bursts of four requests each. Vertically aligned dots arrive together.","The 90th percentile of queueing time rises from 7.24 ms to 1,482.70 ms. Changing only the arrival pattern increases this wait more than 200-fold."]
   ],
   "time-series-process-forecast-optimization": [
-    ["划分试验","六步预测","筛选方案"],
-    ["Split","Forecast","Optimize"],
-    ["将 171 组试验按整组划分，避免同一组的相邻读数同时出现在训练集和验证集中。","未来六步中，岭回归预测原有趋势，Extra Trees 估计调节带来的响应。图中曲线为示意。","先排除超过允许范围的方案，再排除单步调整过大的方案，剩下的才参与离线比较。"],
-    ["Keep each of the 171 trials intact so neighboring readings from a trial cannot fall into both training and validation.","Ridge regression forecasts the trend and Extra Trees estimates the response over six steps. The curves illustrate the two outputs.","Reject plans that exceed a limit or change too much in one step. Compare the remaining plans offline."]
+    ["整组留出","预测六步","筛选方案"],
+    ["Holdout","Forecast","Limits"],
+    ["171 组试验中，136 组用于训练，35 组完整留作验证。同一组中相邻的读数始终留在一起，减少信息泄漏。","用岭回归预测未来六步的原有趋势，再用 Extra Trees 估计调整引起的响应。图中两条示意曲线分别展示这两部分。","上方方案超出参数范围，中间方案单步变化过大。只有下方方案同时满足两项限制，可以进入离线比较。"],
+    ["Of 171 trials, 136 go into training and 35 into validation. Keeping each trial intact prevents adjacent readings from leaking across the split.","Ridge regression projects the underlying trend six steps ahead. Extra Trees estimates the response to an adjustment. The two curves illustrate these distinct predictions.","The top candidate exceeds the parameter range. The middle one changes too abruptly. Only the bottom candidate satisfies both limits and qualifies for offline comparison."]
   ],
   "employee-attrition-prediction": [
-    ["特征排序","交叉验证","参数选择"],
-    ["Features","Folds","Tuning"],
-    ["用随机森林评估各特征对离职预测的重要性。这里用编号 F1 至 F5 演示排序。","每行表示一轮训练。蓝色的一组只做验证，其余四组用来训练。","每格代表 Extra Trees 的一组参数。比较五轮验证结果，选出表现最好的组合。"],
-    ["A random forest ranks features by importance for attrition prediction. F1 through F5 illustrate the ranking.","Each row is one run. Hold out the blue group and train on the other four.","Each cell represents one Extra Trees configuration. Compare performance across the five runs to select a configuration."]
+    ["排序特征","轮换验证","选定参数"],
+    ["Rank inputs","Five folds","Grid search"],
+    ["用随机森林估计模型对各项特征的依赖程度。图中 F1 至 F5 仅演示重要性排序，排名本身不能解释离职原因。","让每组样本轮流承担一次验证任务。每行蓝色的一组用于检验模型，其余四组用于训练。","网格中的每格代表一组 Extra Trees 参数。汇总每组参数在五轮中的表现，选出验证得分最高的组合。"],
+    ["A random forest ranks features by their importance to prediction. F1–F5 illustrate the ranking, which cannot establish why employees leave.","Each row shows one round of validation. Train on four folds and test on the highlighted fold until each has served as the holdout once.","Each cell represents one Extra Trees configuration. Compare scores across the five folds and select the configuration with the best overall validation score."]
   ],
   "election-integrity-analytics": [
-    ["样本","孤立","复查"],
-    ["Sample","Isolate","Inspect"],
-    ["每个点代表一个模拟选区。右上方的点明显远离大部分样本。","画出一条分界线就能把这个点单独分开。孤立森林利用这种现象识别异常。","标记只提示需要复核。查看该选区的原始指标，寻找它与其他选区不同的原因。"],
-    ["Each dot is a simulated district. One district sits far from the cluster.","A single split can separate this point. Isolation Forest uses how easily points can be isolated to flag anomalies.","The flag prompts a review. Inspect the underlying indicators to see what sets this district apart."]
+    ["观察分布","隔离样本","追查指标"],
+    ["Distribution","Isolate","Inspect"],
+    ["把模拟选区画成散点，每点代表一个选区。右上方的点离主体较远，值得进一步检查。","图中的虚线只切分一次就隔离了这个点。孤立森林重复随机切分，寻找平均只需较少次数就能分离的样本。","回到被标记选区的原始指标，逐项查看差异。异常分数帮助安排复核顺序，原因仍需结合数据判断。"],
+    ["Each dot represents a simulated district. The point at the upper right sits well away from the main cluster.","A single split along the dotted line isolates this point. Isolation Forest repeats random splits to find observations that take fewer splits on average to separate.","Inspect the flagged district’s underlying indicators to see where it differs. The anomaly score helps prioritize review but cannot explain the difference on its own."]
   ],
   "DP_Final_Project": [
-    ["重复抽样","高频项","置信区间"],
-    ["Sample","Recover","Interval"],
-    ["从同一总体多次抽样，观察样本改变时，两种算法能否稳定识别常见项目。","每列代表一个候选项。对照两行的蓝色方格，查看两种算法分别找出了哪些高频项。","圆点表示多次评估的平均 F1，横线表示置信区间。这里仅演示如何读图。"],
-    ["Repeat sampling from the same population to test how consistently the methods identify common items.","Each column is a candidate item. Blue cells show which frequent items each method recovered in this example.","Each dot marks the mean F1 across runs. Lines show confidence intervals. These ranges are illustrative."]
+    ["重复抽样","比对命中","估计区间"],
+    ["Resample","Compare hits","Intervals"],
+    ["每行代表从同一总体抽取的一批样本。多次抽样可以观察样本构成改变时，高频项识别结果是否稳定。","同一列对应同一候选项。蓝色格子标出 SFP 和 TrieHH 各自识别出的高频项，第四列展示两种方法判断不同的情况。","将识别结果与真实高频项对照，计算每轮 F1。示意图中圆点为平均 F1，横线为置信区间，体现估计的不确定性。"],
+    ["Each row represents a fresh sample from the same population. Repeated draws test whether the methods consistently recover frequent items as the sample changes.","Read down each column to compare SFP and TrieHH on the same candidate. Blue cells mark detected items. The methods disagree on the fourth candidate in this example.","Compare detections with the true frequent items to compute F1 for each run. In this illustration, dots mark mean F1 and horizontal confidence intervals show uncertainty in the estimate."]
   ],
   "COSC-5455-Group-Project-Team7": [
-    ["参考图","微调","生成"],
-    ["Reference","Tune","Generate"],
-    ["用图中的蓝色相机作例子。换一个场景后，相机的轮廓、镜头和配色应该仍能被认出来。","用参考图微调扩散模型，让模型学习这个主体的外观。","对照两幅示意图。相机换了位置，背景也变了，再检查镜头和机身的特征是否保留。"],
-    ["Consider the blue camera. Its outline, lens and colors should remain recognizable in a new scene.","Use DreamBooth to fine-tune the diffusion model on reference images of the subject.","Compare the two illustrations. The camera moves to a new setting. Check that its lens and body still match the reference."]
+    ["确定主体","学习外观","换景核对"],
+    ["Subject","Fine-tune","New scene"],
+    ["以参考图里的相机为例。蓝色机身、镜头和取景器是辨认这台相机的线索，背景和位置则可以改变。","用 DreamBooth 在参考图上微调扩散模型，让模型学到主体特有的外观，便于在其他构图中生成同一主体。","对照两幅示意图。相机移到右下方，背景换成山景，再看镜头、机身配色和取景器能否与参考图一一对应。"],
+    ["Take the camera as an example. Its blue body, lens and viewfinder identify it even when the background and position change.","DreamBooth fine-tunes a diffusion model on reference images so it can reproduce the subject’s appearance in other compositions.","In the illustration, the camera moves to the lower right against a mountain backdrop. Compare its lens, body color and viewfinder with the reference to check what carried over."]
   ],
   "cnn-approx-compression": [
-    ["基线","剪枝","量化"],
+    ["记录基线","剪枝复测","单层量化"],
     ["Baseline","Prune","Quantize"],
-    ["在相同条件下记录两种网络的准确率、模型大小和推理延迟，作为压缩前的对照。","图中空位表示被剪去的权重。重复测量三项指标，观察压缩对速度和精度的影响。","固定已经剪枝的 ResNet-18，仅对最后的全连接层做动态 INT8 量化，单独测量这一步的影响。"],
-    ["Record accuracy, model size and latency for both networks before compression.","Gaps show pruned weights. Repeat the three measurements to assess the trade-off between speed and accuracy.","Keep the pruned ResNet-18 fixed and apply dynamic INT8 quantization only to its final fully connected layer."]
+    ["在相同测试条件下，记录原始 ResNet-18 和 MobileNetV2 的准确率、模型大小与推理延迟，作为各自的基线。","空位示意被剪去的权重。重新测量三项指标，检查参数减少后模型文件是否更小、推理是否更快，以及准确率变化多少。","保留剪枝后的 ResNet-18，只对最后的全连接层做动态 INT8 量化。与仅剪枝的版本比较，分辨量化带来的额外变化。"],
+    ["Record accuracy, model size and inference latency for the original ResNet-18 and MobileNetV2 under matching conditions. Each model serves as its own baseline.","Gaps illustrate pruned weights. Measure again to see whether pruning shrinks the file or speeds up inference, and how much accuracy changes.","Apply dynamic INT8 quantization only to the final fully connected layer of the pruned ResNet-18. Compare against pruning alone to isolate the extra effect of quantization."]
   ],
   "cnn-model-design-tradeoffs": [
-    ["参数量","准确率","对比"],
-    ["Weights","Accuracy","Compare"],
-    ["选取两种网络来比较。VGG 风格网络有 1.288 亿个参数，约为瓶颈网络的 5.5 倍。","在同一项手写数字识别任务上，两种模型的准确率都超过 99%。","VGG 风格网络多用约 1.053 亿个参数，准确率只高出 0.14 个百分点。"],
-    ["Compare two of the networks. The VGG-style model has 128.8 million parameters, about 5.5 times as many as the bottleneck model.","Both networks recognize handwritten digits with over 99% accuracy on MNIST.","The VGG-style network uses 105.3 million more parameters for a gain of 0.14 percentage points."]
+    ["统计参数","对照精度","衡量代价"],
+    ["Parameters","Accuracy","Trade-off"],
+    ["从四种网络中选取两种比较。瓶颈网络有 2,350 万个参数，VGG 风格网络有 1.288 亿个，约为前者的 5.5 倍。","回到相同的 MNIST 手写数字识别任务。瓶颈网络准确率为 99.40%，VGG 风格网络为 99.54%。","把两项差值并排看。VGG 风格网络多用约 1.053 亿个参数，准确率高出 0.14 个百分点，可据此权衡模型规模与精度。"],
+    ["Two of the four architectures illustrate the scale difference. The VGG-style network has 128.8M parameters, about 5.5 times the bottleneck network’s 23.5M.","On the same MNIST digit classification task, the bottleneck network reaches 99.40% accuracy and the VGG-style network reaches 99.54%.","The VGG-style network uses 105.3M more parameters for a 0.14 percentage point accuracy advantage. These differences help weigh a small gain against a larger model."]
   ],
   "hybrid-3d-human-reconstruction": [
-    ["深度","遮挡","估计"],
-    ["Depth","Occlusion","Estimate"],
-    ["一台 RGB-D 相机同时记录颜色和深度，只能直接测到镜头看得见的表面。","看连续三帧。中间一帧有遮挡物，手腕的位置暂时无法直接测量。","研究方案利用前后帧的手腕位置和手臂关节关系，估计中间一帧的位置。虚线表示推测的轨迹。"],
-    ["An RGB-D camera captures color and depth for surfaces in view.","Follow the wrist across three frames. In the middle frame an object hides it from the camera.","The proposed method uses neighboring frames and joint relationships to estimate the hidden wrist position. The dashed line shows the inferred path."]
+    ["采集深度","定位遮挡","估计轨迹"],
+    ["Depth","Occlusion","Trajectory"],
+    ["单台 RGB-D 相机同步采集颜色和深度。图中的点表示可见表面的测量值，遮挡物后方的关节没有直接观测值。","跟踪连续三帧中的手腕。前后两帧都能看到手腕，中间一帧却被挡住，运动轨迹因此出现缺口。","研究方案结合前后帧的手腕位置与手臂关节关系，估计遮挡时刻的位置。虚线表示推测的轨迹。"],
+    ["A single RGB-D camera records color and depth. The dots represent measurements on visible surfaces. A hidden joint has no direct depth observation.","Follow the wrist across three frames. It is visible in the first and last frames, but an obstruction leaves a gap in the middle.","The proposed method uses the neighboring wrist positions and arm joint relationships to estimate the missing position. The dashed line illustrates the inferred trajectory."]
   ],
   "ENLP_Project_Group3": [
-    ["划分片段","标注实体","评估结果"],
-    ["Text","Entities","Evaluate"],
-    ["把示例案名中的两位当事人、连接词和年份分开，确定每个片段的边界。","A 和 B 是当事人，2025 是日期。连接词不属于任何一个实体。","在团队比较的模型中，加入回译数据的 LegalBERT 得分最高。另对 14 类实体分别检查识别效果。"],
-    ["Split the sample case title into the two parties, the connector and the year.","A and B are parties, and 2025 is a date. The connector belongs to neither party’s name.","LegalBERT trained with back-translated examples scored highest among the models tested. The team also reviewed 14 entity types separately."]
+    ["划定边界","标注类别","分项评估"],
+    ["Find spans","Label types","Type scores"],
+    ["先确定实体在文本中的起止位置。示例案名中，A、B、年份与连接词 v. 分开，避免把相邻的词并入同一实体。","再给划出的片段判定类别。A 和 B 对应当事人，2025 对应日期，连接词 v. 不作实体标注。","在 InLegalNER 上，加入回译数据的 LegalBERT 取得团队实验中最高的实体级 F1（0.8613）。再分 14 类检查各类实体的识别表现。"],
+    ["Find where each entity starts and ends. Separating A, B and the year from “v.” in this example keeps adjacent words out of the entity spans.","Assign a type to each span. A and B are parties, 2025 is a date, and “v.” receives no entity label.","On InLegalNER, LegalBERT with back-translation scored highest in the team’s comparison at 0.8613 entity-level F1. The team also examined each of the 14 entity types separately."]
   ],
   "TripWeaverAgent": [
-    ["规划路线","检查约束","断点恢复"],
-    ["Plan","Rules","Resume"],
-    ["为图中的五个站点安排访问顺序，连线表示相邻两站之间的行程。","逐条检查生成的行程。30 个固定离线用例全部符合程序已实现的硬性约束。","图中演示在第 3 站中断后，如何保留已完成的路段，从第 3 站继续规划。"],
-    ["Set the visiting order for the five stops in this example. Each line marks one leg of the trip.","All 30 fixed offline cases satisfy the hard constraints implemented in the planner.","Simulate an interruption at stop 3. Keep the completed legs and resume planning from that stop."]
+    ["安排站点","校验约束","从断点续排"],
+    ["Plan route","Check rules","Resume"],
+    ["先把访问需求排成有序行程。图中五个编号代表访问顺序，每条连线对应一段待执行的行程。","再用独立的规则逐项检查结果。30 个固定离线用例生成的行程均满足程序已实现的硬性约束。","假设行程在第 3 站中断。灰色路段保留已完成的进度，恢复时从第 3 站继续规划余下两段。"],
+    ["Turn the requested stops into an ordered route. The numbers show the visit order, and each line joins two consecutive stops.","Check the plan against the implemented rules. All 30 fixed offline cases produced itineraries that met every hard constraint encoded in the program.","If planning is interrupted at the third stop, the completed legs stay in gray, and planning resumes at stop 3 for the two remaining legs."]
   ],
   "JobPilotAgent": [
-    ["材料","核对","导出"],
-    ["Source","Verify","Export"],
-    ["左边是原始材料，右边是简历。每条经历都保留一条能回到出处的连线。","以百分比为例，改写后逐项核对数值是否仍与原始材料一致。","把核对后的文稿交给用户确认，得到确认后再导出 Word 文档。"],
-    ["Each statement on the right links to its supporting material on the left.","After editing, check the percentage in the résumé against the original source.","Ask the user to review the verified draft before exporting the approved text as a Word document."]
+    ["关联原文","复核数字","确认导出"],
+    ["Link sources","Check facts","Approve"],
+    ["左侧是原始材料，右侧是简历草稿。连线把每条陈述关联到对应的依据，方便改写后回查。","以高亮的百分比为例。沿连线回到原文，核对数字和出处，确认改写保留了原来的数值。","将核对后的文稿交给用户审阅。用户确认内容后，系统才生成可继续编辑的 Word 文档。"],
+    ["The lines connect each claim in the draft résumé on the right to its source on the left. These links remain available after an edit.","Follow the highlighted percentage back to the source. Check the figure and its attribution to catch any change introduced by rewriting.","The user reviews the checked draft and approves the wording before the application exports an editable Word document."]
   ],
   "text-mining-tfidf-pipeline": [
-    ["分词","提取词干","稀疏矩阵"],
-    ["Clean","Stem","Matrix"],
-    ["去掉标点并统一大小写。例句中保留了同一个动词的三种形式。","将 playing 和 played 归到词干 play，计算权重时只需保留一列。","每行代表一篇文档，首列是 play 的权重。蓝色表示非零值，空白位置无需存储。"],
-    ["Remove punctuation and normalize case. The example retains three forms of one verb.","Reduce playing and played to the stem play, so all three forms share a column.","Each row is a document. The first column stores the weight for play. Only the nonzero weights in blue need storage."]
+    ["清洗分词","归并词形","存储权重"],
+    ["Tokenize","Stem","Store TF-IDF"],
+    ["统一大小写并去掉标点后，例句拆成 play、playing 和 played。此时它们仍是三个不同的词项。","提取词干后，playing 和 played 都归入 play。三种词形共享一个特征，避免分散计算同一个词的权重。","按文档计算 TF-IDF，每行是一篇文档，首列对应 play。稀疏矩阵只需记录蓝色非零项的权重与位置。"],
+    ["Remove punctuation and lowercase the text. The example still has three distinct tokens, play, playing and played.","Stemming maps playing and played to play. All three forms now share one feature when the pipeline computes term weights.","Each row holds one document’s TF-IDF weights, with play in the first column. Sparse storage keeps only the values and positions of the nonzero entries shown in blue."]
   ],
   "left_file_sharing": [
-    ["传输","中断","续传"],
-    ["Send","Interrupt","Resume"],
-    ["示例文件共 12 KiB，每格代表 1 KiB。深色的五格表示接收端已经写入的部分。","写入 5 KiB 时连接中断。接收端保存下一个写入位置，即字节偏移量 5,120。","重新连接后，保留原有五格，只从断点传输剩下的七格。"],
-    ["Each block is 1 KiB of a 12 KiB file. Five dark blocks have already been written.","After 5 KiB the connection drops. The receiver saves the next write position, byte offset 5,120.","After reconnecting, keep the first five blocks and send only the seven that remain."]
+    ["跟踪写入","记录偏移","断点续传"],
+    ["Write data","Save offset","Send rest"],
+    ["示例文件大小为 12 KiB，每格代表 1 KiB。前五格颜色较深，表示接收端已经写入 5 KiB。","此时连接中断。接收端依据已写入的数据量保存下一次写入的偏移量，5 KiB 正好是 5,120 字节。","重连后从虚线标记的位置继续传输。前 5 KiB 保留，发送端只需补发余下的 7 KiB。"],
+    ["The example file spans 12 KiB, one KiB per block. The five dark blocks show what the receiver has already written.","The connection drops after 5 KiB. The receiver saves the next write position as a byte offset of 5,120.","After reconnection, transfer resumes at the dashed line. The first 5 KiB stay in place, so only the remaining 7 KiB need to cross the network."]
   ],
   "vr-survival-crafting-game": [
-    ["拾取","合成","寻路"],
-    ["Pick up","Craft","Navigate"],
-    ["用手柄选中材料 A。拿起后，头显里的物品应随手柄移动。","把 A 和 B 两件材料放进合成区，检查头显中是否只留下合成后的物品。","蓝线表示角色通过导航网格找到的路径。检查它能否绕开中间的障碍物。"],
-    ["Select material A with the controller. After pickup, the object should move with the controller in the headset.","Place A and B in the crafting zone. Check that the two materials turn into a single item.","Follow the blue path across the navigation mesh. Check that it routes around the obstacle."]
+    ["抓取材料","合成物品","绕障寻路"],
+    ["Grab item","Craft","Find path"],
+    ["用手柄拾取材料 A。移动手柄，检查头显里的物体是否跟手，确认拾取状态与画面一致。","把 A 和 B 放入合成区。按图中配方检查两件材料是否被消耗，以及生成的物品是否正确。","再检验同一场景中的角色移动。沿蓝线查看 NavMesh 算出的路径，确认角色能绕开障碍物到达终点。"],
+    ["Pick up item A with the controller. Move your hand and check that the held object follows it in the headset.","Combine A and B in the crafting area. Check that the recipe consumes both materials and produces the expected item.","Next, test movement in the scene. Follow the blue NavMesh path to verify that the character reaches its destination without crossing the obstacle."]
   ],
   "computer_graphics": [
-    ["场景层级","纹理映射","切换视角"],
-    ["Model","Texture","Camera"],
-    ["把两个几何体放在同一场景下。这样既能整体移动场景，也能单独调整其中一个物体。","给表面标出纹理坐标。蓝色网格用来检查纹理在这个面上的位置。","绕物体移动相机。原本朝向镜头的网格转到侧面，仍应贴在原来的表面。"],
-    ["Group two meshes under one scene so they can move together or be adjusted separately.","Map texture coordinates to a surface. A blue grid makes the alignment visible.","Move the camera around the object. The grid should stay on the same face as it shifts to the side of the view."]
+    ["组织层级","映射纹理","移动视点"],
+    ["Group meshes","Map UVs","Move camera"],
+    ["把几何体 A 和 B 放在同一父节点下。改变父节点可同时移动两者，单独改变子节点只影响对应物体。","用 UV 坐标把网格纹理映射到指定表面。蓝色网格标出纹理在该面上的方向和位置。","移动相机后，带网格的面转到画面右侧。观察网格是否仍贴在同一个面上，检查纹理映射随视角变化的表现。"],
+    ["Place meshes A and B under a shared parent. Moving the parent moves both meshes, while changing one child affects only that mesh.","UV coordinates map the grid texture onto one face. The blue grid makes its placement and orientation visible.","As the camera moves, the textured face appears on the right. Check that the grid remains attached to that face throughout the change in perspective."]
   ],
   "2D_Game_Space_Fighter": [
-    ["输入","转向","反馈"],
-    ["Input","Turn","Feedback"],
-    ["飞行器正在向右飞行。这时给出向左转弯的指令。","脚本更新机头的朝向。虚线保留转弯前的方向，便于比较。","沿新的航向追踪飞行轨迹，检查飞行器的实际移动方向是否与机头一致。"],
-    ["The craft is heading right. Issue a left-turn command.","The script rotates the craft. The dashed line shows its earlier heading.","Follow the new flight path and check whether the craft moves in the direction its nose points."]
+    ["接收指令","更新朝向","核对航迹"],
+    ["Turn input","Rotate","Trace flight"],
+    ["飞行器最初向右飞行。此时输入左转指令，用水平箭头标记转向前的航向。","控制脚本根据输入调整机头朝向。对照水平虚线与斜向虚线，可以看出机头向左转过的角度。","沿尾迹追踪转向后的位移。飞行器应朝画面右上方前进，实际移动方向与机头朝向一致。"],
+    ["The ship starts out moving to the right. A left turn is requested while the horizontal arrow marks the initial heading.","The control script rotates the ship. Compare the horizontal and diagonal guides to see how far the nose has turned.","Follow the trail toward the upper right. The ship’s displacement should match the new heading shown by its nose."]
   ],
   "reservation": [
-    ["选择时段","处理请求","读写记录"],
-    ["Select","Process","Storage"],
-    ["在课表中选中 B 教室上午 10 点的时段，界面将教室和时间一起提交。","控制器接收 B 教室 10 点的预约请求，再交给业务层处理。","业务层通过数据访问对象（DAO）读写 MySQL 中这条预约记录。"],
-    ["Select room B at 10:00. The interface submits the room and time together.","The controller receives the booking for room B at 10:00 and passes it to the service.","The service uses a data access object (DAO) to read and write the booking in MySQL."]
+    ["选取时段","传递请求","读写预约"],
+    ["Pick a slot","Pass request","Save booking"],
+    ["在课表中选择 B 教室上午 10 点的时段。界面把行列交点转换为教室和时间两项预约信息。","控制器接收预约请求，将 B 教室和 10 点传给业务层，由业务层处理预约逻辑。","业务层通过数据访问对象（DAO）读写 MySQL 中的预约记录。界面和业务规则都无需直接处理数据库操作。"],
+    ["Select room B at 10:00. The interface translates the highlighted cell into a room and a time for the booking request.","The controller passes room B and 10:00 to the service, where the application handles the booking rules.","The service reads and writes the booking in MySQL through a data access object (DAO). Database operations stay separate from the interface and booking rules."]
   ],
   "Java_Data_Structure": [
-    ["初始状态","入栈","出栈"],
-    ["Start","Push","Pop"],
-    ["栈里从下到上依次是 A、B、C。下一个能取出的元素是最上方的 C。","把 D 放到 C 上方。D 最后进入，也会最先被取出。","移除栈顶的 D，C 重新回到栈顶，下面的 A 和 B 顺序保持不变。"],
-    ["The stack holds A, B and C from bottom to top. The next item available is C.","Push D above C. As the last item in, D will be the first one out.","Pop D. C returns to the top and A and B keep their order below it."]
+    ["查看栈顶","压入新元素","弹出复核"],
+    ["Peek","Push D","Pop D"],
+    ["栈中从下到上依次是 A、B、C。读取栈顶应返回 C，同时保持三个元素及其顺序不变。","将 D 压入栈中，栈顶随之从 C 变为 D。原来的三个元素仍按原顺序排在下方。","执行一次出栈操作，应当返回最后压入的 D。再核对栈顶是否恢复为 C，下面的 A 和 B 是否仍保持原序。"],
+    ["The stack holds A, B and C from bottom to top. Peeking should return C while preserving all three elements in order.","Push D above C. The top moves to D, and the three original elements keep their relative order below it.","A pop should return D, the last element pushed. Check that C is back on top and that A and B remain in their original order."]
   ]
 };
 
@@ -495,7 +496,9 @@ function plate(repo,s,t) {
       if(s<2)g=s===0?bars([['Bottleneck',23.5,'M'],['VGG',128.8,'M']],128.8):bars([['Bottleneck','99.40','%'],['VGG','99.54','%']],100);
       else g=txt(150,20,'Bottleneck → VGG')+p('M150 35v64',line,1)+
         txt(76,61,'+105.3M',ink,21,'middle',650)+txt(225,61,'+0.14 pp',accent,21,'middle',650)+
-        txt(76,91,t('参数量','Parameters'),muted)+txt(225,91,t('准确率','Accuracy'),muted);
+        txt(76,81,t('参数量','Parameters'),muted)+txt(225,81,t('准确率','Accuracy'),muted)+
+        strip(20,90,112,6,23.5/128.8,slate)+strip(20,100,112,6,1,blue)+
+        strip(169,90,112,6,.994,slate)+strip(169,100,112,6,.9954,blue);
       break;
     case 'hybrid-3d-human-reconstruction':{
       const pose=(x,i)=>{
@@ -681,7 +684,10 @@ export function mountArchive(root,t){
       item.querySelector('.index-body').append(viz);
     }
     viz.querySelectorAll('[data-trace]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
-    viz.querySelector('.trace-plate').innerHTML=plate(repo,n,t);
+    const plateRoot=viz.querySelector('.trace-plate');
+    plateRoot.innerHTML=plate(repo,n,t);
+    const svg=plateRoot.firstElementChild;
+    requestAnimationFrame(()=>plot(svg,repo,n));
     viz.querySelector('figcaption').textContent=t(zNote,eNote)[n];
     expanded.set(repo,n);
   }

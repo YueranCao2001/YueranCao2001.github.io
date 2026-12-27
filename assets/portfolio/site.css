@@ -1764,3 +1764,34 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
 @media(max-width:925px),(max-height:540px){.flow-lab.adjusting .flow-copy{padding-top:0}}
 @media(max-width:365px){.flow-steps button span{overflow-wrap:anywhere}}
 @media(forced-colors:active){.pitch-control input{appearance:auto}}
+
+/* Project diagrams share the portfolio's ink, transparent paper and optical scale. */
+.flow-lab{--ink-dot:#163763;--draft-paper:#f4f7fb;--draft-veil:#e0eafb;--draft-stroke:#6085bb55}
+:root[data-theme=dark] .flow-lab{--ink-dot:#bddcff;--draft-paper:#0c2036;--draft-veil:#103563;--draft-stroke:#8ab8ef69}
+.flow-plot{background:radial-gradient(ellipse at 42% 38%,var(--draft-veil),transparent 77%),color-mix(in srgb,var(--draft-paper) 71%,transparent);border-radius:12px;box-shadow:none}
+.flow-art{
+ background:linear-gradient(var(--draft-stroke),var(--draft-stroke)) 18px 18px/11px 1px no-repeat,
+ linear-gradient(var(--draft-stroke),var(--draft-stroke)) 18px 18px/1px 11px no-repeat,
+ linear-gradient(var(--draft-stroke),var(--draft-stroke)) right 18px bottom 18px/11px 1px no-repeat,
+ linear-gradient(var(--draft-stroke),var(--draft-stroke)) right 18px bottom 18px/1px 11px no-repeat;
+}
+.flow-plot figcaption{background:transparent}
+:is(.flow-art,.trace-plate) svg.plotted{animation:none}
+.plotted [filter]{filter:none}
+.plotted text{paint-order:stroke;stroke:var(--draft-paper);stroke-width:2.1px;stroke-opacity:.6}
+.plotted text:is([fill="#fff"],[fill="#ffffff"],[fill="#422308"]){fill:var(--text)}
+@media(prefers-reduced-motion:no-preference){
+ .assembling .point-sheet>g{animation:register-ink .62s cubic-bezier(.2,.72,.24,1) var(--lag) backwards}
+ @keyframes register-ink{
+   from{opacity:0;transform:translate(var(--dx),var(--dy))}
+   45%{opacity:.75}
+   to{opacity:1;transform:none}
+ }
+}
+
+.index-viz{--ink-dot:var(--text);--flag:var(--trace-amber);--draft-paper:var(--surface)}
+.trace-plate .plotted text{stroke-width:1.35px}
+.flow-lab.adjusting .flow-copy h3{font-size:clamp(20px,1.8vw,27px)}
+@media(min-width:926px){.flow-copy p{min-height:7.2em}}
+@media(max-width:540px){.flow-copy h3{font-size:21px}.flow-copy p{line-height:1.7}.flow-art{padding:8px 5px}}
+@media(max-height:540px) and (min-width:600px){.flow-copy p{margin-bottom:10px;min-height:0}}
