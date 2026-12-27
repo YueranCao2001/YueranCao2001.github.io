@@ -15,20 +15,20 @@ export const stories=[
    "Check a proposed design change against its source, calculations and drawings."
   ],
   [
-   "工程师可以在一次对话里查阅规格书、运行计算，再发起三维建模。大模型提取参数并标出出处，程序负责检查单位和约束。如果两份资料的数值不一致，计算会等到工程师确认后再继续。后台按修订号和任务租约校验建模结果，防止先提交、后完成的旧任务覆盖新设计。",
-   "Engineers can look up specifications, run calculations and start 3D modeling jobs in one conversation. The model links each parameter to its source. Software checks units and constraints and pauses for review if two sources disagree. Before saving a result, the service checks the design revision and the job’s lease so an older job cannot overwrite a newer model."
+   "工程师在同一个对话窗口里查规格、算尺寸、生成三维模型。大模型从技术资料中提取参数，并标明每个数值的出处。程序负责换算单位、检查尺寸。如果两份资料说法不同，工程师先确认采用哪一项，再启动建模。设计中途有改动，系统会核对每次计算依据的图纸，避免把先前的结果当成最新设计。",
+   "Engineers can look up specifications, check dimensions and generate a 3D model in one conversation. The language model traces each value to its source. Software converts units and checks the geometry. If two sources disagree, the engineer decides which value to use before modeling starts. When a design changes mid-calculation, the workspace checks which drawing each result came from before saving it."
   ],
   [
-   "查阅规格",
-   "校验参数",
-   "后台建模",
-   "核对版本"
+   "标出尺寸",
+   "核对间距",
+   "生成模型",
+   "调整孔距"
   ],
   [
-   "Retrieve",
-   "Validate",
+   "Sketch",
+   "Measure",
    "Model",
-   "Check revision"
+   "Adjust"
   ]
  ],
  [
@@ -50,15 +50,15 @@ export const stories=[
    "A draft needs citations that support its claims. Generated code needs tests that can be run again. For structured extraction, I count missing and incorrect fields separately and check whether the model invents values when the source is silent."
   ],
   [
-   "组织输入",
-   "生成草稿",
-   "核验结果",
-   "修订输出"
+   "阅读记录",
+   "起草简报",
+   "核对原文",
+   "修订简报"
   ],
   [
-   "Context",
-   "Generate",
-   "Verify",
+   "Sources",
+   "Draft",
+   "Check",
    "Revise"
   ]
  ],
@@ -81,15 +81,15 @@ export const stories=[
    "A search can find the right clause in an obsolete document. The system checks access rights and revisions and preserves the location of each passage. I compared semantic search and reranking against BM25, checking whether the right evidence appeared, citations supported the answer and the model declined to answer when evidence was missing."
   ],
   [
-   "文本解析",
-   "检索重排",
-   "引用核验",
-   "回答与拒答"
+   "查询规格",
+   "筛选资料",
+   "核对条款",
+   "回答问题"
   ],
   [
-   "Parse",
-   "Rank",
-   "Verify",
+   "Search",
+   "Filter",
+   "Check",
    "Answer"
   ]
  ],
@@ -112,16 +112,16 @@ export const stories=[
    "The same instrument may appear in consecutive surgical phases. SurgClip ranks seven descriptions by their similarity to a video frame. I compared CLIP and its adapted version on identical frames and descriptions, then used short phase names in a separate analysis of errors by phase."
   ],
   [
-   "关键帧",
-   "特征编码",
+   "选取画面",
+   "图文编码",
    "相似度排序",
-   "检索评估"
+   "首位命中率"
   ],
   [
-   "Frames",
+   "Frame",
    "Encode",
    "Rank",
-   "Evaluate"
+   "Top-1"
   ]
  ],
  [
@@ -144,15 +144,15 @@ export const stories=[
   ],
   [
    "建立基线",
-   "模型压缩",
-   "精度对照",
-   "延迟测量"
+   "量化一层",
+   "对比准确率",
+   "测量耗时"
   ],
   [
    "Baseline",
-   "Compress",
-   "Evaluate",
-   "Profile"
+   "Quantize",
+   "Accuracy",
+   "Latency"
   ]
  ],
  [
@@ -174,16 +174,16 @@ export const stories=[
    "A sample is collected at 09:00, but the lab reports it at 11:00. A replay of the 10:00 forecast must exclude that result. The pipeline records both timestamps, flags missing, duplicate and late entries, and preserves the original readings for review."
   ],
   [
-   "核对时间",
-   "标记异常",
-   "对齐采样",
-   "回放验证"
+   "样品送检",
+   "核查读数",
+   "对齐时间",
+   "十点回放"
   ],
   [
-   "Clocks",
-   "Quality",
+   "Sample",
+   "Check",
    "Align",
-   "Replay"
+   "10:00 replay"
   ]
  ],
  [
@@ -205,16 +205,16 @@ export const stories=[
    "I used past readings and rolling statistics to forecast several steps ahead. Validation held out entire trials or continuous time periods, with a check for overlapping windows. Replaying the largest errors by horizon and operating condition showed whether the model missed a turning point or underestimated the size of the change."
   ],
   [
-   "对齐数据",
-   "构建特征",
-   "多步预测",
-   "历史回放"
+   "划分数据",
+   "选取历史",
+   "预测走势",
+   "对照实测"
   ],
   [
-   "Align",
-   "Features",
-   "Predict",
-   "Replay"
+   "Split",
+   "History",
+   "Forecast",
+   "Compare"
   ]
  ],
  [
@@ -224,8 +224,8 @@ export const stories=[
    "Process optimization and simulation"
   ],
   [
-    "策略仿真",
-    "Simulation"
+   "策略仿真",
+   "Simulation"
   ],
   [
    "筛选满足运行限制的方案，比较质量风险、资源消耗和调节代价。",
@@ -236,16 +236,16 @@ export const stories=[
    "In an offline water treatment prototype, rolling forecasts update candidate schedules. Only those that meet water quality and equipment limits enter the energy comparison. In a separate offline study, I validated a quality model on held-out production batches and simulated process disturbances. I compared adjustment costs only for plans that met the risk limit."
   ],
   [
-   "目标建模",
-   "约束检查",
-   "离线仿真",
-   "方案比较"
+   "比较方案",
+   "排除超限",
+   "模拟波动",
+   "选择方案"
   ],
   [
-   "Model",
-   "Constrain",
-   "Simulate",
-   "Compare"
+   "Options",
+   "Risk limit",
+   "Stress test",
+   "Select"
   ]
  ],
  [
@@ -267,16 +267,16 @@ export const stories=[
    "When a bore diameter changes, assembly constraints determine which parts move with it. Exploded views show how parts fit together, while sections reveal interference and clearance. For supported designs, models, calculations, drawings and parts lists share a revision number for review before sign-off."
   ],
   [
-   "参数定义",
-   "几何更新",
-   "装配检查",
-   "版本核对"
+   "分解零件",
+   "调整孔径",
+   "剖面测量",
+   "核对图纸"
   ],
   [
-   "Define",
-   "Update",
-   "Inspect",
-   "Review"
+   "Parts",
+   "Resize",
+   "Section",
+   "Drawings"
   ]
  ],
  [
@@ -298,16 +298,16 @@ export const stories=[
    "Designers and site engineers inspect the same 3D factory layout. They can hide enclosures, switch layers and cut sections to check clearance and visibility. Batching static parts reduces draw calls in complex scenes."
   ],
   [
-   "空间建模",
-   "图层管理",
-   "视角控制",
-   "剖切检查"
+   "整体布局",
+   "隐藏屋顶",
+   "俯视定位",
+   "剖面测距"
   ],
   [
-   "Model",
-   "Layers",
-   "Viewpoint",
-   "Inspect"
+   "Layout",
+   "Hide roof",
+   "Plan",
+   "Section"
   ]
  ],
  [
@@ -329,16 +329,16 @@ export const stories=[
    "The dashboard aligns equipment readings with operator actions and combines duplicate queries when several users refresh at once. Electronic batch records support role-based entry and sign-off across shifts. Corrections retain the original value and the reason for the change, then send affected records back for review."
   ],
   [
-   "实时监控",
-   "批次填报",
-   "更正留痕",
-   "复核签名"
+   "仪表读数",
+   "核对记录",
+   "提交更正",
+   "复核签字"
   ],
   [
-   "Monitor",
-   "Record",
+   "Reading",
+   "Check",
    "Correct",
-   "Sign off"
+   "Approve"
   ]
  ],
  [
@@ -360,15 +360,15 @@ export const stories=[
    "A device can acknowledge a command before a sensor detects its effect. Aligning commands, replies and readings on one timeline helps distinguish a communication fault from a normal process delay. We reproduced faults in a simulator, verified fixes on site and added each case to the regression suite."
   ],
   [
-   "对齐信号",
-   "定位偏差",
-   "模拟复现",
+   "发送指令",
+   "设备应答",
+   "模拟回放",
    "现场复测"
   ],
   [
-   "Align",
-   "Diagnose",
-   "Reproduce",
+   "Command",
+   "Reply",
+   "Replay",
    "Retest"
   ]
  ],
@@ -392,13 +392,13 @@ export const stories=[
   ],
   [
    "建立连接",
-   "分段传输",
-   "恢复进度",
-   "完整性检查"
+   "传输中断",
+   "断点续传",
+   "文件校验"
   ],
   [
    "Connect",
-   "Transfer",
+   "Disconnect",
    "Resume",
    "Verify"
   ]
@@ -422,15 +422,15 @@ export const stories=[
    "I prepare an offline installer for the site’s hardware and network, recording model, index, application and dependency versions. After installation, users and engineers test core workflows and recovery from interruptions together. Handover notes include results, unresolved issues and steps to reproduce them."
   ],
   [
-   "环境评估",
+   "核对环境",
    "离线打包",
-   "现场复验",
+   "现场验收",
    "维护交接"
   ],
   [
-   "Assess",
-   "Package",
-   "Verify",
+   "Site check",
+   "Bundle",
+   "Test",
    "Handover"
   ]
  ],
@@ -453,16 +453,16 @@ export const stories=[
    "I built interactive OpenGL scenes with hierarchical models, textures and camera controls. In a Unity VR prototype, I mapped controller inputs to movement, object handling and crafting, then tested how each action felt and looked in the headset."
   ],
   [
-   "捕捉输入",
-   "场景更新",
-   "实时渲染",
-   "交互测试"
+   "选中方块",
+   "移动手柄",
+   "头显视角",
+   "放置合成"
   ],
   [
-   "Input",
-   "Update",
-   "Render",
-   "Test"
+   "Select",
+   "Move",
+   "Headset",
+   "Craft"
   ]
  ]
 ];

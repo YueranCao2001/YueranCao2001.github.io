@@ -1506,55 +1506,115 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
 .flow-picker button {font-size:18px;width:42px;flex:none}
 .flow-picker button:first-child {border-right:1px solid var(--line)}
 .flow-picker button:last-child {border-left:1px solid var(--line)}
-.flow-steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.flow-steps button {position:relative;display:flex;align-items:baseline;text-align:start;gap:10px;padding:12px 6px;color:var(--muted);border-bottom:2px solid var(--line)}
-.flow-steps button[aria-pressed=true] {color:var(--accent);border-color:currentColor;font-weight:650}
-.flow-steps small {font:12px var(--mono);color:inherit}
-.flow-stage {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);align-items:center;gap:clamp(26px,5vw,78px);padding-top:26px}
-.flow-copy h3 {font:580 clamp(22px,2vw,30px)/1.32 var(--display);text-wrap:balance;letter-spacing:-.018em}
-.flow-copy p {font:var(--reading-size)/var(--reading-leading) var(--sans);color:var(--muted);margin:14px 0;min-height:5.5em;text-wrap:pretty}
-.flow-actions {gap:4px 18px;flex-wrap:wrap}
-.flow-actions button {font-size:var(--label-size);padding:4px 0;color:var(--accent)}
-.flow-actions button:first-child {font-weight:650}
-.flow-actions button+button {text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
-.flow-actions button:hover,.flow-picker button:hover,.flow-steps button:hover {color:var(--sea);text-decoration-color:currentColor}
-.flow-plot {padding:clamp(15px,2vw,28px);margin:0;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle,color-mix(in srgb,var(--sea) 16%,transparent) .7px,transparent .95px) 0 0/16px 16px,linear-gradient(140deg,color-mix(in srgb,var(--wash) 37%,transparent),var(--surface))}
-.flow-art svg {display:block;width:100%;max-width:520px;margin:auto;font-family:var(--sans)}
-.flow-plot figcaption {font-size:12.5px;color:var(--muted);text-align:center;margin-top:13px;line-height:1.5}
-.flow-lab :is(button,select):focus-visible,.archive :is(button,a):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+
+/* One figure, one question. The large plate stays in place as the reader advances. */
+.flow-lab,.index-viz{
+  --wf-hi:#f7fcff;--wf-metal:#bed1e9;--wf-lo:#99b2d3;--wf-edge:#6083ac;
+  --wf-ice:#e3edf9;--wf-paper:#fff;--wf-teal:#087b79;--wf-track:#d4e1ee;--wf-bar:#7995b4;
+  --wf-grid:#b8c9da;--wf-alert:#feebd9;--trace-teal:#08756c;--trace-amber:#a84a13;
+}
+:root[data-theme=dark] :is(.flow-lab,.index-viz){
+  --wf-hi:#527399;--wf-metal:#254768;--wf-lo:#1a3757;--wf-edge:#8daacb;
+  --wf-ice:#193655;--wf-paper:#112b40;--wf-teal:#6aded7;--wf-track:#294663;--wf-bar:#829eba;
+  --wf-grid:#40607b;--wf-alert:#553123;--trace-teal:#77e1d0;--trace-amber:#ffac6c;
+}
+.flow-lab .flow-header{margin-bottom:18px}
+.flow-steps{
+  display:flex;align-items:center;justify-content:space-between;gap:0;
+}
+.flow-steps button{
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:10px;color:var(--muted);white-space:nowrap;padding:8px 0;
+  border:0;font:500 var(--label-size,14px)/1.4 var(--sans);
+}
+.flow-steps small{
+  display:grid;place-items:center;flex:none;
+  font:500 12px/1 var(--mono);border:1px solid var(--line);border-radius:50%;
+  color:inherit;width:30px;height:30px;background:var(--surface);
+}
+.flow-steps i{display:block;flex:1;margin:0 clamp(12px,2vw,28px);height:1px;background:var(--line)}
+.flow-steps [aria-pressed=true] {color:var(--accent);font-weight:650}
+.flow-steps [aria-pressed=true] small {color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.flow-steps [data-done] small{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.flow-steps [data-done]+i{background:var(--accent)}
+.flow-steps button:is(:focus-visible,:hover){color:var(--accent)}
+.flow-stage{
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;
+  gap:clamp(28px,4.4vw,68px);padding-top:24px;
+}
+.flow-copy{grid-column:2;grid-row:1;min-width:0}
+.flow-copy h3{font:570 clamp(23px,2.1vw,33px)/1.28 var(--display);letter-spacing:-.023em;text-wrap:balance}
+.flow-copy p{font:400 var(--reading-size)/var(--reading-leading) var(--sans);color:var(--muted);margin:18px 0 22px;min-height:5.45em;text-wrap:pretty}
+.flow-plot{
+  grid-column:1;grid-row:1;align-self:center;isolation:isolate;min-width:0;margin:0;
+  background:linear-gradient(138deg,color-mix(in srgb,var(--wf-paper) 92%,transparent),color-mix(in srgb,var(--wf-ice) 85%,transparent));
+  border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-radius:16px;
+  box-shadow:0 8px 28px #203b6507,0 1px 0 #ffffff36 inset;overflow:hidden;
+}
+.flow-art{
+  position:relative;padding:clamp(12px,1.4vw,20px) clamp(8px,1.3vw,20px) clamp(6px,.8vw,12px);
+  background:radial-gradient(ellipse 68% 86% at 50% 49%,transparent 32%,color-mix(in srgb,var(--wf-ice) 62%,transparent)),
+    radial-gradient(circle,color-mix(in srgb,var(--wf-edge) 28%,transparent) .65px,transparent .96px) center/16px 16px;
+}
+.flow-art svg {display:block;width:100%;height:auto;max-width:590px;margin:auto;font-family:var(--sans)}
+.flow-art svg text {font-weight:500;letter-spacing:-.007em;font-variant-numeric:tabular-nums}
+.flow-plot figcaption {padding:9px 16px;min-height:42px;border-top:1px solid color-mix(in srgb,var(--wf-grid) 51%,transparent);
+  background:color-mix(in srgb,var(--wf-paper) 60%,transparent);font-size:13px;color:var(--muted);line-height:1.5;text-align:center}
+.flow-actions {gap:9px 18px;display:flex;align-items:center;flex-wrap:wrap}
+.flow-actions button{background:none;color:var(--accent);font:550 14px/1.5 var(--sans);border:0;cursor:pointer;min-height:44px;padding:5px 0}
+.flow-actions button[data-advance]:not(.restart),.flow-actions button[data-compare]:not([hidden]){
+  border-radius:24px;padding:8px 19px;background:var(--text);color:var(--bg);
+}
+.flow-actions button[data-compare]{order:-1}
+.flow-actions button[data-advance]:not(.restart):hover,.flow-actions button[data-compare]:hover{background:var(--accent)}
+.flow-actions .restart:hover{text-decoration:underline;text-underline-offset:4px}
+.flow-lab :is(button,select):focus-visible,.index-work :is(button,a):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.flow-picker button:hover{color:var(--accent)}
 #public-research {scroll-margin-top:-26px}
-@media (max-width:925px) {
-  .work-catalog .case-viewer {column-gap:28px}
-  .flow-picker select {font-size:16px}
-  .flow-copy h3 {font-size:22px}
+@media(max-width:925px){
+  .work-catalog .case-viewer{column-gap:28px}
+  .flow-picker select{font-size:16px}
+  .flow-stage{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:24px}
+  .flow-copy p{margin:12px 0 16px}
+  .flow-actions{gap:5px 12px}
+  .flow-actions button{font-size:13px}
+  .flow-plot figcaption{font-size:12px;padding:6px 10px}
 }
-@media (max-width:760px) {
-  .work-catalog .case-viewer {row-gap:14px}
-  .work-catalog .case-current {padding-top:10px}
-  .case-current .case-jump a {min-height:40px}
-  .case-current .case-jump a.flow-link {padding:6px 15px}
-  .case-viewer .work-plate {max-width:425px}
-  .flow-header {margin-bottom:12px}
-  .flow-picker {width:100%}
-  .flow-picker select {width:100%;max-width:none}
-  .flow-stage {grid-template-columns:1fr;gap:12px;padding-top:20px}
-  .flow-copy p {min-height:0;margin:10px 0 4px}
-  .flow-steps button {gap:6px;font-size:13px;padding:10px 2px;align-items:center;justify-content:center}
-  .flow-steps small {font-size:11px}
-  .flow-plot {width:100%;max-width:520px;justify-self:center;padding:13px 8px 10px}
-  .flow-plot figcaption {margin-top:8px;font-size:12px}
-  .flow-art svg text {font-weight:500}
-  .flow-actions {gap:2px 15px}
+@media(max-width:760px){
+  .work-catalog .case-viewer{row-gap:14px}
+  .work-catalog .case-current{padding-top:10px}
+  .case-current .case-jump a{min-height:40px}
+  .case-current .case-jump a.flow-link{padding:6px 15px}
+  .case-viewer .work-plate{max-width:425px}
+  .flow-picker{width:100%}
+  .flow-picker select{width:100%;max-width:none}
+  .flow-lab .flow-header{margin-bottom:10px}
+  .flow-stage{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:12px}
+  .flow-plot,.flow-copy{grid-column:1;grid-row:auto;max-width:545px;width:100%;justify-self:center}
+  .flow-plot{grid-row:1;border-radius:12px}
+  .flow-steps button{font-size:13px;gap:4px}
+  .flow-steps small{width:25px;height:25px;font-size:11px}
+  .flow-steps i{margin:0 6px}
+  .flow-copy p{min-height:0;margin:8px 0 10px}
+  .flow-actions button{font-size:14px}
+  .flow-art{padding:6px 3px}
 }
-@media (max-width:530px) {
-  .flow-steps {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
-  .flow-steps button {justify-content:flex-start;gap:9px;padding:9px 2px}
-  .flow-steps small {font-size:12px}
+@media(max-width:595px){
+  .flow-steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+  .flow-steps i{display:none}
+  .flow-steps button{flex-direction:column;justify-content:start;gap:5px;padding:2px;white-space:normal;position:relative;min-width:0}
+  .flow-steps i{display:block;position:absolute;top:14px;margin:0;width:calc(25% - 36px)}
+  .flow-steps i:nth-of-type(1){left:calc(12.5% + 18px)}
+  .flow-steps i:nth-of-type(2){left:calc(37.5% + 18px)}
+  .flow-steps i:nth-of-type(3){left:calc(62.5% + 18px)}
+  .flow-steps span{line-height:1.3}
+  html[lang=en] .flow-steps button{font-size:12.5px}
+  .flow-copy h3{font-size:22px}
 }
-@media (max-width:365px) {
-  .case-current .case-jump {column-gap:10px}
-  .flow-picker button {width:37px}
-  .flow-picker select {padding-inline:2px}
+@media(max-width:365px){
+  .flow-picker button{width:37px}
+  .flow-picker select{padding-inline:2px}
+  .flow-steps button,html[lang=en] .flow-steps button{font-size:12px}
 }
 /* Project index: independent, on-demand studies. */
 .archive .index-work {border-top:1px solid var(--line)}
@@ -1573,7 +1633,7 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
 .trace-options button {background:none;border:0;border-bottom:2px solid transparent;padding:6px 1px;min-height:42px;font:500 13px/1.35 var(--sans);color:var(--muted)}
 .trace-options button[aria-pressed=true] {border-color:var(--accent);color:var(--accent);font-weight:650}
 .trace-options button:hover {color:var(--accent)}
-.trace-plate svg {display:block;width:100%;max-width:358px;height:auto;margin:12px auto;font:13px var(--sans)}
+.trace-plate svg {display:block;width:100%;max-width:398px;height:auto;margin:12px auto;font:13px var(--sans)}
 .index-viz figcaption {font:400 var(--label-size,14px)/1.55 var(--sans);color:var(--muted);text-wrap:pretty;min-height:3.1em}
 @media screen and (max-width:760px){
   .index-body {grid-template-columns:minmax(0,1fr);gap:12px}
@@ -1601,7 +1661,7 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
 }
 .flow-steps span {text-wrap:balance}
 @media (max-width:760px) {
-  .flow-copy p {min-height:calc(3em * var(--reading-leading))}
+  .flow-copy p {min-height:0}
 }
 @media (max-width:530px) {
   .flow-picker select {font-size:16px}
@@ -1624,9 +1684,12 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
   .flow-stage {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px;padding-top:12px}
   .flow-copy p {margin:6px 0 0;min-height:0}
   .flow-copy h3 {font-size:20px}
-  .flow-plot {padding:8px}
-  .flow-art svg {max-width:390px}
-  .flow-plot figcaption {margin-top:4px}
+  .flow-lab .flow-header{margin-bottom:2px}
+  .flow-plot{padding:0;grid-column:1;grid-row:1}
+  .flow-copy{grid-column:2;grid-row:1}
+  .flow-art{padding:0}
+  .flow-art svg{max-width:calc((100svh - 210px)*1.6);min-width:min(315px,100%)}
+  .flow-plot figcaption{min-height:30px;padding:3px 6px}
 }
 
 /* Continue to other work after the active project's walkthrough. */
@@ -1652,7 +1715,7 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
 @media (max-width:620px){
   .after-workflow a {font-size:13px;gap:5px}
   .after-workflow a span {font-size:14px}
-  .flow-source a {display:inline-flex;min-height:32px;align-items:center}
+  .flow-source a {display:inline-flex;min-height:30px;align-items:center}
 }
 @media (max-width:390px){
   html[lang=en] .after-workflow a {font-size:12px;gap:3px}
@@ -1663,3 +1726,41 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
 @media (prefers-reduced-motion:no-preference){
   .after-workflow a span {transition:transform .18s ease}
 }
+
+.index-viz{background:linear-gradient(150deg,var(--wf-paper),color-mix(in srgb,var(--wf-ice) 65%,var(--wf-paper)))}
+.trace-plate svg text{font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+  .flow-art svg,.trace-plate svg{animation:draw-in .3s cubic-bezier(.25,.75,.25,1) both}
+  .flow-actions button,.flow-steps small{transition:background .2s,color .2s}
+  @keyframes draw-in{from{opacity:.32;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+
+.pitch-control{margin-top:20px}
+.pitch-control[hidden]{display:none}
+.pitch-control label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:550}
+.pitch-control output{font:600 16px/1.4 var(--mono);color:var(--accent);white-space:nowrap}
+.pitch-control input{display:block;cursor:ew-resize;width:100%;margin:3px 0 0;min-height:32px;accent-color:var(--accent);touch-action:pan-y}
+.pitch-control input:focus-visible{outline:2px solid var(--accent)}
+.flow-lab.adjusting .flow-copy p{margin-top:4px}
+.flow-lab.adjusting .flow-art svg{animation:none}
+.flow-lab.adjusting .flow-plot{align-self:start}
+@media(max-width:925px){.pitch-control{margin-top:10px}}
+
+.pitch-control input{
+  appearance:none;-webkit-appearance:none;border:0;border-radius:10px;background:transparent;padding:0;min-height:38px;
+  --range-fill:linear-gradient(90deg,var(--accent) 0 var(--portion),var(--line) var(--portion) 100%);
+}
+.pitch-control input::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:var(--range-fill)}
+.pitch-control input::-moz-range-track{height:5px;border-radius:8px;background:var(--range-fill)}
+.pitch-control input::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;
+  border:3px solid var(--surface);box-shadow:0 0 0 1px var(--accent),0 2px 5px #0019332b;background:var(--accent)
+}
+.pitch-control input::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;border:3px solid var(--surface);
+  box-shadow:0 0 0 1px var(--accent),0 2px 5px #0019332b;background:var(--accent)
+}
+.flow-lab.adjusting .flow-copy{align-self:start;padding-top:clamp(18px,3vw,44px)}
+@media(max-width:925px),(max-height:540px){.flow-lab.adjusting .flow-copy{padding-top:0}}
+@media(max-width:365px){.flow-steps button span{overflow-wrap:anywhere}}
+@media(forced-colors:active){.pitch-control input{appearance:auto}}

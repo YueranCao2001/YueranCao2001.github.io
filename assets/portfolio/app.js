@@ -1,7 +1,7 @@
-import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-27';
+import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-28';
 import {mountViews} from '/assets/portfolio/views.js?v=prism-26';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-27';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-27';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-28';
+import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-28';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-19';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-19';
 import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-19';
