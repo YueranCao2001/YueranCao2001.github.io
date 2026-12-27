@@ -1,4 +1,4 @@
-import {plot,dispose} from './ink.js?v=prism-30';
+import {plot,dispose} from './ink.js?v=prism-31';
 // [Repository, titles in Chinese and English, summaries in Chinese and English]
 const groups=[
   [
@@ -210,6 +210,12 @@ const traces={
     ["Steady load","Bursts","P90 wait"],
     ["等间隔发出 80 次请求，平均速率为每秒 1.25 次。先记录这种稳定负载下的排队时间，作为比较不同流量模式的基线。","保持请求总数和平均速率不变，改为 20 批发送，每批同时发出 4 次。竖向排列的点代表同时到达的请求，用来观察短时并发对排队的影响。","排队时间的第 90 百分位从 7.24 毫秒升至 1,482.70 毫秒。平均请求速率相同，尾部等待时间却相差逾 200 倍，容量评估需要覆盖突发流量。"],
     ["The first run sends 80 evenly spaced requests at 1.25 requests per second. Queue times under this steady load establish a baseline for comparing traffic patterns.","The second run keeps the total and average rate fixed but sends 20 groups of four simultaneous requests. Each vertical group represents a short burst of concurrency.","The 90th percentile of queue time rises from 7.24 ms to 1,482.70 ms. With the same average rate, bursts produce a wait over 200 times as long at P90. Capacity tests need to include both patterns."]
+  ],
+  "industrial-data-analyst": [
+    ["直接生成","限定区间","改用周视图"],
+    ["Direct SQL","Clip times","Weekly view"],
+    ["Qwen3-4B 直接查询合成停机记录。16 道开发题中，12 条 SQL 能执行，只有 3 条结果正确。图中每列对应一道题，结果错误和查询未完成分开统计。","把区间公式写进提示，要求跨周事件只计算落在本周内的时长。答对的题目增至 8/16，但能执行的查询从 12 条减至 10 条。","SQLite 先算出周内有效时长，模型根据字段说明编写查询，答对 12/16。对比第 12 列，公式方案能识别上周延续至本周的事件，周视图方案反而漏算。"],
+    ["Qwen3-4B queried synthetic downtime records. Twelve of 16 SQL statements ran, but only three returned the right answer. Each column tracks one development question across the three conditions.","The prompt supplied a formula for counting only the part of an outage inside the reporting week. Correct answers rose to 8/16 even as the number of executable queries fell from 12 to 10.","A SQLite view precomputed minutes within the week. With the view and a field guide, the model answered 12/16 correctly. D12 regressed. The formula caught an outage that carried over from the previous week, but the view-based query missed it."]
   ],
   "time-series-process-forecast-optimization": [
     ["整组留出","趋势与响应","筛选方案"],
@@ -427,6 +433,26 @@ function plate(repo,s,t) {
         loop(4,i=>p('M20 '+(40+i*18)+'H280',line,1)+loop(20,j=>dot(s?44+Math.floor(j/4)*52:26+j*13,s?39+i*18-4.2*(j%4):37+i*18,s?1.9:2.5,s?sea:accent)))+
         txt(150,113,t('每行 20 次，按时间从左至右','20 per row · time →'),muted);
       break;
+    case 'industrial-data-analyst': {
+      // D01–D16, in order, from results/2026-12-27/scores.json.
+      // Symbols encode correct values, wrong values, and SQL errors/truncation.
+      const scores=["vcvvvv--vvcv--vc","ccvc-c--c-cc-v-c","cccccccccccvv-vc"];
+      const labels=t(['直接查询','区间公式','周视图'],['Direct','Formula','View']);
+      const x=i=>65+11.7*i;
+      const mark=(x,y,status)=>status==='c'?dot(x,y,4.2,sea):status==='v'?
+        p('M'+(x-3)+' '+(y-3)+'l6 6m-6 0 6-6',warn,1.9):p('M'+(x-3)+' '+y+'h6',muted,1.7);
+      g=[0,3,7,11,15].map(i=>txt(x(i),14,'D'+String(i+1).padStart(2,'0'),muted,12)).join('')+
+        loop(3,j=>{
+          const y=32+j*24,c=j===s?accent:muted;
+          return txt(3,y+4.5,labels[j],c,13,'start',j===s?650:500)+
+            loop(16,i=>j>s?dot(x(i),y,1.4,line):mark(x(i),y,scores[j][i]))+
+            (j>s?'':txt(294,y+5,scores[j].split('c').length-1+'/16',c,14,'end',600));
+        })+p('M3 93H297',line,1)+
+        mark(10,106,'c')+txt(20,111,t('结果正确','Correct'),ink,12,'start')+
+        mark(87,106,'v')+txt(97,111,t('结果有误','Wrong value'),ink,12,'start')+
+        mark(198,106,'-')+txt(208,111,t('未执行成功','Did not run'),ink,12,'start');
+      break;
+    }
     case 'time-series-process-forecast-optimization':
       if(s===0)g=txt(150,18,t('171 组完整试验','171 complete trials'))+
         loop(171,i=>rect(9+i%57*5,32+Math.floor(i/57)*13,4,11,i<136?blue:jade,'none',1))+
@@ -657,7 +683,7 @@ export function archive(t){
   return `<section class="home-section archive" id="project-archive" translate="no" aria-labelledby="project-index">
     <div class="section-heading"><h2 id="project-index">${t('项目索引','Project index')}</h2>
     <span class="folio-index">${total} ${t('个补充项目','additional projects')}</span></div>
-    ${groups.map(([[zh,en],rows,id],i)=>`<details${id?' id="'+id+'"':''} ${i===0?'open':''}>
+    ${groups.map(([[zh,en],rows,id])=>`<details${id?' id="'+id+'"':''}>
       <summary><span>${t(zh,en)}</span><small>${String(rows.length).padStart(2,'0')}</small></summary>
       <ul>${rows.map(item=>row(item,t)).join('')}</ul>
     </details>`).join('')}

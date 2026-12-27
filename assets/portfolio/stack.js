@@ -117,7 +117,9 @@ export function mountStack(root,t){
  board=root.querySelector('.net-board'),list=root.querySelector('.net-list'),layouts=[...root.querySelectorAll('[data-layout]')];
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let w,h,dpr,r,cx,cy,mobile,positions=[],active=true,ended=false,raf=0,prev=0,elapsed=.1,disabled=motion.matches;
- let hover=-1,angleX=0,angleY=0,tx=0,ty=0,strength=nodes.map((b,i)=>i===choice?1:0);
+ let hover=-1,angleX=0,angleY=0,tx=0,ty=0;
+ const strength=new Float32Array(nodes.length);
+ strength[choice]=1;
  const tau=2*Math.PI;
  let seed=73921;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -129,22 +131,37 @@ export function mountStack(root,t){
  });
  const ico=sphere(995),compact=sphere(535);
  const grains=Array.from({length:80},(_,i)=>[rnd()*tau,Math.sqrt(rnd()),rnd(),rnd()]);
- let theme;
+ // All nine halos share the same two gradients. Keep them on small,
+ // detached canvases and repaint only when the palette changes.
+ function halo(color){
+   const surface=document.createElement('canvas');
+   surface.width=surface.height=192;
+   const brush=surface.getContext('2d');
+   const gradient=brush.createRadialGradient(96,96,0,96,96,96);
+   gradient.addColorStop(0,color);gradient.addColorStop(1,color+'00');
+   brush.fillStyle=gradient;brush.fillRect(0,0,192,192);
+   return surface;
+ }
+ let theme,activeHalo,idleHalo;
  function palette(){
+   if(!ctx)return;
    theme=document.documentElement.dataset.theme==='dark'?['#81bbff','#c8eeff','#568ec7','#81eee8','#345e86']:['#1f58a6','#0b2d59','#5e86b4','#117693','#a8c0db'];
+   activeHalo=halo(theme[0]);idleHalo=halo(theme[2]);
    invalidate()
  }
  function dot(x,y,size,color,alpha){
    ctx.globalAlpha=Math.max(0,Math.min(1,alpha));ctx.fillStyle=color;
    ctx.beginPath();ctx.arc(x,y,size,0,tau);ctx.fill()
  }
- function glow(x,y,radius,color,alpha){
-   const m=ctx.createRadialGradient(x,y,0,x,y,radius);m.addColorStop(0,color);m.addColorStop(1,color+'00');
-   ctx.globalAlpha=alpha;ctx.fillStyle=m;ctx.fillRect(x-radius,y-radius,radius*2,radius*2)
+ function glow(x,y,radius,sprite,alpha){
+   ctx.globalAlpha=alpha;
+   ctx.drawImage(sprite,x-radius,y-radius,radius*2,radius*2)
  }
- function edge(x0,y0,x1,y1,x2,y2,x3,y3,u){
+ const curve=new Float32Array(8);
+ function particleAt(u,size,color,opacity){
    const v=1-u,a=v*v*v,b=3*u*v*v,c=3*u*u*v,d=u*u*u;
-   return [a*x0+b*x1+c*x2+d*x3,a*y0+b*y1+c*y2+d*y3];
+   dot(a*curve[0]+b*curve[2]+c*curve[4]+d*curve[6],
+       a*curve[1]+b*curve[3]+c*curve[5]+d*curve[7],size,color,opacity)
  }
  function draw(clock){
    if(!w||!h||!ctx||!theme)return;
@@ -153,7 +170,7 @@ export function mountStack(root,t){
    const current=hover>=0?hover:choice;
    const ox=cx+angleX*r*.094,oy=cy+angleY*r*.094;
    const scale=mobile?.8:1;
-   glow(ox,oy,r*2.6,blue,.11);
+   glow(ox,oy,r*2.6,activeHalo,.11);
    for(const [u,v,s,b] of dust){
      const x=(u-.5)*w*(mobile?.5:.77),y=(v-.5)*h*.88;
      dot(ox+x,oy+y+3*Math.sin(clock*.55+u*50),.36+b*.82,soft,.12+s*.36)
@@ -165,25 +182,26 @@ export function mountStack(root,t){
      for(let j=0;j<filaments[i].length;j++){
        const [p,q,v,u]=filaments[i][j],mid=j===0;
        const off=(mid?0:p*r*.93),last=mid?0:q*r*.2;
-       const coords=[ox+px*off,oy+py*off,ox+.38*dx+px*(bend+off),oy+.38*dy+py*(bend+off),
-         ox+.62*dx+px*(-bend*.63+last),oy+.62*dy+py*(-bend*.63+last),x+px*last,y+py*last];
+       curve[0]=ox+px*off;curve[1]=oy+py*off;
+       curve[2]=ox+.38*dx+px*(bend+off);curve[3]=oy+.38*dy+py*(bend+off);
+       curve[4]=ox+.62*dx+px*(-bend*.63+last);curve[5]=oy+.62*dy+py*(-bend*.63+last);
+       curve[6]=x+px*last;curve[7]=y+py*last;
        ctx.strokeStyle=c;ctx.lineWidth=mid?1.05:.65;ctx.globalAlpha=(mid?.44:.092)+hot*(mid?.44:.13);
-       ctx.beginPath();ctx.moveTo(coords[0],coords[1]);ctx.bezierCurveTo(...coords.slice(2));ctx.stroke();
+       ctx.beginPath();ctx.moveTo(curve[0],curve[1]);ctx.bezierCurveTo(curve[2],curve[3],curve[4],curve[5],curve[6],curve[7]);ctx.stroke();
        const speed=.06+v*.036;
        const count=mid?24:mobile?4:8;
        for(let k=0;k<count;k++){
          const z=(u+clock*speed+(k+.1*Math.sin(k*15))/count)%1;
-         const [a,b]=edge(...coords,z);
-         dot(a,b,(mid?1.16:.6+v*.29)*scale,mid?blue:c,(.32+.6*hot)*Math.min(1,z*4,(1-z)*8));
+         particleAt(z,(mid?1.16:.6+v*.29)*scale,mid?blue:c,(.32+.6*hot)*Math.min(1,z*4,(1-z)*8));
        }
        if(mid)for(let k=0;k<2;k++){
-         const z=(clock*.155+k/2+.07*i)%1,[a,b]=edge(...coords,z);
+         const z=(clock*.155+k/2+.07*i)%1;
          const pulse=Math.min(1,z*5,(1-z)*6)*(.16+hot*.64);
-         dot(a,b,scale*(1.7+.8*hot),hot>.4?lit:blue,pulse);
+         particleAt(z,scale*(1.7+.8*hot),hot>.4?lit:blue,pulse);
        }
      }
      const size=(13+hot*3.5)*scale;
-     glow(x,y,size*2.6,c,.15+hot*.2);
+     glow(x,y,size*2.6,hot>.5?activeHalo:idleHalo,.15+hot*.2);
      for(let k=0;k<2;k++){
        ctx.strokeStyle=c;ctx.lineWidth=.8;ctx.globalAlpha=(k===0?.72:.29)+.2*hot;
        ctx.beginPath();ctx.arc(x,y,size*(k?1.33:1),.25*i+clock*.22,clock*.22+.25*i+(k?4.7:tau));ctx.stroke()
@@ -226,7 +244,8 @@ export function mountStack(root,t){
    prev=now;
    const ease=disabled?1:1-Math.exp(-dt/185);
    angleX+=(tx-angleX)*ease;angleY+=(ty-angleY)*ease;
-   strength=strength.map((s,i)=>s+((i===(hover<0?choice:hover)?1:0)-s)*ease);
+   const current=hover<0?choice:hover;
+   for(let i=0;i<strength.length;i++)strength[i]+=((i===current?1:0)-strength[i])*ease;
    draw(elapsed)
    if(!disabled)invalidate()
  }
@@ -236,7 +255,7 @@ export function mountStack(root,t){
  function refresh(){
    if(ended||board.hidden)return;
    const box=stage.getBoundingClientRect();w=box.width;h=box.height;if(!w||!h)return;
-   mobile=w<760;dpr=Math.min(2,window.devicePixelRatio||1);
+   mobile=w<760;dpr=Math.min(mobile?1.5:2,window.devicePixelRatio||1);
    if(ctx){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
    cx=w*.5;cy=h*.5;r=mobile?Math.min(w*.123,56):Math.min(w*.073,75);
    const layout=mobile?[[.405,.105],[.595,.105],[.67,.341],[.67,.659],[.595,.895],[.405,.895],[.33,.659],[.33,.341]]:[[.299,.225],[.5,.192],[.701,.225],[.771,.5],[.701,.775],[.5,.808],[.299,.775],[.229,.5]];

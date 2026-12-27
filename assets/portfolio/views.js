@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-26';
+import {cloudViewer} from './particles.js?v=prism-31';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -16,6 +16,7 @@ function timeline(main,t){
   const years=last-first+1,end=Math.max(94,(new Date().getFullYear()-first)*12+new Date().getMonth()+1),span=years*12;
   chart.setAttribute('aria-label',t('按时间跳转到具体经历','Jump to an experience by date'));
   chart.className='career-chart';
+  const entries=[];
   const tick=years;
   chart.style.setProperty('--years',tick);
   chart.innerHTML='<div class="career-ticks">'+Array.from({length:tick},(_,i)=>'<span><em>20</em>'+String(first+i).slice(-2)+'</span>').join('')+'</div>';
@@ -37,11 +38,53 @@ function timeline(main,t){
       if(!c)btn.classList.add('now');
       const short=node===positions[4]?'PM':node.closest('#teaching')?(what==='NLP'?'NLP':'LLM'):node===positions[0]?'FDE':t('医疗','CV');
       btn.firstChild.textContent=finish-start>=14?what:short;
-      btn.onclick=()=>jump(node);
+      btn.setAttribute('aria-pressed','false');
+      entries.push({btn,node});
+      btn.onclick=()=>{
+        pinned=node;
+        select(node);
+        jump(node);
+        resetPin();
+      };
       track.append(btn);
     }
   }
   chart.id='timeline';chart.tabIndex=-1;main.querySelector('#experience-section').after(chart);
+  entries.sort((a,b)=>a.node.compareDocumentPosition(b.node)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+  let active,pinned,frame,timer;
+  function select(node){
+    if(node===active)return;
+    active=node;
+    for(const entry of entries)entry.btn.setAttribute('aria-pressed',String(entry.node===active));
+  }
+  function spy(){
+    frame=0;
+    if(pinned)return;
+    const top=document.querySelector('.site-header').getBoundingClientRect().bottom;
+    const line=top+(innerHeight-top)*.29;
+    let node=entries[0].node;
+    for(const entry of entries){
+      if(entry.node.getBoundingClientRect().top>line)break;
+      node=entry.node;
+    }
+    if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)node=entries.at(-1).node;
+    select(node);
+  }
+  function resetPin(){clearTimeout(timer);timer=setTimeout(()=>{pinned=null},180)}
+  function update(){
+    if(pinned)resetPin();
+    else if(!frame)frame=requestAnimationFrame(spy);
+  }
+  spy();
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  main.addEventListener('toggle',update,true);
+  return ()=>{
+    clearTimeout(timer);cancelAnimationFrame(frame);
+    removeEventListener('scroll',update);
+    removeEventListener('resize',update);
+    main.removeEventListener('toggle',update,true);
+  };
 }
 function results(main,t){
   for(const cell of main.querySelectorAll('#results td:not(:first-child)')){
@@ -100,7 +143,7 @@ function correspondence(main,t){
 }
 export function mountViews(main,view,t){
   let close;
-  if(view==='experience')timeline(main,t);
+  if(view==='experience')close=timeline(main,t);
   if(view==='surgclip')results(main,t);
   if(view==='contact')close=correspondence(main,t);
   const io=new IntersectionObserver(entries=>{

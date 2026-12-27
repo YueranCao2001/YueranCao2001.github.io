@@ -1,15 +1,19 @@
-import {plot,replay,dispose} from './ink.js?v=prism-30';
+import {plot,replay,dispose} from './ink.js?v=prism-31';
 // Each entry pairs the current drawing with a title and interpretation.
-// The fifth state is the alternative outcome. Plate spacing uses live dimensions.
+// The fifth state explores an alternative outcome or comparison.
 function examples(t){
   return {
-    workspace:{compare:t("将孔距改为 20 mm","Try 20 mm spacing"),steps:[
-      t(["把设计要求转成几何约束","一句自然语言指令里包含了三个独立参数。工作台提取孔数、孔径与中心距，把原始单位和数值标在草图上。工程师可以在建模前确认，2.4 厘米指的是直径，40 毫米指的是两孔中心之间的距离。"],
-        ["Translate a request into geometric constraints","The workspace extracts the hole count, diameter and center spacing, preserving the original units on the sketch. Before modeling, an engineer can verify that 2.4 cm denotes a diameter and 40 mm is measured between centers."]),
-      t(["先做尺寸校验，再生成实体","计算工具把孔径统一为 24 毫米。对两个圆孔，孔边净距等于中心距减去两个半径之和。代入图中尺寸，净距为 16 毫米。这个数值将用来核对生成的几何形状。"],
-        ["Check clearance before generating geometry","The calculation tool converts the diameter to 24 mm. Subtracting the sum of the two radii from the 40 mm center spacing gives 16 mm of material between the holes, a dimension the finished model should preserve."]),
-      t(["沿孔轴线切出通孔","参数确认后，建模程序沿两条孔轴线构造圆柱，再从板材实体中减去相交的部分。蓝色圆柱标出切除体积。复核时既要检查孔位与孔径，也要确认两个孔都贯穿了板厚。"],
-        ["Build and verify the through holes","The modeling tool constructs two cylinders along the specified axes and subtracts their intersection with the plate. The blue volumes show the cuts. Verification covers position, diameter and whether each cut passes through the full thickness."]),
+    workspace:{compare:t("模拟过期版本写回","Simulate stale revision"),steps:[
+      t(["从设计要求追溯到原文","工程师要求按规范调整型材宽度。大模型在资料 A 中找到相应条款，将宽度、单位和出处一起交给校核工具。工程师从草图上的尺寸标注就能查回原文，确认条款适用于当前设计。"],
+        ["Trace a dimension to its source","An engineer asks for a profile width to be changed to match a specification. The model retrieves the relevant clause in document A and passes the value, unit and citation to a validation tool. The dimension on the sketch links back to that clause."]),
+      t(["在计算前拦截规范冲突","资料 B 对同一宽度给出了不同的值。工具统一单位后仍发现差异，工作台随即暂停计算，列出两处依据。工程师核对适用范围，确认本次设计以资料 A 为准，任务才进入队列。"],
+        ["Pause when specifications disagree","Document B gives a different width. The values still disagree after unit conversion, so the workspace holds the job and shows both passages. An engineer checks which specification applies and confirms A before the job enters the queue."]),
+      t(["断线后接续建模进度","后台进程按设计修订版 R1 生成几何模型。浏览器收到第一条进度消息后断线，计算仍继续。重连时，客户端从上次收到的事件编号恢复 SSE 进度流，补收后续消息，无需重新提交任务。"],
+        ["Resume the progress stream after a disconnect","A background worker builds the geometry for design revision R1. The browser disconnects after event 1, but the job continues. On reconnect, the client supplies the last event ID and receives the missing updates over Server-Sent Events (SSE) without resubmitting the job."]),
+      t(["核对设计版本与写入权限","计算完成时，当前设计仍为 R1，执行进程的任务租约也仍然有效。租约决定哪个进程有权提交这次计算的结果。两项检查都通过，工作台才把模型写入对应的设计版本。"],
+        ["Check the revision and the worker lease","The job finishes against R1, which is still the current design. The worker also holds a valid lease, giving it permission to submit this result. Both checks pass, so the workspace saves the model to R1."]),
+      t(["拒绝已过期的计算结果","任务运行期间，工程师把设计更新到 R2。后台返回的模型仍依据 R1，因此即使任务租约有效，也不能写入 R2。要得到与当前设计一致的模型，需要按 R2 的参数重新计算。"],
+        ["Reject a result from an earlier revision","While the job runs, an engineer revises the design to R2. The worker still holds its lease, but the model was computed from R1. The workspace blocks the write and leaves R2 intact. A new model requires a run with the revised inputs."])
     ]},
     generation:{compare:t("移除记录 B","Remove note B"),steps:[
       t(["先确定哪些事实可以写入简报","把多份工作记录汇总为技术简报，最容易丢失的是事件的时间和状态。记录 A 确认装配已完成，记录 B 只约定了测试日期。起草前要区分已完成事项与计划事项。"],
@@ -47,17 +51,17 @@ function examples(t){
       t(["评估候选列表的覆盖能力","以正确描述进入前五名为命中条件，Top-5 从 83.96% 提高到 96.18%。对需要人工复核的检索任务，这个指标反映正确结果进入候选列表的频率，不能代替首位准确率。"],
         ["Evaluate shortlist coverage","Top-5 accuracy increased from 83.96% to 96.18%. This measures how often a reviewer would find the correct phase among five suggestions. It answers a different question from the accuracy of the first result."]),
     ]},
-    efficiency:{compare:t("再看准确率","Revisit accuracy"),steps:[
-      t(["建立可重复的推理基线","以剪枝比例为 50% 的 ResNet-18 为基线，区分前端特征提取网络和末端分类层。对照实验使用同一台 CPU 和同一批测试图像，分别记录分类准确率与整次推理耗时。"],
-        ["Establish a reproducible inference baseline","A ResNet-18 with 50% pruning provides the baseline. The diagram separates feature extraction from classification. Both versions run on the same CPU and test images, with accuracy and full-model latency recorded separately."]),
-      t(["隔离分类层量化的影响","只对最后一个全连接层应用动态 INT8 量化，保持特征提取网络不变。控制改动范围后，就能检验这一层的精度变化能否给完整模型带来实际的速度收益。"],
-        ["Isolate the effect of quantizing one layer","Dynamic INT8 quantization applies only to the final fully connected layer. The feature extractor stays unchanged. This isolates the contribution of the classifier and tests whether lower precision translates into faster inference across the network."]),
-      t(["确认分类精度是否满足要求","两版模型在 CIFAR-10 测试集上的分类准确率均为 81.6%。在当前报告精度下，量化没有降低准确率。要判断是否值得部署，还需要测量完整推理路径的延迟。"],
-        ["Check accuracy on the same test set","Both versions reached 81.6% accuracy on CIFAR-10. No accuracy loss was visible at the reported precision. The remaining deployment question is whether the change reduces latency for the entire model."]),
-      t(["量化后的推理耗时反而增加","单次推理耗时从 2.438 毫秒增加到 2.605 毫秒。在本次 CPU 测试中，仅量化分类层未能加速整个模型。要定位额外开销，下一步应分别测量各层耗时与数据转换成本。"],
-        ["Measure the full inference path","Latency rose from 2.438 to 2.605 ms per inference. Quantizing the classifier alone did not speed up this model on the test CPU. Layer-level profiling and conversion timings would help locate the additional cost."]),
-      t(["按延迟要求选择部署版本","两版准确率相同，量化版每次推理多用 0.167 毫秒。如果首要目标是降低延迟，当前结果支持保留仅剪枝的版本。更换处理器或扩大量化范围后，需要重新实测。"],
-        ["Choose a version for the latency target","Accuracy held steady while latency increased by 0.167 ms. For a latency-sensitive deployment on this CPU, the evidence favors the pruned model alone. A different processor or quantization scope requires another benchmark."]),
+    efficiency:{compare:t("切换到文件大小","Compare file size"),steps:[
+      t(["区分模型文件和向量索引","SurgClip 的压缩实验分两条线进行。模型侧只量化轻量适配器，保留 CLIP 主干。检索侧单独估算 92,289 个图像向量的存储开销。两项实验针对不同的对象，压缩比不能相乘。"],
+        ["Separate model weights from index storage","SurgClip has two distinct storage costs. One experiment quantizes the adapter while leaving the CLIP backbone unchanged. Another estimates the space needed to store 92,289 image vectors. The two compression ratios apply to different objects and cannot be combined."]),
+      t(["测量量化后的适配器文件","对适配器做动态 INT8 量化后，文件大小从 2.006 MiB 降至 0.507 MiB，减少 74.7%。这个比例仅适用于适配器文件，无法据此推断整个模型的内存占用或推理速度。"],
+        ["Measure the quantized adapter on disk","Dynamic INT8 quantization reduced the adapter file from 2.006 MiB to 0.507 MiB, a 74.7% reduction. This measurement excludes the backbone. It says little about peak memory or the time required to process a frame."]),
+      t(["把码本计入向量存储成本","乘积量化（PQ）将每个 512 维向量分成 8 段，每段用对应码本中的一个编号表示。将编码与共享码本合计，存储估算从 180.252 MiB 降至 1.204 MiB，约为原来的 1/150。检索质量仍需单独评估。"],
+        ["Include the codebook in the storage estimate","Product quantization (PQ) splits each 512-dimensional vector into eight parts and stores a code for each. Including the shared codebook, estimated storage falls from 180.252 MiB to 1.204 MiB, about a 150-fold reduction. Retrieval quality needs a separate test."]),
+      t(["在同一台 CPU 上复测耗时","单独调用适配器时，FP32 版本耗时 0.0474 毫秒，INT8 版本耗时 0.1605 毫秒。如果要缩短这台 CPU 上的调用时间，FP32 更合适。计时范围不包含图像编码和检索。"],
+        ["Time the adapter on the same CPU","A single adapter call took 0.0474 ms in FP32 and 0.1605 ms in INT8. For this CPU and this operation, FP32 was faster. Neither measurement includes image encoding or retrieval."]),
+      t(["按实际部署限制选择精度","切回文件大小，两个版本的排序反了。若安装包空间受限，INT8 能节省存储。若目标是让用户更快得到检索结果，还要在目标硬件上连同编码和检索一起计时。"],
+        ["Choose precision for the actual constraint","The ranking reverses when the comparison switches to file size. INT8 saves disk space when the install package is tight. For faster search results, benchmark the entire path on the target device, including encoding and retrieval."])
     ]},
     alignment:{compare:t("推进到 11 点","Advance to 11 am"),steps:[
       t(["区分观测时间与可用时间","样品在 9 点送检，报告到 11 点才出具。为每条记录保留采样时间和结果可用时间，前者标明对应的工况，后者决定这条数据能参与哪一次预测。"],
@@ -184,7 +188,7 @@ function examples(t){
 
 // Diagrams use a stable drawing surface and the current palette, including
 // non-colour cues for acceptance, warnings, missing data and comparisons.
-function draw(id,n,alt,t,spacing=32){
+function draw(id,n,alt,t){
   const a='var(--accent)',ink='var(--text)',muted='var(--muted)',line='var(--line)',bg='var(--surface)',tint='var(--accent-soft)',warn='var(--flag)';
   const many=(k,draw)=>Array.from({length:k},(_,i)=>draw(i)).join('');
   const path=(d,c=ink,w=2,dash='',fill='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" fill="'+fill+'"/>';
@@ -235,65 +239,58 @@ function draw(id,n,alt,t,spacing=32){
   let art='';
   switch(id){
     case 'workspace':{
-      const centers=[160,320],r=48;
-      const metal='var(--wf-edge)';
-      if(n===0||n===2){
-        const cut=n===2,cy=cut?155:146;
-        const plane=(s,d=0)=>group('transform="matrix(1 .27 -.62 .68 240 '+(cy+d)+')"',s);
-        const rim=(x,y,k)=>'M'+(x-k)+' '+y+'a'+k+' '+k+' 0 1 0 '+(k*2)+' 0a'+k+' '+k+' 0 1 0 -'+(k*2)+' 0Z';
-        const face='M-146 -88H146L160 -74V74L146 88H-146L-160 74V-74Z';
-        const bores=[-80,80].map(x=>rim(x,0,r)).join('');
-        const sides=path('M-160 -74V74L-146 88H146L160 74V-74L146 -88H-146Z',metal,1,'',side);
-        art+=shade(plane(sides,29))+
-          path('M34.12 '+(cy+7.12)+'l5.32 13.3v29l-5.32 -13.3z',metal,1,'','#6993ba')+
-          path('M39.44 '+(cy+20.42)+'l292 78.84v29L39.44 '+(cy+49.42)+'z',metal,1,'',side)+
-          path('M331.44 '+(cy+99.26)+'l22.68 -5.74v29l-22.68 5.74z',metal,1,'','#305889')+
-          path('M354.12 '+(cy+93.52)+'l91.76 -100.64v29l-91.76 100.64z',metal,1,'','#193e71');
-        if(cut)art+=plane(path(bores,metal,1,'','url(#wf-bore)')+
-          '<clipPath id="wf-cut"><path d="'+bores+'"/></clipPath>'+
-          group('clip-path="url(#wf-cut)"',path(rim(-59,34,r)+rim(101,34,r),metal,1,'',glass)));
-        art+=plane('<path d="'+face+(cut?bores:'')+'" fill-rule="evenodd" fill="'+steel+'" stroke="'+metal+'" stroke-width="1.5"/>'+
-          path('M-159 73L-145 86H145L159 73','#ffffffba',1.8)+
-          [-80,80].map(x=>path(rim(x,0,50),cut?'#cce1ff':a,cut?2:1.8,cut?'':'6 5')+
-            (cut?'':L(x-58,0,x+58,0,a,1.3,'7 4')+L(x,-58,x,58,a,1.3,'7 4'))).join(''));
-        art=solid(art);
-        if(!cut){
-          const y1=cy-21.6,y2=cy+21.6;
-          art+=L(160,y1,160,39,a,1.3,'4 4')+L(320,y2,320,39,a,1.3,'4 4')+
-            dim(160,320,42)+text(240,29,t('孔距 40 mm','Pitch 40 mm'),a)+dot(160,y1,3)+dot(320,y2,3)+
-            path('M132 148L98 227H24',bg,4)+path('M132 148L98 227H24',a,1.8)+dot(132,148,3)+text(24,254,t('孔径 2.4 cm','Ø 2.4 cm'),a,'start',19);
+      // Follow the same width from the source clause through review and extrusion.
+      const caution=n===1||alt,accent=caution?warn:a;
+      const profile='M270 114h116v18h-48v74h48v18H270v-18h48v-74h-48Z';
+      const rule=(title,caption)=>text(115,36,title,ink,'middle',19)+text(240,277,caption,accent,'middle',19);
+      if(n<2){
+        const page=(x,y,name,c)=>move(x,y,
+          path('M0 0H154L172 18V70H0Z',muted,1.6,'',glass)+path('M154 0V18H172',muted,1.5)+
+          text(21,30,name,c,'middle',20)+many(3,i=>L(42,14+6*i,141-9*i,14+6*i,grid,1.8))+
+          box(11,38,84,24,c,tint,3)+text(53,56,t('宽度','Width')+' '+name,c)+
+          many(2,i=>L(106,44+9*i,156-12*i,44+9*i,muted,1.6)));
+        art=rule(n?t('两份规范','Specifications'):t('原始条款','Source clause'),
+          n?t('暂停计算 · 等待工程师确认','Job on hold · Engineer review required'):t('尺寸标注可追溯到资料 A','Width linked to document A'))+
+          page(24,60,'A',a)+
+          path(profile,accent,2.3,n?'5 4':'',n?'none':tint)+
+          L(270,105,270,76,muted,1.3)+L(386,105,386,76,muted,1.3)+dim(270,386,85,accent)+
+          text(328,64,n?t('宽度 A ≠ B','Width A ≠ B'):t('宽度 A','Width A'),accent,'middle',20)+
+          L(328,102,328,238,muted,1,'8 5');
+        if(!n){
+          art+=path('M196 95H230V152H256l-6 -5m6 5l-6 5',a,2)+
+            L(25,159,195,159,grid,1)+state(40,187,true)+text(65,193,t('单位核对','Unit check'),ink,'start')+
+            state(40,225,true)+text(65,231,t('出处核对','Source check'),ink,'start');
         }else{
-          art+=many(2,i=>{
-            const x=centers[i],y=cy+(i?21.6:-21.6);
-            return L(x,y-104,x,y+30,a,1.4,'5 6')+
-              solid(path('M'+(x-54)+' '+(y-81)+'v23a54 34 0 0 0 108 0v-23a54 34 0 0 1 -108 0',a,1.2,'','url(#wf-blue)')+
-              ellipse(x,y-81,54,34,blue,a,1.3)+ellipse(x,y-81,48,29,'none','#9fdcff'))+
-              path('M'+(x-6)+' '+(y-15)+'l6 8 6-8',a,2);
-          })+text(23,270,t('贯穿板厚','Through holes'),a,'start',18)+path('M26 240L84 174L114 160',bg,4)+path('M26 240L84 174L114 160',a,1.7)+dot(114,160,3);
+          art+=page(24,162,'B',warn)+path('M196 95H228V197H196',warn,2)+
+            dot(228,146,17,warn,bg)+L(224,139,224,153,warn,3)+L(232,139,232,153,warn,3);
         }
       }else{
-        const pitch=n===3?spacing:40,gap=pitch-24,c=gap<=0?warn:a,dist=pitch*4,x1=240-dist/2,x2=240+dist/2;
-        art=solid(shade(box(80,61,320,176,metal,steel,10))+
-          box(84,65,312,168,'#ffffff77','none',7))+
-          many(2,i=>{
-            const x=i?x2:x1;
-            return solid(dot(x,149,r+2,metal,tint)+dot(x,149,r,c,glass))+
-              L(x,47,x,207,muted,1,'8 5')+L(x-59,149,x+59,149,muted,1,'7 5')+dot(x,149,2.3,c);
-          })+dim(x1,x2,45,c)+text(240,30,pitch+' mm',c,'middle',19);
-        if(gap<=0){
-          const half=Math.sqrt(r*r-dist*dist/4);
-          if(gap<0)art+=path('M240 '+(149-half)+'A48 48 0 0 1 240 '+(149+half)+'A48 48 0 0 1 240 '+(149-half)+'Z',warn,1.5,'',amber);
-          else art+=dot(240,149,5,warn,amber);
-          art+=L(240,151+half,240,250,warn,1.7);
+        // Extrude the approved section in depth. The profile remains tied to R1.
+        art=shade(path('M270 114l68 -43h116v18l-48 30v44h48v18l-68 43H270Z',muted,1.4,'',steel)+
+          path('M386 114l68 -43v18l-68 43ZM338 132v74l68 -43v-44l-20 13Z',a,1.7,'',side)+
+          path('M338 206l68 -43h48l-68 43Z',muted,1.4,'',steel)+path('M386 206l68 -43v18l-68 43Z',a,1.6,'',side)+
+          path(profile,a,2.4,'',tint))+
+          many(9,j=>L(276+12*j,114,344+12*j,71,grid,1.1))+
+          many(4,j=>L(342+12*j,206,410+12*j,163,grid,1.1))+
+          many(8,j=>L(270+j*15,130,282+j*15,116,muted,1.1)+L(270+j*15,222,282+j*15,208,muted,1.1))+
+          text(362,36,t('模型','Model')+' · R1',a,'middle',19);
+        if(n===2){
+          art+=rule(t('后台任务','Worker queue'),t('重连后补收事件 2 和 3','Reconnect · Replay events 2 and 3'))+
+            text(26,81,t('任务进度','Job progress'),muted,'start')+L(44,109,191,109,a,2)+
+            text(26,181,t('浏览器','Browser')+' · SSE',muted,'start')+
+            L(44,211,99,211,warn,2,'4 4')+path('M73 204l-7 14m14-14-7 14',warn,1.7)+L(104,211,191,211,teal,2)+
+            many(3,i=>{const x=44+i*73;return point(x,109,i+1,a)+point(x,211,i+1,i?teal:a)+
+              (i?L(x,129,x,151,teal,1.7,'3 4')+path('M'+(x-4)+' 147l4 5 4-5',teal,1.7):'')})+
+            arrow(214,142,252);
         }else{
-          const left=x1+r,right=x2-r;
-          art+=box(left,132,right-left,34,'none','#4c96ff3d',0)+
-            L(left,149,left,247,a,1.3,'5 3')+L(right,149,right,247,a,1.3,'5 3')+
-            (gap>4?dim(left,right,245):arrow(left-23,245,left)+path('M'+(right+23)+' 245h-23l6 -5m-6 5l6 5',a,1.6));
+          art+=rule(t('写入检查','Write checks'),alt?t('拒绝写入 · 保留 R2','Write blocked · R2 unchanged'):t('两项通过 · 写入 R1','Both checks pass · Save to R1'))+
+            text(26,77,t('当前设计','Current design'),muted,'start')+
+            box(26,90,174,44,accent,tint)+text(45,119,alt?'R1 ≠ R2':'R1 = R1',accent,'start',20)+state(177,112,!alt)+
+            text(26,178,t('任务租约','Worker lease'),muted,'start')+
+            box(26,191,174,44,a,tint)+text(45,220,t('有效','Valid'),a,'start',20)+state(177,213,true)+
+            path('M200 112h25v101h-25',accent,1.7)+L(225,162,261,162,accent,2)+
+            (alt?path('M239 155l12 14m-12 0l12-14',warn,2.3):path('M254 156l7 6-7 6',a,2));
         }
-        const outcome=gap<0?t('重叠 ','Overlap ')+(-gap)+' mm':gap===0?t('两孔相切','Holes touch'):t('间隔 ','Gap ')+gap+' mm';
-        art+=text(240,278,t('孔径 24 mm','Ø 24 mm')+'  ·  '+outcome,c,'middle',19);
-        if(n===3)art+=state(426,149,gap>0);
       }
       break;
     }
@@ -408,30 +405,32 @@ function draw(id,n,alt,t,spacing=32){
       break;
     }
     case 'efficiency':{
-      if(n>=2){
-        const acc=n===2||alt;
-        if(alt){
-          art=chart([t('仅剪枝','Pruned'),t('剪枝后量化','Pruned + INT8')],[81.6,81.6],100,'%',t('同等准确率 · 多用 0.167 毫秒','Same accuracy · +0.167 ms'),true)+
-            path('M372.616 84V171',muted,1.55,'4 4')+dot(372.616,84,3,a)+dot(372.616,171,3,warn);
-          break;
-        }
-        art=chart([t('仅剪枝','Pruned'),t('剪枝后量化','Pruned + INT8')],acc?[81.6,81.6]:[2.438,2.605],acc?100:3,acc?'%':' ms',acc?(alt?t('准确率相同 · 速度没有提高','Same accuracy · No speedup'):'CIFAR-10'):t('单次推理增加 0.167 ms','Latency increased by 0.167 ms'),!acc);break;
+      const fileSize=()=>chart(['FP32','INT8'],[2.006,.507],2.006,' MiB',
+        alt?t('文件更小，CPU 调用更慢','Smaller file · Slower CPU call'):t('适配器文件缩小 74.7%','Adapter file · 74.7% smaller'));
+      if(!n){
+        const chip=(y,on)=>shade(iso(42,y,111,32,26,on))+many(10,i=>L(49+i*10,y+33,49+i*10,y+39,muted,2))+
+          many(3,i=>L(50+i*15,y+10,57+i*15,y+10,on?'#ffffff':a,2.6))+
+          dot(139,y+17,3,on?'#ffffff':a);
+        art=text(110,40,t('适配器','Adapter')+' · FP32',ink,'middle',19)+text(361,40,t('图像向量','Image vectors'),ink,'middle',19)+
+          L(231,48,231,246,grid,1.6,'3 6')+chip(171,false)+chip(127,false)+chip(83,true)+
+          many(8,i=>many(8,j=>box(270+j*24,66+i*18,18,12,'none',i===1?blue:(i*i+j*5)%7<3?steel:side,2)))+
+          text(110,255,'2.006 MiB',a,'middle',21)+text(363,255,'180.252 MiB',a,'middle',21);
+      }else if(n===1||alt)art=fileSize();
+      else if(n===2){
+        // One vector → eight subspaces → eight codes. Storage includes the shared codebook.
+        art=text(25,37,t('单个向量 · 512 维','One 512-D vector'),ink,'start',19)+
+          text(454,37,t('8 段','8 parts'),muted,'end')+
+          many(8,i=>{
+            const x=25+54*i;
+            return box(x,54,48,40,muted,glass,3)+many(7,j=>L(x+6+6*j,87,x+6+6*j,59+((j*7+i*13)%24),a,2.2))+
+              path('M'+x+' 101l16 25h16l16 -25',muted,1.3)+box(x+11,132,26,23,a,blue,3);
+          })+
+          text(24,191,t('编码 + 共享码本','Codes + codebook'),ink,'start',18)+text(454,191,t('92,289 个向量','92,289 vectors'),muted,'end')+
+          L(25,209,455,209,grid,1.3)+text(240,241,'180.252 MiB → 1.204 MiB',ink,'middle',22)+
+          text(240,277,t('估算压缩比 ≈ 150×','Estimated reduction ≈ 150×'),a,'middle',19);
+      }else{
+        art=chart(['FP32','INT8'],[.0474,.1605],.1605,' ms',t('CPU 耗时 · 仅测适配器','CPU time · Adapter only'),true);
       }
-      const tile=(x,y,w,h,active)=>shade(iso(x,y,w,h,25,active)+
-        many(9,i=>L(x+8+i*(w-16)/8,y+h+1,x+8+i*(w-16)/8,y+h+7,'#91a9c2',2))+
-        many(4,i=>L(x-6,y+6+i*(h-12)/3,x,y+6+i*(h-12)/3,'#91a9c2',2)));
-      art=text(24,33,'ResNet-18',ink,'start',20)+text(454,33,'CIFAR-10',muted,'end')+
-        L(24,50,454,50,grid,1.3)+
-        many(7,i=>path('M99 '+(110+i*14)+'H124L184 '+(86+i*14)+'H299L335 '+(110+i*14)+'H365',grid,1.8))+
-        shade(iso(23,101,85,100,17))+many(16,i=>{
-          const keep=[0,2,5,7,9,10,12,15].includes(i);
-          return box(32+i%4*18,115+Math.floor(i/4)*20,12,13,'none',keep?'#1e447d':'#d7e6f344',2);
-        })+tile(171,154,99,44,false)+tile(171,119,99,39,false)+tile(171,84,99,39,false)+
-        many(5,i=>L(181+i*17,96,188+i*17,96,'#627e9e',2.4))+
-        tile(337,102,100,100,!!n)+text(387,158,n?'INT8':'FP32',n?'#ffffff':ink,'middle',21)+
-        text(68,243,t('剪枝 50%','50% pruned'),muted)+text(220,243,t('特征提取','Backbone'),muted)+
-        text(389,243,t('全连接层','Classifier'),n?a:muted)+
-        (n?text(390,273,'FP32 → INT8',a):'');
       break;
     }
     case 'alignment':{
@@ -854,8 +853,8 @@ function draw(id,n,alt,t,spacing=32){
 
 const alternateStep={
  "workspace": [
-  "孔位重叠",
-  "Overlap"
+  "版本过期",
+  "Stale job"
  ],
  "generation": [
   "缺少记录",
@@ -870,8 +869,8 @@ const alternateStep={
   "Top-5"
  ],
  "efficiency": [
-  "复核准确率",
-  "Accuracy"
+  "文件大小",
+  "File size"
  ],
  "alignment": [
   "回放十一点",
@@ -934,10 +933,6 @@ export function diagrams(t,stories){
     <div class="flow-stage">
       <div class="flow-copy">
         <h3 id="step-heading"></h3>
-        <div class="pitch-control" hidden>
-          <label for="plate-pitch">${t('调整两孔的中心距','Adjust center spacing')}<output for="plate-pitch"></output></label>
-          <input type="range" min="18" max="44" step="1" value="32" id="plate-pitch">
-        </div>
         <p aria-live="polite" aria-atomic="true" aria-labelledby="step-heading"></p>
         <div class="flow-actions"><button type="button" data-advance></button><button type="button" data-compare></button></div>
       </div>
@@ -949,14 +944,8 @@ export function diagrams(t,stories){
 // Closing notes relate the example to adjacent engineering decisions.
 const implications={
   "workspace": [
-    [
-      "从尺寸校验到设计签审",
-      "实际的设计工作台还要处理参数冲突和并行修改。我把参数出处、计算任务和设计修订号关联起来，工程师可以查清结果依据哪一版输入，决定是否需要重新计算。"
-    ],
-    [
-      "From a dimension check to design review",
-      "The workspace also handles conflicting inputs and concurrent edits. I linked each calculation to its source parameters and design revision so engineers can tell which results still apply and which need to be recomputed."
-    ]
+    ["让断线恢复与结果校验各司其职","恢复消息流能让工程师接着查看进度。能否采用结果，还取决于设计和执行进程的状态。即使设计没有变化，任务一旦转交给新进程，原进程也不能再凭旧租约提交结果。"],
+    ["Keep progress and write authority separate","Resuming a stream tells the engineer how far a job has progressed. Permission to save the result is a separate decision. Even with an unchanged design, a worker that lost its lease to a replacement can no longer submit its output."]
   ],
   "generation": [
     [
@@ -989,14 +978,8 @@ const implications={
     ]
   ],
   "efficiency": [
-    [
-      "按部署瓶颈选择压缩方案",
-      "在另一组视觉语言模型实验中，INT8 让适配器文件缩小了 74.7%，但其 CPU 单次调用耗时从 0.0474 增至 0.1605 毫秒。存储预算和响应时间需要分别验收。"
-    ],
-    [
-      "Choose a target for compression",
-      "In a separate vision–language experiment, INT8 reduced the adapter file size by 74.7% while CPU time per adapter call rose from 0.0474 to 0.1605 ms. Storage and latency need independent acceptance criteria."
-    ]
+    ["把取舍落实到验收条件","评估量化、剪枝或蒸馏时，我会先固定输入样本和质量要求，再对照部署包大小、索引占用与实际耗时。只有把每项测量对应到具体组件，才能判断优化是否解决了部署瓶颈。"],
+    ["Define acceptance criteria before compression","For quantization, pruning or distillation, I fix the test inputs and quality criteria first. Measuring the package, the index and the runtime separately shows whether a change helps the component that actually limits deployment."]
   ],
   "alignment": [
     [
@@ -1102,17 +1085,10 @@ const implications={
 export function mountDiagrams(root,t,stories){
   const entries=examples(t),$=s=>root.querySelector(s),opts=$('select');
   const steps=Array.from(root.querySelectorAll('[data-step]'));
-  const range=$('#plate-pitch'),control=$('.pitch-control');
-  let id,stage=0,alt=false,spacing=32;
+  let id,stage=0,alt=false;
   $('[data-form-replay]').onclick=()=>replay($('.flow-art'));
-  range.oninput=()=>{
-    spacing=Number(range.value);
-    alt=spacing<=24;
-    update();
-  };
   function update(){
     const info=entries[id];
-    const adjust=id==='workspace'&&stage===3;
     const summary=$('.flow-result');
     summary.hidden=stage!==3;
     if(!summary.hidden&&summary.dataset.for!==id){
@@ -1121,14 +1097,11 @@ export function mountDiagrams(root,t,stories){
       summary.querySelector('h4').textContent=heading;
       summary.querySelector('p').textContent=copy;
     }
-    control.hidden=!adjust;
-    progress.set(id,[stage,alt,spacing]);
+    progress.set(id,[stage,alt]);
     steps.forEach((el,i)=>{el.setAttribute('aria-pressed',String(i===stage));el.toggleAttribute('data-done',i<stage)});
-    if(!adjust){
-      const [title,body]=info.steps[alt?4:stage];
-      $('.flow-copy h3').textContent=title;
-      $('.flow-copy p').textContent=body;
-    }
+    const [title,body]=info.steps[alt?4:stage];
+    $('.flow-copy h3').textContent=title;
+    $('.flow-copy p').textContent=body;
     const labels=stories[+opts.value];
     const names=t(labels[5],labels[6]);
     const nextName=names[stage+1];
@@ -1138,35 +1111,17 @@ export function mountDiagrams(root,t,stories){
     $('[data-compare]').hidden=stage!==3;
     $('[data-compare]').textContent=alt?t('返回原结果','Original result'):info.compare;
     $('[data-compare]').setAttribute('aria-pressed',String(alt));
-    root.classList.toggle('adjusting',adjust);
-    if(adjust){
-      const distance=spacing-24;
-      range.value=spacing;
-      range.style.setProperty('--portion',((spacing-18)/26*100)+'%');
-      range.setAttribute('aria-valuetext',spacing+' mm');
-      $('output').textContent=spacing+' mm';
-      $('.flow-copy h3').textContent=distance>0?t('校验孔间净距','Check the remaining gap'):distance===0?t('两孔临界相切','Zero clearance'):t('检查孔位干涉','Overlapping cuts');
-      $('.flow-copy p').textContent=distance>0?
-        t('保持孔径 24 毫米，将中心距调至 '+spacing+' 毫米，两孔之间还剩 '+distance+' 毫米材料。拖动滑块，观察净距怎样随参数变化。实际设计还要将这个值与最小壁厚要求比较。','At '+spacing+' mm between centers, the 24 mm holes leave '+distance+' mm of material between them. Drag the slider to vary the gap. In a design review, compare that gap with the minimum wall thickness.'):
-        distance===0?t('中心距与孔径同为 24 毫米，两个圆孔相切，孔间净距为零。若设计要求保留连续的孔间壁，还需要增加中心距或减小孔径。','The spacing equals the 24 mm diameter. The two circles touch, leaving zero clearance. Maintaining a wall between the holes requires greater spacing or a smaller diameter.'):
-        t('中心距降至 '+spacing+' 毫米后，两个圆孔沿中心线重叠 '+(-distance)+' 毫米。橙色标出两次切削共用的区域。若要求得到两个独立通孔，就需要先修改参数，再生成模型。','At '+spacing+' mm between centers, the cuts overlap by '+(-distance)+' mm along the centerline. Orange marks the shared volume. If the design calls for separate holes, the parameters need revision before modeling.');
-      steps[3].lastElementChild.textContent=distance===0?t('两孔相切','Touching'):alt?t('孔位重叠','Overlap'):names[3];
-      $('[data-compare]').textContent=alt?t('恢复 32 mm','Reset to 32 mm'):t('试试 20 mm','Try 20 mm');
-    }
-    const art=$('.flow-art');
-    const slide=adjust&&art.dataset.sliding==='true';
-    art.dataset.sliding=String(adjust);
-    plot(art,draw(id,stage,alt,t,spacing),id,stage,slide,spacing);
+    plot($('.flow-art'),draw(id,stage,alt,t),id,stage);
     $('.flow-plot').setAttribute('aria-label',steps[stage].lastElementChild.textContent+' · '+$('.flow-copy p').textContent);
     const note=id==='vision'&&stage===3?t('SurgClip · 含训练帧的完整评估集','SurgClip · Full set including training frames'):
-      id==='efficiency'&&stage>=2?t('CIFAR-10 · 公开实验结果','CIFAR-10 · Published benchmark'):
+      id==='efficiency'?t('SurgClip · 压缩实验','SurgClip · Compression study'):
       id==='decisions'||id==='forecast'?t('模拟数据 · 离线演示','Simulated data · Offline example'):
-      id==='workspace'?t('设计示例 · 尺寸仅作演示','Illustrative dimensions'):
+      id==='workspace'?t('建模任务 · 流程示意','Illustrative modeling job'):
       id==='retrieval'?t('示例文档 · 虚构条款','Sample documents · Fictional clauses'):
       id==='vision'?t('检索示意 · 非真实手术画面','Retrieval example · Illustrated frame'):t('流程示意','Illustrative example');
     $('.flow-note').textContent=note;
   }
-  const set=(i,state=false)=>{if(id==='workspace'&&i!==3)spacing=32;stage=i;alt=state;update()};
+  const set=(i,state=false)=>{stage=i;alt=state;update()};
   steps.forEach((btn,i)=>{
     btn.onclick=()=>set(i,i===3&&alt);
     btn.onkeydown=e=>{
@@ -1176,7 +1131,7 @@ export function mountDiagrams(root,t,stories){
     };
   });
   $('[data-advance]').onclick=()=>set((stage+1)%4);
-  $('[data-compare]').onclick=()=>{if(id==='workspace')spacing=alt?32:20;set(3,!alt)};
+  $('[data-compare]').onclick=()=>set(3,!alt);
   function select(i){
     const before=root.getBoundingClientRect().top;
     const index=(i+stories.length)%stories.length;
@@ -1190,7 +1145,7 @@ export function mountDiagrams(root,t,stories){
   root.querySelectorAll('[data-skip]').forEach(el=>el.onclick=()=>select(+opts.value+Number(el.dataset.skip)));
   const show=(entry,index)=>{
     id=entry[0];opts.value=String(index);root.dataset.project=id;
-    [stage,alt,spacing]=progress.get(id)||[0,false,32];
+    [stage,alt]=progress.get(id)||[0,false];
     const labels=t(entry[5],entry[6]);
     steps.forEach((el,i)=>el.lastElementChild.textContent=labels[i]);
     update();

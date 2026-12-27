@@ -1,9 +1,9 @@
 const REPO = 'YueranCao2001/learning-record';
 const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
 const GIT = 'https://github.com/' + REPO + '/blob/main/';
-const CACHE_KEY = 'evren-notes-index-v4';
+const CACHE_KEY = 'evren-notes-index-v5';
 const PREF_KEY = 'evren-notes-view-v1';
-const TTL = 300000;
+const TTL = 30 * 60 * 1000;
 export const topics = [
   {id:'transformer-foundations',zh:'Transformer 基础与生成',en:'Transformer Foundations & Generation',description:{zh:'跟踪各层张量的变化，理解注意力和位置编码如何参与生成下一个词元。',en:'Trace attention, positional encoding and token generation through the tensors at each step.'}},
   {id:'training-engineering',zh:'训练与数据工程',en:'Training & Data Engineering',description:{zh:'结合训练日志，分析优化算法、并行计算和数据加载对训练速度与稳定性的影响。',en:'Explore how optimization, parallelism and data loading affect training speed and stability.'}},
@@ -20,8 +20,8 @@ const studies=[
     "zh": "中文图表问答",
     "en": "Chart question answering",
     "description": {
-      "zh": "分别评估图表读数和数值计算，比较多模态微调前后两类错误的变化。",
-      "en": "Compare chart reading and arithmetic errors before and after multimodal fine-tuning."
+      "zh": "统一回答格式后，LoRA 微调让模型在 48 道留出的合成图表题上从答对 35 道提高到 44 道。净增的 9 道全部来自未标注数值的图表。",
+      "en": "With the answer format fixed, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine net gains came from charts without printed values."
     }
   },
   {
@@ -29,8 +29,8 @@ const studies=[
     "zh": "英语客服意图路由",
     "en": "Intent routing",
     "description": {
-      "zh": "调整判定阈值，观察模型能否正确分派请求，并识别超出服务范围的问题。",
-      "en": "Vary the decision threshold to see which requests are routed correctly and which fall outside the service scope."
+      "zh": "在 330 条域内请求上，QLoRA 把宏平均 F1 从 95.60% 提高到 98.34%。但对服务范围以外的 200 条请求，误接数量也从 2 条增至 4 条。",
+      "en": "QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope requests. The trade-off surfaced on a separate set of 200 unsupported requests, where false acceptances doubled from two to four."
     }
   },
   {
@@ -38,8 +38,8 @@ const studies=[
     "zh": "中文通知信息抽取",
     "en": "Structured extraction",
     "description": {
-      "zh": "统计漏填和误填，检查原文未提供的信息是否保留为空。",
-      "en": "Measure missed and incorrect fields and check whether absent information stays blank."
+      "zh": "每条通知的三个字段必须全部正确。在 64 条合成通知中，DPO 模型答对 40 条，继续监督微调后答对 59 条。原文未提供信息的 28 个字段均正确留空。",
+      "en": "A notice passed only if all three fields matched. The initial DPO model passed 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59 and kept all 28 unsupported fields blank."
     }
   },
   {
@@ -47,8 +47,8 @@ const studies=[
     "zh": "领域适配与迁移",
     "en": "Domain adaptation",
     "description": {
-      "zh": "对照计划、执行记录和操作规范，检查模型能否区分计划中的操作与已经完成的工作。",
-      "en": "Check whether the model distinguishes planned work from completed actions and operating instructions."
+      "zh": "区分维修计划与已完成的操作后，固定模型权重，单独检验字段校验的作用。64 条工单中五项全对的从 38 条增至 41 条，改正的都是原文未提及的部件或告警码。",
+      "en": "The labels distinguish planned work from completed repairs. With model weights fixed, field checks raised exact five-field matches from 38 to 41 of 64 work orders. All three gains came from removing unsupported part names or alarm codes."
     }
   },
   {
@@ -56,8 +56,8 @@ const studies=[
     "zh": "政策检索问答",
     "en": "Retrieval and citations",
     "description": {
-      "zh": "核对引文的来源、适用范围和有效期，追查找到正确段落后仍然答错的原因。",
-      "en": "Check the source, scope and effective dates of citations to explain errors even when retrieval succeeds."
+      "zh": "围绕虚构政策设计 12 对同义问题，逐条检查回答是否完整、引文能否支持结论。自由生成的答案有 13/24 通过两项检查，结构化流程在这组小样本上达到 24/24。",
+      "en": "Twelve pairs of paraphrased questions tested answers about fictional policies. On this small diagnostic set, 13 of 24 free-form answers were both complete and supported by citations. All 24 structured answers passed both checks."
     }
   },
   {
@@ -65,8 +65,18 @@ const studies=[
     "zh": "本地推理服务压测",
     "en": "Inference under load",
     "description": {
-      "zh": "分别记录排队时间、首个词元返回时间和生成耗时，比较不同并发负载下的延迟。",
-      "en": "Compare queue time, time to first token and generation time under different loads."
+      "zh": "两轮压测各完成 80 次请求，平均每秒 1.25 次。将等间隔发送改为每批同时发送 4 条请求，排队时间的第 90 百分位（P90）从 7.24 毫秒升至 1,482.70 毫秒。",
+      "en": "Both runs completed 80 requests at an average of 1.25 per second. Sending requests in bursts of four instead of at even intervals raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms."
+    }
+  },
+  {
+    "id": "industrial-data-analyst",
+    "zh": "工业数据分析助手",
+    "en": "Industrial Data Analyst",
+    "overviewFile": "README.md",
+    "description": {
+      "zh": "在同一组 16 道合成停机数据开发题上，Qwen3-4B 直接生成 SQL 答对 3/16，加入区间公式后答对 8/16，改用预先计算周内时长的 SQLite 视图和字段说明后答对 12/16。独立验收尚未进行。",
+      "en": "On 16 Text-to-SQL development questions about synthetic downtime records, Qwen3-4B scored 3/16 with direct SQL, 8/16 with an interval formula and 12/16 with a weekly SQLite view and field definitions. Independent testing is pending."
     }
   }
 ];
@@ -76,14 +86,14 @@ const topicPage=t=>{
   const pos=topics.indexOf(t);
   return pos<foundationChapters.length?'topics/foundations.md#'+foundationChapters[pos]:primary(t);
 };
-const validStudy=new Set(['practice/README.md',...studies.flatMap(p=>['overview','engineering'].map(k=>'practice/'+p.id+'/'+k+'.md'))]);
+const validStudy=new Set(['practice/README.md',...studies.flatMap(p=>[p.overviewFile||'overview.md','engineering.md'].map(k=>'practice/'+p.id+'/'+k))]);
 function guideTitle(file,lang){
   const names={'topics/README.md':['学习地图','Reading guide'],'topics/foundations.md':['基础与方法','Foundations and methods'],'practice/README.md':['项目总览','Project overview']};
   if(names[file])return names[file][lang==='en'?1:0];
   const item=studies.find(p=>file.startsWith('practice/'+p.id+'/'));
   if(item){
     if(file.endsWith('engineering.md'))return item[lang]+(lang==='en'?' · Engineering notes':' · 工程文档');
-    if(file.endsWith('overview.md'))return item[lang]+(lang==='en'?' · Overview':' · 项目图解');
+    if(file.endsWith('overview.md')||file.endsWith('/README.md'))return item[lang]+(lang==='en'?' · Overview':' · 项目图解');
     return item[lang];
   }
 }
@@ -92,12 +102,17 @@ const baseTopics=topics.slice(0,6);
 const coreChapters=foundationChapters.slice();
 const practicePath=/^practice\/([a-zA-Z0-9][a-zA-Z0-9_-]*)\/(engineering|overview|README)\.md$/;
 const primary=study=>'practice/'+study.id+'/'+(study.main||'engineering.md');
-export function projectIndex(){return studies.map(p=>({...p,page:primary(p)}))}
+function overviewPage(study){
+  const file=study.overviewFile||(study.overview===false?null:'overview.md');
+  return file&&file!==study.main?'practice/'+study.id+'/'+file:'';
+}
+export function projectIndex(){return studies.map(p=>({...p,page:primary(p),overviewPage:overviewPage(p)}))}
 function applyDirectory(list,chapters){
   if(!Array.isArray(list)||!Array.isArray(chapters))return;
   const known=new Set(baseTopics.map(t=>t.id)),next=[];
   for(const entry of list){
     if(!entry||typeof entry.id!=='string'||!/^[\w-]+$/.test(entry.id)||known.has(entry.id)||!['engineering.md','overview.md','README.md'].includes(entry.main))continue;
+    if(entry.overviewFile&&!['overview.md','README.md'].includes(entry.overviewFile))continue;
     if(!['en','zh'].every(k=>typeof entry[k]==='string'&&typeof entry.description?.[k]==='string'))continue;
     known.add(entry.id);next.push(entry);
   }
@@ -124,7 +139,7 @@ function catalog(paths,guide){
   }
   const rows=new Map();
   for(const line of guide.split('\n')){
-    const m=line.match(/^\|\s*\[([^\]]+)\]\((?:\.\.\/)?practice\/([\w-]+)\/[^)]+\)\s*\|\s*([^|]*)/);
+    const m=line.match(/^\|\s*\[([^\]]+)\]\((?:\.\.\/)?practice\/([\w-]+)\/[^)]+\)[^|]*\|\s*([^|]*)/);
     if(m&&groups.has(m[2]))rows.set(m[2],[m[1].trim(),m[3].trim()]);
   }
   const keys=new Set([...rows.keys(),...defaultStudies.map(p=>p.id),...groups.keys()]);
@@ -132,15 +147,16 @@ function catalog(paths,guide){
     const group=groups.get(id),known=defaultStudies.find(s=>s.id===id),row=rows.get(id);
     const name=id.split(/[-_]/).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(' ');
     const main=group.has('engineering.md')?'engineering.md':group.has('overview.md')?'overview.md':'README.md';
-    return {id,main,overview:group.has('overview.md'),zh:known?.zh||row?.[0]||name,en:known?.en||name,
+    const overviewFile=group.has('overview.md')?'overview.md':group.has('README.md')?'README.md':null;
+    return {id,main,overview:!!overviewFile,overviewFile,zh:known?.zh||row?.[0]||name,en:known?.en||name,
       description:known?.description||{zh:row?.[1]||'查看项目记录',en:'Read the project notes.'}};
   });
 }
 function guideSources(rows,answers){
-  const base=answers[2].value;
+  const base=answers[0].value;
   const chapters=base.split(/^##\s+/m).slice(1).filter(block=>block.includes('daily/')).map(block=>block.split('\n')[0].trim());
   for(const [i,row] of rows.entries()){
-    const doc=answers[i+3].value;
+    const doc=answers[i+1].value;
     const name=doc.match(/^#\s+(.+)$/m)?.[1]?.trim();
     if(name&&row.zh===row.en&&!defaultStudies.some(p=>p.id===row.id))row.zh=name;
     row.indexed=/^##\s+实验索引\s*$/m.test(doc);
@@ -148,8 +164,15 @@ function guideSources(rows,answers){
   applyDirectory(rows,chapters);
 }
 
-const SEED_REVISION = 'bac2357d8eebf0e7c6d1deafe08dd92feff4d3bc';
+const SEED_REVISION = 'dce044299dcc91208faa09bdd11356784bc1056f';
 const SEED = [
+  {
+    "path": "daily/2026/12/2026-12-27-industrial-sql-baseline.md",
+    "title": "工业数据分析助手的 Text-to-SQL 开发集基线",
+    "date": "2026-12-27",
+    "topic": "industrial-data-analyst",
+    "sha": "60d5dcfce979c0d298e569f9adf2e18d804635ce"
+  },
   {
     "path": "daily/2026/12/2026-12-22-chart-vlm-closeout.md",
     "title": "图表 LoRA 单点移动实验与独立验收",
@@ -966,19 +989,14 @@ function cleanEntries(entries) {
 }
 try {
   const saved=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
-  if(saved&&Array.isArray(saved.entries)&&saved.entries.length&&Number.isFinite(saved.time)) {
+  if(saved?.revision===SEED_REVISION&&Array.isArray(saved.entries)&&saved.entries.length&&Number.isFinite(saved.time)) {
     applyDirectory(saved.studies,saved.chapters);
     const clean=cleanEntries(saved.entries);
-    if (clean.length && saved.revision === SEED_REVISION) {
-      index = clean;
-      indexTime = saved.time;
-      loadedTree = saved.tree || null;
-      syncState = 'cached';
-    } else if (clean.length) {
-      // Prefer the bundled catalog over legacy titles and classifications.
-      // Keep entries published after the snapshot, including same-day additions.
-      const newer = clean.filter(entry => entry.date >= SEED[0].date);
-      index = cleanEntries([...newer, ...SEED]);
+    if(clean.length){
+      index=clean;
+      indexTime=saved.time;
+      loadedTree=saved.tree||null;
+      syncState='cached';
     }
   }
 } catch {}
@@ -1002,7 +1020,7 @@ function button(text,className='button button-secondary') {
 function external(text,url,className='text-link') {
   const node=element('a',className,text);node.href=url;node.target='_blank';node.rel='noopener noreferrer';return node;
 }
-async function request(url,json=false,signal,timeout=14000) {
+async function request(url,json=false,signal,timeout=14000,allowApi=true) {
   const controller=new AbortController();
   const abort=()=>controller.abort();
   if(signal?.aborted)controller.abort();else signal?.addEventListener('abort',abort,{once:true});
@@ -1013,9 +1031,9 @@ async function request(url,json=false,signal,timeout=14000) {
     try {
       response=await fetch(url,options);
     } catch(error) {
-      if(controller.signal.aborted || !url.startsWith(RAW))throw error;
+      if(!allowApi||controller.signal.aborted||!url.startsWith(RAW))throw error;
     }
-    if(url.startsWith(RAW) && (!response || response.status>=500 || response.status===429)){
+    if(allowApi&&url.startsWith(RAW) && (!response || response.status>=500 || response.status===429)){
       const path=url.slice(RAW.length).split('?')[0];
       response=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path+'?ref=main',{
         ...options,headers:{Accept:'application/vnd.github.raw+json'}
@@ -1054,9 +1072,9 @@ async function readingCopy(path,signal) {
       if(readable(content)&&savedOn)return {content,savedOn};
     }
   }catch{}
-  if(signal.aborted||!(validStudy.has(path)||path==='topics/README.md'||path==='topics/foundations.md'))return null;
+  if(signal.aborted||!(path==='daily/2026/12/2026-12-27-industrial-sql-baseline.md'||validStudy.has(path)||path==='topics/README.md'||path==='topics/foundations.md'))return null;
   // Bundled public guides cover a first visit when both GitHub endpoints fail.
-  const bundle=await request('/assets/portfolio/reading-copies.json?v=prism-19',true,signal,4500);
+  const bundle=await request('/assets/portfolio/reading-copies.json?v=prism-31',true,signal,4500);
   const content=bundle.docs?.[path];
   if(bundle.revision===SEED_REVISION && readable(content))return {content,savedOn:bundle.date};
   return null;
@@ -1099,81 +1117,107 @@ function topicMembership(markdown,file,allowed) {
   }
   return result;
 }
-async function syncIndex(force=false) {
-  if(syncPromise)return syncPromise;
-  if(!force&&indexTime&&Date.now()-indexTime<TTL)return;
-  syncState='loading';notify();
-  syncPromise=(async()=>{
+// Render the bundled catalog immediately. The published README is already a
+// complete manifest, so checking for additions costs one static request.
+// Reserve the GitHub tree API for a manual rebuild (including removals).
+function markdownIndex(text) {
+  const names=new Map(),pages=new Set();
+  for(const [,label,href] of text.matchAll(/\[([^\]]+)\]\(([^)\s#]+\.md)(?:#[^)\s]+)?\)/g)){
     try {
-      const tree=await request('https://api.github.com/repos/'+REPO+'/git/trees/main?recursive=1',true);
-      if(!force && tree.sha && tree.sha===loadedTree){
-        indexTime=Date.now();
-        syncState='ready';
+      const path=decodeURIComponent(href.replace(/^\.\//,''));
+      if(validDaily(path))names.set(path,label);
+      if(practicePath.test(path))pages.add(path);
+    }catch{}
+  }
+  return {names,pages};
+}
+function persistIndex(){
+  indexTime=Date.now();
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:indexTime,entries:index,tree:loadedTree,revision:SEED_REVISION,studies,chapters:foundationChapters}));}catch{}
+}
+async function syncIndex(force=false) {
+  if(syncPromise){
+    if(force&&syncState!=='loading'){await syncPromise;return syncIndex(true);}
+    return syncPromise;
+  }
+  if(!force&&Date.now()-indexTime<TTL)return;
+  if(force){syncState='loading';notify();}
+  syncPromise=(async()=>{
+    let changed=force;
+    try{
+      const read=path=>request(RAW+enc(path),false,undefined,6000,force);
+      const previous=new Map(index.map(entry=>[entry.path,entry]));
+      const tree=force?await request('https://api.github.com/repos/'+REPO+'/git/trees/main?recursive=1',true):null;
+      const root=await read('README.md');
+      const {names,pages}=markdownIndex(root);
+      if(!names.size)throw new Error('Empty manifest');
+      let files;
+      if(force){
+        if(!Array.isArray(tree.tree)||tree.truncated){syncState='partial';return;}
+        const blobs=tree.tree.filter(e=>e.type==='blob'&&/^100(644|755)$/.test(e.mode));
+        files=blobs.filter(e=>validDaily(e.path));
+        if(!files.length){syncState='partial';return;}
+        pages.clear();
+        for(const e of blobs)if(practicePath.test(e.path))pages.add(e.path);
+      }else{
+        // The README can lag behind a manual refresh. Never remove an entry
+        // automatically or overwrite a locally known overview with a stale link.
+        if(![...names].some(([path,title])=>previous.get(path)?.title!==title)&&
+           ![...pages].some(path=>!studies.some(p=>p.id===path.split('/')[1]))){
+          persistIndex();return;
+        }
+        files=[...new Set([...previous.keys(),...names.keys()])].map(path=>({path,sha:previous.get(path)?.sha}));
+        for(const p of studies){pages.add(primary(p));if(overviewPage(p))pages.add(overviewPage(p));}
+      }
+      const guide=await read('topics/README.md');
+      void saveReadingCopy('topics/README.md',guide);
+      const rows=catalog(pages,guide);
+      const docs=[sources[0],...rows.map(primary)];
+      const requests=[];
+      for(let i=0;i<docs.length;i+=2){
+        requests.push(...await Promise.allSettled(docs.slice(i,i+2).map(read)));
+      }
+      if(!rows.length||requests.some(r=>r.status!=='fulfilled'||!readable(r.value))){
+        if(force)syncState='partial';
         return;
       }
-      if(!Array.isArray(tree.tree))throw new Error('Invalid index');
-      if(tree.truncated){syncState='partial';return;}
-      const files=tree.tree.filter(e=>e.type==='blob'&&/^100(644|755)$/.test(e.mode)&&validDaily(e.path));
-      const allowed=new Set(files.map(e=>e.path));
-      const previous = new Map(index.map(entry => [entry.path, entry]));
-      // Limit concurrent document requests and keep source order stable.
-      const filesByName=new Set(tree.tree.filter(e=>e.type==='blob').map(e=>e.path));
-      const guide=filesByName.has('topics/README.md')?await request(RAW+'topics/README.md'):'';
-      if(guide)void saveReadingCopy('topics/README.md',guide);
-      const rows=catalog(filesByName,guide);
-      const docs=['README.md',sources[0],...rows.map(primary)];
-      const requests=[null];
-      for(let i=0;i<docs.length;i+=2){
-        requests.push(...await Promise.allSettled(docs.slice(i,i+2).map(path=>request(RAW+path))));
-      }
-      for(let i=1;i<docs.length;i++){
-        const result=requests[i+1];
-        if(result?.status==='fulfilled')void saveReadingCopy(docs[i],result.value);
-      }
-      const names = new Map();
-      if(requests[1].status==='fulfilled') {
-        for(const match of requests[1].value.matchAll(/\[([^\]]+)\]\(([^)\s]+\.md)\)/g)) {
-          try {
-            const path=decodeURIComponent(match[2].replace(/^\.\//,''));
-            if(allowed.has(path))names.set(path,match[1]);
-          }catch{}
-        }
-      }
-      if(!rows.length||requests.slice(2).some(r=>r.status!=='fulfilled')){syncState='partial';return}
+      const allowed=new Set(files.map(e=>e.path)),membership=new Map();
       guideSources(rows,requests);
-      const membership=new Map();
-      let incompleteTopics=requests[1].status!=='fulfilled';
-      for(let i=0;i<sources.length;i++) {
-        const id=sources[i],res=requests[i+2];
-        if(res.status==='fulfilled') {
-          for(const item of topicMembership(res.value,id,allowed)){
-            if(!membership.has(item.path))membership.set(item.path,item.topic);
-            if (!names.has(item.path)) names.set(item.path, item.title);
-          }
-        } else {
-          incompleteTopics=true;
+      for(const [i,file] of docs.entries()){
+        const text=requests[i].value;
+        void saveReadingCopy(file,text);
+        for(const item of topicMembership(text,file,allowed)){
+          if(!membership.has(item.path))membership.set(item.path,item.topic);
+          if(!names.has(item.path))names.set(item.path,item.title);
         }
       }
       index=cleanEntries(files.map(e=>{
-        const prior = previous.get(e.path);
-        const entry = {path:e.path, title:names.get(e.path) || prior?.title || titleOf(e.path), sha:e.sha};
-        const topic = membership.get(e.path) || prior?.topic || guessTopic(entry);
-        return {...entry, topic};
+        const prior=previous.get(e.path);
+        const entry={path:e.path,title:names.get(e.path)||prior?.title||titleOf(e.path),sha:e.sha};
+        return {...entry,topic:membership.get(e.path)||prior?.topic||guessTopic(entry)};
       }));
-      if(force||tree.sha!==loadedTree)noteCache.clear();
-      loadedTree=incompleteTopics?null:tree.sha;
-      indexTime=Date.now();syncState=incompleteTopics?'topics-partial':'ready';
-      try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:indexTime,entries:index,tree:loadedTree,revision:SEED_REVISION,studies,chapters:foundationChapters}));}catch{}
-    } catch {syncState='error';}
-    finally {syncPromise=null;notify();}
+      noteCache.clear();
+      loadedTree=tree?.sha||null;
+      syncState='ready';changed=true;
+      persistIndex();
+    }catch{if(force)syncState='error';}
+    finally{syncPromise=null;if(changed)notify();}
   })();
   return syncPromise;
+}
+let queued=false;
+function checkForUpdates(){
+  if(queued||syncPromise||Date.now()-indexTime<TTL)return;
+  queued=true;
+  const check=()=>{queued=false;if(subscribers.size)void syncIndex();};
+  if(window.requestIdleCallback)window.requestIdleCallback(check,{timeout:4800});
+  else setTimeout(check,1800);
 }
 export function subscribeNotes(listener) {
   if(typeof listener!=='function')return ()=>{};
   subscribers.add(listener);
   listener();
-  syncIndex();
+  checkForUpdates();
   return ()=>subscribers.delete(listener);
 }
 export function getLatestNotes(limit=3) {
@@ -1229,6 +1273,7 @@ function translate(lang,zh,en){return lang==='en'?en:zh;}
 function normalizedSearch(value){return value.normalize('NFKC').toLocaleLowerCase().trim();}
 // Indexed by source path so future syncs and reordering cannot mislabel new notes.
 const translatedSeed = [
+  "Text-to-SQL Dev-Set Baseline for an Industrial Data Analyst",
   "Testing a chart LoRA by moving one data point",
   "Repairing missing fields in Chinese notices with LoRA",
   "Offline RAG with dated sources, citations and abstention",
@@ -1346,10 +1391,16 @@ export function noteLabel(entry,lang){
   return lang==='en'?(englishTitles.get(entry.path)||entry.title):entry.title;
 }
 
+function languageBadge(){
+  const badge=element('small','language-badge','ZH');
+  badge.title='Full article in Chinese';
+  return badge;
+}
 function renderNoteRow(entry,lang,navigate,savePosition,topicVisible=true) {
   const row=element('a','note-row');row.href=route(entry.path);
   const date=element('time','note-date',entry.date);date.dateTime=entry.date;
   const title=element('span','note-title',noteLabel(entry,lang));
+  if(lang==='en')title.append(' ',languageBadge());
   row.append(date,title);
   if(topicVisible)row.append(element('span','note-topic',label(entry.topic,lang)));
   const arrow=element('span','note-arrow','→');arrow.setAttribute('aria-hidden','true');row.append(arrow);
@@ -1364,12 +1415,12 @@ function readerText(markdown){
   return markdown.replace(/&\s+['"][a-z]:[\\/][^'"\r\n]*[\\/]python(?:\d(?:\.\d+)?)?\.exe['"]/gi,'python')
     .replace(/^.*私有实验分支.*$/gm,line=>line.replace(/\[[\da-f]{7,40}\]\(https:\/\/huggingface\.co\/[^)\s]+\)/gi,'（需访问权限）'));
 }
-export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
+export function mountNotes({container,lang='zh',path='',onNavigate,onReady,resultTrace,mountArchive}) {
   lang=lang==='en'?'en':'zh';
   const t=(zh,en)=>translate(lang,zh,en);
   const navigate=typeof onNavigate==='function'?onNavigate:hash=>{location.hash=hash;};
   const controller=new AbortController();
-  let disposed=false,readerVersion=0;
+  let disposed=false,readerVersion=0,guideView;
   const events={signal:controller.signal};
   const timers=new Set();
   const later=(fn,ms)=>{const id=setTimeout(()=>{timers.delete(id);if(!disposed)fn();},ms);timers.add(id);return id;};
@@ -1379,24 +1430,28 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   let [file,sectionID]=normalizedPath.split('#');
   normalizedPath=file;
   const header=element('header','page-heading');
-  const title=element('h1','',t('学习笔记','Learning notes'));header.append(title);
-  const intro=element('p','lede',t('论文阅读、代码实现与对照实验。','Reading papers, writing code and testing ideas.'));
-  header.append(intro);
-  const languageNote=element('p','notes-language',t('按主题浏览论文笔记、代码实现和对照实验，也可以按日期查看更新。正文从 GitHub 同步。','Browse papers, implementations and experiments by topic or date. The full notes are in Chinese and sync from GitHub.'));
-  header.append(languageNote);
-  container.append(header); if(!normalizedPath){intro.remove();header.classList.add('map-heading')}
+  const sectionName=t('工程笔记与评测','Engineering Notes & Benchmarks');
+  const title=element('h1','',sectionName);
+  header.append(title);container.append(header);
+  if(!normalizedPath){
+    header.classList.add('map-heading');
+    header.append(element('p','notes-language',t(
+      '先看大模型对照实验、推理压测和失败案例，再按主题或日期查阅实验记录、论文笔记与代码实现。',
+      'Explore controlled LLM evaluations, inference load tests and failure analyses. Browse by topic or date. Full notes are in Chinese (ZH).'
+    )));
+  }
 
   function cleanup(){
     if(!normalizedPath)listSnapshot.scroll=window.scrollY;
     disposed=true;readerVersion++;controller.abort();
     for(const id of timers)clearTimeout(id);
     subscribers.delete(onIndexUpdate);
+    guideView?.destroy();
   }
   let onIndexUpdate=()=>{};
   if(normalizedPath) {
     header.classList.add('reader-header');
-    intro.remove();
-    languageNote.remove();
+
     const back=element('a','reader-back text-link',t('← 返回笔记','← Back to notes'));
     back.href='#learning';back.addEventListener('click',event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();event.stopPropagation();navigate('#learning');}});
     header.prepend(back);
@@ -1415,6 +1470,11 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
     }
     const entry=index.find(e=>e.path===normalizedPath);
     title.textContent=guideTitle(normalizedPath,lang)||(entry&&noteLabel(entry,lang))||topicMap.get(normalizedPath.replace(/^topics\/|\.md$/g,''))?.[lang]||titleOf(normalizedPath);
+    if(lang==='en'){
+      const study=studies.find(item=>normalizedPath.startsWith('practice/'+item.id+'/'));
+      if(study)header.append(element('p','notes-language',study.description.en));
+      original.prepend(languageBadge(),' ');
+    }
     async function showNote(force=false) {
       const own=++readerVersion,current=()=>!disposed&&readerVersion===own;
       const revision=entry?.sha||loadedTree;
@@ -1477,7 +1537,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
         readerStatus.textContent=t('暂时无法读取笔记。可以重试，或通过 GitHub 查看原文。','The note could not be loaded. Retry or read the original on GitHub.');
         controls.append(retry);
        }finally{if(current()){
-        document.title=title.textContent+' · '+t('学习笔记','Learning notes');
+        document.title=title.textContent+' · '+sectionName;
         article.setAttribute('aria-busy','false');if(typeof onReady==='function')requestAnimationFrame(()=>{if(current())onReady(sectionID?document.getElementById('note-'+sectionID):null);});}}
     }
     retry.addEventListener('click',()=>showNote(true),events);
@@ -1487,30 +1547,41 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
 
   const guide=element('section','study-guide');
   const paths=element('div','guide-paths');
-  function openGuide(label,file,cls){
-    const link=element('a',cls,label);link.href=route(file);return link;
+  function openGuide(label,file,cls,mark=false){
+    const link=element('a',cls,label);
+    link.href=route(file);
+    if(lang==='en'&&mark)link.append(' ',languageBadge());
+    return link;
   }
-  const head=openGuide(t('学习地图','Reading guide')+' ↗','topics/README.md','guide-lead');
-  paths.append(head,openGuide(t('基础与方法','Foundations')+' ↗','topics/foundations.md',''),openGuide(t('项目总览','All projects')+' ↗','practice/README.md',''));
+  const head=openGuide(t('学习地图','Reading guide')+' ↗','topics/README.md','guide-lead',true);
+  paths.append(head,openGuide(t('基础与方法','Foundations')+' ↗','topics/foundations.md','',true),openGuide(t('项目总览','All projects')+' ↗','practice/README.md','',true));
   guide.append(paths);
   const studiesGrid=element('div','guides');
+  studiesGrid.setAttribute('role','group');
+  studiesGrid.setAttribute('aria-label',t('大模型实验与评测','Applied LLM Benchmarks'));
   function renderGuide(){
-  studiesGrid.replaceChildren();
-  for(const [i,p] of studies.entries()){
-    const folder='practice/'+p.id+'/';
-    const row=element('article','guide-row');
-    const page=openGuide('',primary(p),'guide-doc');
-    const heading=element('h2','',p[lang]);
-    heading.prepend(element('small','',String(i+1).padStart(2,'0')));
-    page.append(heading,element('p','',p.description[lang]));
-    const related=element('div','related');
-    if(p.overview!==false&&p.main!=='overview.md')related.append(openGuide(t('项目图解','Overview')+' ↗',folder+'overview.md',''));
-    if(p.indexed!==false)related.append(openGuide(t('实验索引','Experiment index')+' ↓',primary(p)+'#实验索引',''));
-    if(!related.childElementCount)related.append(openGuide(t('项目笔记','Project notes')+' ↗',primary(p),''));
-    row.append(page,related);studiesGrid.append(row);
-  }
+    guideView?.release(studiesGrid);
+    studiesGrid.replaceChildren();
+    for(const [i,p] of studies.entries()){
+      const row=element('article','guide-row');
+      const page=openGuide('',primary(p),'guide-doc');
+      const heading=element('h2','',p[lang]);
+      heading.prepend(element('small','',String(i+1).padStart(2,'0')));
+      page.append(heading,element('p','',p.description[lang]));
+      const related=element('div','related');
+      const overview=overviewPage(p);
+      if(overview)related.append(openGuide(t('项目概览','Overview')+' ↗',overview,''));
+      if(p.indexed!==false)related.append(openGuide(t('实验索引','Experiment index')+' ↓',primary(p)+'#实验索引',''));
+      if(!related.childElementCount)related.append(openGuide(t('项目笔记','Project notes')+' ↗',primary(p),''));
+      if(lang==='en')related.append(languageBadge());
+      row.append(page,related);
+      if(resultTrace)row.insertAdjacentHTML('beforeend',resultTrace(p.id,t));
+      studiesGrid.append(row);
+    }
+    guideView?.restore(studiesGrid);
   }
   renderGuide();guide.append(studiesGrid);container.append(guide);
+  guideView=mountArchive?.(studiesGrid,t);
   const toolbar=element('div','notes-toolbar');
   const segmented=element('div','segmented');segmented.setAttribute('role','group');segmented.setAttribute('aria-label',t('笔记显示方式','Note view'));
   const dateButton=button(t('按日期','By date'),'');
@@ -1568,9 +1639,8 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
     if(syncState==='loading')syncLabel=t('正在同步…','Syncing…');
     else if(syncState==='error')syncLabel=t('暂时无法同步，当前显示已保存的目录','Could not refresh the index. Showing the saved version.');
     else if(syncState==='partial')syncLabel=t('本次同步的目录不完整，当前显示上次保存的版本','The new index is incomplete. Showing the saved version.');
-    else if(syncState==='topics-partial')syncLabel=t('笔记已同步，部分主题沿用上次分类','Notes are up to date. Some topics use the previous grouping.');
     else if(indexTime)syncLabel=t('最近同步 ','Last synced ')+new Date(indexTime).toLocaleString(lang==='en'?'en-US':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-    else syncLabel=t('当前显示已保存的目录','Showing the saved index. Refresh for updates.');
+    else syncLabel=t('最近更新 ','Latest entry ')+index[0].date;
     const quantity=count===index.length?t(index.length+' 篇笔记',index.length+' notes'):t(count+' / '+index.length+' 篇笔记',count+' of '+index.length+' notes');
     status.textContent=quantity+' · '+syncLabel;
   }
@@ -1641,7 +1711,7 @@ export function mountNotes({container,lang='zh',path='',onNavigate,onReady}) {
   };subscribers.add(onIndexUpdate);
   renderResults();
   later(()=>window.scrollTo({top:listSnapshot.scroll,behavior:'instant'}),0);
-  syncIndex();
+  checkForUpdates();
   return cleanup;
 }
 function prepareArticle(body,toc,path,lang,navigate,current){

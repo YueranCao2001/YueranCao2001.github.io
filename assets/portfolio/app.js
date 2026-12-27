@@ -1,10 +1,40 @@
-import {archive,mountArchive,resultTrace} from '/assets/portfolio/archive.js?v=prism-30';
-import {mountViews} from '/assets/portfolio/views.js?v=prism-26';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-30';
-import {diagrams,mountDiagrams} from '/assets/portfolio/diagrams.js?v=prism-30';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-30';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-30';
-import { mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes } from '/assets/portfolio/notes.js?v=prism-19';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-31';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-31';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-31';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-31';
+
+// Load the technical reader and case diagrams only when they are needed.
+let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
+let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
+async function loadNotes(){
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-31'));
+}
+async function loadCases(){
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-31'));
+}
+async function loadDiagrams(){
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-31'));
+}
+// Start decoding the three original color marks before an experience navigation.
+let markLoad;
+function prepareMarks(){
+  return markLoad??=Promise.all(['jincheng-technology','sjtu','aims-lab'].map(name=>{
+    const img=new Image();
+    img.src='/assets/portfolio/'+name+'.png';
+    return img.decode().then(()=>img).catch(()=>null);
+  }));
+}
+function modulesFor(view){
+  if(view==='experience')return Promise.race([prepareMarks(),new Promise(resolve=>setTimeout(resolve,600))]);
+  if(view==='projects')return Promise.all([loadCases(),loadDiagrams(),loadNotes()]);
+  if(view==='learning')return Promise.all([loadCases(),loadNotes()]);
+}
+function preloadRoute(event){
+  const link=event.target.closest?.('a[href^="#"]');
+  if(link)modulesFor(parseRoute(link.hash).view)?.catch(()=>{});
+}
+document.addEventListener('pointerover',preloadRoute,{passive:true});
+document.addEventListener('focusin',preloadRoute);
 
 const root=document.documentElement,main=document.getElementById('main'),header=document.getElementById('site-header'),footer=document.getElementById('site-footer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -54,7 +84,7 @@ function chrome(){
     return;
   }
   headerLang=lang;
-  header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><svg class="evren-sign" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true"> <path class="sign-spine" d="M4 11 13 5 9 30 1 35Z" fill="currentColor"/> <path class="sign-top" d="M4 11 13 5H33L26 11Z" fill="var(--sea)"/> <path class="sign-middle" d="m3 23 8-6h15l-7 6Z" fill="var(--accent)"/> <path class="sign-base" d="m1 35 8-6h22l-8 6Z" fill="currentColor"/> <g fill="var(--sea)">  <circle cx="30" cy="15.4" r="1.85"/><circle cx="34.5" cy="11.4" r="1.4"/>  <circle cx="38" cy="7.2" r=".95"/><circle cx="26.7" cy="20.5" r="1.3"/>  <circle cx="33.2" cy="21" r="1"/><circle cx="37.8" cy="16" r=".7"/> </g></svg><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('项目与研究','Projects & research')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:yuerancao2001@163.com">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
+  header.innerHTML='<div class="container header-inner"><a class="brand" href="#home"><svg class="evren-sign" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true"> <path class="sign-spine" d="M4 11 13 5 9 30 1 35Z" fill="currentColor"/> <path class="sign-top" d="M4 11 13 5H33L26 11Z" fill="var(--sea)"/> <path class="sign-middle" d="m3 23 8-6h15l-7 6Z" fill="var(--accent)"/> <path class="sign-base" d="m1 35 8-6h22l-8 6Z" fill="currentColor"/> <g fill="var(--sea)">  <circle cx="30" cy="15.4" r="1.85"/><circle cx="34.5" cy="11.4" r="1.4"/>  <circle cx="38" cy="7.2" r=".95"/><circle cx="26.7" cy="20.5" r="1.3"/>  <circle cx="33.2" cy="21" r="1"/><circle cx="37.8" cy="16" r=".7"/> </g></svg><span class="wordmark">Evren</span></a><nav class="primary-nav" aria-label="'+t('主导航','Main navigation')+'">'+routes.map(([id,zh,en])=>'<a href="#'+id+'"'+((current.view==='surgclip'?'projects':current.view)===id?' aria-current="page"':'')+'>'+t(zh,en)+'</a>').join('')+'</nav><div class="header-controls"><div class="language-switch" role="group" aria-label="Language / 语言"><button type="button" data-language="zh" lang="zh-CN" aria-pressed="'+(lang==='zh')+'">中</button><button type="button" data-language="en" lang="en" aria-pressed="'+(lang==='en')+'">EN</button></div><button type="button" class="icon-button" data-theme-toggle></button></div></div>';footer.innerHTML='<div class="container footer-inner"><span>© '+new Date().getFullYear()+' Evren · '+t('项目与研究','Projects & research')+'</span><div class="footer-links"><a href="https://github.com/YueranCao2001" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/yueran-cao-50bb88328/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="mailto:'+t('yuerancao2001@163.com','yuerancao2001@gmail.com')+'">'+t('邮件','Email')+' ↗</a></div></div>';applyTheme();}
 function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
@@ -68,7 +98,7 @@ function projectCard(){
    <small>${t('在相同的 184,578 帧上比较，包含训练帧。','Comparison on all 184,578 frames, including training data.')}</small>
   </figure></a>`;
 }
-function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(noteLabel(n,lang))+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
+function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(noteLabel(n,lang))+(lang==='en'?'<small class="language-badge">ZH</small>':'')+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
 function labName(){
   return t(
     '<span class="org-part">上海交通大学</span><span class="org-part">人工智能与微结构实验室</span>',
@@ -94,7 +124,7 @@ function hero(){
         <li>${icon('location')}<span>${t('上海闵行','Minhang, Shanghai')}</span></li>
       </ul>
       <div class="folio-bio">${bio[lang].map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
-      <div class="intro-links"><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#skills">${t('技术栈','Tech stack')} <span aria-hidden="true">↓</span></a><a href="#contact">${t('联系我','Get in touch')} <span aria-hidden="true">↗</span></a></div>
+      <div class="intro-links"><a href="#projects">${t('代表作品','Projects')} <span aria-hidden="true">↗</span></a><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#contact">${t('联系我','Contact')} <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="home-showcase">${gallery(t)}</div>
   </section>`;
@@ -110,14 +140,20 @@ function home(){
     <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("对齐控制指令、设备应答与现场读数","Align commands, device replies and sensor data")}</p></a>
     </section>
     ${atlas(t)}
-    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span id="study-count">${t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies')}</span> →</a></div>${projectCard()}</section>
-    <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} →</a></div><div id="latest-notes">${latestNotes()}</div></section>
+    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型实验','LLM studies')}</span> →</a></div>${projectCard()}</section>
+    <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} →</a></div><div id="latest-notes"></div></section>
   </div>`;
 }
 
 function projects(){
   return `<div class="container work-catalog">
     <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1></div>
+    <div class="featured-cases" role="group" aria-label="${t('代表作品','Selected work')}" translate="no">
+      <button type="button" data-case="workspace"><strong>${t('大模型工作台','LLM workspace')}</strong><span>${t('规范、计算与三维模型','Specifications to 3D models')}</span></button>
+      <button type="button" data-case="decisions"><strong>${t('预测与生产优化','Process optimization')}</strong><span>${t('工艺约束下的方案比较','Compare feasible plans')}</span></button>
+      <button type="button" data-case="integration"><strong>${t('监控与现场联调','Commissioning')}</strong><span>${t('设备应答与实际响应','Trace commands and feedback')}</span></button>
+      <button type="button" data-case="vision"><strong>SurgClip</strong><span>${t('视觉语言检索 · CSCWD 2026','Visual retrieval · CSCWD 2026')}</span></button>
+    </div>
     <section class="case-viewer" translate="no">
       ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}
     </section>
@@ -148,40 +184,21 @@ function projects(){
     <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("对照实验分别检验模型表现、检索质量和服务性能。图表问答将读数错误与计算错误分开统计，检索问答逐条核对引文能否支持结论。推理压测固定平均请求速率，分别比较均匀与突发流量下的排队时间和生成耗时。","Controlled experiments evaluate model behavior, retrieval quality and serving performance separately. Chart tasks separate misread values from arithmetic errors. Retrieval tests check claims against cited passages. Inference benchmarks compare queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
+    <section class="home-section public-code" translate="no">
+      <div class="section-heading"><h2>${t('开源实现','Open-source implementations')}</h2></div>
+      <div class="code-list">
+        <a href="https://github.com/YueranCao2001/time-series-process-forecast-optimization" target="_blank" rel="noopener noreferrer"><strong>${t('多步预测与约束优化','Forecasting & optimization')} ↗</strong><span>${t('按完整试验划分数据，检查多步预测误差，再比较约束范围内的可行策略。','Split data by trial, examine multi-step forecast errors and compare policies within operating limits.')}</span></a>
+        <a href="https://github.com/YueranCao2001/TripWeaverAgent" target="_blank" rel="noopener noreferrer"><strong>TripWeaverAgent ↗</strong><span>${t('将行程偏好转为约束，由调度程序检查计划能否按时完成。','Translate travel preferences into constraints and check whether a schedule can actually work.')}</span></a>
+        <a href="https://github.com/YueranCao2001/JobPilotAgent" target="_blank" rel="noopener noreferrer"><strong>JobPilotAgent ↗</strong><span>${t('把简历草稿中的陈述关联到原始材料，保留人工审核与导出记录。','Link résumé claims to their sources and keep a record of human review and export.')}</span></a>
+      </div>
+    </section>
     ${archive(t)}
   </div>`;
 }
-// Short findings from the published offline studies. New topics use their live descriptions.
-const studyFindings={
-  "chart-vlm": [
-    "固定回答格式，在 48 道未参与训练的合成题上比较图表问答效果。LoRA 微调后，答对的题目从 35 道增至 44 道，净增的 9 道均来自未标注数值的图表。",
-    "With the answer format fixed, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine additional correct answers came from charts without printed values."
-  ],
-  "intent-routing": [
-    "QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 提高到 98.34%。同时，200 条域外请求中被错误接受的数量从 2 条增至 4 条。评估时还需单独考察系统拒绝域外请求的能力。",
-    "QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope requests. False acceptances rose from 2 to 4 among 200 out-of-scope requests, revealing a trade-off between classification quality and rejection of unsupported requests."
-  ],
-  "sft-extraction": [
-    "以三个字段均提取正确为通过标准。在 64 条合成通知中，初始 DPO 模型通过 40 条，继续监督微调后通过 59 条。原文未提供信息的 28 个字段均正确留空。",
-    "A notice counted as correct only if all three fields matched. The initial DPO model passed 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59. All 28 fields without source information remained blank."
-  ],
-  "industrial-maintenance": [
-    "在 64 条测试工单中区分计划与已执行的操作。保持模型权重不变，增加字段校验后，五个字段全对的工单由 38 条增至 41 条。新增通过的 3 条均纠正了原文未提及的部件或告警码。手册问答另用独立样本评估。",
-    "The annotations distinguish planned from completed work. With model weights held fixed, field validation raised the number of fully correct five-field records from 38 to 41 out of 64. All three gains came from clearing unsupported component names or alarm codes. Manual-based questions used a separate test set."
-  ],
-  "rag-baseline": [
-    "针对虚构政策设计 12 对同义问题，检验不同问法下答复是否完整、引用是否正确。结构化流程的 24 条答复全部通过两项检查，自由生成的 24 条答复中有 13 条通过。",
-    "Twelve pairs of paraphrased questions about fictional policies tested whether answers remained complete and correctly cited across phrasings. All 24 structured answers passed both checks, compared with 13 of 24 free-form answers."
-  ],
-  "local-inference": [
-    "两组压测各完成 80 次请求，平均速率均为每秒 1.25 次。将均匀请求改为每次集中发送 4 条，排队时间的第 90 百分位（P90）从 7.24 毫秒升至 1,482.70 毫秒。",
-    "Each run completed 80 requests at an average rate of 1.25 per second. Sending requests in bursts of four instead of at even intervals raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms."
-  ]
-};
 function studyLinks(){
   return projectIndex().map((p,i)=>{
-    const result=Object.hasOwn(studyFindings,p.id)?t(...studyFindings[p.id]):p.description?.[lang];
-    return `<article><a href="#learning/${encodeURIComponent(p.page)}"><small>${String(1+i).padStart(2,'0')}</small><div><strong>${esc(p[lang])}</strong>${result?'<p style="margin:6px 0 0;font-size:14px;line-height:1.65">'+esc(result)+'</p>':''}</div><span>↗</span></a>${resultTrace(p.id,t)}</article>`;
+    const result=p.description?.[lang];
+    return `<article><a href="#learning/${encodeURIComponent(p.page)}"><small>${String(1+i).padStart(2,'0')}</small><div><strong>${esc(p[lang])}</strong>${result?'<p style="margin:6px 0 0;font-size:14px;line-height:1.65">'+esc(result)+'</p>':''}</div><span>↗</span></a><div class="study-actions">${p.overviewPage?`<a class="study-overview" href="#learning/${encodeURIComponent(p.overviewPage)}">${t("项目概览","Overview")} ↗</a>`:""}${resultTrace(p.id,t)}</div></article>`;
   }).join('');
 }
 
@@ -209,7 +226,7 @@ function experience(){
 }
 
 function meta(){
-  const titles={home:t('工业 AI 与工程软件','Industrial AI & engineering software'),projects:t('工程与研究','Engineering & research'),experience:t('个人经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
+  const titles={home:t('工业 AI 与工程软件','Industrial AI & engineering software'),projects:t('工程与研究','Engineering & research'),experience:t('个人经历','Experience'),learning:t('工程笔记与评测','Engineering Notes & Benchmarks'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }
@@ -249,11 +266,28 @@ function onNotesUpdate(fn){
   mounted=true;
   return stop;
 }
-function render({focus=false,scroll=0,animate=true,restore=false,reference=null}={}){
+async function render({focus=false,scroll=0,animate=true,restore=false,reference=null}={}){
   clearTimeout(saveTimer);
   const revision=++renderVersion,next=parseRoute();
+  const pending=modulesFor(next.view);
+  if(pending){
+    renderedURL=location.href;
+    main.setAttribute('aria-busy','true');
+    try{await pending}
+    catch{
+      if(revision===renderVersion){
+        main.removeAttribute('aria-busy');
+        showToast(t('页面组件未加载，请检查网络后重试。','Could not load this section. Check your connection and try again.'));
+        const fallback=main.querySelector('.entry-fallback');
+        if(fallback)fallback.hidden=false;
+      }
+      return;
+    }
+    if(revision!==renderVersion)return;
+  }
+  main.removeAttribute('aria-busy');
   // A section link should not rebuild the viewer or reset a selected metric.
-  const samePage=current?.view===next.view&&next.view!=='learning'&&
+  const samePage=headerLang===lang&&current?.view===next.view&&next.view!=='learning'&&
     (!next.path||(next.view==='projects'&&$('.case-current')?.dataset.topic===next.path));
   if(samePage&&focus){
     current=next;renderedURL=location.href;
@@ -273,19 +307,31 @@ function render({focus=false,scroll=0,animate=true,restore=false,reference=null}
     case 'learning':main.innerHTML='<div class="container" id="notes-mount"></div>';break;
   }
   translate(main);meta();
+  if(current.view==='contact'&&lang==='en'){
+    const emails=$('.contact-email-list');
+    emails.prepend(emails.lastElementChild);
+  }
   if(current.view==='experience'){
+    for(const tray of main.querySelectorAll('.org-marks')){
+      const images=[...tray.querySelectorAll('img')];
+      if(!images.every(img=>img.complete&&img.naturalWidth)){
+        tray.classList.add('pending-marks');
+        Promise.all(images.map(img=>img.decode())).then(()=>tray.classList.remove('pending-marks')).catch(()=>tray.classList.add('marks-unavailable'));
+      }
+    }
     const roles=main.querySelectorAll('.experience-list>.experience');
     roles[2].id='teaching';
-    const mark=$('.org-company'),lockup=document.createElement('span');
-    lockup.className='company-lockup';
-    mark.replaceWith(lockup);
-    const type=mark.cloneNode(false);type.className='company-letters';
-    lockup.append(mark,type);
     const affiliation=$('.org-pair .org-line:last-child > span:last-child');
     const location=affiliation.lastElementChild.textContent.replace(/^·\s*/, '');
     affiliation.innerHTML=labName()+'<span class="org-place">'+icon('location')+esc(location)+'</span>';
   }
   if(current.view==='projects'){
+    for(const button of main.querySelectorAll('[data-case]')){
+      button.onclick=()=>{
+        const index=stories.findIndex(([slug])=>slug===button.dataset.case);
+        if(index>=0)main.querySelector('[data-work="'+index+'"]').click();
+      };
+    }
     const showStudy=mountDiagrams($('#project-studies'),t,stories);
     const stop=mountGallery($('.work-plate'),t,current.path,true,showStudy);
     const archiveView=mountArchive($('.work-catalog'),t);
@@ -302,17 +348,30 @@ function render({focus=false,scroll=0,animate=true,restore=false,reference=null}
     cleanup=()=>{stop();showStudy.destroy();archiveView.destroy();unsubscribe()};
   }
   if(current.view==='learning'){
-    cleanup=mountNotes({container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:target=>requestAnimationFrame(()=>{
+    cleanup=mountNotes({resultTrace,mountArchive,container:$('#notes-mount'),lang,path:current.path,onNavigate:navigate,onReady:target=>requestAnimationFrame(()=>{
       if(revision!==renderVersion)return;
-      if(target&&!restore){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'})}
+      if(target&&!restore){if(focus){target.tabIndex=-1;target.focus({preventScroll:true})}target.scrollIntoView({block:'start',behavior:'instant'})}
       else scrollTo({top:scroll||0,behavior:'instant'});
       updateProgress();
     })});
   }else if(current.view==='home'){
     const stopStack=mountAtlas($('#skills'),t);
-    const unsubscribe=onNotesUpdate(()=>{const list=$('#latest-notes');if(list)list.innerHTML=latestNotes();const count=$('#study-count');if(count)count.textContent=t(projectIndex().length+' 组大模型实验',projectIndex().length+' LLM studies');});
+    const holder=$('#latest-notes');
+    let unsubscribe;
+    const nearNotes=new IntersectionObserver(async ([entry])=>{
+      if(!entry.isIntersecting)return;
+      nearNotes.disconnect();
+      try{
+        await loadNotes();
+        if(!holder.isConnected)return;
+        unsubscribe=subscribeNotes(()=>{holder.innerHTML=latestNotes()});
+      }catch{
+        if(holder.isConnected)holder.textContent=t('笔记暂时无法加载。','The notes could not be loaded.');
+      }
+    },{rootMargin:'600px'});
+    nearNotes.observe(holder);
     const stop=mountGallery($('.work-plate'),t,current.path);
-    cleanup=()=>{stop();stopStack?.();unsubscribe?.();};
+    cleanup=()=>{nearNotes.disconnect();stop();stopStack?.();unsubscribe?.();};
   }
   const stopViews=mountViews(main,current.view,t),stopPage=cleanup;
   cleanup=()=>{stopViews();stopPage?.()};
@@ -324,10 +383,20 @@ function setMetric(button){const card=button.closest('.result-card'),top5=button
 document.addEventListener('click',async event=>{const language=event.target.closest('[data-language]');if(language){const next=language.dataset.language;if(next!==lang){const y=scrollY,reference=projectPosition();
 const openStates=[...main.querySelectorAll('details')].map(d=>d.open);
   const topFive=main.querySelector('[data-retrieval-metric=top5]')?.getAttribute('aria-pressed')==='true';
-lang=next;safeSet('portfolio-language',lang);history.replaceState({...history.state,portfolioScroll:y},'',routeURL(location.hash||'#'+current.view));render({scroll:y,animate:false,reference});
+lang=next;safeSet('portfolio-language',lang);history.replaceState({...history.state,portfolioScroll:y},'',routeURL(location.hash||'#'+current.view));await render({scroll:y,animate:false,reference});
 main.querySelectorAll('details').forEach((d,i)=>{if(i<openStates.length)d.open=openStates[i]});
-  if(topFive)setMetric(main.querySelector('[data-retrieval-metric=top5]'));
-  $('[data-language="'+lang+'"]')?.focus({preventScroll:true});}return;}if(event.target.closest('[data-theme-toggle]')){theme=root.dataset.theme==='dark'?'light':'dark';safeSet('portfolio-theme',theme);applyTheme();return;}const metric=event.target.closest('[data-retrieval-metric]');if(metric){setMetric(metric);return;}const copyButton=event.target.closest('.copy-email');if(copyButton){showToast(await copy(copyButton.dataset.email)?t('邮箱已复制','Email copied'):t('请选中邮箱手动复制','Please select the address to copy it'));return;}if(event.target.closest('.share-project')){showToast(await copy(location.origin+basePath('surgclip'))?t('项目链接已复制','Project link copied'):t('请复制浏览器中的网址','Please copy the address from your browser'));return;}const a=event.target.closest('a[href^="#"]');if(!a||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||a.closest('#notes-mount'))return;if(a.classList.contains('skip-link')){event.preventDefault();main.focus({preventScroll:true});main.scrollIntoView({block:'start'});return;}event.preventDefault();navigate(a.getAttribute('href'));});
+  if(topFive&&main.querySelector('[data-retrieval-metric=top5]'))setMetric(main.querySelector('[data-retrieval-metric=top5]'));
+  $('[data-language="'+lang+'"]')?.focus({preventScroll:true});}return;}if(event.target.closest('[data-theme-toggle]')){theme=root.dataset.theme==='dark'?'light':'dark';safeSet('portfolio-theme',theme);applyTheme();return;}const metric=event.target.closest('[data-retrieval-metric]');if(metric){setMetric(metric);return;}if(event.target.closest('.copy-bib')){
+    const code=main.querySelector('#publication pre');
+    if(await copy(code.textContent))showToast(t('已复制 BibTeX 引用','BibTeX citation copied'));
+    else{
+      const range=document.createRange();range.selectNodeContents(code);
+      const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+      showToast(t('已选中引用，请手动复制','Citation selected. Copy it using your device controls.'));
+    }
+    return;
+  }
+  const copyButton=event.target.closest('.copy-email');if(copyButton){showToast(await copy(copyButton.dataset.email)?t('邮箱已复制','Email copied'):t('请选中邮箱手动复制','Please select the address to copy it'));return;}if(event.target.closest('.share-project')){showToast(await copy(location.origin+basePath('surgclip'))?t('项目链接已复制','Project link copied'):t('请复制浏览器中的网址','Please copy the address from your browser'));return;}const a=event.target.closest('a[href^="#"]');if(!a||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||a.closest('#notes-mount'))return;if(a.classList.contains('skip-link')){event.preventDefault();main.focus({preventScroll:true});main.scrollIntoView({block:'start'});return;}event.preventDefault();navigate(a.getAttribute('href'));});
 function updateProgress(){progressFrame=0;const visible=current?.view==='surgclip'||current?.view==='learning'&&current.path;const el=$('#reading-progress');el.hidden=!visible;if(visible){const total=document.documentElement.scrollHeight-innerHeight;el.style.transform='scaleX('+Math.max(0,Math.min(1,total>0?scrollY/total:0))+')';}}
 addEventListener('scroll',()=>{if(!progressFrame)progressFrame=requestAnimationFrame(()=>{updateProgress();clearTimeout(saveTimer);saveTimer=setTimeout(savePosition,120);})},{passive:true});addEventListener('resize',updateProgress,{passive:true});systemDark.addEventListener('change',()=>{if(theme==='system')applyTheme();});
 addEventListener('popstate',event=>{

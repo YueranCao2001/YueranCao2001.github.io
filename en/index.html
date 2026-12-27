@@ -9,21 +9,34 @@
 <title>Industrial AI & engineering software</title>
 <meta property="og:title" content="Industrial AI & engineering software">
 <meta property="og:type" content="website">
+<meta name="description" content="Industrial AI and engineering software, from an LLM workspace for 3D design to forecasting, process optimization and on-site commissioning.">
+<meta property="og:description" content="Industrial AI and engineering software, from an LLM workspace for 3D design to forecasting, process optimization and on-site commissioning.">
+<meta property="og:url" content="https://yuerancao2001.github.io/en/">
+<meta property="og:image" content="https://yuerancao2001.github.io/assets/portfolio/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Evren Cao · Forward Deployed Engineer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://yuerancao2001.github.io/en/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=evren-fold-6">
 <script>try{const p=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=p&&p!=='system'?p:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
-<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-30">
+<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-31">
+<script>
+if (/^#(?:experience|education)/.test(location.hash)) {
+  for(const file of ['jincheng-technology','sjtu','aims-lab']){
+    const hint=document.createElement('link');
+    hint.rel='preload';hint.as='image';hint.href='/assets/portfolio/'+file+'.png';
+    document.head.append(hint);
+  }
+}
+</script>
 <link rel="preload" as="image" href="/assets/portfolio/avatar.jpg">
-<link rel="modulepreload" href="/assets/portfolio/geometry.js?v=prism-30">
-<link rel="modulepreload" href="/assets/portfolio/ink.js?v=prism-30">
-<link rel="modulepreload" href="/assets/portfolio/archive.js?v=prism-30">
-<link rel="modulepreload" href="/assets/portfolio/views.js?v=prism-26">
-<link rel="modulepreload" href="/assets/portfolio/gallery.js?v=prism-30">
-<link rel="modulepreload" href="/assets/portfolio/diagrams.js?v=prism-30">
-<link rel="modulepreload" href="/assets/portfolio/atlas.js?v=prism-30">
-<link rel="modulepreload" href="/assets/portfolio/content.js?v=prism-30">
-<link rel="modulepreload" href="/assets/portfolio/notes.js?v=prism-19">
-<link rel="modulepreload" href="/assets/portfolio/stack.js?v=prism-30">
-<link rel="modulepreload" href="/assets/portfolio/particles.js?v=prism-26">
+<link rel="modulepreload" href="/assets/portfolio/views.js?v=prism-31">
+<link rel="modulepreload" href="/assets/portfolio/gallery.js?v=prism-31">
+<link rel="modulepreload" href="/assets/portfolio/atlas.js?v=prism-31">
+<link rel="modulepreload" href="/assets/portfolio/content.js?v=prism-31">
+<link rel="modulepreload" href="/assets/portfolio/stack.js?v=prism-31">
+<link rel="modulepreload" href="/assets/portfolio/particles.js?v=prism-31">
 <link rel="modulepreload" href="/assets/portfolio/workshop.js?v=folio-7">
 </head>
 <body data-initial-view="home">
@@ -42,10 +55,8 @@
       })();
     </script>
     <h1>Forward Deployed Engineer</h1>
-    <p>I design and deliver industrial AI systems, from architecture and full-stack development to commissioning on site. Projects begin on the factory floor, where engineers and operators help define the business need and the limits of available equipment and data. Together we assess feasibility, identify risks and agree on acceptance criteria.</p>
-    <p>My work spans large language models, engineering design, 3D modeling and process optimization. One example is an LLM workspace that connects technical document search with engineering calculations and 3D modeling. Engineers can trace a parameter back to its source and review the affected calculations and drawings when a design changes.</p>
-    <p>In manufacturing, time-series forecasts and simulations help compare the effects of operating strategies on throughput, quality and cost. Optimization narrows the options to those within equipment and process limits. Comparing recommendations with operator decisions reveals where the model needs refinement and where human judgment is essential.</p>
-    <p>I design for the people who will run the system after handover. Engineers need to verify recommendations, operators need to intervene when conditions change, and maintainers need to retest critical workflows after an upgrade. Those needs shape the architecture and the acceptance tests from the start.</p>
+    <p>I design, build and commission industrial AI systems. On the factory floor, I work with engineers and operators to define process limits, check what the data can support and agree on acceptance tests.</p>
+    <p>My engineering workspace connects an LLM to specifications, calculations and 3D models so engineers can trace design changes back to their sources. In production, forecasts and simulations help operators compare options while they retain control. After handover, maintenance teams can replay failures to check that upgrades preserve critical workflows.</p>
     <nav aria-label="Public resources">
       <a href="https://github.com/YueranCao2001">GitHub ↗</a>
       <a href="https://github.com/YueranCao2001/surgclip">SurgClip ↗</a>
@@ -56,6 +67,6 @@
 <footer class="site-footer" id="site-footer"></footer>
 <div class="reading-progress" id="reading-progress" aria-hidden="true" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/assets/portfolio/app.js?v=prism-30"></script>
+<script type="module" src="/assets/portfolio/app.js?v=prism-31"></script>
 </body>
 </html>

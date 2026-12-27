@@ -24,64 +24,6 @@ export function solids(id,n,spacing,put){
       for(let j=4;j<w;j+=4.6)put(x+j+u,y-u*.5,-u,accent,.38,1.14);
     }
   };
-  if(id==='workspace'){
-    const r=48;
-    if(n===0||n===2){
-      const y0=n===2?155:146;
-      const p=(u,v,d,c,o,s)=>put(240+u-v*.62,y0+.27*u+.68*v+d,v*.57-u*.11-d*.35,c,o,s);
-      for(let v=-88;v<=88;v+=2.85){
-        const span=160-Math.max(0,Math.abs(v)-74);
-        for(let u=-span;u<=span;u+=2.9){
-          const q=Math.hypot(Math.abs(u)-80,v);
-          if(n===2&&q<49)continue;
-          p(u,v,0,n===0&&q<48?1:0,.28+.2*cos(u*.04+v*.032),1.27);
-        }
-      }
-      const face=[[-146,-88],[146,-88],[160,-74],[160,74],[146,88],[-146,88],[-160,74],[-160,-74],[-146,-88]];
-      for(let i=0;i<8;i++){
-        const [u,v]=face[i],[X,Y]=face[i+1],near=i>=3&&i<=6;
-        series(Math.ceil(Math.hypot(X-u,Y-v)/1.84),f=>{
-          const a=u*(1-f)+X*f,b=v*(1-f)+Y*f;
-          p(a,b,0,0,1,2.05);
-          if(near){
-            p(a,b,29,0,.95,1.93);
-            for(let h=3;h<28;h+=3.26)p(a,b,h,0,.22+.42*(1-h/33),1.26);
-          }
-        });
-        if(i>=3&&i<=7)for(let h=1;h<29;h+=1.9)p(u,v,h,0,.94,1.85);
-      }
-      for(const x of [-80,80]){
-        for(const R of [r,r+2.3])series(162,(u,j)=>{
-          if(n===0&&j%10>5)return;
-          const a=R*cos(u*turn),b=R*sin(u*turn);
-          p(x+a,b,0,1,.99,1.96);
-          if(n===2&&R===r){
-            for(let h=3;h<=30;h+=3){
-              if(Math.hypot(a+.73*h,b+1.18*h)<=r)p(x+a,b,h,1,h===30 ? .95:.46,1.54);
-            }
-          }
-        });
-        if(!n){
-          for(let u=-58;u<60;u+=2)if((u+58)%12<8){p(x+u,0,0,1,.8,1.48);p(x,u,0,1,.8,1.48)}
-        }else{
-          const X=240+x,Y=y0+x*.27-81;
-          for(let j=0;j<24;j+=3)ring(X,Y+j,54,34,1,j===0||j===21 ? .96:.36,j===0||j===21?2:1.25,18);
-          for(let R=4;R<51;R+=4)ring(X,Y,R,R*.63,1,R===48 ? .98:.43,1.45,20);
-        }
-      }
-    }else{
-      const s=n===1?80:spacing*2;
-      for(let x=80;x<=400;x+=2)for(let y=61;y<=237;y+=2){
-        const edge=x===80||x===400||y===61||y===237;
-        if(!edge&&((x+y)%4!==1||Math.hypot(Math.abs(x-240)-s,y-149)<50))continue;
-        put(x,y,0,0,edge ? .95:.2+.16*cos(x*.07+y*.04),edge?1.91:1.22);
-      }
-      for(const x of [240-s,240+s]){
-        ring(x,149,48,48,s<=48?3:1,1,2.16);
-        ring(x,149,51,51,0,.56,1.46);
-      }
-    }
-  }
   if(id==='retrieval'){
     // A machined base and a swept thread on a cylindrical core.
     box(36,186,124,34,51);
@@ -115,9 +57,9 @@ export function solids(id,n,spacing,put){
       series(Math.floor(r*.93),u=>{
         const t=u*turn,dy=sin(t)*r,dx=cos(t)*r*.37;
         const near=cos(t)<0;
-        for(let x=a+3;x<b;x+=3.4)put(x+dx,149+dy,-dx*2.3,c,near ? .42+.18*sin(t*4):.16,1.31);
+        for(let x=a+3;x<b;x+=3.65)put(x+dx,149+dy,-dx*2.3,c,near ? .35+.14*sin(t*4):.12,1.27);
       });
-      for(const v of [-r,r])rod(a,149+v,b,149+v,0,0,c);
+      for(const v of [-r,r])rod(a,149+v,b,149+v,0,0,c,1,2.12);
     };
     const left=n?180:277,shaft=n?65:58,hole=n?46.8:43.2;
     cylinder(left+30,374,68,0);cylinder(366,390,75,0);
@@ -131,9 +73,9 @@ export function solids(id,n,spacing,put){
   }
   if(id==='graphics'&&n<2){
     // One world-space layout. Removing the shell preserves all machine positions.
-    const beam=(x,y,X,Y,o=.8)=>rod(x,y,X,Y,0,0,0,o,1.47);
-    for(let j=0;j<=10;j++)beam(23+j*35,243,103+j*35,203,.38);
-    for(let j=0;j<=5;j++)beam(23+j*16,243-j*8,373+j*16,243-j*8,.42);
+    const beam=(x,y,X,Y,o=.8)=>rod(x,y,X,Y,0,0,0,o,1.58);
+    for(let j=0;j<=10;j++)beam(23+j*35,243,103+j*35,203,.22);
+    for(let j=0;j<=5;j++)beam(23+j*16,243-j*8,373+j*16,243-j*8,.27);
     for(const [x,w] of [[55,86],[170,78],[305,55]])box(x,212,w,10,42);
     box(58,162,80,50,42);
     for(const r of [4,14,18,20])ring(83,186,r,r,0,.91,1.6);
@@ -143,7 +85,7 @@ export function solids(id,n,spacing,put){
       box(x-10,198,20,14,11);
       for(let j=0;j<=90;j+=3){
         const band=j===0||j===90||j%30===0;
-        ring(x,107+j,17,6,1,band ? .99:.34,band?1.93:1.26,-5);
+        ring(x,107+j,17,6,1,band ? 1:.25,band?2.02:1.19,-5);
       }
       for(const side of [-17,17])rod(x+side,107,x+side,197,0,0,1);
       ring(x,147,6,6,1);rod(x,147,x+3,144);rod(x,106,x,87);rod(x+3,106,x+3,87);
@@ -165,7 +107,8 @@ export function solids(id,n,spacing,put){
       beam(23,87,374,87);beam(373,243,453,203);
     }else{
       for(const [x,w,c] of [[141,29,3],[248,57,1]]){
-        for(let j=0;j<40;j+=4)rod(x+j,222-j*.5,x+w+j,222-j*.5,-j,-j,c,.62,1.58);
+        for(let j=0;j<40;j+=4)rod(x+j,222-j*.5,x+w+j,222-j*.5,-j,-j,c,.54,1.48);
+        for(const edge of [x,x+w])rod(edge,222,edge+42,201,0,-42,c,1,2.3);
       }
     }
   }
@@ -181,7 +124,7 @@ const tone=s=>!s||s==='none'?-1:
 
 export function build(svg,id,n,spacing){
   const {width,height}=svg.viewBox.baseVal,mini=width===300;
-  const machining=['workspace','assembly','graphics','immersive'].includes(id);
+  const machining=['assembly','graphics','immersive'].includes(id);
   const timing=['alignment','forecast','integration','decisions','transfer','local-inference'].includes(id);
   const cols=[];
   function put(x,y,z,c,a,size){
@@ -250,10 +193,11 @@ export function build(svg,id,n,spacing){
     const length=oval?Math.PI*(3*(rx+ry)-Math.sqrt((3*rx+ry)*(rx+3*ry))):straight?perimeter:el.getTotalLength();
     if(!Number.isFinite(length)||length<.03)return;
     const strong=edgeTone>0&&edgeTone<4;
-    const pitch=base*(grid?1.83:w>=2.35 ? .79:pale?1.17:1);
+    const section=(id==='assembly'||id==='graphics')&&n>=2;
+    const pitch=base*(grid?1.83:w>=2.35 ? .79:pale?1.17:section ? .89:1);
     const steps=Math.max(1,Math.ceil(length/pitch));
     const size=(mini ? .83:1)*(grid?1.25:pale?1.52:Math.min(2.58,1.38+w*.32));
-    const alpha=grid ? .32:pale ? .61:strong ? .99:w<1.15 ? .66:.91;
+    const alpha=grid ? .32:pale ? .61:strong ? .99:w<1.15 ? .66:section ? .97:.91;
     const flat=tag==='path'&&/^M-?[\d.]+[ ,]-?[\d.]+[LHV]-?[\d.]+([ ,]-?[\d.]+)?$/.test(el.getAttribute('d'));
     const A=flat&&el.getPointAtLength(0),B=flat&&el.getPointAtLength(length);
     for(let i=0;i<=steps;i++){

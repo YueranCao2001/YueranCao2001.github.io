@@ -1,7 +1,7 @@
-import {build} from './geometry.js?v=prism-30';
+import {build} from './geometry.js?v=prism-31';
 
-// Draw exclusively in points. The only SVG content kept after construction
-// is live, selectable lettering. No image texture or composite is used.
+// Geometry is sampled into particles. Preserve selectable labels plus fine
+// dimension guides on orthographic drawings, never an image of the model.
 const renderers=new WeakMap();
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const tones=[
@@ -34,15 +34,16 @@ function gpu(canvas){
       float delay=a_move.x*.55;
       float progress=clamp((t*mix(1.09,1.4,release)-delay)/(1.-delay),0.,1.);
       float land=mix(ease(progress),progress*(2.-progress),.17);
-      float swell=sin(3.141593*land);
+      vec2 delta=a_from.xy-a_pos.xy;
+      float moving=smoothstep(.1,9.,length(delta));
+      float swell=sin(3.141593*land)*moving;
       float phase=a_move.y;
       float theta=(1.-land)*(1.-t*.22)*a_move.w;
       float wave=sin(4.*progress+phase);
       vec3 p=mix(a_from.xyz,a_pos.xyz,land);
-      vec2 delta=a_from.xy-a_pos.xy;
       // Continue along the infeed curve through the stagger. Shared points
       // have no displacement and remain registered across the transition.
-      float travel=smoothstep(.1,9.,length(delta))*(1.-land);
+      float travel=moving*(1.-land);
       float drive=phase*.83+t*5.2;
       p.xy+=travel*vec2(sin(drive+phase)*9.+21.*sin(t*4.1),sin(drive)*12.0);
       p.xy+=vec2(-delta.y,delta.x)*swell*a_move.z;
@@ -57,7 +58,7 @@ function gpu(canvas){
       p.xy+=hit*(local*.34+vec2(cos(phase),sin(phase))*2.);
       p.xy+=(p.xy-u_view.xy*.5)*swell*p.z*.001;
       gl_Position=vec4(2.*p.x/u_view.x-1.,1.-2.*p.y/u_view.y,0.,1.);
-      float beam=smoothstep(.5,.85,t)*(1.-smoothstep(.94,1.,t))*(1.-smoothstep(.015,.088,abs((t-.55)*2.6-a_ink.w)));
+      float beam=moving*smoothstep(.5,.85,t)*(1.-smoothstep(.94,1.,t))*(1.-smoothstep(.015,.088,abs((t-.55)*2.6-a_ink.w)));
       vec3 color=u_palette[int(a_ink.x)];
       color=mix(color,u_palette[1],(.34+.24*wave)*swell);
       color=mix(color,u_palette[2],min(.68,hit*.56+beam*.44));
@@ -149,8 +150,15 @@ function particles(cloud,before){
     const held=!leaving&&prior.has(key(p));
     const nx=x/w,ny=y/h;
     let sx,sy,sz,spin=0,delay,arc;
-    const angle=phase+nx*2.4;
-    if(id==='transfer'&&x>139&&x<348&&y>76&&y<118){
+    if(held){
+      prior.delete(key(p));sx=x;sy=y;sz=z;arc=0;delay=0;
+    }else if(keep){
+      // A step reveals local changes in place. Keep the longer entry paths
+      // for a fresh instrument or a deliberate replay of its construction.
+      sx=x-(kind===2?13*Math.cos(phase):20+24*r);
+      sy=y+(kind===2?20+14*r:18*Math.sin(phase));
+      sz=z+(k-.5)*26;arc=.09*Math.sin(phase);delay=.19*nx+.1*r;
+    }else if(id==='transfer'&&x>139&&x<348&&y>76&&y<118){
       sx=130+r*10;sy=97+Math.sin(phase)*8;sz=z;delay=.42*nx;arc=.04*Math.sin(phase);
     }else if(kind===1){
       // The acquisition front moves with the sample clock.
@@ -169,7 +177,7 @@ function particles(cloud,before){
       const a=phase*.42+nx*4.3+ny*1.9;
       sx=w*.5+Math.cos(a)*w*(.3+.14*r);
       sy=h*(.67+.2*Math.sin(a))+(k-.5)*44;sz=sinDepth(a);
-      spin=(id==='workspace' ? .93:.38)*(k+.35);
+      spin=.38*(k+.35);
       delay=(1-ny)*.32+.17*r;arc=.25*Math.cos(phase);
     }else{
       // Documents and ranked results pass through the source column.
@@ -181,13 +189,10 @@ function particles(cloud,before){
     }
     const sourceAlpha=before ? .13:.27+.23*r;
     const beam=kind===1?nx:kind===2?1-ny:nx*.56+ny*.44;
-    if(held){
-      prior.delete(key(p));sx=x;sy=y;sz=z;spin=0;arc=0;delay=0;
-    }
     if(leaving){
       data.set([sx,sy,sz,size,x,y,z,a,c,0,1,beam,0,phase,-arc,0],j);
     }else{
-      const level=held?a:sourceAlpha;
+      const level=held?a:keep?0:sourceAlpha;
       data.set([x,y,z,size,sx,sy,sz,level,c,a,.9+.2*k,beam,delay,phase,arc,spin],j);
     }
     j+=16;
@@ -198,11 +203,30 @@ function particles(cloud,before){
 }
 function sinDepth(v){return Math.sin(v)*94}
 
+function keepAnnotations(svg,id,n){
+  const section=(id==='assembly'||id==='graphics')&&n>=2;
+  for(const el of svg.querySelectorAll('defs,path,rect,ellipse,circle,polygon,line,clipPath')){
+    const stroke=el.getAttribute('stroke');
+    if(section&&['var(--accent)','var(--flag)','var(--text)','var(--muted)'].includes(stroke)){
+      // A fine reference remains registered while particles respond to input.
+      el.setAttribute('fill','none');
+      el.setAttribute('stroke-width','.7');
+      el.setAttribute('vector-effect','non-scaling-stroke');
+      el.setAttribute('opacity',stroke==='var(--muted)'?'.22':'.38');
+    }else el.remove();
+  }
+  for(const group of svg.querySelectorAll('g')){
+    if(!group.querySelector('text,[stroke]'))group.remove();
+    else group.removeAttribute('filter');
+  }
+}
+
 function create(host){
   const frame=document.createElement('div');
   frame.className='instrument';
   let canvas=document.createElement('canvas'),driver=null,model=null,current=null;
   let request=0,buildId=0,elapsed=0,began=0,last=0,duration=0,active=false,closed=false;
+  let lastChange=-Infinity;
   const finger={x:-80,y:-80,amount:0,until:0};
   const compact=host.classList.contains('trace-plate');
   const fallback=()=>{
@@ -236,13 +260,13 @@ function create(host){
     finger.amount+=(strength-finger.amount)*(1-Math.exp(-Math.max(1,now-last)*.012));
     if(!strength&&finger.amount<.006)finger.amount=0;
     last=now;
-    if(elapsed>=duration*.61)frame.classList.add('labeled');
+    if(elapsed>=65)frame.classList.add('labeled');
     paint();
     if(elapsed<duration||finger.amount>0||strength)queue();
     else frame.classList.add('resolved');
   }
   function start(next,prev,instant){
-    duration=compact?1150:prev?1770:2560;
+    duration=compact?620:prev?700:1380;
     began=last=0;elapsed=instant||motion.matches?duration:0;
     finger.until=finger.amount=0;
     driver.upload(particles(next,instant||motion.matches?null:prev));
@@ -298,11 +322,12 @@ function create(host){
           }
           const next=build(svg,id,n,spacing);
           if(!next.cols.length)throw Error('Missing geometry');
-          start(next,model,instant);
-          // Preserve the text and its group transforms. All contours, fills and
-          // helper geometry are removed from the displayed document.
-          svg.querySelectorAll('defs,path,rect,ellipse,circle,polygon,line,clipPath').forEach(el=>el.remove());
-          svg.querySelectorAll('g').forEach(el=>{if(!el.querySelector('text'))el.remove();else el.removeAttribute('filter')});
+          // During rapid keyboard or pointer selection the newest stage wins.
+          // Avoid restarting from the last frame's still-unformed target.
+          const now=performance.now();
+          start(next,model,instant||now-lastChange<180);
+          lastChange=now;
+          keepAnnotations(svg,id,n);
           svg.classList.add('point-labels');canvas.hidden=false;
         }catch(e){
           frame.classList.add('labeled');canvas.hidden=true;

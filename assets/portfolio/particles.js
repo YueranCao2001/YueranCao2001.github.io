@@ -44,10 +44,10 @@ function createViewer(viewport,onRest,ids,initial){
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let disposed=false,initialized=false,reported=false;
   const lowPower=innerWidth<600||(navigator.hardwareConcurrency||8)<=4||navigator.connection?.saveData;
-  const dprLimit=lowPower?1.75:2;
+  const dprLimit=lowPower?1.5:2;
   let width=0,height=0,dpr=1,clock=reduceMotion.matches?10:0,lastFrame=0,frameId=0,paused=false,visible=false,finished=reduceMotion.matches,fallback=false;
   
-  const pointer={x:0,y:0,targetX:0,targetY:0,amount:0,until:0};
+  const pointer={x:0,y:0,targetX:0,targetY:0,amount:0,until:0,tilt:false};
   let seed=1207;
   const random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296;};
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -102,7 +102,11 @@ function createViewer(viewport,onRest,ids,initial){
   const fromData=new Float32Array(pointCount*8);
   let morph=1,morphing=false,signalClock=1.8,elapsed=0,outgoing=null;
   // Keep the same choreography on 60, 90 and 120 Hz displays.
-  const formationMs=7600,transitionMs=5400;
+  const contact=ids.length===1&&ids[0]==='contact';
+  const formationMs=contact?1500:5100,transitionMs=3000;
+  // Keep a sparse sample of the actual drawing visible from frame one.
+  // Replay still assembles every grain, from scatter through the final sweep.
+  let anchorLimit=0;
   // Generate a schematic for each field. A grain keeps its slot all the way
   // from the outgoing drawing through the moving schematic to the next drawing.
   const motifs=new Map();
@@ -165,9 +169,14 @@ function createViewer(viewport,onRest,ids,initial){
     motifs.set(group,data);return data;
   }
   const currents=ids.map(id=>Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
+  const currentPhase=new Float32Array(4);
   function motion(group,t){
     const u=(t-.47)*1.85;
-    return group===1?[Math.cos(u),Math.sin(u),Math.cos(-1.4*u),Math.sin(-1.4*u)]:[Math.sin(u*4.8),0,0,0];
+    currentPhase[0]=group===1?Math.cos(u):Math.sin(u*4.8);
+    currentPhase[1]=group===1?Math.sin(u):0;
+    currentPhase[2]=group===1?Math.cos(-1.4*u):0;
+    currentPhase[3]=group===1?Math.sin(-1.4*u):0;
+    return currentPhase;
   }
   function formationTime(ms){
     const u=Math.min(1,ms/formationMs);
@@ -178,7 +187,7 @@ function createViewer(viewport,onRest,ids,initial){
   // A position snapshot is computed only when the visitor switches scenes,
   // including mid-intro or mid-morph. No particle positions are updated per frame.
   function positionAt(p,t){
-    if(t>=10)return[p.x,p.y,p.z];
+    if(t>=10||p.delay<anchorLimit)return[p.x,p.y,p.z];
     const side=p.tank>=.5?1:0,right=p.tank>=1.5?1:0,center=[side?(right?147:-137):0,0,side?(right?104:100):-44];
     const local=[p.x-center[0],p.y,p.z-center[2]],azimuth=Math.atan2(local[2],local[0]),ribbon=p.tank-1;
     const flow=ease((t-.35-p.delay*.2)/3.1),heightDelay=Math.max(0,Math.min(1,(p.y+215)/450))*.45;
@@ -198,7 +207,7 @@ function createViewer(viewport,onRest,ids,initial){
     if(!morphing){
       fromData[k]=x;fromData[k+1]=y;fromData[k+2]=z;
       carry.size=1;carry.alpha=1;carry.tint=0;
-      if(clock<10){
+      if(clock<10&&p.delay>=anchorLimit){
         const h=Math.max(0,Math.min(1,(p.y+215)/450))*.45;
         const settled=ease((clock-3.35-p.tank*.42-h-p.detail*.55)/3.6);
         carry.size=mix(.78,1,settled);
@@ -262,7 +271,8 @@ function createViewer(viewport,onRest,ids,initial){
       const localZ=p.z-(p.tank===0?-44:p.tank===1?100:104);
       fromData[k+7]=mix(fromData[k+7],.64+.36*ease((65-localZ)/130),progress);
     }
-    resetPointer();stop();selected=index;points=forms[index].points;lines=forms[index].lines;
+    // Release hover parallax into the morph instead of snapping to center.
+    pointer.until=0;stop();selected=index;points=forms[index].points;lines=forms[index].lines;
     clock=10;finished=true;morph=0;morphing=true;signalClock=1.8;report();
     if(fallback){morph=1;morphing=false;staticFallback();return;}
     bindForm();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
@@ -275,7 +285,7 @@ function createViewer(viewport,onRest,ids,initial){
   function staticFallback(){
     fallback=true;finished=true;clock=10;morph=1;morphing=false;stop();
     canvas.hidden=true;
-    viewport.closest('.work-plate').classList.add('static-scene');
+    viewport.closest('.work-plate')?.classList.add('static-scene');
     viewport.querySelector('svg')?.remove();
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
     svg.setAttribute('viewBox','0 0 720 442');svg.setAttribute('aria-hidden','true');
@@ -329,6 +339,8 @@ function createViewer(viewport,onRest,ids,initial){
       uniform vec4 u_layout;
       uniform vec4 u_pointer;
       uniform float u_time;
+      uniform float u_anchor;
+      uniform vec4 u_tilt;
       uniform float u_night;
       uniform float u_morph;
       uniform vec4 u_current;
@@ -345,7 +357,7 @@ function createViewer(viewport,onRest,ids,initial){
         vec3 local=a_target-center;
         float converge=1.0,settle=1.0;
         vec3 p=a_target;
-        if(t<10.0){
+        if(t<10.0&&delay>=u_anchor){
         float flow=ease((t-.35-delay*.2)/3.1);
         float heightDelay=clamp((a_target.y+215.0)/450.0,0.0,1.0)*.45;
         converge=ease((t-3.35-tank*.42-heightDelay-detail*.55)/3.6);
@@ -396,6 +408,12 @@ function createViewer(viewport,onRest,ids,initial){
         side=mix(a_style.z,side,morph);
         float c=.98558477,s=-.16918235;
         float rx=p.x*c-p.z*s,rz=p.x*s+p.z*c,ry=p.y*.955-rz*.22,depth=p.y*.22+rz*.955;
+        // Tilt points and line vertices about the same two camera axes.
+        // At rest this is an identity transform, preserving CAD proportions.
+        float yawDepth=depth*u_tilt.x-rx*u_tilt.y;
+        rx=rx*u_tilt.x+depth*u_tilt.y;
+        depth=yawDepth*u_tilt.z-ry*u_tilt.w;
+        ry=ry*u_tilt.z+yawDepth*u_tilt.w;
         float perspective=900.0/(900.0+depth);
         vec2 pixel=vec2(u_layout.x*.5,u_layout.y*.5)+vec2(rx,ry)*u_layout.z*perspective;
         // The pointer field is evaluated in the same two GPU batches, never per point on the CPU.
@@ -408,11 +426,12 @@ function createViewer(viewport,onRest,ids,initial){
         gl_Position=vec4(pixel.x/u_layout.x*2.0-1.0,1.0-pixel.y/u_layout.y*2.0,0.0,1.0);
         float pulse=(1.0-smoothstep(.025,.16,abs(signal-(t-8.7)/1.08)))*step(0.0,signal)*ease((t-8.7)/.15)*(1.0-ease((t-9.7)/.3));
         pulse=max(pulse,(1.0-smoothstep(.02,.14,abs(signal-u_signal/1.5)))*step(0.0,signal)*ease(u_signal/.18)*(1.0-ease((u_signal-1.5)/.3)));
-        float size=mix(a_style.x,abs(pointSize),morph);
+        float focus=1.0-smoothstep(-95.0,130.0,depth);
+        float size=mix(a_style.x,abs(pointSize),morph)*mix(.96,1.055,focus);
         gl_PointSize=max(1.25,size*3.1*u_layout.w*perspective*mix(.78,1.0,converge)*(1.0+touch*.045+pulse*.16+loose*.09+wake*.065));
         float surface=mix(a_style.w,mix(.64,1.0,ease((65.0-local.z)/130.0)),morph);
         float alpha=mix(1.0,.55,side)*mix(mix(.46,.34,u_night),1.0,converge)*clamp(1.0-depth/680.0,.45,1.0)*mix(1.0,surface,converge);
-        alpha*=1.0-loose*.31;
+        alpha*=(1.0-loose*.31)*mix(.94,1.035,focus);
         float glint=loose*(1.0-smoothstep(.0,.37,abs(sin(phase+u_morph*3.2))));
         accent=mix(accent,1.0,.28*loose+.52*glint);
         vec3 ink=mix(vec3(.13,.20,.34),vec3(.14,.32,.67),accent);
@@ -448,7 +467,7 @@ function createViewer(viewport,onRest,ids,initial){
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
-    uniforms={current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
+    uniforms={tilt:gl.getUniformLocation(program,'u_tilt'),anchor:gl.getUniformLocation(program,'u_anchor'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
   }catch{staticFallback();}
@@ -458,6 +477,10 @@ function createViewer(viewport,onRest,ids,initial){
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
     gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
+    gl.uniform1f(uniforms.anchor,anchorLimit);
+    const tilt=pointer.tilt?.11*pointer.amount:0;
+    const yaw=tilt*(1-2*pointer.x/width),pitch=tilt*(1-2*pointer.y/height);
+    gl.uniform4f(uniforms.tilt,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
     gl.uniform4fv(uniforms.current,motion(currents[selected],morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);
@@ -470,7 +493,7 @@ function createViewer(viewport,onRest,ids,initial){
   }
   function resize(){
     if(fallback||!viewport||!initialized)return;
-    const r=viewport.getBoundingClientRect(),nextDpr=Math.min(Math.max(1.5,devicePixelRatio||1),dprLimit);
+    const r=viewport.getBoundingClientRect(),nextDpr=Math.min(devicePixelRatio||1,dprLimit);
     if(width===r.width&&height===r.height&&dpr===nextDpr)return false;
     width=r.width;height=r.height;dpr=nextDpr;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);gl.viewport(0,0,canvas.width,canvas.height);draw();return true;
   }
@@ -532,6 +555,7 @@ function createViewer(viewport,onRest,ids,initial){
       if(initialized&&i!==selected&&!snap&&!fallback&&!replay){changeForm(i);return}
       initialized=true;resetPointer();stop();selected=i;
       ({points,lines}=forms[i]);outgoing=null;morph=1;morphing=false;signalClock=1.8;reported=false;
+      anchorLimit=replay?0:contact?.43:.31;
       finished=paused||snap||reduceMotion.matches;
       elapsed=finished?formationMs:0;
       clock=formationTime(elapsed);
@@ -541,9 +565,9 @@ function createViewer(viewport,onRest,ids,initial){
     pause(v){paused=v;if(v)stop();else if(initialized)start()},
     visible(v){visible=v;if(v)start();else{resetPointer();stop()}},
     touch(e){
-      if(paused)return;
+      if(paused||!viewport||reduceMotion.matches||!finished||morphing)return;
+      pointer.tilt=e.pointerType==='mouse';
       const r=viewport.getBoundingClientRect();disturb(e.clientX-r.left,e.clientY-r.top);
-      if(e.pointerType==='touch')pointer.until=performance.now()+300;
     },
     leave(){pointer.until=0},
     destroy(){
