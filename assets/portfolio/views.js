@@ -17,7 +17,7 @@ function timeline(main,t){
       [2021,10,2022,5,positions[4],'PM',t('产品经理实习','Product Manager Intern'),'pm'],
       [2023,5,2023,8,dev[2],t('游戏开发','Games'),t('游戏开发实习','Game Development Intern'),'games'],
       [2023,8,2024,8,dev[0],t('软件开发','Software'),t('后端与企业软件开发实习','Software Development Intern'),'software'],
-      [2026,8,0,0,positions[0],'FDE',t('前线部署工程师','Forward Deployed Engineer'),'fde']
+      [2026,8,0,0,positions[0],'FDE',t('前沿部署工程师','Forward Deployed Engineer'),'fde']
     ]],
     [t('研究','Research'),[
       [2021,6,2022,9,research[1],t('金融 NLP','Financial NLP'),t('研究助理 · 金融 NLP','Financial NLP Research'),'finance'],

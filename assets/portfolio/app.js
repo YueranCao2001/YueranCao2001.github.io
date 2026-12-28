@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-60';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-63';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-60';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-59';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-60';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-63';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -163,14 +163,14 @@ function hero(){
         <div>
           <h1 id="home-title">${name}</h1>
           <p class="alternate-name">${alternate}</p>
-          <strong class="intro-role" lang="en">Forward Deployed Engineer</strong>
+          <strong class="intro-role">${t('前沿部署工程师（FDE）','Forward Deployed Engineer')}</strong>
         </div>
         <img decoding="async" width="88" height="88" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
       </div>
       <ul class="identity">
         <li>${icon('work')}<span>${t('金珵科技','Jincheng Technology')}</span></li>
         <li>${icon('university')}<span>${labName()}</span></li>
-        <li>${icon('location')}<span>${t('上海闵行','Minhang, Shanghai')}</span></li>
+        <li>${icon('location')}<span>${t('上海·闵行','Minhang, Shanghai')}</span></li>
       </ul>
       <div class="intro-links"><a href="#projects">${t('代表作品','Projects')} <span aria-hidden="true">↗</span></a><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#contact">${t('联系我','Contact')} <span aria-hidden="true">↗</span></a></div>
     </div>
