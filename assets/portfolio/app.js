@@ -162,6 +162,20 @@ function labName(){
     '<span class="org-part">Artificial Intelligence and</span> <span class="org-part">Micro Structure Laboratory <span class="lab-code">(AIMS-Lab),</span></span> <span class="school-name">Shanghai Jiao Tong University</span>'
   );
 }
+// Keep the square reserved if the portrait preload fails. Retry just once.
+function recoverPortrait(photo){
+  photo.addEventListener('error',()=>{
+    const retry=new URL(photo.src);
+    retry.searchParams.set('retry','1');
+    const mark=$('link[rel="icon"]').href;
+    photo.src=mark;
+    setTimeout(()=>{
+      if(!photo.isConnected)return;
+      photo.addEventListener('error',()=>{photo.src=mark},{once:true});
+      photo.src=retry.href;
+    },800);
+  },{once:true});
+}
 function hero(){
   const name=t('曹越然','Evren Cao');
   const alternate=t('Yueran (Evren) Cao','Yueran Cao · <span lang="zh-CN">曹越然</span>');
@@ -321,15 +335,20 @@ const readingBlocks={
   experience:'.experience .item-top, .experience-body > h3, .experience-body > p, .research-role > p, .org-pair, .fde-details > summary, .fde-responsibilities > li, #timeline, .career-extra .section-body > *, .education-item',
   home:'.folio-bio p, .highlights > a, .net-drawing, .net-list > div, #branch-readout, .track-nav, .track-display, .home-section:not(.atlas)',
   surgclip:'.intro, .result-card, .project-meta, .section-body > p, .mini-grid > *, .method-list > *, .architecture, .table-scroll, .metric, .research-note, .insight, .publication',
-  projects:'.case-current, .flow-stage, .flow-copy, #llm-studies > [data-study-key]'
+  projects:'.case-current, .flow-plot, .flow-copy > *, #llm-studies > [data-study-key]'
 };
 function blockPosition(view,cutoff){
   const list=readingBlocks[view];
   if(!list)return null;
   const edge=header.getBoundingClientRect().bottom;
-  for(const [index,node] of main.querySelectorAll(list).entries()){
+  const rows=Array.from(main.querySelectorAll(list).entries());
+  // Follow the visual order while retaining DOM indexes for the translated view.
+  if(view==='projects')rows.sort(([,a],[,b])=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+  for(const [index,node] of rows){
     const box=node.getBoundingClientRect();
-    if(!box.height||box.bottom<=cutoff||box.top>Math.min(cutoff+96,innerHeight))continue;
+    // Mobile controls can sit above the title and wrap differently after translation.
+    const threshold=node.id==='step-heading'?edge+1:cutoff;
+    if(!box.height||box.bottom<=threshold||box.top>Math.min(cutoff+96,innerHeight))continue;
     // Retain the heading's gap, or the fraction read within a long paragraph.
     return {list,index,gap:Math.max(0,box.top-edge),fraction:Math.max(0,(edge-box.top)/box.height)};
   }
@@ -417,7 +436,10 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   const pending=modulesFor(next.view);
   main.className=animate&&!reduce.matches?'route-change':'';
   switch(current.view){
-    case 'home':main.innerHTML=home();break;
+    case 'home':
+      main.innerHTML=home();
+      recoverPortrait($('.intro-name img',main));
+      break;
     case 'projects':main.innerHTML=projects();break;
     case 'experience':main.innerHTML=experience();break;
     case 'contact':main.innerHTML='<div class="container">'+'<div class="page-heading"><h1>'+t('合作与工作机会','Collaboration & job opportunities')+'</h1></div>'+fragments.contact+'</div>';break;
