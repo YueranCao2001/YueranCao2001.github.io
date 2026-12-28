@@ -90,8 +90,8 @@ const groups=[
         "TripWeaverAgent",
         "多约束行程规划",
         "Travel planning under constraints",
-        "把多约束规划拆成候选方案生成、独立规则校验和中断恢复。用行程安排验证方案可行性，30 个固定离线用例均通过已实现的硬约束检查。",
-        "The planner separates candidate generation, rule checks and recovery after an interruption. In the travel example, all 30 fixed offline cases satisfied the implemented hard constraints."
+        "用 LangGraph 串联候选地点检索、排序与排程，另用独立规则校验时间和预算约束。每一步的结果都存入 SQLite，进程重启后可以从下一步继续。",
+        "A LangGraph workflow builds itineraries and independently checks constraints such as time and budget. SQLite checkpoints let a new process resume at the next step."
       ],
       [
         "JobPilotAgent",
@@ -171,20 +171,20 @@ const traces={
   "legalbert-kd-ner": [
     ["实体识别","输出层蒸馏","两阶段蒸馏"],
     ["NER task","Logits only","Two stages"],
-    ["固定模型规模，比较训练策略。图中日期必须同时匹配边界与类别。两轮实验的 LegalBERT 教师模型均为 1.08 亿参数，学生模型为 6,640 万参数。","先只学习教师输出的标签分数。测试集上，教师的 F1 为 0.7807，学生为 0.5122。两者相差 0.2685，给后续蒸馏方案提供了比较基准。","加入中间层表征和实体标签监督后，F1 提高 0.1239，达到 0.6361。学生模型规模不变，原有差距缩小约 46%，说明监督信号的选择也会影响压缩后的识别质量。"],
-    ["Hold model size fixed to compare training strategies. A date must match both the reference span and its type. Both runs use a 108M-parameter LegalBERT teacher and a 66.4M-parameter student.","First train on the teacher’s label scores alone. The student scores 0.5122 F1 against the teacher’s 0.7807 on the same test set. The 0.2685 gap is the benchmark for the next run.","Adding intermediate representations and labeled entities lifts F1 by 0.1239 to 0.6361. Changing the training targets closes about 46% of the gap without adding student parameters."]
+    ["固定模型规模，比较训练策略。图中日期必须同时匹配边界与类别。两轮实验的 LegalBERT 教师模型均为 1.08 亿参数，学生模型为 6,640 万参数。","先只学习教师输出的标签分数。测试集上，教师的 F1 为 0.7807，学生为 0.5122。两者相差 0.2685，给后续蒸馏方案提供了比较基准。","第一阶段随机遮盖部分输入，让学生模型学习教师的输出和中间层表征。第二阶段从该检查点继续训练，加入实体标签监督。测试集 F1 达到 0.6361，比仅学习教师输出高 0.1239，缩小了约 46% 的师生差距。"],
+    ["Hold model size fixed to compare training strategies. A date must match both the reference span and its type. Both runs use a 108M-parameter LegalBERT teacher and a 66.4M-parameter student.","First train on the teacher’s label scores alone. The student scores 0.5122 F1 against the teacher’s 0.7807 on the same test set. The 0.2685 gap is the benchmark for the next run.","The student first learns the teacher’s logits and hidden states on randomly masked inputs. Training continues from that checkpoint with entity labels added to the loss. Test F1 reaches 0.6361, up 0.1239 over logits alone, closing 46% of the gap to the teacher."]
   ],
   "Kaggle-EV-Purchase-Prediction": [
     ["分层五折","频率编码","集成评估"],
     ["Five folds","Frequency","ROC-AUC"],
-    ["按购车意向分层，五折中的正例比例大致相同。每轮留出一折做验证，其余四折用于训练。图中以第 5 折为例，点数仅用于说明类别分布。","以收入频率编码为例。第 5 折验证时，只从前四折统计各收入值的频率，再查表编码验证样本。每轮都重建频率表，避免验证集的分布提前影响特征。","与 CatBoost 基线相比，特征改进与概率融合合计带来 0.00328 的公开榜 ROC-AUC 增益。要分清各自贡献，还需固定划分，逐项移除特征或模型后复测。"],
-    ["Stratifying by purchase intent keeps the positive share similar across folds. Each round reserves one fold for validation and trains on four. The dots illustrate the class mix with fold 5 held out.","With fold 5 held out, calculate income frequencies using folds 1–4, then look up each validation value. Refitting the table in every round keeps validation data out of training features.","Feature changes and probability blending improve public ROC-AUC by 0.00328 over CatBoost. To attribute that gain, rerun the same splits with one feature or model removed at a time."]
+    ["按购车意向分层，五折中的正例比例大致相同。每轮留出一折做验证，其余四折用于训练。图中以第 5 折为例，点数仅用于说明类别分布。","以收入频率编码为例。第 5 折验证时，只从前四折统计各收入值的频率，再查表编码验证样本。每轮都重建频率表，避免验证集的分布提前影响特征。","特征改进与概率融合使公开榜 ROC-AUC 比 CatBoost 基线高出 0.00328。另用相同的五折划分检验频率编码的贡献。在收入数位特征基础上加入折内频率编码后，LightGBM 的平均 ROC-AUC 从 0.943809 升至 0.944167。"],
+    ["Stratifying by purchase intent keeps the positive share similar across folds. Each round reserves one fold for validation and trains on four. The dots illustrate the class mix with fold 5 held out.","With fold 5 held out, calculate income frequencies using folds 1–4, then look up each validation value. Refitting the table in every round keeps validation data out of training features.","Feature engineering and probability blending beat CatBoost by 0.00328 in public ROC-AUC. A separate five-fold comparison isolated frequency encoding. Adding fold-local income frequencies to the digit features raised LightGBM’s mean validation ROC-AUC from 0.943809 to 0.944167."]
   ],
   "chart-vlm": [
     ["图表读数","基线测试","错误分析"],
     ["Read values","Baseline","Error review"],
-    ["没有数值标签时，模型要先把柱顶位置映射到纵轴刻度。图中第三根柱子与 30 对齐。把这一步单独评分，才能区分读数偏差和后续计算错误。","固定输出格式，减少答案措辞对自动判分的干扰。基础模型在 48 道独立合成题中答对 35 道，剩下 13 道提供了分析误差的起点。","LoRA 微调后，有标签组仍答对 21/24，无标签组从 14/24 升至 23/24。剩余 4 道错题都涉及求差，需要分别核验两个读数和相减结果。"],
-    ["Without a printed value, the model must map a bar’s height to the axis. The third bar reaches 30. Scoring this lookup separately distinguishes a reading error from an arithmetic error.","A fixed output format reduces scoring differences caused by phrasing. The base model answers 35 of 48 held-out synthetic questions correctly, leaving 13 errors for analysis.","After LoRA tuning, labeled charts stay at 21/24 while unlabeled charts rise from 14/24 to 23/24. All four remaining errors involve subtraction. Checking both inputs and their difference isolates the failing step."]
+    ["没有数值标签时，模型要先把柱顶位置映射到纵轴刻度。图中第三根柱子与 30 对齐。把这一步单独评分，才能区分读数偏差和后续计算错误。","固定输出格式，减少答案措辞对自动判分的干扰。基础模型在 48 道独立合成题中答对 35 道，剩下 13 道提供了分析误差的起点。","LoRA 微调后，有标签组仍答对 21/24，无标签组从 14/24 升至 23/24。剩余 4 道错题都涉及求差。其中 3 道若分开询问，模型能读对两个数值，却算错了差值。"],
+    ["Without a printed value, the model must map a bar’s height to the axis. The third bar reaches 30. Scoring this lookup separately distinguishes a reading error from an arithmetic error.","A fixed output format reduces scoring differences caused by phrasing. The base model answers 35 of 48 held-out synthetic questions correctly, leaving 13 errors for analysis.","After LoRA tuning, labeled charts stay at 21/24 while unlabeled charts rise from 14/24 to 23/24. All four remaining errors involve subtraction. In three cases, the model reads both values correctly when asked separately but gets their difference wrong."]
   ],
   "intent-routing": [
     ["请求路由","域内分类","误接与误拒"],
@@ -279,8 +279,8 @@ const traces={
   "TripWeaverAgent": [
     ["路径生成","硬约束验证","中断恢复"],
     ["Route plan","Validation","Recovery"],
-    ["将行程需求转成有序站点，再把相邻站点之间的路段作为校验和恢复的基本单元。示意路线有 5 个站点、4 段行程，每一段都能独立记录进度。","由独立规则检查生成的候选方案。30 个固定离线用例都满足已实现的硬性约束。这验证了方案在这些条件下可行，路线是否最优、外部信息是否有效仍需另测。","在第 3 站中断时，已完成两段，另有两段待执行。沿虚线从断点继续，再比对恢复前后的路段序列，检查是否重走或跳过某一段。"],
-    ["The planner turns travel requirements into ordered stops. Each leg between adjacent stops becomes a unit for validation and recovery. This route has five stops and four separately tracked legs.","An independent validator checks each proposed route. All 30 fixed offline cases satisfy the implemented hard constraints. Optimality and the freshness of external information require separate tests.","An interruption at stop 3 leaves two completed legs and two pending. The dashed route resumes there. Comparing the sequence before and after recovery reveals any repeated or skipped leg."]
+    ["先检索候选地点，按偏好排序，再结合开放时间和交通耗时排进行程。图中 5 个站点之间有 4 段路程，安排每次到访时都要留出转场时间。","由独立规则检查生成的候选方案。30 个固定离线用例都满足已实现的硬性约束。这验证了方案在这些条件下可行，路线是否最优、外部信息是否有效仍需另测。","重启测试在排程完成后、校验开始前中断进程。新进程用同一任务 ID 读取 SQLite 检查点，直接进入校验。执行记录确认检索、排序和排程都没有重复运行。"],
+    ["The planner ranks candidate stops by preference and schedules visits around opening hours and travel times. The five stops shown here require four transfers, each of which takes time out of the schedule.","An independent validator checks each proposed route. All 30 fixed offline cases satisfy the implemented hard constraints. Optimality and the freshness of external information require separate tests.","The restart test stops the process after scheduling. A new process loads the SQLite checkpoint with the same thread ID and starts validation. The execution trace confirms that search, ranking and scheduling ran only once."]
   ],
   "JobPilotAgent": [
     ["陈述溯源","指标核验","审阅导出"],
@@ -358,7 +358,7 @@ function challenge(repo,s,t){
     case 'cnn-model-design-tradeoffs':return s===2&&range(t('参数预算','Parameter budget'),15,145,135,'M',5);
     case 'hybrid-3d-human-reconstruction':return s===1&&choose(t('中间帧','Middle frame'),t(['关节遮挡','直接可见'],['Occluded','Visible']));
     case 'ENLP_Project_Group3':return s===0&&choose(t('实体边界','Entity span'),t(['正确','多含 v.'],['Exact','Include v.']));
-    case 'TripWeaverAgent':return s===2&&range(t('中断站点','Pause at stop'),1,4,3);
+    case 'TripWeaverAgent':return s===2&&range(t('已完成步骤','Steps completed'),1,3,3);
     case 'JobPilotAgent':return s===0&&choose(t('追溯来源','Trace a claim'),t(['职责','方法','成果'],['Role','Method','Outcome']));
     case 'text-mining-tfidf-pipeline':return s===2&&choose(t('选择特征列','Feature column'),['play',t('第 2 列','Col 2'),t('第 5 列','Col 5')]);
     case 'left_file_sharing':return range(t('断线前已写入','Saved before disconnect'),0,11,5,' KiB');
@@ -464,7 +464,7 @@ function trialCaption(repo,s,v,t,initial){
     case 'hybrid-3d-human-reconstruction':return t('去掉遮挡后，三帧的手腕位置都有直接观测。这个对照说明哪些关节可以沿用测量值，哪些缺失位置才需要时序估计。','With the occluder removed, all three wrist positions are observed. This contrast separates joints with direct measurements from missing positions that would require temporal estimation.');
     case 'ENLP_Project_Group3':return t('将 v. 并入 A 后，第一个实体边界超出标注范围。即使类别判断正确，也只有 B 与年份两个片段精确匹配。','Including “v.” in A extends the first span past its labeled boundary. Even with the right entity types, only B and the year still match exactly.');
 
-    case 'TripWeaverAgent':return t('第 '+v+' 站中断，已完成 '+(v-1)+' 段，剩余 '+(5-v)+' 段待执行。沿虚线继续，逐段检查断点前后的路径没有重复或遗漏。','At stop '+v+', '+(v-1)+' of four legs are complete and '+(5-v)+' remain. Follow the dashed route and check for skipped or repeated work at the handoff.');
+    case 'TripWeaverAgent':return t('模拟在'+(v===1?'检索':'排序')+'完成后中断。恢复时从 SQLite 读取已保存的状态，从'+(v===1?'排序':'排程')+'继续，无需重复'+(v===1?'检索':'检索和排序')+'。','Simulate an interruption after '+(v===1?'search':'ranking')+'. The workflow reads the saved state from SQLite and resumes at '+(v===1?'ranking':'scheduling')+' without repeating '+(v===1?'search.':'search or ranking.'));
     case 'JobPilotAgent':return t('沿高亮连线回查“'+(v===1?'方法':'成果')+'”。它从原材料第 '+(v+1)+' 项移到草稿第 '+v+' 项。内容经过重排，仍应能直接定位原始依据。','Follow the highlighted '+(v===1?'method':'outcome')+' from source position '+(v+1)+' to draft position '+v+'. Reordering a document should preserve the link back to the supporting material.');
     case 'text-mining-tfidf-pipeline':return v===1?t('第 2 列只在 D2 与 D3 中有非零权重，文档频率为 2。它和 play 的文档频率相同，出现位置却不同。','Column 2 has nonzero weights in D2 and D3. Its document frequency is two, the same as play, but the documents differ.'):t('第 5 列只在 D4 中出现，文档频率为 1。稀疏存储只需为这一项保存权重与坐标，其他三行均为零。','Column 5 appears only in D4. Its document frequency is one. Sparse storage needs just that coordinate and weight, since the other three entries are zero.');
     case 'left_file_sharing':return s===0?t('接收端写入 '+v+' KiB，文件总长 12 KiB。尚待接收 '+(12-v)+' KiB。断线后应以接收端的实际写入量为准。','The receiver has written '+v+' KiB out of 12 KiB. The remaining '+(12-v)+' KiB must be sent after reconnection. Confirm progress at the destination.'):s===1?t('偏移量为 '+v+' × 1,024 = '+(v*1024)+' 字节。恢复时从这个位置写入，保留断点之前的全部内容。','The next write begins at '+v+' × 1,024 = '+(v*1024)+' bytes. Resuming there preserves everything before the checkpoint.'):t('从偏移量 '+(v*1024)+' 继续，仅需发送 '+(12-v)+' KiB。最后核验文件长度和内容，检查断点附近是否有重复或遗漏。','Resume at byte '+(v*1024)+' and send the remaining '+(12-v)+' KiB. Verify length and contents to catch duplicated or skipped bytes at the boundary.');
@@ -950,16 +950,28 @@ function plate(repo,s,t,scope="study",v) {
             return left(9,y+5,['01–10','11–20','21–30'][i],muted,12)+
               loop(10,j=>check(70+j*23,y+2));
           });
+      }else if(s===2){
+        const labels=t(['检索','排序','排程','校验'],['Search','Rank','Schedule','Validate']);
+        const centers=[37,112,187,262];
+        g=loop(3,i=>arrow(centers[i]+16,21,43,i<v-1?accent:line))+
+          loop(4,i=>{
+            const x=centers[i],c=i<v?accent:i===v?sea:muted;
+            return ring(x,21,12,c)+(i<v?check(x-6,23,c):txt(x,25,i+1,c,12))+
+              txt(x,50,labels[i],c,12,'middle',600);
+          })+
+          rule(10,61,290,61,line,1)+
+          rect(9,73,94,30,'none',accent,5)+txt(56,93,'SQLite',accent,14,'middle',600)+
+          arrow(110,88,23,sea)+rect(140,73,151,30,'none',sea,5)+
+          txt(215.5,93,t('继续'+labels[v],'Resume · '+labels[v]),sea,13,'middle',600);
       }else{
         // A route across a stylized city map. Keep the waypoint labels clear of the street grid.
         g=p('M7 8H52L89 65H158L206 91H290M18 91L36 84L64 79L108 85L132 74M9 19H48L65 45M95 7L140 32L172 7M236 8V45L282 29M251 7V32L284 19M170 33L182 53L217 71H248M168 43L181 68L199 78M108 51L93 69M121 14L109 8M27 25V45M15 28V47',line,1.2)+
           loop(4,i=>{
           const dx=X[i+1]-X[i],dy=Y[i+1]-Y[i],u=13/Math.hypot(dx,dy);
-          return rule(X[i]+dx*u,Y[i]+dy*u,X[i+1]-dx*u,Y[i+1]-dy*u,s?i<v-1?muted:sea:accent,2.4,s&&i>=v-1?'4 4':'none');
+          return rule(X[i]+dx*u,Y[i]+dy*u,X[i+1]-dx*u,Y[i+1]-dy*u,accent,2.4);
         })+
-          loop(5,i=>ring(X[i],Y[i],12,s&&i>=v-1?sea:accent)+txt(X[i],Y[i]+4,i+1,ink,13,'middle',650));
-        if(!s)g+=txt(150,107,t('5 个站点 · 4 段行程','5 stops · 4 route legs'),muted);
-        if(s===2)g+=ring(X[v-1],Y[v-1],16,sea)+txt(150,106,t('从第 '+v+' 站继续','Resume at stop '+v),sea);
+          loop(5,i=>ring(X[i],Y[i],12,accent)+txt(X[i],Y[i]+4,i+1,ink,13,'middle',650));
+        g+=txt(150,107,t('5 个站点 · 4 段行程','5 stops · 4 route legs'),muted);
       }
       break;
     }

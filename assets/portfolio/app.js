@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-50';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-50';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-49';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-46';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-51';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-50'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-49'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-51'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-50'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-51'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -220,7 +220,7 @@ function projectSections(){
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2>
       <button class="fold-section" type="button" aria-expanded="true" aria-controls="model-comparisons"></button></div>
       <div class="reading-grid pair-grid" id="model-comparisons">
-        ${resultTrace('legalbert-kd-ner',t,[t('法律文本命名实体识别的知识蒸馏','Knowledge distillation for legal named entity recognition'),t('在固定的参数预算下比较两种训练策略。学生模型同为 6,640 万参数，加入中间层表征与标签监督后，测试集 F1 从 0.5122 提高到 0.6361。','Two training strategies share a 66.4M-parameter student. Adding intermediate representations and entity labels to distillation raised test F1 from 0.5122 to 0.6361.')])}
+        ${resultTrace('legalbert-kd-ner',t,[t('法律文本命名实体识别的知识蒸馏','Knowledge distillation for legal named entity recognition'),t('学生模型的参数量固定为 6,640 万。仅学习教师输出时，测试集 F1 为 0.5122。采用两阶段蒸馏后，F1 提高到 0.6361。','With the student fixed at 66.4 million parameters, two-stage distillation achieved a test F1 of 0.6361, compared with 0.5122 for distillation from teacher logits alone.')])}
         ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('每折只用训练样本计算收入频率，避免验证数据泄漏。结合特征改进与多模型概率融合，公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','Income frequencies are fitted inside each training fold to prevent leakage. Feature engineering and probability blending raised public leaderboard ROC-AUC from the CatBoost baseline of 0.94111 to 0.94439.')])}
       </div>
     </section>
@@ -232,7 +232,7 @@ function projectSections(){
       <div class="section-heading"><h2>${t('开源实现','Open-source implementations')}</h2></div>
       <div class="code-list">
         <a href="https://github.com/YueranCao2001/time-series-process-forecast-optimization" target="_blank" rel="noopener noreferrer"><strong>${t('多步预测与约束优化','Forecasting & optimization')} ↗</strong><span>${t('按完整试验留出验证数据，在多步预测的基础上比较满足运行约束的调节策略。','Reserve whole trials for validation and compare feasible control strategies using multi-step forecasts.')}</span></a>
-        <a href="https://github.com/YueranCao2001/TripWeaverAgent" target="_blank" rel="noopener noreferrer"><strong>TripWeaverAgent ↗</strong><span>${t('将行程要求转为调度约束，独立校验方案，并在任务中断后从已完成的路段继续。','Translate travel requirements into constraints, validate the plan and resume interrupted work from the last completed leg.')}</span></a>
+        <a href="https://github.com/YueranCao2001/TripWeaverAgent" target="_blank" rel="noopener noreferrer"><strong>TripWeaverAgent ↗</strong><span>${t('按时间与预算约束编排行程，独立校验方案，进程中断后从最近的检查点恢复。','Plan itineraries within time and budget constraints, validate them independently and resume interrupted workflows from a saved checkpoint.')}</span></a>
         <a href="https://github.com/YueranCao2001/JobPilotAgent" target="_blank" rel="noopener noreferrer"><strong>JobPilotAgent ↗</strong><span>${t('在文档改写中保留陈述来源，复核指标含义，记录用户确认与版本导出。','Preserve sources as the résumé evolves, check the meaning of each metric and record the approved export.')}</span></a>
       </div>
     </section>

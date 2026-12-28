@@ -1,4 +1,4 @@
-import {relatedStudy} from './archive.js?v=prism-49';
+import {relatedStudy} from './archive.js?v=prism-51';
 import {plot,replay,dispose} from './ink.js?v=prism-49';
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.
@@ -1300,7 +1300,7 @@ function draw(id,n,alt,t,value){
             num(x,233,String(cost[i]),picked?sea:sub,15,'middle');
         })+
         summary([t('帕累托前沿','Pareto frontier'),t('最低成本方案','Least-cost option'),t('风险越界','Limit breached'),t('最低成本方案','Least-cost option')][n],
-          [t('六组候选参数','Six candidates'),t('C  ·  风险 48','C  ·  Risk 48'),t('C  ·  48 → 61','C  ·  48 → 61'),best<0?t('无可行解','No feasible plan'):'ABCDEF'[best]+'  ·  '+cost[best]][n],n===2||best<0?hot:sea);
+          [t('六组候选参数','Six candidates'),t('C  ·  成本 24','C  ·  Cost 24'),t('C  ·  48 → 61','C  ·  48 → 61'),best<0?t('无可行解','No feasible plan'):'ABCDEF'[best]+t('  ·  成本 ','  ·  Cost ')+cost[best]][n],n===2||best<0?hot:sea);
       break;
     }
     case 'integration':{
