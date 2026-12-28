@@ -2250,6 +2250,9 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .career-chart {
     --label-w:clamp(106px,16%,148px);
     --row:55px;
+    --lane-icon:24px;
+    --lane-type:14px;
+    --caption-gap:8px;
     --bar:8px;
     --baseline:15px;
     --rule:color-mix(in srgb,var(--line) 74%,transparent);
@@ -2275,12 +2278,13 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .career-ticks em {font-style:normal}
   .career-ticks [data-year] {color:var(--tone);font-weight:700}
   .career-heading {
-    grid-column:1;display:flex;align-items:center;gap:10px;align-self:end;justify-self:start;
-    line-height:24px;margin-bottom:calc(var(--baseline) + 8px);
-    color:var(--text);font-size:14px;font-weight:600;white-space:nowrap
+    grid-column:1;display:flex;align-items:center;gap:9px;align-self:end;justify-self:start;
+    height:24px;margin-bottom:calc(var(--baseline) + var(--caption-gap));
+    color:var(--text);font:600 var(--lane-type)/24px var(--sans);white-space:nowrap
   }
   .career-heading svg {
-    width:18px;height:18px;fill:none;stroke:var(--tone);stroke-width:1.7;
+    display:block;flex:none;width:var(--lane-icon);height:var(--lane-icon);
+    fill:none;stroke:var(--tone);stroke-width:1.7;
     stroke-linejoin:round;stroke-linecap:round
   }
   .career-lane {
@@ -2296,9 +2300,9 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
     color:var(--text);min-width:0;appearance:none;text-align:center;font:inherit
   }
   .career-tag {
-    position:absolute;left:calc(50% + var(--shift,0px));bottom:calc(var(--baseline) + 8px);
+    position:absolute;left:calc(50% + var(--shift,0px));bottom:calc(var(--baseline) + var(--caption-gap));
     transform:translateX(-50%);z-index:1;display:block;width:max-content;white-space:nowrap;
-    font:550 13px/24px var(--sans);letter-spacing:.005em
+    font:550 var(--lane-type)/24px var(--sans);letter-spacing:.005em
   }
   .career-tag::after {content:"";position:absolute;inset:-4px 0 -6px}
   .career-lane i {
@@ -2348,26 +2352,25 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
 }
 @media screen and (max-width:760px) {
   .career-chart {--row:52px;--baseline:14px;--bar:7px;--label-w:104px;margin-bottom:24px;padding:4px 0 12px}
-  .career-heading {gap:6px;font-size:13px}
-  .career-heading svg {width:16px;height:16px}
-  .career-tag {font-size:12px}
+  .career-chart {--lane-type:13px;--lane-icon:22px}
+  .career-heading {gap:6px}
   .career-ticks {font-size:11px}
 }
 @media screen and (max-width:570px){
   .career-chart {grid-template-columns:minmax(0,1fr);--bar:6px;--row:51px;--baseline:13px}
   .career-lane,.career-ticks {grid-column:1}
-  .career-heading {z-index:1;font-size:12px;gap:5px}
-  .career-heading svg {width:15px;height:15px}
+  .career-chart {--lane-type:12px;--lane-icon:20px}
+  .career-heading {z-index:1;gap:6px}
 }
 @media screen and (max-width:419px) {
   html[lang=en] .career-ticks::after {content:attr(data-role) "\A" attr(data-dates);white-space:pre-line}
 }
 @media screen and (max-width:400px) {
-  .career-tag,.career-heading {font-size:11.5px}
+  .career-chart {--lane-type:11.5px;--lane-icon:19px}
 }
 @media screen and (max-width:350px) {
-  .career-tag,.career-heading {font-size:11px}
-  .career-heading svg {width:13px;height:13px}
+  .career-chart {--lane-type:11px;--lane-icon:18px}
+  .career-heading {gap:5px}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .career-chart.timeline-in button:not([data-seen]) i {
@@ -2405,9 +2408,21 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .career-chart.ink-ready .career-lane button i {animation:none;transform:none}
   .career-chart.ink-ready .career-lane b,.career-chart.ink-ready .career-lane button.now i::after {opacity:0}
   .career-chart.ink-ready .career-lane [data-highlight] b::after {animation:none}
+  .career-chart.ink-ready [data-lane] {
+    --lane-dots:radial-gradient(circle at 1px 50%,color-mix(in srgb,var(--tone) 26%,transparent) .6px,transparent .93px)
+  }
   .career-chart.ink-ready .career-lane {
-    background:radial-gradient(circle at 1px 50%,color-mix(in srgb,var(--tone) 26%,transparent) .6px,transparent .93px)
-      0 calc(100% - var(--baseline) + .5px)/4px 2px repeat-x
+    background:var(--lane-dots) 0 calc(100% - var(--baseline) + .5px)/4px 2px repeat-x
+  }
+  /* In the two-column chart, continue the same rail under its category.
+     At phone widths the track already spans both labels. */
+  @media (min-width:571px) {
+    .career-heading {position:relative;justify-self:stretch}
+    .career-chart.ink-ready .career-heading::after {
+      content:"";position:absolute;inset-inline:0;pointer-events:none;
+      top:calc(100% + var(--caption-gap) - 1.5px);height:2px;
+      background:var(--lane-dots) right center/4px 2px repeat-x
+    }
   }
   .career-chart.ink-ready .career-lane::after {
     background:linear-gradient(to right,color-mix(in srgb,var(--tone) 23%,transparent) 1px,transparent 1px)
