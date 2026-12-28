@@ -2,69 +2,98 @@ import {cloudViewer} from './particles.js?v=prism-50';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
-  node.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+  // Leave the role and institution in view for the first subentry.
+  const parent=node.closest('article.experience');
+  const destination=parent?.querySelector('.research-role')===node?parent:node;
+  destination.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
 }
 function timeline(main,t){
-  const positions=[...main.querySelectorAll('.experience-list>.experience')],schools=[...main.querySelectorAll('.education-item')];
-  const dates=[
-    [t('工程与产品','Industry'),[[2021,10,2022,5,positions[4],t('产品经理实习','Product')],[2023,5,2024,8,positions[3],t('软件与游戏开发','Software')],[2026,8,0,0,positions[0],'FDE']]],
-    [t('研究','Research'),[[2021,6,2022,9,positions[1].querySelectorAll('.research-role')[1],t('金融 NLP','Financial NLP')],[2026,1,2026,6,positions[1].querySelector('.research-role'),t('医疗 AI','Medical AI')]]],
-    [t('教学','Teaching'),[[2025,1,2025,6,main.querySelector('#teaching-nlp'),'NLP'],[2025,8,2026,1,main.querySelector('#teaching-llms'),'LLMs']]],
-    [t('教育','Education'),[[2019,9,2023,7,schools[1],t('本科','B.S.')],[2024,8,2026,5,schools[0],t('硕士','M.S.')]]]
+  const [current,research,teaching,software,product]=main.querySelectorAll('.experience-list>.experience');
+  const [enterprise,backend,games]=software.querySelectorAll('.research-role');
+  const [vision,finance]=research.querySelectorAll('.research-role');
+  const [masters,bachelors]=main.querySelectorAll('.education-item');
+  const university=research.querySelector('.organization').textContent;
+  const georgetown=teaching.querySelector('.organization').textContent;
+  const groups=[
+    ['work',t('工作与实习','Work & internships'),[
+      [current,t('前线部署工程师（FDE）','Forward Deployed Engineer'),t('金珵科技 · 工业 AI 与工程软件','Jincheng Technology · Industrial AI & engineering software')],
+      [enterprise,t('企业软件开发实习','Enterprise Software Development Intern'),t('业务系统与权限管理','Business applications and access control')],
+      [backend,t('后端开发实习','Backend Development Intern'),t('接口开发与数据缓存','Service APIs and caching')],
+      [games,t('游戏开发实习','Game Development Intern'),t('玩家交互与游戏状态管理','Input handling and game state management')],
+      [product,t('产品经理实习','Product Manager Intern'),t('智能客服产品设计','AI customer support')]
+    ]],
+    ['research',t('研究','Research'),[
+      [vision,t('研究助理 · 手术视频分析','Research Assistant · Surgical Video Analysis'),university],
+      [finance,t('研究助理 · 金融文本分析','Research Assistant · Financial Text Analysis'),university]
+    ]],
+    ['teaching',t('教学','Teaching'),[
+      [main.querySelector('#teaching-llms'),t('课程助教 · 大语言模型','Teaching Assistant · Large Language Models'),georgetown],
+      [main.querySelector('#teaching-nlp'),t('课程助教 · 自然语言处理','Teaching Assistant · Natural Language Processing'),georgetown]
+    ]],
+    ['education',t('教育','Education'),[
+      [masters,t('计算机科学硕士','M.S. in Computer Science'),masters.querySelector('h3').textContent],
+      [bachelors,t('信息与计算科学学士','B.S. in Information and Computing Science'),bachelors.querySelector('h3').textContent]
+    ]]
   ];
-  const chart=document.createElement('nav'),first=2019,last=Math.max(2026,new Date().getFullYear());
-  const years=last-first+1,end=Math.max(94,(new Date().getFullYear()-first)*12+new Date().getMonth()+1),span=years*12;
-  chart.setAttribute('aria-label',t('按时间跳转到具体经历','Jump to an experience by date'));
-  chart.className='career-chart';
+  // Use the same localized month ranges as the linked entries, including overlaps.
+  const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const today=new Date(),now=today.getFullYear()*12+today.getMonth();
+  function monthIndex(value){
+    const parts=value.match(/^(\d{4})\.(\d{2})$|^([A-Z][a-z]{2}) (\d{4})$/);
+    if(!parts||parts[3]&&!months.includes(parts[3]))return NaN;
+    return parts[1]?+parts[1]*12+Number(parts[2])-1:+parts[4]*12+months.indexOf(parts[3]);
+  }
   const entries=[];
-  let mobileOrder=0;
-  const tick=years;
-  chart.style.setProperty('--years',tick);
-  chart.innerHTML='<div class="career-ticks">'+Array.from({length:tick},(_,i)=>'<span><em>20</em>'+String(first+i).slice(-2)+'</span>').join('')+'</div>';
-  for(const [label,ranges] of dates){
-    const title=document.createElement('span'),track=document.createElement('div');
-    title.textContent=label;track.className='career-lane';chart.append(title,track);
-    mobileOrder+=ranges.length;
-    let order=mobileOrder;
-    for(const [a,b,c,d,node,what] of ranges){
+  for(const [group,,items] of groups){
+    for(const [node,role,detail] of items){
       if(!node)continue;
-      const start=(a-first)*12+b-1,finish=c?(c-first)*12+d:end;
-      const btn=document.createElement('button');btn.type='button';
-      btn.style.left=100*start/span+'%';btn.style.width=100*(finish-start)/span+'%';
-      const stamp=(year,month)=>t(year+'.'+String(month).padStart(2,'0'),new Date(year,month-1).toLocaleDateString('en-US',{month:'short',year:'numeric'}));
-      const description=what+' · '+stamp(a,b)+' – '+(c?stamp(c,d):t('至今','Present'));
-      btn.setAttribute('aria-label',description);
-      btn.style.setProperty('--draw-delay',Math.round(810*start/span)+'ms');
-      btn.style.setProperty('--draw-duration',Math.round(460+6*(finish-start))+'ms');
-      btn.style.setProperty('--phone-delay',(--order)*64+'ms');
-      btn.dataset.label=what;btn.dataset.dates=description.slice(what.length+3);
-      btn.style.setProperty('--start',btn.style.left);
-      btn.style.setProperty('--span',btn.style.width);
-      btn.innerHTML='<i></i>';
-      if(!c)btn.classList.add('now');
-      const short=node===positions[4]?'PM':node.closest('#teaching')?(what==='NLP'?'NLP':'LLM'):node===positions[0]?'FDE':t('医疗','CV');
-      btn.firstChild.textContent=finish-start>=14?what:short;
-      btn.setAttribute('aria-pressed','false');
-      entries.push({btn,node,start,finish});
-      btn.onclick=()=>{
-        pinned=node;
-        select(node);
-        jump(node);
-        resetPin();
-      };
-      track.append(btn);
+      const [from,to]=node.querySelector('.date').textContent.trim().split(/\s*[–—]\s*/);
+      const start=monthIndex(from),open=node===current;
+      const finish=1+(open?Math.max(start,now):monthIndex(to));
+      if(!Number.isFinite(start+finish)||finish<=start)continue;
+      entries.push({group,node,role,detail,from,to,start,finish,open});
     }
   }
+  current.after(software,product);
+  if(!entries.length)return;
+  const first=Math.floor(Math.min(...entries.map(e=>e.start))/12);
+  const years=Math.ceil(Math.max(...entries.map(e=>e.finish))/12)-first;
+  const span=years*12;
+  const chart=document.createElement('nav');
   chart.id='timeline';chart.tabIndex=-1;
-  // Keep each time interval bound to its original node as the reading order changes.
-  const [current,,,software,product]=positions;
-  current.after(chart,software,product);
-  entries.sort((a,b)=>a.node.compareDocumentPosition(b.node)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+  chart.setAttribute('aria-labelledby','career-heading');
+  chart.className='career-chart';
+  chart.style.setProperty('--years',years);
+  chart.innerHTML='<div class="career-caption"><h3 id="career-heading">'+t('经历时间轴','Career timeline')+'</h3>'+
+    '<div class="career-key">'+groups.map(([key,name])=>'<span data-group="'+key+'">'+name+'</span>').join('')+'</div></div>'+
+    '<div class="career-axis" aria-hidden="true"><span>'+t('经历与方向','Role or degree')+'</span><span class="career-date-label">'+t('起止时间','Dates')+'</span>'+
+    '<div class="career-ticks">'+Array.from({length:years},(_,i)=>'<span style="--tick-delay:'+i*52+'ms">'+(first+i)+'</span>').join('')+'</div></div>';
+  for(const [index,item] of entries.entries()){
+    const {node,role,detail,from,to,start,finish,group,open}=item;
+    const btn=item.btn=document.createElement('button');
+    btn.type='button';btn.className='career-item';btn.dataset.group=group;
+    if(open)btn.classList.add('now');
+    const period=from+' – '+to;
+    btn.dataset.label=role;btn.dataset.dates=period;
+    btn.setAttribute('aria-label',role+' · '+detail+' · '+period);
+    btn.style.setProperty('--start',100*(start-first*12)/span+'%');
+    btn.style.setProperty('--span',100*(finish-start)/span+'%');
+    btn.style.setProperty('--draw-delay',index*49+'ms');
+    btn.style.setProperty('--draw-duration',Math.round(475+5*(finish-start))+'ms');
+    btn.innerHTML='<span class="career-label"><span class="career-role"></span><span class="career-detail"></span></span>'+
+      '<span class="career-period"></span><span class="career-lane" aria-hidden="true"><i></i></span>'+
+      '<svg class="career-link" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg>';
+    btn.querySelector('.career-role').textContent=role;
+    btn.querySelector('.career-detail').textContent=detail;
+    btn.querySelector('.career-period').textContent=period;
+    btn.onclick=()=>{
+      pinned=node;select(node);jump(node);resetPin();
+    };
+    chart.append(btn);
+  }
+  current.after(chart);
   let active,pinned,frame,timer;
-  // The active entry follows reading position. A hover or keyboard preview never changes it.
-  const ticks=chart.querySelector('.career-ticks');
-  const yearsShown=[...ticks.children];
-  yearsShown.forEach((el,i)=>el.style.setProperty('--tick-delay',i*62+'ms'));
+  const yearsShown=[...chart.querySelectorAll('.career-ticks span')];
   let hovered,focused,shown;
   function highlight(){
     const entry=hovered||focused||entries.find(candidate=>candidate.node===active);
@@ -73,19 +102,13 @@ function timeline(main,t){
     chart.toggleAttribute('data-preview',preview);
     if(preview)entry.btn.setAttribute('data-seen','');
     if(entry===shown)return;
-    if(shown){
-      shown.btn.removeAttribute('data-highlight');
-      shown.btn.parentElement.previousElementSibling.removeAttribute('data-row');
-    }
+    shown?.btn.removeAttribute('data-highlight');
     shown=entry;
     const {btn,start,finish}=entry;
     btn.setAttribute('data-highlight','');
-    btn.parentElement.previousElementSibling.setAttribute('data-row','');
-    chart.style.setProperty('--range-start',btn.style.left);
-    chart.style.setProperty('--range-size',btn.style.width);
-    chart.style.setProperty('--range-mid',50*(start+finish)/span+'%');
-    ticks.dataset.period=btn.getAttribute('aria-label');
-    yearsShown.forEach((el,i)=>el.toggleAttribute('data-year',i*12<finish&&(i+1)*12>start));
+    chart.style.setProperty('--range-start',btn.style.getPropertyValue('--start'));
+    chart.style.setProperty('--range-size',btn.style.getPropertyValue('--span'));
+    yearsShown.forEach((el,i)=>el.toggleAttribute('data-year',(first+i)*12<finish&&(first+i+1)*12>start));
   }
   for(const item of entries){
     const {btn}=item;
@@ -117,13 +140,15 @@ function timeline(main,t){
     if(node===active)return;
     active=node;
     highlight();
-    for(const entry of entries)entry.btn.setAttribute('aria-pressed',String(entry.node===active));
+    for(const {btn,node:target} of entries){
+      if(target===active)btn.setAttribute('aria-current','location');
+      else btn.removeAttribute('aria-current');
+    }
   }
   function spy(){
     frame=0;
     if(pinned)return;
     const top=document.querySelector('.site-header').getBoundingClientRect().bottom;
-    chart.toggleAttribute('data-below',chart.getBoundingClientRect().top<top+18);
     const line=top+(innerHeight-top)*.29;
     let node=entries[0].node;
     for(const entry of entries){
