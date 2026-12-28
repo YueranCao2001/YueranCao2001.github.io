@@ -2423,7 +2423,59 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
 .history-page .role-evidence{margin:14px 0 0}
 .history-page .role-evidence details{border-bottom:0}
 .history-page .role-evidence summary{min-height:46px;padding:11px 0;color:var(--accent)}
-.history-page .role-evidence summary:hover{color:var(--text)}
 .history-page .role-evidence .fde-responsibilities{padding:8px 0 6px}
 .history-page .role-evidence h5{font-size:15px;line-height:1.45;font-weight:640;margin:0 0 7px;color:var(--text)}
 .history-page .research-role+.research-role{margin-top:8px}
+
+/* Separate experience groups, dated roles and expanded detail at every width. */
+@media screen {
+  .history-page .experience-body h3 {
+    font-size:clamp(1.3125rem,1.19rem + .52vw,1.625rem);
+    font-weight:720;
+    line-height:1.32;
+    letter-spacing:-.018em;
+    text-wrap:balance;
+  }
+  .history-page .research-role > .item-top h4 {
+    font-size:clamp(1.125rem,1.065rem + .28vw,1.3125rem);
+    font-weight:680;
+    line-height:1.4;
+  }
+  html:lang(zh) .history-page :is(.experience-body > h3,.research-role > .item-top h4) {
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    text-wrap:pretty;
+  }
+  .history-page .role-breakdown summary {
+    font-size:clamp(1.03125rem,.98rem + .17vw,1.125rem);
+    font-weight:650;
+    color:var(--accent);
+    line-height:1.45;
+  }
+  .history-page .experience-body > .role-breakdown summary {
+    font-size:clamp(1.125rem,1.065rem + .28vw,1.3125rem);
+  }
+  .history-page .role-breakdown summary span {min-width:0;text-wrap:pretty}
+  .history-page .role-breakdown summary small {font-size:.8125rem;color:var(--sea)}
+  .history-page .role-breakdown details > summary::after {
+    flex:none;
+    color:currentColor;
+    margin:0;
+  }
+  .history-page .role-breakdown summary:focus-visible {color:var(--text)}
+  @media (hover:hover) {
+    .history-page .role-breakdown summary:hover {color:var(--text)}
+  }
+  .history-page .role-breakdown .fde-responsibilities > li {
+    padding-inline-start:clamp(.75rem,1vw,1rem);
+    border-inline-start:2px solid var(--line);
+  }
+  .history-page .role-breakdown .fde-responsibilities :is(h4,h5) {
+    color:var(--text);
+    font-size:clamp(.96875rem,.91rem + .15vw,1.0625rem);
+    font-weight:660;
+    line-height:1.4;
+    margin:0 0 .35rem;
+    text-wrap:pretty;
+  }
+}
