@@ -634,28 +634,35 @@ function engineering(topic,g){
         line([-171+13*j,y+9,27],[-171+13*j,y+15,27],3);
       }
     }
+    // Commands travel from the terminal to the cabinet. Feedback returns below.
     for(let j=0;j<2;j++){
       const y=136-j*48;
       path([[-82,y,12],[-41,y,12],[-24,y-14,12],[39,y-14,12]],2);
-      arrow(j?-80:39,j?y:y-14,12,j?-1:1);
-      dot(-30,y-7,12,5,3);
+      arrow(j?39:-82,j?y-14:y,12,j?1:-1);
+      dot(-32.5,y-7,12,4,3);
     }
     box(130,48,0,169,113,11,1,false);
     box(130,7,0,21,41,18,3);box(130,0,0,84,7,49);
     rect(54,56,7,151,97,3);
-    // The command and acknowledgement are discrete. The physical reading
-    // rises later and decays gradually, all on the same horizontal time axis.
-    for(const [y,x] of [[126,89],[97,102]]){
-      path([[63,y,8],[x,y,8],[x,y+17,8],[x+46,y+17,8],[x+46,y,8],[194,y,8]],y===97?2:1);
-      line([x,63,8],[x,146,8],0);
-      dot(x,y+17,8,2.6,2);
+    // The default walkthrough and the README use the same 0, 1 and 4 s events.
+    const at=sec=>70+15*sec;
+    for(const [row,sec] of [[126,0],[97,1],[65,4]]){
+      const x=at(sec),color=sec===1?2:1;
+      line([x,62,8],[x,146,8],0);
+      if(sec<4){
+        path([[61,row,8],[x,row,8],[x,row+17,8],[x+8,row+17,8],[x+8,row,8],[194,row,8]],color);
+        dot(x,row+17,8,2.4,2);
+      }else{
+        const response=[[61,row,8],[x,row,8]];
+        for(let i=1;i<=16;i++){
+          const t=i/16;
+          response.push([x+64*t,row+19*(1-(1+7*t)*Math.exp(-7*t)),8]);
+        }
+        path(response,2);
+        dot(x,row,8,2.6,2);
+      }
     }
-    const response=[];
-    for(let i=0;i<=43;i++){
-      const x=63+3*i,t=Math.max(0,x-104);
-      response.push([x,65+20*(1-Math.exp(-t/13))*Math.exp(-Math.max(0,t-46)/15),8]);
-    }
-    path(response,2);
+    for(let sec=0;sec<=8;sec++)line([at(sec),59,8],[at(sec),61,8],3);
   }
   if(topic==='transfer'){
     const file=(x,z)=>{

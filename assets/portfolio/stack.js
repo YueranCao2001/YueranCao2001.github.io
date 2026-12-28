@@ -26,8 +26,8 @@ const areas=[
     "Forecasting",
     "SciPy · XGBoost",
     "NumPy · pandas · SciPy · scikit-learn · Ridge · ExtraTrees · XGBoost · LightGBM · CatBoost",
-    "用回归与树模型估计过程变化和质量风险，再在设备与工艺约束内搜索调度方案。通过历史回放与仿真，检验预测偏差会怎样改变可行方案、资源消耗和调节成本。",
-    "Regression and tree models estimate process changes and quality risk. Replay and simulation reveal how forecast errors affect feasible schedules, resource use and adjustment costs.",
+    "结合机理模型、回归与树模型预测过程变化，分析多个输入对同一指标的影响。用历史回放与仿真检验预测偏差如何改变可行方案、资源消耗和调节成本。",
+    "Combine physics-based models, regression and tree ensembles to estimate process changes and assess how several inputs affect one outcome. Replay and simulation show how forecast errors affect feasibility, resource use and adjustment costs.",
     "forecast",
     "时序预测",
     "Time-series forecasting"

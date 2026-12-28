@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-60';
+import {cloudViewer} from './particles.js?v=prism-66';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});

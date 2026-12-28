@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-63';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-60';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-59';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-64';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-66';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-66';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-66';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -187,7 +187,7 @@ function home(){
     <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("从设计变更追溯规范与计算依据","Trace design changes to specs and calculations")}</p></a>
     <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("追踪尺寸变更对零件配合的影响","Trace how a dimension change affects fit")}</p></a>
     <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("对齐控制指令、设备应答与现场读数","Align commands, device replies and sensor data")}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("从控制指令追到现场响应，逐回路验证调节效果","Trace each control loop from command to physical response")}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型实验','LLM experiments')}</span> →</a></div>${projectCard()}</section>
@@ -241,12 +241,12 @@ function projectSections(){
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
   "industrial-data-analyst":[
-    "以跨周事件统计为例，比较模型和程序如何分担计算。16 道合成开发题中，直接生成 SQL 答对 3 道，改用周视图答对 12 道。只读工具加入参数校验后从 9 道提高到 16 道。另留 60 道题待测。",
-    "On 16 synthetic development questions about weekly downtime, direct SQL answered 3 correctly and a weekly view answered 12. Checking read-only tool inputs raised the score from 9 to 16. A separate 60-question test is pending."
+    "同一批停机事件，按总时长和发生次数排序，处理优先级可能不同。用只读工具按周拆分时长、按事件去重，再回查明细。16 道合成开发题中，直接生成 SQL 答对 3 道，使用周视图答对 12 道，工具参数校验使答对数从 9 道增至 16 道。另有 60 道留出题待测。",
+    "Ranking downtime by duration or frequency can change which issue comes first. Read-only tools split time at week boundaries, count distinct events and trace totals to records. On 16 synthetic development questions, direct SQL scored 3, a weekly view scored 12 and tool input validation lifted the tool score from 9 to 16. A separate 60-question test is pending."
   ],
   "chart-vlm": [
-    "将图表读数与算术推理分开评测。固定回答格式后，LoRA 微调使 48 道独立合成题的答对数从 35 增至 44，全部净增都来自需要按刻度读数的图表。",
-    "Separate checks for visual lookup and arithmetic show where LoRA helped. With a fixed answer format, correct answers rose from 35 to 44 on 48 held-out synthetic questions. Charts without printed values accounted for the entire gain."
+    "固定回答格式后，LoRA 微调使 48 道独立合成题的答对数从 35 增至 44，增益都来自按刻度读数的题目。对同一绘图程序生成的图表再用规则校验刻度，两个版本都答对了 48 道，可据此区分微调与程序校验的贡献。",
+    "With a fixed answer format, LoRA raised correct answers from 35 to 44 on 48 held-out synthetic questions. All gains came from reading axis scales. Adding a scale check specific to the chart renderer brought both models to 48, separating the effect of the check from the effect of tuning."
   ],
   "intent-routing": [
     "同时衡量分类质量和误接风险。QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 升至 98.34%，但在 200 条域外请求中，误接数也从 2 条增至 4 条。",
@@ -265,8 +265,8 @@ const studyFindings={
     "Twelve pairs of paraphrases test answer coverage and citation accuracy under fictional return policies. A blind model judge accepted 13 of 24 free-form answers and all 24 structured answers. Independent human review is pending."
   ],
   "local-inference": [
-    "在相同平均负载下检验突发请求对排队的影响。两组都完成了 80 次请求，平均到达率均为每秒 1.25 次。改为每批集中发送 4 条后，P90 排队时延从 7.24 毫秒升至 1,482.70 毫秒。",
-    "Two runs each completed 80 requests at a mean arrival rate of 1.25 per second. Grouping requests into bursts of four raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms."
+    "两组各完成 80 次请求，平均每秒到达 1.25 次。改为每批集中发送 4 条后，P90 排队时延从 7.24 毫秒升至 1,482.70 毫秒。另做过载测试，分别统计完成、超时和队列已满时拒绝的请求，跟踪突发流量结束后的积压消退时间。",
+    "Two runs each completed 80 requests at a mean arrival rate of 1.25 per second. Grouping requests in bursts of four raised p90 queue time from 7.24 ms to 1,482.70 ms. Separate overload tests tracked completions, timeouts, rejections when the queue filled and how quickly it drained after each burst."
   ]
 };
 function studyLinks(){

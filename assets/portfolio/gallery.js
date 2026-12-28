@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-60';
+import {cloudViewer} from './particles.js?v=prism-66';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -77,8 +77,8 @@ export const stories=[
    "Review requirements, compare designs and trace each revision across models, calculations and drawings."
   ],
   [
-   "负责工程设计大模型工作台的架构与全栈开发，覆盖 Web、桌面端和本地部署。工程师修改一项尺寸时，可以从三维模型追溯规范条款和计算依据，比较备选方案，定位需要重算的部件与待复核的图纸。计算任务独立于会话运行，断线重连后可以继续跟踪进度。任务由其他进程接管或设计已改版时，服务端在写入前核对任务归属与修订号，阻止过期结果覆盖当前设计。",
-   "I designed and built an LLM workspace for engineering teams, with web and desktop clients and an on-site backend. A change to one dimension can affect several parts. Engineers can trace it to the specification and calculation, compare alternatives and identify which parts and drawings need review. Jobs run independently of the session. Clients reconnect to the progress stream, and the server checks job ownership and the design revision before accepting a result."
+   "负责工程设计大模型工作台的架构与全栈开发，支持 Web、桌面端和本地部署。工程师能在同一项目中比较方案，从三维模型上的尺寸追溯到适用的规范条款和计算依据。设计要求改变时，工作台沿部件依赖关系标出需要重算的参数和待复核的图纸。长时间运行的建模任务独立于会话，断线后可以恢复进度。结果写入前，服务端核对执行权限与设计修订号，防止旧任务覆盖新方案。",
+   "I designed and built an LLM workspace for web, desktop and on-site use. Engineers can compare alternatives and trace a dimension in a 3D model to its specification and calculation. When requirements change, the workspace follows part dependencies to flag calculations and drawings for review. Long-running modeling jobs survive a disconnect. Before accepting a result, the service checks job ownership and the design revision so an earlier run cannot overwrite a later design."
   ],
   [
    "识别变更",
@@ -263,8 +263,8 @@ export const stories=[
    "Model process dynamics and compare forecast errors across operating conditions and horizons."
   ],
   [
-   "即使峰值预测准确，预测的时间偏晚也可能让操作人员错过调节时机。针对设备响应、过程趋势和质量指标，用滞后特征和滚动统计量刻画过程惯性，以最近一次读数为基线比较岭回归、趋势模型和树模型。验证时留出连续时段或完整试验，按工况和预测步长分析误差，回放偏差最大的片段，区分幅度误差、转折滞后与输入异常。",
-   "A forecast can get the height of a peak right but place it too late for operators to act. For equipment response, process trends and product quality, I use lagged features and rolling statistics to compare ridge regression, trend models and tree models against the latest reading. Backtests hold out whole trials or consecutive periods. Reviewing errors by operating condition and forecast horizon separates errors in magnitude from late turning points and faulty inputs."
+   "预测峰值的大小和到达时间，关系到操作人员可以提前多久干预。针对设备响应、过程趋势与质量预测，以最近一次读数为基准，比较岭回归、趋势模型和树模型。验证时留出连续时段或完整试验，按工况与预测步长检查平均误差和最大偏差。对关键时段逐段回放，区分输入延迟、幅度偏差和转折滞后，判断模型在哪些工况下有实际预警价值。",
+   "A forecast can get the size of a peak right and still arrive too late to act. For process trends, equipment response and quality forecasts, I compare ridge regression, trend models and tree ensembles against the latest reading. I hold out consecutive periods or entire trials, then inspect average and worst-case errors by operating condition and horizon. Replaying critical intervals separates late inputs, errors in magnitude and missed turning points, revealing where a forecast gives operators useful warning."
   ],
   [
    "时序划分",
@@ -294,8 +294,8 @@ export const stories=[
    "Search for plans that meet quality, equipment and resource limits, then test cost and risk under changing conditions."
   ],
   [
-   "先检验方案在工况变化后是否仍满足约束，再比较可行方案的风险与成本。制造质量研究中，用完整留出批次验证预测模型，通过差分进化搜索候选参数，以帕累托前沿估算进一步降低质量风险需要付出的调节成本。在水处理与公用工程调度原型中，按滚动预测分配负荷、安排设备启停，通过离线仿真比较水质、能耗和调节频率。",
-   "Operating conditions can change which plans are feasible. In manufacturing studies, I validated quality forecasts on held-out batches, searched for candidate settings with differential evolution and used the Pareto frontier to estimate the cost of reducing risk. In water treatment and utility scheduling prototypes, rolling forecasts guided equipment schedules and load allocation. Offline simulations tested water quality, energy use and adjustment frequency under changing conditions."
+   "在制造质量研究中，先用完整留出的批次验证预测模型，再通过差分进化搜索候选参数。沿帕累托前沿比较降低质量风险所需的调节成本，并在扰动下复核方案能否守住约束。在水处理与公用工程的离线调度中，按滚动预测分配负荷、安排启停。将模拟时间步长细分后，一些原本看似可行的方案出现越限。通过这轮复核的方案才进入能耗和调节频率比较。",
+   "In manufacturing studies, I validated quality models on held-out batches and used differential evolution to search for process settings. A Pareto frontier showed the cost of reducing risk, and simulated disturbances tested whether each plan remained feasible. In offline water treatment and utility scheduling, I allocated loads and planned equipment starts using updated forecasts. Finer simulation steps exposed violations in apparently feasible plans. Only the remaining schedules entered the comparison of energy use and switching frequency."
   ],
   [
    "候选方案",
@@ -387,8 +387,8 @@ export const stories=[
    "Design dashboards, APIs and data models for live monitoring, shift handovers and traceable records."
   ],
   [
-   "负责生产监控与电子批记录系统的全栈开发。值班人员能从异常趋势追溯到设备回执、取样结果和签字记录。为支持跨班次复核，界面区分实时读数、已签核数值和待审更正。服务端合并并发的相同查询，写入前检查权限与版本。更正保留原值、修改理由和审批结果，受影响的记录重新进入复核流程。",
-   "I built production monitoring and electronic batch record systems that let operators trace an anomaly to equipment responses, sample results and signatures. The interface distinguishes live readings, signed values and pending corrections across shifts. The backend consolidates identical concurrent queries and checks permissions and revisions before writes. Corrections preserve the original value, rationale and review decision, and reopen affected records for review."
+   "开发生产监控与电子批记录系统，通过适配层把不同控制程序的信号接入同一界面。值班人员能从异常趋势查到设备应答、取样结果和签核记录。界面区分实时读数、签核快照和待审更正，服务端合并并发的相同查询，写入前核对权限和版本。跨班更正时保留原值、理由和审批结果，受影响的交接明细需要重新签收。",
+   "I built production monitoring and electronic batch record systems. Adapters bring signals from different control programs into one view. Operators can trace a trend to equipment replies, sample results and signed records. The interface distinguishes live readings, signed snapshots and pending corrections. The service shares concurrent identical queries and checks permissions and versions before writes. Corrections retain the original value, reason and review decision, and affected handover entries require renewed sign-off."
   ],
   [
    "看板查询",
@@ -414,12 +414,12 @@ export const stories=[
    "Integration"
   ],
   [
-   "从新控制程序开发到既有系统适配，核对应用指令、设备应答和实际过程响应。",
-   "Develop control software and integrate existing systems by checking commands, device replies and process response."
+   "开发控制程序，接入既有系统，逐回路核对指令、控制器输出和现场响应。",
+   "Develop control software, integrate existing systems and verify each loop from command to controller output and process response."
   ],
   [
-   "设备已应答，现场读数仍可能没有变化。开发控制程序、接入既有设备时，我与现场工程师核对信号定义、运行模式和接口约定，将指令、设备应答和传感器读数放在同一时间轴上。通过本地模拟器回放操作并切换模式，区分通信延迟、执行偏差与过程时滞。修复后按原条件现场复测，将可复现的故障纳入回归测试。",
-   "A controller can acknowledge a command before the process responds. When developing control software and integrating existing equipment, I verify signal definitions, operating modes and interface behavior with site engineers. Aligning commands, acknowledgments and sensor readings on one timeline and replaying them in a simulator helps distinguish communication delays, execution faults and process lag. Cases verified on site become regression tests."
+   "多回路联调时，分别核实指令是否送达、控制器输出是否改变，以及现场过程何时响应。以图中的时序为例，控制器在第 1 秒应答，传感器到第 4 秒才记录到变化。要定位这段延迟，还需独立回读控制器的实际输出，区分执行延迟、过程时滞和采样间隔。通过本地模拟器复现异常和手动切换过程，再按原条件现场复测，将可复现的问题纳入回归测试。",
+   "Commissioning each control loop means verifying receipt of a command, the resulting output and the physical response. In the example, the controller replies at one second and the sensor first registers a change at four. An independent readback of the controller output helps separate execution delay from process lag and sampling intervals. I reproduce faults and manual-to-automatic transitions in a simulator, repeat the checks on site and turn reproducible failures into regression tests."
   ],
   [
    "信号对齐",
@@ -574,8 +574,8 @@ const descriptions=[
   "An operator terminal connects to a database through an application server and displays production trends and sign-off status"
  ],
  [
-  "控制柜与操作终端交换信号，屏幕上的时间轴对照指令、应答与传感器反馈",
-  "A control cabinet exchanges signals with a terminal showing commands, acknowledgments and sensor response on a timeline"
+  "控制柜与操作终端双向通信。屏幕上，指令在第 0 秒发出，第 1 秒收到应答，第 4 秒出现传感器变化",
+  "The terminal sends a command at 0 s and receives a reply from the controller at 1 s. The sensor trace starts to rise at 4 s."
  ],
  [
   "文件分块从发送端传向接收端，中断位置的缺块得到补传，两端清单用于核对结果",

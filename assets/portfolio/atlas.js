@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-59';
+import {stack,mountStack} from './stack.js?v=prism-66';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -143,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "离线研究中，用差分进化搜索制造工艺参数，以帕累托前沿比较质量风险与调节成本。调度仿真则检验负荷变化时设备约束能否满足。现场试运行保留原控制逻辑，对照系统建议和人工操作，识别需要复核的工况。",
-      "In offline studies, search for process settings with differential evolution and compare quality risk against adjustment cost on a Pareto frontier. Simulate load changes to check equipment limits. In field trials, keep existing controls active while comparing recommendations with operator decisions."
+      "用差分进化搜索制造工艺参数，通过帕累托前沿比较质量风险和调节成本。离线调度用更细的时间步长复核运行约束。现场从只读对照逐步进入闭环联调，核对实际输出，验证人工接管与恢复。",
+      "Use differential evolution and Pareto analysis to weigh quality risk against adjustment cost. Check offline schedules at finer time steps. On site, progress from read-only comparisons to closed-loop tests, verifying actual outputs, manual takeover and recovery."
     ],
     [
       "定义约束",
@@ -158,7 +158,7 @@ const tracks = [
       "Replay",
       "Recover"
     ],
-    "Constrained optimization · Differential evolution · Pareto analysis · Simulation · Shadow evaluation",
+    "Differential evolution · Pareto analysis · Rolling-horizon scheduling · Closed-loop control",
     [
       27,
       33,
