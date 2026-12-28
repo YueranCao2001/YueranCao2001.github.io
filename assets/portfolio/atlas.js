@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-49';
+import {stack,mountStack} from './stack.js?v=prism-59';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "将工程设计和数据分析中的对话、资料和工具调用关联到具体任务。耗时计算由后台进程执行。用请求去重、任务接管和版本核验分别处理断线重试、进程失联和多人改版。",
-      "Engineering and analytics tools tie conversations, references and tool calls to a task. Background workers handle long computations. Request deduplication, job ownership and revision checks address retries, failed workers and concurrent edits."
+      "将工程设计和数据分析中的资料、会话与工具调用绑定到具体任务。请求重试时先去重，执行进程失联时允许其他进程接管，设计改版后重新核对结果对应的输入版本。",
+      "Tie references, conversations and tool calls to each design or analytics job. Deduplicate retries, allow a new worker to take over a stalled job and check the input revision before saving results."
     ],
     [
       "组织上下文",
@@ -44,8 +44,8 @@ const tracks = [
       "Generative AI"
     ],
     [
-      "根据输出用途设计模型与程序的分工。模型提取带来源的参数，求解器执行计算，几何工具生成可独立复测的产物。对代码生成、结构化抽取和多模态问答，分别用执行测试、字段对照和分项评测定位误差。",
-      "I decide which parts of a task call for a model and which need deterministic software. Models extract traceable inputs, solvers compute values and geometry tools produce measurable artifacts. Code execution tests, field comparisons and separate visual and reasoning scores expose different failure modes."
+      "按输出用途划分模型和程序的职责。模型提取有来源的约束，求解器负责计算，导出的几何另行测量。对代码生成、信息抽取和多模态问答，分别采用执行测试、逐字段核验和分项评测。",
+      "Assign each output an independent check. Models extract constraints from source material, solvers compute dimensions and a separate measurement verifies the exported geometry. Test generated code by running it, check extracted fields against their sources and score multimodal tasks by step."
     ],
     [
       "上下文设计",
@@ -77,8 +77,8 @@ const tracks = [
       "Language model engineering"
     ],
     [
-      "将扫描件识别、版面解析、混合检索和重排串联起来，保留证据在原页的位置。用固定证据检验生成结果，再用完整链路检验权限、版本适用性、引文完整性和拒答质量。",
-      "I connect OCR, layout parsing, hybrid retrieval and reranking while preserving page references. Fixed evidence isolates generation errors. End-to-end tests check access scope, revision selection, citation coverage and when to abstain."
+      "从扫描页、表格与正文中提取证据并保留位置。固定参考段落，检验模型能否准确引用或在依据不足时拒答。再加入检索与重排，评估权限、版本和召回遗漏对答案的影响。",
+      "Preserve source locations when extracting evidence from scans, tables and text. With passages fixed, test citation accuracy and abstention. Restore retrieval and reranking to measure the impact of access rules, document versions and missed passages."
     ],
     [
       "文档解析",
@@ -110,8 +110,8 @@ const tracks = [
       "Data & machine learning"
     ],
     [
-      "对生产信号、设备响应与质量指标，按预测时刻重建特征窗口。在完整试验或连续时段上，对照最近读数基线，分步长、分工况比较模型的误差和转折滞后。",
-      "For process signals, equipment response and quality forecasts, I reconstruct the inputs available at each decision point. Tests hold out entire runs or contiguous periods and compare forecast errors and turning-point delays against a persistence baseline."
+      "按预测时刻重建特征窗口，将最新可用读数作为比较基线。在完整留出试验或连续时段上，分工况、分步长测量幅度误差和转折滞后，判断预测是否留出足够的操作时间。",
+      "Reconstruct features at the forecast cutoff and use the last available reading as a baseline. Hold out trials or continuous periods and measure magnitude error and turning-point delays by operating condition and horizon."
     ],
     [
       "多源对齐",
@@ -143,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "在水处理调度与制造质量预测的离线研究中，先筛选满足设备约束的方案，再比较成本与风险。多目标优化采用差分进化和帕累托前沿。另在现场试运行中保留原有控制方式，对照系统建议与实际操作，识别需要人工复核的情况。",
-      "Offline studies of water treatment and manufacturing quality compare feasible options by cost and risk. Multi-objective optimization combines differential evolution with a Pareto frontier. Separate on-site trials retain existing controls and compare recommendations with operator decisions to identify cases for review."
+      "离线研究中，用差分进化搜索制造工艺参数，以帕累托前沿比较质量风险与调节成本。调度仿真则检验负荷变化时设备约束能否满足。现场试运行保留原控制逻辑，对照系统建议和人工操作，识别需要复核的工况。",
+      "In offline studies, search for process settings with differential evolution and compare quality risk against adjustment cost on a Pareto frontier. Simulate load changes to check equipment limits. In field trials, keep existing controls active while comparing recommendations with operator decisions."
     ],
     [
       "定义约束",
@@ -176,20 +176,20 @@ const tracks = [
       "Perception & inference"
     ],
     [
-      "面向视频、点云和设备信号，先解决传感器标定、坐标映射与时间同步，再评估检测、跟踪和事件判断。方案评审关注遮挡、丢帧、低置信度和边缘推理延迟，明确哪些异常需要人工复核。",
-      "For video, point clouds and equipment signals, I start with calibration, coordinate mapping and timing. Design reviews cover detection, tracking and event inference under occlusion, dropped frames, low confidence and edge latency, including when to request human review."
+      "对视频、点云和设备信号，先检验标定、坐标映射与时间同步，再分析检测和跟踪误差。评审方案时考虑遮挡、丢帧、低置信度与边缘推理延迟，明确哪些事件需要人工复核。",
+      "Check calibration, coordinates and timing across video, point clouds and equipment signals before assessing detection and tracking errors. Account for occlusion, dropped frames, low confidence and edge latency when deciding which events need human review."
     ],
     [
       "感知跟踪",
       "信号融合",
       "事件推理",
-      "规划调度"
+      "事件复核"
     ],
     [
       "Track",
       "Fuse",
       "Infer",
-      "Schedule"
+      "Review"
     ],
     "Computer vision · Sensor fusion · Tracking · Event inference · Scheduling",
     [
@@ -201,16 +201,16 @@ const tracks = [
   ],
   [
     [
-      "生成模型与数字孪生",
-      "Generative models and digital twins"
+      "参数化建模与数字孪生",
+      "Parametric modeling and digital twins"
     ],
     [
       "仿真与数据生成",
       "Simulation & data generation"
     ],
     [
-      "以参数和约束描述部件关系，沿依赖关系评估设计变更。三维评审结合装配分解、剖面和净空测量，独立复测导出的几何。仿真与合成数据可用于补充现场样本较少的工况。",
-      "I model component dependencies and use exploded assemblies, sections and clearance measurements to assess a change. Independent checks verify exported geometry. Simulation and synthetic data can supplement tests for operating conditions with few field observations."
+      "用参数和装配约束描述部件关系，沿依赖关系评估变更范围。通过分解图、剖面与净空测量评审方案，独立复测导出的几何。对现场样本有限的工况，可用仿真与合成数据补充测试。",
+      "Represent part relationships with parameters and assembly constraints. Trace dependencies, review sections and clearances, and independently measure exported geometry. Simulation and synthetic data can extend test coverage where field data are sparse."
     ],
     [
       "参数化建模",
@@ -242,8 +242,8 @@ const tracks = [
       "Research & experiments"
     ],
     [
-      "图文检索看候选排名，图表问答分开测量读数和计算错误。评估量化、剪枝与蒸馏时，分别记录任务质量、模型体积和推理耗时。在线服务还要区分请求排队和模型执行的时间。",
-      "I measure candidate rankings for retrieval and separate reading errors from calculation errors in chart QA. Compression studies track quality, size and latency. For inference services, I also separate queueing time from model execution."
+      "图文检索追踪候选排名，图表问答分别统计读数和计算错误。对量化、剪枝与蒸馏方案，分别比较精度、存储和推理延迟。服务压测进一步分离排队时间与模型执行时间。",
+      "Track ranks in image–text retrieval and separate reading errors from arithmetic errors in chart QA. Benchmark accuracy, storage and latency for quantization, pruning and distillation. Under load, measure queue time separately from model execution."
     ],
     [
       "表征对齐",
@@ -275,8 +275,8 @@ const tracks = [
       "Software delivery"
     ],
     [
-      "为 Web 与桌面应用设计后端服务、数据库和推理接口。按角色控制访问权限，通过幂等写入避免重试产生重复记录。发布前验证接口、浏览器操作流程、断线恢复、离线安装与回滚。",
-      "Web and desktop clients share backend services, databases and inference APIs. Role-based permissions limit access, and idempotent writes prevent duplicates on retry. Release tests cover APIs, browser workflows, reconnects, offline installation and rollback."
+      "为 Web 与桌面应用设计服务接口和数据模型。服务端核验操作权限，通过幂等写入避免重试产生重复记录。发布前将接口测试与浏览器回归测试配对，验证断线恢复、离线安装与回滚。",
+      "Design APIs and data models for web and desktop applications. Services enforce permissions and use idempotent writes to prevent duplicates on retry. Pair API tests with browser regression tests and verify reconnects, offline installation and rollback before release."
     ],
     [
       "界面与服务",

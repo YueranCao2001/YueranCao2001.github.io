@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-50';
+import {cloudViewer} from './particles.js?v=prism-59';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -77,8 +77,8 @@ export const stories=[
    "Review requirements, compare designs and trace each revision across models, calculations and drawings."
   ],
   [
-   "我负责工程设计大模型工作台的架构与全栈开发，覆盖浏览器、桌面客户端和本地部署。工程师可以查阅规范、比较候选方案，从三维模型追溯计算依据，改版时可定位需要重算的零件和待复核的图纸。耗时任务独立于会话运行，断线重连后可继续查看进度。即使另一进程接管任务，服务端也会在写入前核对提交权限与设计版本，防止旧结果覆盖新设计。",
-   "I designed and built an LLM workspace with web and desktop clients and an on-site backend. Engineers can consult specifications, compare designs and trace each dimension in a 3D model to its calculation. Revisions identify affected parts and drawings. Jobs run independently of chat sessions, so users can reconnect to follow progress. If a worker takes over a job, the server checks ownership and design revision before accepting results."
+   "负责工程设计大模型工作台的架构与全栈开发，覆盖 Web、桌面端和本地部署。工程师修改一项尺寸时，可以从三维模型追溯规范条款和计算依据，比较备选方案，定位需要重算的部件与待复核的图纸。计算任务独立于会话运行，断线重连后可以继续跟踪进度。任务由其他进程接管或设计已改版时，服务端在写入前核对任务归属与修订号，阻止过期结果覆盖当前设计。",
+   "I designed and built an LLM workspace for engineering teams, with web and desktop clients and an on-site backend. A change to one dimension can affect several parts. Engineers can trace it to the specification and calculation, compare alternatives and identify which parts and drawings need review. Jobs run independently of the session. Clients reconnect to the progress stream, and the server checks job ownership and the design revision before accepting a result."
   ],
   [
    "识别变更",
@@ -108,8 +108,8 @@ export const stories=[
    "Translate a request into tool calls and check the result against source records or independent measurements."
   ],
   [
-   "在工程设计和数据分析中，大模型负责理解意图、提取约束和选择工具，专用程序负责计算与验证。设计变更涉及多个部件时，系统按装配关系安排重算顺序。工程师确认方案后，系统记录建模工具的输入输出，再独立测量导出模型，与计算结果和图纸核对。在数据分析原型中，模型调用只读查询工具，统计结果可追溯到原始记录。",
-   "For engineering design and data analysis, I use language models to interpret requests, extract constraints and select tools. In CAD, assembly dependencies determine the order of calculations. After approval, the system logs tool inputs and outputs, reopens the exported model and checks measured dimensions against calculations and drawings. In a separate analytics prototype, read-only queries let reviewers trace a reported total to the records behind it."
+   "在工程设计与数据分析中，把模型判断和可独立验证的计算分开。大模型从自然语言要求中提取约束，识别部件依赖并选择工具。工程师确认后，求解器按依赖关系重算参数，建模工具生成几何。系统记录每次调用的输入与结果，再独立测量导出的零件，核对计算书和图纸。数据分析原型采用只读查询，统计结果可追溯至原始记录。",
+   "The language model interprets a request, identifies dependencies and selects tools. Once an engineer confirms the constraints, a solver recalculates dimensions in dependency order and a CAD tool generates the part. Each call records its inputs and outputs. A separate check measures the exported geometry against the calculations and drawing. In an analytics prototype, read-only queries let users trace reported figures back to the source records."
   ],
   [
    "解析需求",
@@ -139,8 +139,8 @@ export const stories=[
    "Find evidence in scans, tables and document revisions, then test whether it supports the answer."
   ],
   [
-   "规范、手册和服务条款中的限制条件可能分散在正文、表格和附注里。在检索增强生成（RAG）系统中，我分别评估文档解析、检索和回答质量。扫描页经 OCR 与版面分析后，由视觉模型复核易误读区域。检索时先按权限与版本筛选资料，再结合关键词与语义匹配定位原文，每条引用都能回到对应页面。独立实验还检验了条款冲突或证据不足时，模型能否指出分歧、暂缓作答。",
-   "In specifications, equipment manuals and service policies, a rule and its exceptions may appear on different pages. I evaluate parsing, retrieval and answer quality separately. OCR and layout analysis recover text and tables, with a vision model checking ambiguous regions. After filtering by access rights and revision, I combine keyword and semantic search to link citations to source pages. Separate tests cover conflicting rules and when to withhold an answer."
+   "技术要求常常分散在正文、表格和附注中，单独引用一段原文容易遗漏例外条件。系统通过 OCR 和版面分析保留证据在原页的位置，对难辨区域再用视觉模型复核。检索先限定访问权限和适用版本，再结合关键词与语义匹配定位条款。评测时分开检查解析、召回与回答，另用冲突和缺失样本检验模型能否指出分歧、暂缓作答。",
+   "A specification may state a rule in a paragraph, its limits in a table and its exceptions in a footnote. OCR and layout analysis preserve each passage’s location, with a vision model checking ambiguous regions. Access rights and document versions narrow the search before keyword and semantic matching. Separate tests check parsing, retrieval and citation support, including whether the model flags conflicting evidence or withholds an unsupported answer."
   ],
   [
    "原文定位",
@@ -170,8 +170,8 @@ export const stories=[
    "Evaluate image–text alignment and separate visual errors from ranking and reasoning errors."
   ],
   [
-   "视频检索与图表问答都需要将文字与画面中的证据对应起来。作为 SurgClip 第一作者，我建立了关键帧与阶段标注索引，训练轻量级 CLIP 适配器，在固定候选集上逐帧分析排名变化。短标签测试揭示了容易混淆的阶段，亮度和模糊扰动用于初步检验稳定性。在另一项图表问答实验中，我分开评估读数与计算，定位多模态微调带来的改进。",
-   "Both video retrieval and chart analysis require models to link words to visual evidence. As first author of SurgClip, I indexed annotated keyframes, trained a lightweight CLIP adapter and tracked how the adapter changed rankings for a fixed set of captions. I tested which phase labels the model confused and explored sensitivity to brightness and blur. A separate chart study scored reading and arithmetic independently to identify what improved after multimodal fine-tuning."
+   "把图文匹配和后续推理分开评估，才能判断领域适配改善了哪个环节。作为 SurgClip 第一作者，我建立关键帧与阶段标注索引，固定七条候选描述，逐帧比较训练轻量 CLIP 适配器前后的正确答案排名。另用短标签分析阶段混淆，并初步测试亮度变化和模糊的影响。图表问答实验则将读数与计算分开计分，定位多模态微调带来的改进。",
+   "As first author of SurgClip, I indexed labeled video frames and trained a lightweight CLIP adapter. Keeping seven candidate descriptions fixed made it possible to track how the correct answer moved in rank for each frame. Separate tests with short labels exposed phase confusion, and preliminary tests examined brightness and blur. In chart question answering, scoring value extraction and arithmetic separately showed which step benefited from fine-tuning."
   ],
   [
    "帧与标注",
@@ -197,12 +197,12 @@ export const stories=[
    "Efficiency"
   ],
   [
-   "分别测量模型精度、存储开销和响应延迟，区分单次推理与服务排队的影响。",
-   "Measure accuracy, storage and latency, separating inference time from time spent in the request queue."
+   "在同一台 CPU 上对照量化前后的文件大小和推理耗时，再分析服务排队对响应时间的影响。",
+   "Compare file size and CPU latency before and after quantization, then measure how queuing affects response time."
   ],
   [
-   "部署模型时，要把精度、存储和延迟分开评估。在 SurgClip 中，动态 INT8 量化让适配器文件缩小了 74.7%，同一台 CPU 上的单次调用耗时却增至原来的 3.39 倍。我同时复测了检索精度，估算向量存储时也计入了乘积量化的共享码本。在另一项本地大模型压测中，我分开测量排队和推理耗时，分析平均请求速率相同时突发流量对延迟的影响。",
-   "In SurgClip, dynamic INT8 quantization cut the adapter file size by 74.7%, yet each call took 3.39 times as long on the same CPU. I retested retrieval accuracy and included the shared codebook in vector storage estimates for product quantization. A separate local LLM benchmark isolated queue time from inference to measure the impact of traffic bursts at a fixed average request rate."
+   "在同一台 CPU 上比较适配器的文件体积与单次推理耗时。SurgClip 的 INT8 适配器比 FP32 版本小 74.7%，单次调用耗时却是原来的 3.39 倍。评估压缩方案时同步复测检索精度，估算向量存储时计入乘积量化的共享码本。对本地大模型服务，固定平均请求速率，分开测量排队与推理时间，判断突发流量下的延迟来自哪里。",
+   "On the same CPU, SurgClip’s INT8 adapter took 3.39 times as long per call as the FP32 version despite a 74.7% smaller file. The comparison also checked retrieval accuracy. Storage estimates for compressed embeddings include the shared product quantization codebook. In a separate local LLM benchmark, holding the average arrival rate constant and timing queueing and inference separately isolated the cost of traffic bursts."
   ],
   [
    "基线设置",
@@ -232,8 +232,8 @@ export const stories=[
    "Align measurements, reports and late entries to reconstruct the information available at each decision."
   ],
   [
-   "生产监控、质量预测和历史回放对时间有不同要求。实时画面需要标明读数是否过期，质量分析需要把检测结果对应到正确的批次和工序，预测回测还要排除当时尚未收到的报告。我分别记录采样时间和结果可用时间，按设备、批次或时间窗口对齐不同频率的信号，保留原始读数与异常标记，追踪迟报和补录如何改变统计结果。",
-   "A monitoring dashboard needs current readings, while a quality report must link each test to the right batch and process stage. Forecast backtests must exclude results that arrived after the prediction. I track both sampling and reporting times, align signals by equipment, batch or time window and preserve raw readings and quality flags. That makes it possible to trace how late reports and manual corrections changed a feature or a trend."
+   "一条检测结果有两个关键时间，样本何时采集，以及结果何时可用。质量分析按采样时间归入对应批次与工序，预测回测只使用当时已经收到的结果。将不同频率的设备信号按时间窗口对齐，保留原始读数、来源和异常标记，便于监控端提示数据过期，也能在历史回放中追查迟报与补录对统计结果的影响。",
+   "A quality measurement has two relevant timestamps. Collection time links it to a batch and process step. Availability time determines whether a forecast could have used it. Signals from equipment with different sampling rates are aligned by time window. Keeping raw readings, sources and quality flags lets operators spot stale values and analysts trace how late reports or corrections changed historical totals."
   ],
   [
    "可用时间",
@@ -263,8 +263,8 @@ export const stories=[
    "Model process dynamics and compare forecast errors across operating conditions and horizons."
   ],
   [
-   "设备响应、过程趋势与产品质量的预测，需要分工况、分步长评估。我用滞后特征和滚动统计量刻画过程惯性，以最近读数为基线，比较岭回归、趋势模型和树模型。验证时留出连续时段或完整试验，逐个预测起点核对实测值。即使平均误差下降，也要回看偏差最大的片段，区分幅度偏差、转折滞后与输入异常。",
-   "For equipment response, process trends and product quality, I evaluate forecasts by operating condition and horizon. I use lagged readings and rolling statistics to compare ridge regression, trend models and tree-based methods against a last-value baseline. Validation holds out entire trials or blocks of time. Even when average error falls, I revisit the worst intervals to distinguish missed turning points, errors in magnitude and bad inputs."
+   "即使峰值预测准确，预测的时间偏晚也可能让操作人员错过调节时机。针对设备响应、过程趋势和质量指标，用滞后特征和滚动统计量刻画过程惯性，以最近一次读数为基线比较岭回归、趋势模型和树模型。验证时留出连续时段或完整试验，按工况和预测步长分析误差，回放偏差最大的片段，区分幅度误差、转折滞后与输入异常。",
+   "A forecast can get the height of a peak right but place it too late for operators to act. For equipment response, process trends and product quality, I use lagged features and rolling statistics to compare ridge regression, trend models and tree models against the latest reading. Backtests hold out whole trials or consecutive periods. Reviewing errors by operating condition and forecast horizon separates errors in magnitude from late turning points and faulty inputs."
   ],
   [
    "时序划分",
@@ -294,8 +294,8 @@ export const stories=[
    "Search for plans that meet quality, equipment and resource limits, then test cost and risk under changing conditions."
   ],
   [
-   "制造质量优化、设备调度和资源分配涉及不同的取舍。研究制造质量时，我留出完整批次验证预测模型，再结合差分进化搜索与帕累托前沿分析，估算降低质量风险所需的调节成本。在水处理与公用工程中，滚动预测用于安排设备启停、分配负荷，权衡水质、能耗与调节频率。各项方案都通过离线仿真检验工况变化后能否继续满足约束。",
-   "My offline studies span manufacturing quality, equipment scheduling and resource allocation. In manufacturing, I validated predictions on held-out batches and used differential evolution and Pareto analysis to compare quality risk with adjustment costs. In water treatment and utilities, I used rolling forecasts to compare energy use and switching frequency across schedules that met water quality and capacity limits. I simulated disturbances to test which plans stayed feasible."
+   "先检验方案在工况变化后是否仍满足约束，再比较可行方案的风险与成本。制造质量研究中，用完整留出批次验证预测模型，通过差分进化搜索候选参数，以帕累托前沿估算进一步降低质量风险需要付出的调节成本。在水处理与公用工程调度原型中，按滚动预测分配负荷、安排设备启停，通过离线仿真比较水质、能耗和调节频率。",
+   "Operating conditions can change which plans are feasible. In manufacturing studies, I validated quality forecasts on held-out batches, searched for candidate settings with differential evolution and used the Pareto frontier to estimate the cost of reducing risk. In water treatment and utility scheduling prototypes, rolling forecasts guided equipment schedules and load allocation. Offline simulations tested water quality, energy use and adjustment frequency under changing conditions."
   ],
   [
    "候选方案",
@@ -325,8 +325,8 @@ export const stories=[
    "Trace a design change through part fit, structural checks, drawings and the bill of materials."
   ],
   [
-   "工程设计中的尺寸变更会同时影响几何配合、结构性能和材料用量。我把零件尺寸、相对位置与装配约束关联起来，用分解图定位配合面，在剖面上核对公差、间隙与干涉。比较设计方案时，工程师可以查看受力、变形和用料差异，识别需要重算的部件。支持版本管理的项目按修订号关联计算书、模型、图纸与物料清单，便于复核和签审。",
-   "A design change can affect fit, structural performance and material use. I link dimensions, positions and assembly constraints in a parametric model. Exploded views identify mating faces, while sections reveal how tolerances affect clearance. Engineers can compare stress, deflection and material requirements across revisions. In versioned projects, calculations, models, drawings and bills of materials share a revision history for review and sign-off."
+   "将关键尺寸、装配基准和零件依赖写入参数化模型。修改一处尺寸后，沿装配关系定位受影响的配合面，用分解图和剖面核对公差、间隙与干涉，再比较不同方案的受力、变形和材料用量。对支持版本管理的项目，以修订号关联计算书、三维模型、图纸和物料清单，供工程师确认变更范围并签审。",
+   "Parametric models capture critical dimensions, assembly references and dependencies between parts. When a dimension changes, engineers can trace its effect on mating surfaces, inspect tolerances and clearances in section views, and compare loads, deformation and material use across alternatives. In versioned projects, a revision links the calculations, model, drawings and bill of materials for review and sign-off."
   ],
   [
    "配合基准",
@@ -356,8 +356,8 @@ export const stories=[
    "Inspect equipment layouts, maintenance access and process connections in a shared 3D view."
   ],
   [
-   "设计评审关注设备能否装入、检修时能否移出，现场巡检还要查清设备之间的连接与测点位置。在我开发的三维环境中，工程师可以从厂房总览切换到局部剖面，用分层显隐、视角切换和测量工具检查遮挡与通行空间。现场人员可在工艺视图中沿管线追踪物料流向，选中设备核对关联信号。渲染端批量绘制静态几何体，减少绘制调用，同时保留局部交互。",
-   "I built 3D tools for layout reviews and equipment inspections. Design teams isolate layers, switch viewpoints and measure clearances in local sections to check access for installation and maintenance. Operators can follow material flows along pipes and select equipment to inspect related signals. Batching static geometry reduces draw calls while keeping individual areas interactive."
+   "车间布局既要满足设备安装要求，也要为检修和拆卸留出空间。为布局评审开发三维视图，支持从厂房总览切换到局部剖面，按图层隐藏遮挡物并测量通道净空。巡检时，现场人员可沿管线追踪流向，选中设备核对关联测点。渲染端批量绘制静态几何体，减少绘制调用，同时保留单台设备的选取与查询。",
+   "Layout reviews need to account for removal and servicing as well as installation. I built 3D views that let engineers move from a plant overview to a section cut, hide obstructions and measure access clearances. Operators can trace flow through piping and inspect the signals linked to a selected unit. Batching static geometry reduces draw calls while preserving selection of individual assets."
   ],
   [
    "整厂视图",
@@ -387,8 +387,8 @@ export const stories=[
    "Design dashboards, APIs and data models for live monitoring, shift handovers and traceable records."
   ],
   [
-   "我负责多套生产监控与电子批记录系统的全栈开发。值班人员可以对齐不同设备的运行趋势，从异常读数查到操作回执，再按批次核对取样结果与签字记录。实时读数、已签核的数值和待审更正分别显示。服务端合并并发的相同查询，写入前校验权限与版本。更正时保留原值、修改理由和审批结果，受影响的记录需要重新复核。",
-   "I built dashboards, APIs and electronic batch records for production teams. Operators can compare trends, trace anomalies to device responses and check test results against signed records. The UI distinguishes live readings, signed values and proposed corrections. The service coalesces concurrent reads and checks roles and versions on writes. Corrections preserve the original value, reason and decision, reopening affected records for review."
+   "负责生产监控与电子批记录系统的全栈开发。值班人员能从异常趋势追溯到设备回执、取样结果和签字记录。为支持跨班次复核，界面区分实时读数、已签核数值和待审更正。服务端合并并发的相同查询，写入前检查权限与版本。更正保留原值、修改理由和审批结果，受影响的记录重新进入复核流程。",
+   "I built production monitoring and electronic batch record systems that let operators trace an anomaly to equipment responses, sample results and signatures. The interface distinguishes live readings, signed values and pending corrections across shifts. The backend consolidates identical concurrent queries and checks permissions and revisions before writes. Corrections preserve the original value, rationale and review decision, and reopen affected records for review."
   ],
   [
    "看板查询",
@@ -418,8 +418,8 @@ export const stories=[
    "Develop control software and integrate existing systems by checking commands, device replies and process response."
   ],
   [
-   "现场集成既包括开发新的控制程序，也包括把既有设备接入统一监控平台。联调时，我与现场工程师核对信号定义、设备模式和接口约定，将应用指令、设备应答与传感器读数对齐到同一时间轴。在本地模拟器中回放操作、切换模式，区分通信故障、执行偏差与过程时滞。修复后按原条件现场复测，再将问题纳入回归测试。",
-   "My integration work spans new control software and adapters for existing equipment on a common monitoring platform. During commissioning, I verify signal definitions, operating modes and interfaces with site engineers. Replaying commands, acknowledgments and sensor traces in a simulator helps distinguish communication faults, execution errors and process delays. I retest fixes on site and add confirmed faults to the regression suite."
+   "设备已应答，现场读数仍可能没有变化。开发控制程序、接入既有设备时，我与现场工程师核对信号定义、运行模式和接口约定，将指令、设备应答和传感器读数放在同一时间轴上。通过本地模拟器回放操作并切换模式，区分通信延迟、执行偏差与过程时滞。修复后按原条件现场复测，将可复现的故障纳入回归测试。",
+   "A controller can acknowledge a command before the process responds. When developing control software and integrating existing equipment, I verify signal definitions, operating modes and interface behavior with site engineers. Aligning commands, acknowledgments and sensor readings on one timeline and replaying them in a simulator helps distinguish communication delays, execution faults and process lag. Cases verified on site become regression tests."
   ],
   [
    "信号对齐",
@@ -449,8 +449,8 @@ export const stories=[
    "Use a multithreaded file service to test reconnection, retry boundaries and end-to-end data integrity."
   ],
   [
-   "网络中断时，发送端已发出的数据未必都写入了接收端。在多线程 TCP 服务中，我以接收端连续写入的字节数为准，重连时协商续传位置，检查交界处有无重复或遗漏。测试覆盖两台 Linux 虚拟机间的大文件和多文件目录传输。传输结束后逐文件核对长度与内容，验证恢复后的数据与源文件一致。",
-   "When a connection drops, the receiver may have written fewer bytes than the sender transmitted. In a multithreaded TCP file service, I used the receiver’s contiguous write offset to negotiate where to resume and checked for gaps or duplicates at the boundary. I interrupted transfers of large files and entire directories between two Linux virtual machines, then compared each file’s length and contents with the original."
+   "断线时，发送端的进度可能领先于接收端实际写入的位置。开发多线程 TCP 文件服务时，我以接收端连续写入的字节数为准，重连后协商续传位置，重点检查断点前后有无重复或遗漏。测试覆盖两台 Linux 虚拟机之间的大文件与多文件目录传输。恢复后逐个核对文件长度和内容，验证整批数据的完整性。",
+   "At disconnect, the sender may have transmitted more bytes than the receiver has written. The multithreaded TCP service resumes at the last contiguous offset confirmed by the receiver. Tests between two Linux VMs covered large files and multi-file directories. Tests checked for gaps and duplicate bytes at the resume boundary, then compared each file’s length and contents with the source."
   ],
   [
    "传输中断",
@@ -480,8 +480,8 @@ export const stories=[
    "Prepare offline installation, upgrades, recovery and handover for sites with limited connectivity."
   ],
   [
-   "工程设计工具、生产监控平台和本地 AI 服务对部署环境的要求各不相同。交付前，我核对算力、驱动和软件依赖，按需打包模型、索引与运行环境，准备离线安装包和回退方案。现场验收由使用人员操作关键流程，我核对接口结果，测试并发响应与重启恢复。交接时，维护团队拿到实际安装版本清单、可重复执行的验收用例和恢复步骤。",
-   "Engineering tools, monitoring platforms and local AI services have different deployment requirements. After checking hardware, drivers and dependencies, I package the runtime and any required models and indexes for offline installation and prepare a rollback plan. Operators run key workflows while I check API results, concurrent requests and restart recovery. The maintenance team receives the installed versions, repeatable acceptance tests and recovery steps."
+   "现场交付要验证系统能否安装、能否恢复，以及维护团队能否独立复测。针对工程设计、生产监控与本地 AI 服务，核对算力、驱动和网络限制，按需打包依赖、模型和索引，准备离线安装与版本回退方案。现场用户执行关键流程，我核对接口返回、并发响应与重启恢复。实际安装版本、验收用例和恢复步骤随系统一并交接。",
+   "Site acceptance covers installation, recovery and the maintenance team’s ability to repeat the checks. For design tools, monitoring systems and local AI services, I verify hardware, drivers and network constraints before packaging dependencies, models and indexes for offline installation. Users run critical workflows while I check API results, concurrent requests and restart behavior. Handover includes installed versions, repeatable tests and rollback instructions."
   ],
   [
    "确认基线",
@@ -507,12 +507,12 @@ export const stories=[
    "VR"
   ],
   [
-   "将输入事件、空间变换和场景渲染联系起来，验证操作与视觉反馈的一致性。",
-   "Trace input events through spatial transforms and rendering to verify that the scene responds as intended."
+   "沿手柄输入、空间变换和画面反馈检查虚拟物体的选取与放置。",
+   "Trace selection and placement from controller input through coordinate transforms to the displayed result."
   ],
   [
-   "交互式场景中，物体的显示位置应与程序判定的操作范围一致。我在 OpenGL 中实现层级建模、纹理映射与视点控制，在 Unity VR 原型中将手柄输入映射到场景导航、抓取和物品合成。出现偏移或操作未生效时，逐步核对输入事件、坐标变换、物体状态与头显画面，定位选取、跟随或放置环节的偏差。",
-   "In interactive graphics and games, the object a player sees must line up with the region they can act on. I implemented scene hierarchies, texture mapping and camera controls in OpenGL and built navigation, grabbing and crafting interactions in a Unity VR prototype. To diagnose a missed selection or misplaced object, I trace controller events through coordinate transforms and object state to the headset view."
+   "在交互式三维场景中，用户看到的目标、程序判定的选中对象和实际移动的物体需要一致。用 OpenGL 实现场景层级、纹理映射和视点控制，在 Unity VR 原型中将手柄输入映射到导航、抓取与物品合成。出现偏移时，依次核对输入事件、坐标变换、物体状态和头显画面，判断偏差发生在选取、跟随还是放置阶段。",
+   "In a 3D interface, the object a user points at should be the one the system selects and moves. I implemented scene hierarchies, texture mapping and camera controls in OpenGL and built navigation, grabbing and crafting interactions in Unity VR. Tracing controller input through coordinate transforms, object state and the headset image helps pinpoint whether an offset begins during selection, movement or placement."
   ],
   [
    "射线选取",
@@ -546,8 +546,8 @@ const descriptions=[
   "Seven descriptions are ranked against a video frame, with the correct one in third place"
  ],
  [
-  "计算模块分层展开，显示芯片、基板与外部引脚",
-  "An exploded compute module showing the chip, substrate and external pins"
+  "芯片右侧两组条形分别表示文件体积与单次推理耗时。每组上方为 FP32，下方为 INT8。量化后文件更小，推理耗时更长。",
+  "Next to the processor, file size and latency each compare FP32 above with INT8 below. Quantization reduces file size but increases latency."
  ],
  [
   "两组不同频率的信号和一份迟到的报告按时间对齐，竖线标出预测时点",
@@ -586,8 +586,8 @@ const descriptions=[
   "Two releases on an isolated network connect to a test terminal, with arrows indicating upgrade and rollback"
  ],
  [
-  "头戴式显示器两侧各有一个手持控制器，用于定位双手并与虚拟场景交互",
-  "A pair of tracked controllers flanks a VR headset, mapping hand movement into the virtual scene"
+  "右侧手柄的选择射线指向悬浮方块，方块下方标出放置位置。",
+  "A ray from the right controller selects a floating cube above a marked placement target."
  ]
 ];
 const captions=[
@@ -608,8 +608,8 @@ const captions=[
   "Image–text matching and ranking"
  ],
  [
-  "推理硬件的分层结构",
-  "Exploded view of a compute module"
+  "文件体积与推理耗时 · 上 FP32 / 下 INT8",
+  "Size and latency · FP32 above, INT8 below"
  ],
  [
   "多源信号对齐与报告延迟",
@@ -648,8 +648,8 @@ const captions=[
   "Offline upgrade, acceptance testing and rollback"
  ],
  [
-  "虚拟现实头显与手持控制器",
-  "VR headset and tracked controllers"
+  "手柄指向、物体选取与放置",
+  "Controller pointing, selection and placement"
  ]
 ];
 export function gallery(t,detail=false,copy=''){

@@ -372,6 +372,36 @@ function modules(topic,g){
       }
       for(const y of [14,26,38,62,74,86])line(v(66,y,66),v(66,y+5,66),0);
     }
+    // Two matched benchmarks on the same CPU. Outlined FP32 vs. filled INT8.
+    // Project onto a lightly tilted measurement plane next to the 3D package.
+    const view=(x,y,d=0)=>{
+      const z=30+d-.16*(x-200),k=.475*(y+.12*(x-200))+.88*z;
+      return [.9*x+.436*k,-.88*(y+.12*(x-200))+.475*z,-.436*x+.9*k];
+    };
+    const pen=(p,c=1)=>path(p.map(([x,y,d])=>view(x,y,d)),c);
+    const ring=(x,y,r,c=1)=>pen(Array.from({length:33},(_,j)=>[x+r*Math.cos(j*tau/32),y+r*Math.sin(j*tau/32)]),c);
+    const bar=(y,width,accent)=>{
+      const x=275,r=x+width,c=accent?2:1;
+      pen([[x,y],[r,y],[r,y+17],[x,y+17],[x,y]],c);
+      for(let j=4;j<width-2;j+=5)pen([[x+j,y+3],[x+j,y+14]],accent?2:0);
+    };
+    const size=170,base=29;
+    pen([[101,-82],[142,-82],[176,-116],[199,-116]],3);
+    pen([[110,45],[173,45],[191,27],[199,27]],3);
+    for(const [x,y] of [[101,-82],[110,45]])ring(x,y,5,2);
+    // File size and stopwatch symbols sit beside the two bar pairs.
+    pen([[211,-146],[239,-146],[254,-131],[254,-89],[211,-89],[211,-146]]);
+    pen([[239,-146],[239,-131],[254,-131]],2);
+    for(let i=0;i<3;i++)pen([[220,-120+i*9],[244-i*3,-120+i*9]],3);
+    ring(231,base,26);ring(231,base,22,3);
+    pen([[231,3],[231,-5],[225,-5],[237,-5]]);
+    pen([[250,10],[255,5],[252,2],[258,8]]);
+    pen([[231,base-16],[231,base],[244,base+6]],2);ring(231,base,3,2);
+    for(const [y,a,b] of [[-116,2.006,.507],[base,.0474,.1605]]){
+      pen([[268,y-37],[268,y+37]],3);
+      bar(y-25,size*a/Math.max(a,b),false);
+      bar(y+6,size*b/Math.max(a,b),true);
+    }
   }
   if(topic==='systems'){
     // Persistent store, application service, operator view and sign-off.
@@ -719,5 +749,18 @@ function engineering(topic,g){
       path([[x-15,62,30],[x-10,-7,33],[x+10,-7,33],[x+15,62,30]],1);
       for(let z=0;z<4;z++)line([x-10+z*6,55,32],[x-8+z*5,0,33],0);
     }
+    // A controller selects a floating object. The ray terminates on its face.
+    // The footprint is projected onto the placement plane below it.
+    const cx=17,cz=88,s=44;
+    box(cx,-21,cz,s,s,s,2);
+    const target=[cx+s/2,2,cz+6];
+    line([167,75,36],target,2);
+    circle(...target,6,2,'yz');
+    for(const i of [-1,1])for(const j of [-1,1]){
+      const x=cx+i*28,z=cz+j*28;
+      path([[x-i*10,-42,z],[x,-42,z],[x,-42,z-j*10]],3);
+      line([cx+i*22,-21,cz+j*22],[cx+i*22,-42,cz+j*22],0);
+    }
+    circle(cx,-42,cz,37,3);
   }
 }

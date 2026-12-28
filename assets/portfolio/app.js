@@ -1,19 +1,19 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-56';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-50';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-49';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-58';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-59';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-59';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-59';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-59';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-50'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-59'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-51'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-59'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-51'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-59'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -138,7 +138,7 @@ function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t("同一件器械可能出现在相邻的手术阶段。SurgClip 将阶段识别转化为图文检索，按单帧画面与七条阶段描述的相似度排序。作为论文第一作者，我训练了轻量级 CLIP 适配器，分别评估检索准确率、压缩效果与推理延迟。","The same instrument may appear in adjacent surgical phases. SurgClip ranks seven phase descriptions against a single frame. As first author, I trained a lightweight CLIP adapter and measured retrieval accuracy, compression and inference latency.")}</p>
+    <p class="project-description">${t("同一件器械可能出现在相邻的手术阶段。SurgClip 根据单帧画面对七条阶段描述排序。我冻结 CLIP 主干，仅训练轻量适配器，在同一批画面上逐帧比较排名，并实测量化对文件大小与 CPU 延迟的影响。","Adjacent surgical phases can share the same instruments. SurgClip ranks seven phase descriptions for each frame. I trained a lightweight adapter with the CLIP backbone frozen, compared rankings on identical frames and measured how quantization affected file size and CPU latency.")}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
@@ -184,7 +184,7 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
-    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("在同一会话中完成检索、计算和建模","Connect retrieval, calculations and 3D modeling")}</p></a>
+    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("从设计变更追溯规范与计算依据","Trace design changes to specs and calculations")}</p></a>
     <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("追踪尺寸变更对零件配合的影响","Trace how a dimension change affects fit")}</p></a>
     <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
     <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("对齐控制指令、设备应答与现场读数","Align commands, device replies and sensor data")}</p></a>
@@ -199,10 +199,10 @@ function projects(){
   return `<div class="container work-catalog">
     <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1></div>
     <div class="featured-cases" role="group" aria-label="${t('代表作品','Selected work')}" translate="no">
-      <button type="button" data-case="workspace"><strong>${t('大模型工作台','LLM workspace')}</strong><span>${t('设计规范与三维建模','Specifications and 3D modeling')}</span></button>
+      <button type="button" data-case="workspace"><strong>${t('大模型工作台','LLM workspace')}</strong><span>${t('从设计规范到三维模型','From specifications to geometry')}</span></button>
       <button type="button" data-case="assembly"><strong>${t('参数化装配','Parametric assemblies')}</strong><span>${t('尺寸变更与装配间隙','Dimensions and fit')}</span></button>
       <button type="button" data-case="decisions"><strong>${t('生产优化与仿真','Process optimization')}</strong><span>${t('工艺约束下的方案比较','Comparison of feasible plans')}</span></button>
-      <button type="button" data-case="integration"><strong>${t('设备与系统联调','System integration')}</strong><span>${t('设备应答与实际响应','Commands and device feedback')}</span></button>
+      <button type="button" data-case="integration"><strong>${t('设备与系统联调','System integration')}</strong><span>${t('设备应答与实际响应','Acknowledgment and response')}</span></button>
     </div>
     <section class="case-viewer" translate="no">
       ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}
@@ -220,8 +220,8 @@ function projectSections(){
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2>
       <button class="fold-section" type="button" aria-expanded="true" aria-controls="model-comparisons"></button></div>
       <div class="reading-grid pair-grid" id="model-comparisons">
-        ${resultTrace('legalbert-kd-ner',t,[t('法律文本命名实体识别的知识蒸馏','Knowledge distillation for legal named entity recognition'),t('学生模型的参数量固定为 6,640 万。仅学习教师输出时，测试集 F1 为 0.5122。采用两阶段蒸馏后，F1 提高到 0.6361。','With the student fixed at 66.4 million parameters, two-stage distillation achieved a test F1 of 0.6361, compared with 0.5122 for distillation from teacher logits alone.')])}
-        ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('每折只用训练样本计算收入频率，避免验证数据泄漏。结合特征改进与多模型概率融合，公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','Income frequencies are fitted inside each training fold to prevent leakage. Feature engineering and probability blending raised public leaderboard ROC-AUC from the CatBoost baseline of 0.94111 to 0.94439.')])}
+        ${resultTrace('legalbert-kd-ner',t,[t('法律文本命名实体识别的知识蒸馏','Knowledge distillation for legal named entity recognition'),t('在 6,640 万参数的同一学生模型上比较蒸馏方法。只学习教师输出时，测试集 F1 为 0.5122。两阶段训练加入中间层表征与标签监督后，F1 达到 0.6361。','With the same 66.4M-parameter student, distillation from teacher logits alone yielded a test F1 of 0.5122. Two-stage training with intermediate representations and labeled examples raised it to 0.6361.')])}
+        ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('在分层五折交叉验证中，仅用每折的训练样本计算收入频率，避免特征编码泄漏验证信息。改进特征并融合多个模型的预测概率后，公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','In stratified five-fold cross-validation, only training rows contributed to income frequencies. This kept validation data out of the encoding. Feature changes and probability blending raised public leaderboard ROC-AUC from the CatBoost baseline of 0.94111 to 0.94439.')])}
       </div>
     </section>
     <section id="public-experiments" class="home-section lab-link" translate="no"><div class="section-heading"><h2>${t('大模型实验','LLM experiments')}</h2>
@@ -231,9 +231,9 @@ function projectSections(){
     <section class="home-section public-code" translate="no">
       <div class="section-heading"><h2>${t('开源实现','Open-source implementations')}</h2></div>
       <div class="code-list">
-        <a href="https://github.com/YueranCao2001/time-series-process-forecast-optimization" target="_blank" rel="noopener noreferrer"><strong>${t('多步预测与约束优化','Forecasting & optimization')} ↗</strong><span>${t('按完整试验留出验证数据，在多步预测的基础上比较满足运行约束的调节策略。','Reserve whole trials for validation and compare feasible control strategies using multi-step forecasts.')}</span></a>
+        <a href="https://github.com/YueranCao2001/time-series-process-forecast-optimization" target="_blank" rel="noopener noreferrer"><strong>${t('多步预测与约束优化','Forecasting & optimization')} ↗</strong><span>${t('按完整试验划分数据，结合六步预测与约束搜索，比较可行调节策略。','Hold out entire trials and use six-step forecasts to compare strategies within operating limits.')}</span></a>
         <a href="https://github.com/YueranCao2001/TripWeaverAgent" target="_blank" rel="noopener noreferrer"><strong>TripWeaverAgent ↗</strong><span>${t('按时间与预算约束编排行程，独立校验方案，进程中断后从最近的检查点恢复。','Plan itineraries within time and budget constraints, validate them independently and resume interrupted workflows from a saved checkpoint.')}</span></a>
-        <a href="https://github.com/YueranCao2001/JobPilotAgent" target="_blank" rel="noopener noreferrer"><strong>JobPilotAgent ↗</strong><span>${t('在文档改写中保留陈述来源，复核指标含义，记录用户确认与版本导出。','Preserve sources as the résumé evolves, check the meaning of each metric and record the approved export.')}</span></a>
+        <a href="https://github.com/YueranCao2001/JobPilotAgent" target="_blank" rel="noopener noreferrer"><strong>JobPilotAgent ↗</strong><span>${t('逐句追溯简历中的事实与指标，核验原始依据，按用户确认的版本导出。','Trace résumé claims and metrics to their sources, verify the evidence and export the approved revision.')}</span></a>
       </div>
     </section>
     ${archive(t)}`;

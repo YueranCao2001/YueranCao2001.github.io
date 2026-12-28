@@ -5,12 +5,12 @@ const CACHE_KEY = 'evren-notes-index-v6';
 const PREF_KEY = 'evren-notes-view-v1';
 const TTL = 30 * 60 * 1000;
 export const topics = [
-  {id:'transformer-foundations',zh:'Transformer 架构与文本生成',en:'Transformer architecture and text generation',description:{zh:'跟踪各层张量的变化，理解注意力和位置编码如何参与生成下一个词元。',en:'Trace attention, positional encoding and token generation through the tensors at each step.'}},
-  {id:'training-engineering',zh:'训练与数据工程',en:'Training and data engineering',description:{zh:'结合训练日志，分析优化算法、并行计算和数据加载对训练速度与稳定性的影响。',en:'Explore how optimization, parallelism and data loading affect training speed and stability.'}},
-  {id:'post-training',zh:'后训练与偏好优化',en:'Post-training and preference optimization',description:{zh:'比较监督微调、偏好学习与强化学习的训练目标，梳理各自的验证方法。',en:'Compare the objectives and evaluation methods for supervised fine-tuning, preference learning and reinforcement learning.'}},
-  {id:'evaluation-experiments',zh:'评估与实验设计',en:'Evaluation and experimental design',description:{zh:'设计对照实验，解释指标变化，回到具体样本分析错误。',en:'Design controlled comparisons, interpret changes in metrics and examine individual errors.'}},
-  {id:'inference-tools',zh:'推理系统与工具调用',en:'Inference systems and tool use',description:{zh:'从请求调度、解码到工具调用，分析推理延迟和任务失败的原因。',en:'Trace latency and failures through request scheduling, decoding and tool calls.'}},
-  {id:'rag',zh:'检索增强生成（RAG）',en:'Retrieval-augmented generation',description:{zh:'顺着引文回到原文，检查证据能否支持回答，再测试模型面对资料不足的问题时能否拒答。',en:'Check claims against the cited passages and test whether the model declines to answer when evidence is missing.'}}
+  {id:'transformer-foundations',zh:'Transformer 架构与文本生成',en:'Transformer architecture and text generation',description:{zh:'追踪每一层的张量变化，分析位置编码与注意力如何影响下一个词元的概率分布。',en:'Trace tensors through a prediction step to see how positional encoding and attention shape the distribution over the next token.'}},
+  {id:'training-engineering',zh:'训练与数据工程',en:'Training and data engineering',description:{zh:'根据训练日志区分收敛问题与吞吐瓶颈，分析优化算法、并行策略和数据加载各自的影响。',en:'Use training logs to distinguish slow convergence from low throughput and trace the effects of optimization, parallelism and data loading.'}},
+  {id:'post-training',zh:'后训练与偏好优化',en:'Post-training and preference optimization',description:{zh:'比较监督微调、偏好学习和强化学习的训练目标，明确每种方法需要用什么证据验证效果。',en:'Compare what supervised fine-tuning, preference learning and reinforcement learning optimize and how to evaluate each objective.'}},
+  {id:'evaluation-experiments',zh:'评估与实验设计',en:'Evaluation and experimental design',description:{zh:'固定对照条件，按样本类型拆解指标变化，定位哪些错误减少了、哪些仍然存在。',en:'Hold test conditions constant and break down results by example type to see which errors declined and which persisted.'}},
+  {id:'inference-tools',zh:'推理系统与工具调用',en:'Inference systems and tool use',description:{zh:'拆解请求调度、解码和工具调用的耗时，沿执行顺序定位延迟与任务失败的原因。',en:'Measure time spent on scheduling, decoding and tool calls to pinpoint delays and trace failures to a specific step.'}},
+  {id:'rag',zh:'检索增强生成（RAG）',en:'Retrieval-augmented generation',description:{zh:'逐条核对回答与原文，区分检索遗漏、引用错误和证据不足，检验模型何时应当拒答。',en:'Trace each claim to its source. Distinguish missing passages from incorrect citations and test whether the model abstains when evidence is insufficient.'}}
 ];
 
 const foundationChapters=['模型结构','训练系统','后训练','评估方法','推理与工具','检索与问答'];
@@ -20,8 +20,8 @@ const studies=[
     "zh": "中文图表问答",
     "en": "Chinese chart question answering",
     "description": {
-      "zh": "将多模态问答拆成刻度读取和数值计算两项能力，按图表是否标注数值分析微调收益，追查剩余错误。",
-      "en": "Separate visual lookup from arithmetic in multimodal QA. Compare gains on labeled and unlabeled charts, then trace the remaining errors."
+      "zh": "按图中有无数值标签比较微调收益。对答错的计算题单独测试读数，区分刻度读取偏差与算术错误。",
+      "en": "Score chart reading and arithmetic separately. Compare tuning gains with and without printed values, then trace errors to the step that failed."
     }
   },
   {
@@ -29,8 +29,8 @@ const studies=[
     "zh": "英语客服意图识别与路由",
     "en": "Intent routing for English customer support",
     "description": {
-      "zh": "把服务分流看作两个决策，先判断请求是否在受理范围内，再选择具体服务。分别衡量意图分类、误接与误拒。",
-      "en": "Separate the decision to accept a request from the choice of service. Measure intent classification, false acceptance and false rejection independently."
+      "zh": "分别评估系统能否识别受理范围、选对服务。比较误接与误拒的成本，判断分类得分提高后总体损失如何变化。",
+      "en": "Evaluate whether to accept a request and where to route it. Weigh classification gains against the costs of accepting unsupported requests and rejecting valid ones."
     }
   },
   {
@@ -38,8 +38,8 @@ const studies=[
     "zh": "中文通知信息抽取",
     "en": "Information extraction from Chinese notices",
     "description": {
-      "zh": "以中文活动通知为例，将非结构化文本转成记录，分别检查单个字段与整条记录的准确性，以及信息缺失时能否正确留空。",
-      "en": "Turn Chinese event notices into structured records. Check field accuracy, complete records and whether the model leaves unsupported fields empty."
+      "zh": "逐项核对活动名称、时间和地点，统计因字段错误需要复核的记录数，单独检查原文缺失的信息能否正确留空。",
+      "en": "Check each event name, time and location against the source. Measure how many records need correction and whether missing values stay blank."
     }
   },
   {
@@ -47,8 +47,8 @@ const studies=[
     "zh": "设备维护工单解析",
     "en": "Maintenance work order parsing",
     "description": {
-      "zh": "用未参与训练的设备工单检验信息抽取的泛化能力。把操作与执行状态分开，沿原文核对部件、告警码等关键字段。",
-      "en": "Test extraction on work orders from unseen equipment. Separate the action from its status and verify parts and alarm codes against the source."
+      "zh": "按设备划分训练和测试工单，检验模型能否区分待办与已完成的操作，再核对部件名与告警码是否有原文依据。",
+      "en": "Test extraction on work orders from unseen equipment. Distinguish planned and completed work and verify part names and alarm codes against the source."
     }
   },
   {
@@ -56,8 +56,8 @@ const studies=[
     "zh": "售后政策检索与引文核验",
     "en": "After-sales policy retrieval and citation checks",
     "description": {
-      "zh": "用成对问句检查文档问答的一致性，核对条款的生效时间、适用范围和引文。证据不足时，单独检查系统能否拒答。",
-      "en": "Test whether paraphrases lead to consistent answers. Verify rule scope, effective dates and citations, and check whether the system declines unsupported questions."
+      "zh": "固定订单和购买日期，改变提问方式，核对适用条款、有效期与引文是否一致，并检查证据不足时的拒答表现。",
+      "en": "Rephrase questions about the same purchase and check whether the rule, dates and citations still agree. Test how the system handles gaps in the evidence."
     }
   },
   {
@@ -65,8 +65,8 @@ const studies=[
     "zh": "本地推理服务压力测试",
     "en": "Local inference load testing",
     "description": {
-      "zh": "将请求等待、首个词元返回和后续生成分段计时。固定平均负载，对比平稳与突发流量下的排队时延和请求完成情况。",
-      "en": "Track queue time, time to first token and token generation separately. Compare queueing delays and completion rates under steady and bursty loads at the same mean rate."
+      "zh": "固定平均请求速率，对比平稳与突发流量下的排队时间。分开记录首个词元返回和后续生成耗时，核对请求完成情况。",
+      "en": "Hold the mean request rate constant and compare queue times under steady and bursty traffic. Track time to first token, subsequent generation and request completion."
     }
   },
   {
@@ -75,8 +75,8 @@ const studies=[
     "en": "Industrial data analysis assistant",
     "overviewFile": "README.md",
     "description": {
-      "zh": "对比直接生成 SQL、按时间窗口预计算和带参数校验的工具调用。用跨周事件检查时间范围、统计口径和最终结果。",
-      "en": "Compare generated SQL, precomputed reporting windows and tool calls with validated inputs. Events spanning two weeks expose errors in time boundaries and aggregation."
+      "zh": "用跨周事件检验统计口径，将查询能否执行与结果是否正确分开评分。对比直接生成 SQL、周视图和带参数校验的只读工具。",
+      "en": "Use events spanning two weeks to test reporting boundaries. Score execution and numerical accuracy separately for generated SQL, weekly views and validated read-only tools."
     }
   }
 ];
