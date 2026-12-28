@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-46';
+import {stack,mountStack} from './stack.js?v=prism-49';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "以项目和设计版本管理多轮会话、资料和工具调用。将耗时计算交给可恢复的后台任务，分别处理重复请求、执行进程失联和设计改版，确保只有当前任务能提交有效结果。",
-      "I tie conversations, references and tool calls to a project and a design revision. Recoverable jobs handle long computations. Request deduplication, worker leases and revision checks address retries, failed workers and concurrent edits separately."
+      "将工程设计和数据分析中的对话、资料和工具调用关联到具体任务。耗时计算由后台进程执行。用请求去重、任务接管和版本核验分别处理断线重试、进程失联和多人改版。",
+      "Engineering and analytics tools tie conversations, references and tool calls to a task. Background workers handle long computations. Request deduplication, job ownership and revision checks address retries, failed workers and concurrent edits."
     ],
     [
       "组织上下文",
@@ -110,8 +110,8 @@ const tracks = [
       "Data & machine learning"
     ],
     [
-      "按预测时点重建可用数据，构造滞后特征和滚动统计量。以沿用最近一次读数为基线，按预测步长比较岭回归与树模型的误差。验证集按完整试验或连续时段留出。",
-      "Lagged features and rolling statistics use only readings available at prediction time. Across held-out trials or continuous periods, errors at each horizon are compared for ridge regression, tree models and a baseline that repeats the latest reading."
+      "对生产信号、设备响应与质量指标，按预测时刻重建特征窗口。在完整试验或连续时段上，对照最近读数基线，分步长、分工况比较模型的误差和转折滞后。",
+      "For process signals, equipment response and quality forecasts, I reconstruct the inputs available at each decision point. Tests hold out entire runs or contiguous periods and compare forecast errors and turning-point delays against a persistence baseline."
     ],
     [
       "多源对齐",
@@ -242,8 +242,8 @@ const tracks = [
       "Research & experiments"
     ],
     [
-      "用正确描述的排名衡量图文检索效果，另用阶段短名称分析容易混淆的画面。分别评估量化、剪枝和蒸馏对准确率、模型大小与推理延迟的影响，向量存储开销单独估算。",
-      "Image–text retrieval is evaluated by the rank of the correct description. Short phase labels support a separate error analysis. Compression benchmarks assess accuracy, model size and inference latency. Vector storage is estimated separately."
+      "图文检索看候选排名，图表问答分开测量读数和计算错误。评估量化、剪枝与蒸馏时，分别记录任务质量、模型体积和推理耗时。在线服务还要区分请求排队和模型执行的时间。",
+      "I measure candidate rankings for retrieval and separate reading errors from calculation errors in chart QA. Compression studies track quality, size and latency. For inference services, I also separate queueing time from model execution."
     ],
     [
       "表征对齐",

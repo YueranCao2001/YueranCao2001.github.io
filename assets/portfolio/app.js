@@ -1,19 +1,19 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-45';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-47';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-46';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-49';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-49';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-49';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-46';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-46'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-49'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-46'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-49'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-48'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-49'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -220,8 +220,8 @@ function projectSections(){
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2>
       <button class="fold-section" type="button" aria-expanded="true" aria-controls="model-comparisons"></button></div>
       <div class="reading-grid pair-grid" id="model-comparisons">
-        ${resultTrace('legalbert-kd-ner',t,[t('法律文本命名实体识别的知识蒸馏','Knowledge distillation for legal named entity recognition'),t('在学生模型参数量不变的条件下，两阶段蒸馏将测试集 F1 从 0.5122 提高到 0.6361。','At a fixed 66.4 million parameters, two-stage distillation raised test F1 from 0.5122 to 0.6361.')])}
-        ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('逐折构建收入频率特征，再融合多个模型的预测概率。公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','Fold-specific income frequencies and a blend of model probabilities raised public leaderboard ROC-AUC from 0.94111 for CatBoost to 0.94439.')])}
+        ${resultTrace('legalbert-kd-ner',t,[t('法律文本命名实体识别的知识蒸馏','Knowledge distillation for legal named entity recognition'),t('在固定的参数预算下比较两种训练策略。学生模型同为 6,640 万参数，加入中间层表征与标签监督后，测试集 F1 从 0.5122 提高到 0.6361。','Two training strategies share a 66.4M-parameter student. Adding intermediate representations and entity labels to distillation raised test F1 from 0.5122 to 0.6361.')])}
+        ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('每折只用训练样本计算收入频率，避免验证数据泄漏。结合特征改进与多模型概率融合，公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','Income frequencies are fitted inside each training fold to prevent leakage. Feature engineering and probability blending raised public leaderboard ROC-AUC from the CatBoost baseline of 0.94111 to 0.94439.')])}
       </div>
     </section>
     <section id="public-experiments" class="home-section lab-link" translate="no"><div class="section-heading"><h2>${t('大模型实验','LLM experiments')}</h2>
@@ -231,9 +231,9 @@ function projectSections(){
     <section class="home-section public-code" translate="no">
       <div class="section-heading"><h2>${t('开源实现','Open-source implementations')}</h2></div>
       <div class="code-list">
-        <a href="https://github.com/YueranCao2001/time-series-process-forecast-optimization" target="_blank" rel="noopener noreferrer"><strong>${t('多步预测与约束优化','Forecasting & optimization')} ↗</strong><span>${t('按完整试验划分数据，检查多步预测误差，再比较约束范围内的可行策略。','Split data by trial, examine multi-step forecast errors and compare policies within operating limits.')}</span></a>
-        <a href="https://github.com/YueranCao2001/TripWeaverAgent" target="_blank" rel="noopener noreferrer"><strong>TripWeaverAgent ↗</strong><span>${t('将行程偏好转为约束，由调度程序检查计划能否按时完成。','Translate travel preferences into constraints and check whether a schedule can actually work.')}</span></a>
-        <a href="https://github.com/YueranCao2001/JobPilotAgent" target="_blank" rel="noopener noreferrer"><strong>JobPilotAgent ↗</strong><span>${t('把简历草稿中的陈述关联到原始材料，保留人工审核与导出记录。','Link résumé claims to their sources and keep a record of human review and export.')}</span></a>
+        <a href="https://github.com/YueranCao2001/time-series-process-forecast-optimization" target="_blank" rel="noopener noreferrer"><strong>${t('多步预测与约束优化','Forecasting & optimization')} ↗</strong><span>${t('按完整试验留出验证数据，在多步预测的基础上比较满足运行约束的调节策略。','Reserve whole trials for validation and compare feasible control strategies using multi-step forecasts.')}</span></a>
+        <a href="https://github.com/YueranCao2001/TripWeaverAgent" target="_blank" rel="noopener noreferrer"><strong>TripWeaverAgent ↗</strong><span>${t('将行程要求转为调度约束，独立校验方案，并在任务中断后从已完成的路段继续。','Translate travel requirements into constraints, validate the plan and resume interrupted work from the last completed leg.')}</span></a>
+        <a href="https://github.com/YueranCao2001/JobPilotAgent" target="_blank" rel="noopener noreferrer"><strong>JobPilotAgent ↗</strong><span>${t('在文档改写中保留陈述来源，复核指标含义，记录用户确认与版本导出。','Preserve sources as the résumé evolves, check the meaning of each metric and record the approved export.')}</span></a>
       </div>
     </section>
     ${archive(t)}`;
@@ -241,32 +241,32 @@ function projectSections(){
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
   "industrial-data-analyst":[
-    "在同一组 16 道合成开发题中，模型直接生成 SQL 答对 3 道，改用按周汇总的视图后答对 12 道。使用只读工具时，加入参数校验后，答对数从 9 道增至 16 道。另留 60 道题用于独立测试。",
-    "On 16 synthetic development questions, the model answered 3 correctly by generating SQL directly and 12 using a weekly view. With read-only tools, argument validation raised the score from 9 to 16. A separate 60-question test is pending."
+    "以跨周事件统计为例，比较模型和程序如何分担计算。16 道合成开发题中，直接生成 SQL 答对 3 道，改用周视图答对 12 道。只读工具加入参数校验后从 9 道提高到 16 道。另留 60 道题待测。",
+    "On 16 synthetic development questions about weekly downtime, direct SQL answered 3 correctly and a weekly view answered 12. Checking read-only tool inputs raised the score from 9 to 16. A separate 60-question test is pending."
   ],
   "chart-vlm": [
-    "固定回答格式，在 48 道未参与训练的合成题上比较图表问答效果。LoRA 微调后，答对的题目从 35 道增至 44 道，净增的 9 道均来自未标注数值的图表。",
-    "With the answer format fixed, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine additional correct answers came from charts without printed values."
+    "将图表读数与算术推理分开评测。固定回答格式后，LoRA 微调使 48 道独立合成题的答对数从 35 增至 44，全部净增都来自需要按刻度读数的图表。",
+    "Separate checks for visual lookup and arithmetic show where LoRA helped. With a fixed answer format, correct answers rose from 35 to 44 on 48 held-out synthetic questions. Charts without printed values accounted for the entire gain."
   ],
   "intent-routing": [
-    "QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 提高到 98.34%。同时，200 条域外请求中被错误接受的数量从 2 条增至 4 条。评估时还需单独考察系统拒绝域外请求的能力。",
-    "QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope requests. False acceptances rose from 2 to 4 among 200 out-of-scope requests, revealing a trade-off between classification quality and rejection of unsupported requests."
+    "同时衡量分类质量和误接风险。QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 升至 98.34%，但在 200 条域外请求中，误接数也从 2 条增至 4 条。",
+    "Routing quality depends on recognizing supported intents and declining unsupported requests. QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope queries. False accepts rose from 2 to 4 on 200 out-of-scope queries."
   ],
   "sft-extraction": [
-    "以三个字段均提取正确为通过标准。在 64 条合成通知中，初始 DPO 模型通过 40 条，继续监督微调后通过 59 条。原文未提供信息的 28 个字段均正确留空。",
-    "A notice counted as correct only if all three fields matched. The initial DPO model passed 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59. All 28 fields without source information remained blank."
+    "按整条记录评估抽取质量，三个字段都正确才计入通过。在 64 条合成通知中，DPO 模型完全匹配 40 条，继续监督微调后增至 59 条。原文缺失的 28 个字段均正确留空。",
+    "The evaluation checks complete records and missing information. The DPO model matched all three fields in 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59 and left all 28 unsupported fields blank."
   ],
   "industrial-maintenance": [
-    "保持模型权重不变，增加字段核验后，64 条工单中五个字段全部正确的由 38 条增至 41 条。改进来自删除原文中找不到依据的部件名或告警码。",
-    "With model weights fixed, validation raised fully correct records from 38 to 41 out of 64. All three gains came from clearing unsupported component names or alarm codes."
+    "在未参与训练的设备上测试工单解析。保持权重不变，剔除原文未提及的部件名或告警码后，64 条工单中五个字段全部正确的记录由 38 条增至 41 条。",
+    "On work orders from unseen equipment, source checks removed unsupported part names and alarm codes. With model weights unchanged, the number of records matching all five fields rose from 38 to 41 out of 64."
   ],
   "rag-baseline": [
-    "针对虚构的售后政策设计 12 对同义问题，检验不同问法下答复是否完整、引用是否正确。在模型盲评中，结构化流程的 24 条回答全部通过，自由生成通过 13 条。尚未经独立人工复核。",
-    "Twelve pairs of paraphrased questions about fictional policies tested whether answers remained complete and correctly cited across phrasings. A blind model judge accepted 24 of 24 structured answers and 13 of 24 direct answers. Independent human review is pending."
+    "用 12 对同义问题测试政策问答的完整性和引文准确性。针对虚构的售后条款，模型盲评通过了 13/24 条自由回答和 24/24 条结构化回答，尚待独立人工复核。",
+    "Twelve pairs of paraphrases test answer coverage and citation accuracy under fictional return policies. A blind model judge accepted 13 of 24 free-form answers and all 24 structured answers. Independent human review is pending."
   ],
   "local-inference": [
-    "两组压测各完成 80 次请求，平均速率均为每秒 1.25 次。将均匀请求改为每次集中发送 4 条，排队时间的第 90 百分位（P90）从 7.24 毫秒升至 1,482.70 毫秒。",
-    "Each run completed 80 requests at an average rate of 1.25 per second. Sending requests in bursts of four instead of at even intervals raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms."
+    "在相同平均负载下检验突发请求对排队的影响。两组都完成了 80 次请求，平均到达率均为每秒 1.25 次。改为每批集中发送 4 条后，P90 排队时延从 7.24 毫秒升至 1,482.70 毫秒。",
+    "Two runs each completed 80 requests at a mean arrival rate of 1.25 per second. Grouping requests into bursts of four raised the 90th-percentile queue time from 7.24 ms to 1,482.70 ms."
   ]
 };
 function studyLinks(){
@@ -276,7 +276,7 @@ function studyLinks(){
     const overview=p.overviewPage?'<a href="#learning/'+encodeURIComponent(p.overviewPage)+'">'+t('项目概览','Overview')+' ↗</a>':'';
     const links=overview+'<a href="'+link+'">'+t('实验记录','Study notes')+' ↗</a>';
     const chart=resultTrace(p.id,t,null,links);
-    return `<article class="reading-entry"><a class="entry-lead" href="${link}"><h3><small>${String(i+1).padStart(2,'0')}</small>${esc(p[lang])}</h3>${result?'<p>'+esc(result)+'</p>':''}</a>${chart||'<div class="reading-controls">'+links+'</div>'}</article>`;
+    return `<article class="reading-entry" data-study-key="${esc(p.id)}"><a class="entry-lead" href="${link}"><h3><small>${String(i+1).padStart(2,'0')}</small>${esc(p[lang])}</h3>${result?'<p>'+esc(result)+'</p>':''}</a>${chart||'<div class="reading-controls">'+links+'</div>'}</article>`;
   }).join('');
 }
 
@@ -471,9 +471,9 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
       if(!holder)return;
       const html=studyLinks();
       if(html===renderedStudies)return;
-      archiveView.release(holder);
-      holder.innerHTML=renderedStudies=html;
-      archiveView.restore(holder);
+      const nextGrid=document.createElement('template');
+      nextGrid.innerHTML=renderedStudies=html;
+      archiveView.reconcile(holder,nextGrid.content);
     });
     cleanup=()=>{stopGallery();showStudy.destroy();archiveView.destroy();unsubscribe()};
   }

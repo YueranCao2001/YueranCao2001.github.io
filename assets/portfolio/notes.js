@@ -20,8 +20,8 @@ const studies=[
     "zh": "中文图表问答",
     "en": "Chinese chart question answering",
     "description": {
-      "zh": "把读图和计算分开评测，检查多模态微调改善了哪类问题，以及哪些错误仍会发生。",
-      "en": "Compare chart reading and arithmetic errors before and after multimodal fine-tuning."
+      "zh": "将多模态问答拆成刻度读取和数值计算两项能力，按图表是否标注数值分析微调收益，追查剩余错误。",
+      "en": "Separate visual lookup from arithmetic in multimodal QA. Compare gains on labeled and unlabeled charts, then trace the remaining errors."
     }
   },
   {
@@ -29,8 +29,8 @@ const studies=[
     "zh": "英语客服意图识别与路由",
     "en": "Intent routing for English customer support",
     "description": {
-      "zh": "同时考察意图分类与拒答表现，比较微调后误拒有效请求和误接范围外请求的变化。",
-      "en": "Measure intent classification alongside false rejections and false acceptances before and after fine-tuning."
+      "zh": "把服务分流看作两个决策，先判断请求是否在受理范围内，再选择具体服务。分别衡量意图分类、误接与误拒。",
+      "en": "Separate the decision to accept a request from the choice of service. Measure intent classification, false acceptance and false rejection independently."
     }
   },
   {
@@ -38,8 +38,8 @@ const studies=[
     "zh": "中文通知信息抽取",
     "en": "Information extraction from Chinese notices",
     "description": {
-      "zh": "从活动通知中提取名称、时间和地点，逐条核对结果，检查模型是否擅自补全缺失信息。",
-      "en": "Extract the event name, time and location from a notice, then check every field for omissions and unsupported details."
+      "zh": "以中文活动通知为例，将非结构化文本转成记录，分别检查单个字段与整条记录的准确性，以及信息缺失时能否正确留空。",
+      "en": "Turn Chinese event notices into structured records. Check field accuracy, complete records and whether the model leaves unsupported fields empty."
     }
   },
   {
@@ -47,8 +47,8 @@ const studies=[
     "zh": "设备维护工单解析",
     "en": "Maintenance work order parsing",
     "description": {
-      "zh": "在未参与训练的设备工单上，核对部件、告警码和执行状态，区分计划操作与已完成工作。",
-      "en": "Check components, alerts and work status on records from unseen equipment. Distinguish planned actions from completed repairs."
+      "zh": "用未参与训练的设备工单检验信息抽取的泛化能力。把操作与执行状态分开，沿原文核对部件、告警码等关键字段。",
+      "en": "Test extraction on work orders from unseen equipment. Separate the action from its status and verify parts and alarm codes against the source."
     }
   },
   {
@@ -56,8 +56,8 @@ const studies=[
     "zh": "售后政策检索与引文核验",
     "en": "After-sales policy retrieval and citation checks",
     "description": {
-      "zh": "核对引文的来源、适用范围和有效期，追查找到正确段落后仍然答错的原因。",
-      "en": "Check the source, scope and effective dates of citations to explain errors even when retrieval succeeds."
+      "zh": "用成对问句检查文档问答的一致性，核对条款的生效时间、适用范围和引文。证据不足时，单独检查系统能否拒答。",
+      "en": "Test whether paraphrases lead to consistent answers. Verify rule scope, effective dates and citations, and check whether the system declines unsupported questions."
     }
   },
   {
@@ -65,8 +65,8 @@ const studies=[
     "zh": "本地推理服务压力测试",
     "en": "Local inference load testing",
     "description": {
-      "zh": "分别记录排队时间、首个词元返回时间和生成耗时，比较不同并发负载下的延迟。",
-      "en": "Compare queue time, time to first token and generation time under different loads."
+      "zh": "将请求等待、首个词元返回和后续生成分段计时。固定平均负载，对比平稳与突发流量下的排队时延和请求完成情况。",
+      "en": "Track queue time, time to first token and token generation separately. Compare queueing delays and completion rates under steady and bursty loads at the same mean rate."
     }
   },
   {
@@ -75,8 +75,8 @@ const studies=[
     "en": "Industrial data analysis assistant",
     "overviewFile": "README.md",
     "description": {
-      "zh": "比较直接生成 SQL、预计算时间区间和校验工具参数三种方法，辨别查询能执行却答错的原因。",
-      "en": "Compare direct SQL, precomputed time intervals and validated tool calls to find out why a query can run and still give the wrong answer."
+      "zh": "对比直接生成 SQL、按时间窗口预计算和带参数校验的工具调用。用跨周事件检查时间范围、统计口径和最终结果。",
+      "en": "Compare generated SQL, precomputed reporting windows and tool calls with validated inputs. Events spanning two weeks expose errors in time boundaries and aggregation."
     }
   }
 ];
@@ -115,9 +115,9 @@ function applyDirectory(list,chapters){
     if(entry.overviewFile&&!['overview.md','README.md'].includes(entry.overviewFile))continue;
     if(!['en','zh'].every(k=>typeof entry[k]==='string'&&typeof entry.description?.[k]==='string'))continue;
     known.add(entry.id);
-    // Use the site's current display names for known studies, even with a cached directory.
+    // Use the site's current titles and summaries for known studies, even with a cached directory.
     const label=defaultStudies.find(study=>study.id===entry.id);
-    next.push(label?{...entry,zh:label.zh,en:label.en}:entry);
+    next.push(label?{...entry,zh:label.zh,en:label.en,description:label.description}:entry);
   }
   if(!next.length)return;
   studies.splice(0,studies.length,...next);
@@ -1564,8 +1564,7 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
   studiesGrid.setAttribute('role','group');
   studiesGrid.setAttribute('aria-label',t('大模型实验与评测','Applied LLM Benchmarks'));
   function renderGuide(){
-    guideView?.release(studiesGrid);
-    studiesGrid.replaceChildren();
+    const nextGrid=document.createDocumentFragment();
     for(const [i,p] of studies.entries()){
       const row=element('article','reading-entry');
       const page=openGuide('',primary(p),'entry-lead');
@@ -1581,9 +1580,11 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
       row.append(page);
       if(resultTrace)row.insertAdjacentHTML('beforeend',resultTrace(p.id,t));
       (row.querySelector('.reading-controls')||row).append(related);
-      studiesGrid.append(row);
+      row.dataset.studyKey=p.id;
+      nextGrid.append(row);
     }
-    guideView?.restore(studiesGrid);
+    if(guideView)guideView.reconcile(studiesGrid,nextGrid);
+    else studiesGrid.replaceChildren(nextGrid);
   }
   renderGuide();guide.append(studiesGrid);container.append(guide);
   guideView=mountArchive?.(guide,t);

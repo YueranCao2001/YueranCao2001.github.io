@@ -154,8 +154,8 @@ function position(d,j,t,p){
 function visiblePoints(d,model,t){
   const cols=[],p=[];
   for(let j=0;j<d.length;j+=16){
-    // A retiring cloud never propagates beyond one transition.
-    if(d[j+9]===0)continue;
+    // Keep visible outgoing grains on interrupted transitions, bounded across rapid clicks.
+    if(d[j+9]===0&&cols.length>=12000)continue;
     position(d,j,t,p);
     if(p[4]>.055)cols.push(p.slice(0,6));
   }
@@ -241,8 +241,9 @@ function diagramParticles(cloud,before){
   }
   if(before){
     for(const [x,y,z,c,a,size] of related?prior.values():before.cols){
-      const yBias=(y/height-.5)*7;
-      buffer.set([x+(report?-5:5),y+yBias,z,size,x,y,z,a,c,0,1,0,0,.25,0,0],j);
+      // Keep the previous silhouette until the incoming wave reaches it.
+      const yBias=(y/height-.5)*3;
+      buffer.set([x+(report?-2:2),y+yBias,z,size,x,y,z,a,c,0,1,0,.025+.14*(report?1-x/width:x/width),.55,0,0],j);
       j+=16;
     }
   }
@@ -433,7 +434,7 @@ function create(host){
     finger.amount+=(strength-finger.amount)*(1-Math.exp(-Math.max(1,now-last)*.012));
     if(!strength&&finger.amount<.006)finger.amount=0;
     last=now;
-    if(elapsed>=duration*(compact ? .61:duration>2000 ? .20:.14))frame.classList.add('labeled');
+    if(elapsed>=duration*(compact ? .61:duration>2000 ? .20:.34))frame.classList.add('labeled');
     if(elapsed===duration)samples=null;
     paint();
     if(elapsed<duration||finger.amount>0||strength)queue();

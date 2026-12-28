@@ -183,6 +183,14 @@ function createViewer(viewport,onRest,ids,initial){
         if(!big)phi+=Math.PI/teeth;
         x=radius*Math.cos(phi);y=radius*Math.sin(phi);
         a=big?-80:112;b=big?1:-1.4;
+      }else if(group===3){
+        // Three great circles and an oblique relay orbit lead into the globe.
+        const ring=Math.floor(u*4),axis=[0,.95,-.95,-.32][ring];
+        const c=Math.cos(axis),s=Math.sin(axis);
+        const R=ring===3?212:115,H=ring===3?49:36;
+        const along=R*Math.cos(angle),across=H*Math.sin(angle);
+        x=c*along-s*across;y=s*along+c*across;
+        a=-8*c*Math.sin(angle);b=-8*s*Math.sin(angle);
       }else{
         // A code mark with packets travelling through the surrounding traces.
         const side=rand()<.5?-1:1;
@@ -203,7 +211,7 @@ function createViewer(viewport,onRest,ids,initial){
     }
     motifs.set(group,data);return data;
   }
-  const currents=ids.map(id=>Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
+  const currents=ids.map(id=>id==='contact'?3:Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
   const currentPhase=new Float32Array(4);
   function motion(group,t){
     const u=(t-.47)*1.85;
@@ -221,24 +229,31 @@ function createViewer(viewport,onRest,ids,initial){
 
   // A position snapshot is computed only when the visitor switches scenes,
   // including mid-intro or mid-morph. No particle positions are updated per frame.
-  function positionAt(p,t){
+  // The replay and the transition share a subject-specific intermediate form.
+  // This mirror is used only if a visitor interrupts a replay.
+  function positionAt(p,t,j,bridge,m){
     if(t>=10)return[p.x,p.y,p.z];
-    const side=p.tank>=.5?1:0,right=p.tank>=1.5?1:0,center=[side?(right?147:-137):0,0,side?(right?104:100):-44];
-    const local=[p.x-center[0],p.y,p.z-center[2]],azimuth=Math.atan2(local[2],local[0]),ribbon=p.tank-1;
-    const flow=ease((t-.35-p.delay*.2)/3.1);
+    const flow=ease((t-.12-p.delay*.4)/3.08);
     const converge=arrival(p,t),settle=ease((t-5.56)/2.94);
-    const theta=azimuth+local[1]*.012+t*.24+ribbon*.38,radius=181+ribbon*24+local[1]*.1+22*Math.sin(theta*2+t*.16+ribbon),fx=Math.cos(theta)*radius;
-    const current=[fx+22*Math.sin(theta*2)+p.sx*.017,Math.sin(theta)*82+Math.sin(theta*2+ribbon*.32)*34-fx*.24+ribbon*19+local[1]*.075+p.sy*.017+Math.sin(p.phase*3+t*.38)*3,Math.sin(theta)*91+Math.cos(theta*2+ribbon)*42+p.sz*.017];
-    const chaotic=[p.sx+Math.sin(t*.4+p.phase)*30,p.sy+Math.cos(t*.32+p.phase)*27,p.sz+Math.sin(t*.28+p.phase)*32];
+    const px=bridge[j],py=bridge[j+1],a=bridge[j+2],b=bridge[j+3];
+    let sx=px+a*m[0],sy=py+b*m[0];
+    if(Math.abs(a)>70){
+      const c=b>0?m[0]:m[2],s=b>0?m[1]:m[3];
+      sx=a+px*c-py*s;sy=px*s+py*c;
+    }
+    const current=[.98558477*sx+.03875*sy,.99435*sy,.16918235*sx-.22576*sy];
+    const chaotic=[p.sx*.8+Math.sin(t*.4+p.phase)*19,p.sy*.78+Math.cos(t*.32+p.phase)*16,p.sz*.78+Math.sin(t*.28+p.phase)*28];
+    const wave=4*(flow*(1-flow)+converge*(1-converge));
+    const shift=[wave*25*Math.cos(p.phase),wave*21*Math.sin(p.phase),wave*.24*p.sz];
     const turn=(1-settle)*turnAngle,ct=Math.cos(turn),st=Math.sin(turn),scale=1-(1-settle)*pullback;
     const contour=[(p.x*ct-p.z*st)*scale,p.y*scale,(p.x*st+p.z*ct)*scale];
-    return contour.map((v,i)=>mix(mix(chaotic[i],current[i],flow),v,converge));
+    return contour.map((v,i)=>mix(mix(chaotic[i],current[i],flow),v,converge)+shift[i]);
   }
   // A click can interrupt the release, the current or the rebuild. Evaluate
   // the same path as the vertex shader just once to seed the next transition.
   const carry={size:1,tint:0,alpha:1,surface:1,bridge:0};
   function snapshot(p,k,initialAlpha,bridge,m){
-    const [x,y,z]=clock<10?positionAt(p,clock):[p.x,p.y,p.z];
+    const [x,y,z]=clock<10?positionAt(p,clock,k/2,bridge,m):[p.x,p.y,p.z];
     carry.surface=1;carry.bridge=0;
     if(!morphing){
       fromData[k]=x;fromData[k+1]=y;fromData[k+2]=z;
@@ -246,7 +261,8 @@ function createViewer(viewport,onRest,ids,initial){
       if(clock<10){
         const settled=arrival(p,clock);
         carry.surface=settled;
-        carry.size=mix(.78,1,settled);
+        carry.bridge=.82*(1-settled);
+        carry.size=mix(.96,1,settled);
         carry.alpha=mix(initialAlpha,1,settled);
       }
       return 1;
@@ -294,7 +310,7 @@ function createViewer(viewport,onRest,ids,initial){
     if(disposed||!Number.isInteger(index)||index<0||index>=forms.length)return;
     reported=false;
     if(index===selected)return;
-    const source=forms[selected],initialAlpha=document.documentElement.dataset.theme==='dark'?.34:.46;
+    const source=forms[selected],initialAlpha=document.documentElement.dataset.theme==='dark'?.58:.66;
     // Retain the current line envelope across interruptions. A partly
     // released frame still refers to the *previous* index buffer.
     if(morph>=.687&&clock>6.8){
@@ -303,7 +319,7 @@ function createViewer(viewport,onRest,ids,initial){
     }else if(outgoing&&lineAge+morph<.221){
       lineAge+=morph;
     }else outgoing=null;
-    const m=motion(currents[selected],morph);
+    const m=motion(currents[selected],clock<10?clock*.148:morph);
     if(!fallback)for(let i=0;i<pointCount;i++){
       const p=source.samples[i],k=i*8;
       const progress=snapshot(p,k,initialAlpha,source.bridge,m);
@@ -399,28 +415,22 @@ function createViewer(viewport,onRest,ids,initial){
         float converge=1.0,settle=1.0;
         vec3 p=a_target;
         if(t<10.0){
-        float flow=ease((t-.35-delay*.2)/3.1);
+        float flow=ease((t-.12-delay*.4)/3.08);
         converge=ease((t-3.31-1.28*order)/3.23);
         settle=ease((t-5.56)/2.94);
-
-        // Broad, folded ribbons share a slow current, with depth and a soft irregular edge.
-        // No fixed rows: the current continues moving while the model starts to emerge.
-        float theta=azimuth+local.y*.012+t*.24+ribbon*.38;
-        float radius=181.0+ribbon*24.0+local.y*.1+22.0*sin(theta*2.0+t*.16+ribbon);
-        float fx=cos(theta)*radius;
-        vec3 current=vec3(
-          fx+22.0*sin(theta*2.0),
-          sin(theta)*82.0+sin(theta*2.0+ribbon*.32)*34.0-fx*.24+ribbon*19.0+local.y*.075,
-          sin(theta)*91.0+cos(theta*2.0+ribbon)*42.0
-        );
-        current+=a_scatter*.017+vec3(0.0,sin(phase*3.0+t*.38)*3.0,0.0);
-        vec3 chaotic=a_scatter+vec3(sin(t*.4+phase)*30.0,cos(t*.32+phase)*27.0,sin(t*.28+phase)*32.0);
-
+        vec2 q=a_bridge.xy+a_bridge.zw*u_current.x;
+        if(abs(a_bridge.z)>70.0){
+          vec2 cs=a_bridge.w>0.0?u_current.xy:u_current.zw;
+          q=vec2(a_bridge.z,0.0)+mat2(cs.x,cs.y,-cs.y,cs.x)*a_bridge.xy;
+        }
+        vec3 current=vec3(.98558477*q.x+.03875*q.y,.99435*q.y,.16918235*q.x-.22576*q.y);
+        vec3 chaotic=a_scatter*vec3(.8,.78,.78)+vec3(sin(t*.4+phase)*19.0,cos(t*.32+phase)*16.0,sin(t*.28+phase)*28.0);
+        float wave=4.0*(flow*(1.0-flow)+converge*(1.0-converge));
         // Capture follows a curved, slowly unwinding path around each model, not a straight snap.
         float release=1.0-settle,turn=release*${turnAngle};
         float ct=cos(turn),st=sin(turn),scale=1.0-release*${pullback};
         vec3 contour=vec3(a_target.x*ct-a_target.z*st,a_target.y,a_target.x*st+a_target.z*ct)*scale;
-        p=mix(mix(chaotic,current,flow),contour,converge);
+        p=mix(mix(chaotic,current,flow),contour,converge)+wave*vec3(25.0*cos(phase),21.0*sin(phase),.24*a_scatter.z);
         }
         // A travelling release, then a brief shared motif before the next assembly.
         float morph=1.0,loose=0.0,wake=0.0;
@@ -461,9 +471,9 @@ function createViewer(viewport,onRest,ids,initial){
         float pulse=(1.0-smoothstep(.025,.16,abs(signal-(t-8.7)/1.08)))*step(0.0,signal)*ease((t-8.7)/.15)*(1.0-ease((t-9.7)/.3));
         pulse=max(pulse,(1.0-smoothstep(.02,.14,abs(signal-u_signal/1.5)))*step(0.0,signal)*ease(u_signal/.18)*(1.0-ease((u_signal-1.5)/.3)));
         float size=mix(a_style.x,abs(pointSize),morph);
-        gl_PointSize=max(1.25,size*3.1*u_layout.w*perspective*mix(.78,1.0,converge)*(1.0+touch*.045+pulse*.16+loose*.09+wake*.065));
+        gl_PointSize=max(1.25,size*3.1*u_layout.w*perspective*mix(.96,1.0,converge)*(1.0+touch*.045+pulse*.16+loose*.09+wake*.065));
         float surface=mix(a_style.w,mix(.64,1.0,ease((65.0-local.z)/130.0)),morph);
-        float alpha=mix(1.0,.55,side)*mix(mix(.46,.34,u_night),1.0,converge)*clamp(1.0-depth/680.0,.45,1.0)*mix(1.0,surface,converge);
+        float alpha=mix(1.0,.55,side)*mix(mix(.66,.58,u_night),1.0,converge)*clamp(1.0-depth/680.0,.45,1.0)*mix(1.0,surface,converge);
         alpha*=1.0-loose*.31;
         float glint=loose*(1.0-smoothstep(.0,.37,abs(sin(phase+u_morph*3.2))));
         accent=mix(accent,1.0,.28*loose+.52*glint);
@@ -483,7 +493,7 @@ function createViewer(viewport,onRest,ids,initial){
         alpha=min(1.0,alpha*(1.0+pulse*.65)*(1.0+.22*u_night));
         // Match opacity through the shared motif even for sparse diagrams.
         float coverage=mix(a_from.w,step(0.0,pointSize),morph);
-        alpha*=mix(coverage,${bridgeDensity},.78*loose);
+        alpha*=mix(coverage,${bridgeDensity},max(.78*loose,.82*(1.0-converge)));
         v_color=vec4(ink,alpha);
       }`;
     const fragmentSource=`
@@ -516,7 +526,7 @@ function createViewer(viewport,onRest,ids,initial){
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
     gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
-    gl.uniform4fv(uniforms.current,motion(currents[selected],morph));
+    gl.uniform4fv(uniforms.current,motion(currents[selected],clock<10?clock*.148:morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);
     if(outgoing&&lineAge+morph<.221){

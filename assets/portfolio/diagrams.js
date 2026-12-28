@@ -1,113 +1,113 @@
-import {relatedStudy} from './archive.js?v=prism-46';
-import {plot,replay,dispose} from './ink.js?v=prism-44';
+import {relatedStudy} from './archive.js?v=prism-49';
+import {plot,replay,dispose} from './ink.js?v=prism-49';
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.
 function examples(t){
   return {
     workspace: {compare:t(...["模拟计算期间改版","Change the design mid-run"]), steps:[
-      t(...[["将规范条款关联到草图尺寸","工程师要求按规范 A 调整型材宽度，保留其余截面尺寸。大模型从规范中找到宽度应为 120 mm 的条款，将原文关联到草图中的宽度参数。工程师可以对照条款，核实哪些尺寸会变、哪些应保持不变。"],["Map the specification to a sketch dimension","An engineer asks the workspace to set a section’s width to specification A while preserving the rest of its profile. The LLM locates the 120 mm requirement and links the passage to the width in the sketch. The engineer can review the source and the proposed edit together."]]),
-      t(...[["核对两份规范中的尺寸差异","同一项目中，另一份规范把宽度写成 0.14 m。换算成毫米后，两份要求仍差 20 mm。工作台在同一张草图上标出两种宽度，暂停建模。工程师核对适用范围后选定规范 A，系统将这一决定记入任务记录。"],["Resolve a 20 mm discrepancy between specifications","A second specification calls for 0.14 m. Converting both dimensions to millimeters exposes a 20 mm difference. The workspace holds the modeling job and shows both widths on the sketch. The engineer confirms that A applies, and the job records that choice."]]),
-      t(...[["重连后恢复建模进度更新","确认后的参数随设计版本 R1 一起提交。浏览器收到第 1 条进度后断线，计算进程仍在运行。重连时，浏览器发回最后收到的事件编号，服务端据此补发第 2、3 条进度。工程师可以接着查看原任务，无需重新计算。"],["Resume progress updates after reconnecting","The engineer submits revision R1. The browser disconnects after the first update, but a background worker continues building the model. When the browser reconnects, it sends the last event ID and receives updates 2 and 3 without restarting the job."]]),
-      t(...[["写入前校验设计版本与任务归属","进程 A 提交了基于 R1 计算的模型。当前设计仍是 R1，任务也仍归 A 执行，服务端接受这次提交。切换任务归属或设计版本，就能看到两项检查各自拦截哪类冲突。"],["Check the design revision and job owner before saving","Worker A returns geometry for R1. The design is still on R1, and A still owns the job, so the service accepts the result. Hand the job to B or change the design mid-run to see which check prevents a stale write."]]),
-      t(...[["拦截过期任务提交的模型","假设计算时工程师已把宽度改为 150 mm，并保存为 R2。原进程仍负责这项任务，但它按 R1 计算出的宽度是 120 mm。版本检查会拒绝这次写入，保留 R2 的参数，供下一次计算使用。"],["Reject results from an outdated job","While R1 is running, the engineer changes the width to 150 mm and saves R2. The worker still owns the job, but its 120 mm model belongs to R1. The service refuses the write and leaves the new inputs intact for the next calculation."]])
+      t(...[["从设计要求定位可修改的参数","工作台把自然语言要求对应到规范原文和模型参数。工程师指定按规范 A 调整型材宽度，大模型定位到 120 mm 的条款，在草图上标出变更位置。其余截面尺寸保持不变，供提交前逐项核对。"],["Link design requirements to model parameters","The workspace connects a request to its source and the geometry it affects. For a change in section width, the LLM finds the 120 mm requirement in specification A and identifies the dimension on the sketch. The engineer can check which dimensions must stay fixed."]]),
+      t(...[["换算计量单位，识别规范冲突","第二份规范要求宽度为 0.14 m，换算成 140 mm 后，与规范 A 仍相差 20 mm。工作台在同一张草图上标出差异，暂停建模。工程师核实适用范围，选定规范 A，任务记录保留这次选择，便于后续复查。"],["Resolve conflicting specifications","A second source specifies 0.14 m. Converting to millimeters reveals a 20 mm discrepancy. The workspace shows both widths on one sketch and pauses modeling. The engineer checks which specification applies, and the job records the decision to use A."]]),
+      t(...[["恢复长任务的进度推送","设计版本 R1 与已确认的参数一起提交，后台计算独立于浏览器会话。模拟浏览器在收到第一条更新后断线。重连时，服务端根据最后收到的事件编号补发第 2、3 条更新，无需重新计算。"],["Resume a running job after a disconnect","The approved parameters travel with revision R1. Computation runs independently of the browser session. Simulate a disconnect after the first update. On reconnect, the server uses the last event ID to replay updates 2 and 3 without launching a second job."]]),
+      t(...[["提交结果前核对版本与执行权限","进程 A 交回按 R1 计算的模型。当前设计仍是 R1，任务也归 A 执行，服务端接受结果。分别切换设计版本和任务归属，可以观察系统如何识别过期结果和失去提交权限的进程。"],["Check the revision and job owner before saving","Worker A returns geometry for R1. The design still matches R1 and A still owns the job, so the write succeeds. Change the design or transfer the job to see how the service checks for stale inputs and expired write authority independently."]]),
+      t(...[["阻止旧计算结果覆盖新设计","计算期间，工程师将宽度改为 150 mm，保存为 R2。即使进程 A 仍有提交权限，它按 R1 生成的 120 mm 模型也已过期。服务端拒绝写入，下一次计算以 R2 的参数为准。"],["Protect a newer design from stale results","While the job runs, the engineer saves a width of 150 mm as R2. Worker A still owns the job, but its 120 mm model is based on R1. The service rejects the write and preserves the R2 inputs for the next calculation."]])
     ]},
     generation: {compare:t(...["移除间隙要求","Omit the clearance"]), steps:[
-      t(...[["从设计要求中提取已知量与待求量","“保留这根轴，把单侧间隙调到 1 mm，更新模型和图纸。”大模型需要从现有零件读取轴径，把 1 mm 识别为间隙要求，并把孔径留给求解器计算。三类参数各有来源，工程师可以在执行前逐项确认。"],["Identify known dimensions and unknowns","“Keep the shaft, allow 1 mm of clearance on each side, and update the model and drawing.” The LLM reads the shaft diameter from the part, takes the clearance from the request and leaves the bore diameter for the solver. The engineer can check each input before the tools run."]]),
-      t(...[["按依赖关系编排工具调用","读取轴径和提取间隙要求可以并行。求解器需要两项输入，建模工具需要经过校验的孔径，制图工具则依赖更新后的零件。把先后关系写入执行计划后，某个输入变化时就能追踪哪些结果需要重算。"],["Order tool calls by dependency","Reading the shaft and retrieving the clearance requirement can run in parallel. The solver needs both inputs. The modeling tool needs a verified diameter, and the drawing depends on the updated part. This dependency graph also identifies which outputs a later change invalidates."]]),
-      t(...[["校验装配间隙与建模授权","执行前，平台核对单位和尺寸关系，再检查工程师是否确认了变更。按 24 mm 轴径与 26 mm 孔径反算，单侧间隙恰好是 1 mm。两项检查都通过后，建模工具才会收到请求。"],["Verify clearance and approval before modeling","The platform checks the units and geometry, then verifies approval. A 26 mm bore around a 24 mm shaft leaves the specified 1 mm on each side. The modeling tool receives the request only when the dimensions and authorization both check out."]]),
-      t(...[["实测导出模型，复核计算尺寸","建模工具报告执行成功后，重新打开导出文件，在剖面上独立测量孔径。实测值、求解结果和图纸标注在这里都是 26 mm。这个检查能发现参数传递、几何构造或文件导出时引入的差异。"],["Verify calculated dimensions on the exported part","A successful tool call tells us the job finished. Reopening the exported geometry and measuring the bore in section checks what it produced. Here the measured diameter, solver result and drawing all read 26 mm. A discrepancy would point to a problem in parameter transfer, modeling or export."]]),
-      t(...[["缺少间隙要求时的执行边界","轴径仍能从零件中读取，但只知道 24 mm 无法确定配合关系。工作台保留已经核实的输入，向工程师追问目标间隙。求解、建模和出图都等待这个值，避免模型自行补出一个看似合理的尺寸。"],["Which tools can run without a clearance value?","The platform can still read the shaft diameter, but 24 mm alone cannot specify the fit. It preserves the verified measurement and asks the engineer for the missing clearance. Sizing, modeling and drawing wait for that decision."]])
+      t(...[["将自然语言要求转成计算约束","“保留这根轴，单侧间隙调到 1 mm，更新模型和图纸。”大模型把要求拆成可核对的输入和待求量。轴径取自现有零件，间隙来自工程师的要求，孔径由求解器计算。"],["Translate a request into engineering constraints","“Keep the shaft, allow 1 mm of clearance on each side, and update the model and drawing.” The LLM separates inputs from unknowns. The part supplies the shaft diameter, the engineer specifies clearance and the solver determines the bore."]]),
+      t(...[["按数据依赖组织工具调用","读取轴径与提取间隙要求可以并行。两项输入齐备后才能求解，孔径通过校验后才能建模，制图又依赖更新后的零件。沿这组依赖关系，可以判断参数变化后哪些结果需要重新生成。"],["Schedule tool calls by dependency","Reading the part and extracting the clearance can run in parallel. The solver needs both inputs, modeling requires a verified diameter and the drawing depends on the updated part. The same dependency graph identifies which outputs a change invalidates."]]),
+      t(...[["验证计算结果与变更授权","接入能改写工程文件的工具时，参数正确和操作获准是两项独立条件。24 mm 的轴与 26 mm 的孔恰好留出 1 mm 单侧间隙。切换孔径或授权状态，观察工作台何时要求重新求解，何时等待工程师确认。"],["Validate tool arguments and approval","Before a tool can modify a design, its arguments must satisfy the geometry and an engineer must approve the change. A 26 mm bore around a 24 mm shaft leaves 1 mm per side. Vary the diameter or approval to test each check."]]),
+      t(...[["从导出模型复核计算与图纸","工具返回成功后，重新打开导出模型，在剖面上独立量取孔径。测量值、求解结果和图纸标注均为 26 mm。沿计算、建模和出图三个环节比对，可以定位参数传递或文件导出引入的偏差。"],["Check exported geometry against the calculation and drawing","After the tool finishes, reopen the exported part and measure the bore in section. The measurement, solver result and drawing all read 26 mm. Comparing these outputs helps isolate discrepancies introduced during parameter transfer, modeling or export."]]),
+      t(...[["输入不完整时暂停依赖任务","仅凭 24 mm 的轴径无法确定配合要求。工作台保留已核实的尺寸，向工程师追问目标间隙。所有依赖该数值的求解、建模与制图任务都要等到要求明确后才能继续。"],["Hold dependent tasks when inputs are missing","The 24 mm shaft diameter alone cannot determine the fit. The workspace retains the verified dimension and asks the engineer for the target clearance. Sizing, modeling and drawing all wait for the missing value."]])
     ]},
     retrieval: {compare:t(...["查看 11 题的差异","Review the 11 cases"]), steps:[
-      t(...[["从检索结果定位原始条款","检索从一份多次修订的文件中找到了一条例外规定。怎样判断它是否适用？我先把扫描页的文字、表格和条款位置关联起来，对识别不确定的区域做视觉复核。检索只返回允许访问的内容，每条引文都能定位到原页。"],["Trace a retrieved passage to its source","A search finds an exception in a document with several revisions. Does it apply here? I link recognized text and tables to their locations on the scanned page and recheck ambiguous regions with a vision model. Search respects access permissions and preserves a path back to the original passage."]]),
-      t(...[["核对基础规则与例外条款的生效日期","例外条款引用了基础规则，适用日期还可能跨越两次修订。检索需要补齐两组证据，分别回答“哪些条件可以例外”和“当时哪一版有效”。查询可以改写，引文必须保留原文及其位置。"],["Check effective dates for the rule and its exception","The exception refers to a base rule, and a revision may have changed the rule before the date in question. Retrieve both clauses and compare the effective dates of the two versions. Queries may be expanded, but citations must point to the original wording."]]),
-      t(...[["用程序校验适用日期与文档版本","在一项独立实验中，我用合成文档比较两种问答流程，固定问题、原文和所用模型。一条直接生成答案与引文。另一条让模型选出有依据的日期和来源类型，再由程序确定版本、计算期限并核验引用。缺少关键日期时，答复须说明缺口。"],["Validate dates and document revisions in code","In a separate synthetic study, both pipelines received the same questions, passages and model. One generated answers and citations directly. In the other, the model selected supported dates and source types. Code applied version rules, computed deadlines and checked citations. A missing date required an explanation."]]),
-      t(...[["用成对问句检验回答与引用","12 个问题各有两种问法，共 24 题。评审核对答案完整性、必要引用，以及证据不足时的拒答理由。直接生成有 13 题通过评审，结构化流程有 24 题通过。两条流程的提示词和后处理也不同，差异反映的是整套方案的表现。"],["Test answers and citations across paraphrases","Each of 12 questions had two phrasings. Review covered completeness, required citations and reasons for abstaining. Direct generation passed 13 of 24 cases. The structured pipeline passed all 24. Prompts and postprocessing also differed, so this comparison measures the complete pipelines."]]),
-      t(...[["对比两套流程中结果不同的 11 道题","逐题复查后，8 题涉及日期与适用版本，2 题要求同时引用基础规则和例外，另 1 题缺少有效日期。按原因保留回归样例，后续更换模型或调整检索时，就能看出哪种判断受到了影响。"],["Review the 11 cases where the pipelines differed","Eight cases turned on dates and applicable versions. Two needed both the exception and the base rule. One lacked a required date. Keeping these cases grouped by cause lets a regression test reveal which decision changed after a model or retrieval update."]])
+      t(...[["将检索结果定位到原始页面","扫描文档中的适用条件可能写在正文、表格或脚注中。我把识别内容与页面位置关联，对识别不确定的区域做视觉复核。检索时按访问权限筛选结果，让使用者能从引文直接回到原页核对。"],["Trace search results to the original page","Conditions may appear in prose, tables or footnotes. I link extracted content to page coordinates and use a vision model to recheck uncertain regions. Search respects access permissions and keeps each citation linked to the original page."]]),
+      t(...[["按适用条件和生效时间补齐证据","查到例外条款后，还要找到它引用的基础规则，确认事发时哪一版有效。检索可以改写问句、补充关联条款，最终回答则需保留每项判断所依据的原文、版本和位置。"],["Retrieve the rule, its exceptions and the applicable revision","An exception refers to a base rule that may have changed over time. Retrieve both passages and check which revision was in force on the relevant date. Query expansion can improve coverage while citations preserve the wording, revision and location of each source."]]),
+      t(...[["分离证据提取与规则计算","在独立的合成文档实验中，两套流程使用相同的问题、原文和模型。一套直接生成答案和引用，另一套让模型提取有依据的日期与来源类型，再由程序判定版本、计算期限并核验引文。关键日期缺失时须说明原因。"],["Separate evidence extraction from rule evaluation","A synthetic study held the model, questions and passages fixed. One pipeline generated answers and citations directly. The other extracted supported dates and source types, then used code to select revisions, compute deadlines and verify citations. Missing dates required an explanation."]]),
+      t(...[["用成对问句评估回答与引用","12 个问题各有两种问法。评审模型逐题检查答复完整性、必要引文和证据不足时的拒答理由。直接生成通过 13 题，结构化流程通过全部 24 题。两套流程的提示词和后处理也有差异，结果反映整套流程的表现。"],["Evaluate answers and citations across paraphrases","A model judge checked completeness, required citations and reasons for abstaining on two phrasings of 12 questions. Direct generation passed 13 of 24 cases. The structured pipeline passed all 24. Prompts and postprocessing also differed, so the comparison covers entire pipelines."]]),
+      t(...[["按误差来源组织回归测试","在评审结果不同的 11 题中，8 题涉及日期和版本，2 题需要同时引用规则与例外，1 题缺少有效日期。按原因保留样例，后续调整检索、提示词或模型时，就能逐类检查哪些判断受到影响。"],["Build regression tests around failure modes","Of the 11 cases with different outcomes, eight involved dates and revisions, two required both the rule and its exception, and one lacked a valid date. Grouping them by cause reveals which decisions change after a retrieval, prompt or model update."]])
     ]},
     vision: {compare:t(...["改看前五名","Show top-five results"]), steps:[
-      t(...[["将手术画面与阶段标注对齐","相邻阶段经常出现相同的器械。为检验模型能否分清这些画面，我按时间戳把关键帧与人工标注关联起来。推理时只输入画面和七条候选描述，再用人工标注核对排名。选中帧对应的正确描述是 D。"],["Align the frame with its surgical phase","Adjacent phases often share the same instruments. I matched keyframes to annotations by timestamp. At inference the model sees the frame and seven candidate descriptions. The annotation is used to score the ranking. Here the reference answer is D."]]),
-      t(...[["在相同输入下比较 CLIP 适配前后的排序","我保留 CLIP 的图像和文字编码器，训练轻量适配器调整特征。原模型和适配后的模型使用同一帧、同一组阶段描述。把向量归一化后，逐一计算图文余弦相似度，就能比较适配前后的排序。"],["Compare CLIP rankings before and after adaptation","I kept the CLIP image and text encoders and trained a lightweight adapter. Both versions receive the same frame and the same seven descriptions. I normalized the image and text vectors, then ranked each description by cosine similarity to compare the two models frame by frame."]]),
-      t(...[["按 Top-1 和 Top-5 判定检索命中","这帧的首选是 B，人工标注 D 排第三。如果系统只能返回一个阶段，这次判断就错了。如果把前五个候选交给人复核，正确答案仍在其中。保留完整排名，才能把首选错误和候选遗漏分开分析。"],["Evaluate the ranking at Top-1 and Top-5","B ranks first, while the annotated phase D ranks third. A system returning a single answer gets this frame wrong. A reviewer offered five candidates can still find D. Saving the complete ranking separates a wrong first choice from an omission."]]),
-      t(...[["比较完整索引上的 Top-1 准确率","在同一组 184,578 帧上，正确描述位列第一的比例从 17.77% 升至 51.55%，提高 33.78 个百分点。这项指标衡量系统只返回一个答案时的准确率。索引含训练帧，因此不能据此推断模型在新视频上的表现。"],["Measure Top-1 accuracy on the full index","On the same 184,578 frames, the correct phase ranked first 51.55% of the time after adaptation, up from 17.77%. That gain of 33.78 percentage points measures single-answer accuracy on an index that includes training frames. It does not establish performance on new videos."]]),
-      t(...[["评估前五名候选的漏检率","七条描述中保留五条，正确阶段的覆盖率从 83.96% 升至 96.18%。换句话说，适配后的模型仍有 3.82% 的帧没把正确答案放进前五名。这个指标衡量候选列表的覆盖能力，不能当作首选准确率。"],["Measure the Top-5 miss rate","With five of seven candidates retained, coverage increases from 83.96% to 96.18%. The adapted model still leaves the correct phase off the shortlist for 3.82% of frames. Coverage answers a different question from first-choice accuracy."]])
+      t(...[["对齐视频帧与文本标注","相邻手术阶段常出现相同的器械，模型需要结合画面细节区分阶段。在 SurgClip 中，我按时间戳关联视频帧和人工标注。模型只接收画面和七条候选描述，人工标注留作评估。这一帧的正确描述为 D。"],["Align video frames with text annotations","Adjacent surgical phases often feature the same instruments. In SurgClip, I matched surgical frames to annotations by timestamp. The model sees only the frame and seven descriptions. The annotation supplies the reference for evaluation, D in this example."]]),
+      t(...[["比较领域适配前后的图文排序","保留 CLIP 的图像和文本编码器，训练轻量适配器调整特征表示。两版模型使用同一帧和同一组描述，对归一化向量计算余弦相似度。逐帧比较排名，可以定位哪些类别从适配中受益。"],["Compare rankings after domain adaptation","I kept the CLIP encoders and trained a lightweight adapter. Both versions rank the same descriptions for the same frame by cosine similarity between normalized embeddings. Comparing ranks frame by frame reveals which classes benefit from adaptation."]]),
+      t(...[["区分首选错误和候选遗漏","B 排在首位，正确描述 D 排第三。只返回一项时判断错误，保留五项时复核人仍能找到 D。调整候选数量，观察正确答案从第几项开始出现，以及复核人需要查看多少条结果。"],["Distinguish a wrong first choice from a missed candidate","B ranks first and the correct description D ranks third. A single prediction misses D, while a reviewer with five candidates can find it. Adjust the shortlist to see how many results a reviewer needs to inspect."]]),
+      t(...[["评估首选结果的准确率","在完整索引的 184,578 帧中，正确描述排在首位的比例从 17.77% 升至 51.55%。这 33.78 个百分点的提升反映领域适配在该索引上的效果。由于索引包含训练帧，新视频上的表现仍需独立评估。"],["Measure first-choice accuracy on the full index","Across 184,578 frames, adaptation raised Top-1 accuracy from 17.77% to 51.55%, a gain of 33.78 percentage points. This index includes training frames. Performance on unseen videos requires a separate evaluation."]]),
+      t(...[["评估候选列表的覆盖率","固定保留七条描述中的前五条，适配前后的覆盖率分别为 83.96% 和 96.18%。适配后仍有 3.82% 的帧需要到列表外寻找答案。决定复核界面展示多少结果时，要同时权衡漏检率和人工阅读量。"],["Measure shortlist coverage","With the shortlist fixed at five of seven descriptions, adaptation raises coverage from 83.96% to 96.18%. For 3.82% of frames, reviewers still need to look beyond the shortlist. Its length determines both the miss rate and the review workload."]])
     ]},
     efficiency: {compare:t(...["并排比较部署代价","Compare the trade-offs"]), steps:[
-      t(...[["固定 CLIP 主干，对比 FP32 与 INT8 适配器","我把同一个轻量适配器分别以 FP32 和动态 INT8 两种精度运行，保持 CLIP 主干、评估索引和候选描述不变。实验分别测量适配器文件大小、检索质量和单次 CPU 调用耗时，区分组件性能与整个应用的表现。"],["Compare FP32 and INT8 adapters with the same CLIP backbone","I compared FP32 and dynamic INT8 versions of the same lightweight adapter, keeping the CLIP backbone, evaluation index and candidate descriptions fixed. I measured the adapter’s file size and CPU latency separately from retrieval accuracy across the full pipeline."]]),
-      t(...[["测量适配器文件的压缩幅度","导出的 FP32 权重文件为 2.006 MiB，INT8 文件为 0.507 MiB。每份适配器节省约 1.5 MiB。未量化的主干仍占用原来的空间，整个安装包能节省多少取决于适配器在其中的占比。"],["Measure the reduction in adapter file size","The exported FP32 adapter occupies 2.006 MiB. Dynamic INT8 brings it down to 0.507 MiB, saving about 1.5 MiB per copy. The backbone stays at full size, so the reduction as a share of the whole installation is smaller."]]),
-      t(...[["评估量化前后的检索准确率","在包含训练帧的同一评估索引上，Top-1 从 51.55% 降至 51.03%，Top-5 从 96.18% 降至 95.75%。首位准确率下降 0.52 个百分点，前五覆盖率下降 0.43 个百分点。是否接受这项损失，取决于产品返回单个答案还是候选列表。"],["Compare retrieval accuracy before and after quantization","On the same index, which includes training frames, Top-1 falls from 51.55% to 51.03% and Top-5 from 96.18% to 95.75%. That is a loss of 0.52 and 0.43 percentage points respectively. The relevant tolerance depends on whether the product returns a single prediction or a shortlist."]]),
-      t(...[["在同一台 CPU 上测量推理延迟","单独计时，FP32 适配器每次调用耗时 0.0474 ms，INT8 为 0.1605 ms，约为前者的 3.39 倍。这次测试中，压缩节省了磁盘空间，却增加了计算时间。要知道用户能否感受到差异，还要计入图像编码与检索。"],["Measure inference latency on the same CPU","An FP32 call took 0.0474 ms. INT8 took 0.1605 ms, about 3.39 times as long. The smaller file saves disk space at the cost of more time per adapter call on this CPU. Measuring the effect on a user request would also require timing image encoding and search."]]),
-      t(...[["权衡目标设备的存储与延迟要求","设备存储空间有限时，INT8 能减小安装体积。在这台 CPU 上，FP32 调用更快，首位准确率也更高。换硬件时需要重新计时，再根据可接受的质量损失决定采用哪种精度。"],["Weigh storage and latency on the target device","INT8 wins on disk footprint. FP32 wins on both first-choice accuracy and call time on this CPU. A different processor could change that balance. I would rerun the timing on the target hardware and compare the measured accuracy loss with the product’s tolerance."]])
+      t(...[["固定模型主干，单独评估适配器量化","量化能否改善部署表现，取决于瓶颈所在。我固定 CLIP 主干、评估索引和候选描述，比较同一适配器的 FP32 与动态 INT8 版本，分别测量文件大小、检索质量和单次 CPU 调用耗时。"],["Isolate the effect of quantization","The value of quantization depends on the bottleneck. I held the CLIP backbone, index and descriptions fixed and compared FP32 and dynamic INT8 versions of one adapter. I measured file size, retrieval quality and CPU time per call separately."]]),
+      t(...[["估算适配器压缩对安装体积的影响","FP32 适配器文件为 2.006 MiB，INT8 为 0.507 MiB，每份节省约 1.5 MiB。未量化的主干大小不变。估算实际分发体积时，还要考虑随应用交付的适配器数量和其他组件所占空间。"],["Estimate how adapter compression affects package size","The adapter shrinks from 2.006 MiB to 0.507 MiB, saving about 1.5 MiB per copy. The backbone stays the same size. Overall savings depend on how many adapters ship with the application and how much space other components occupy."]]),
+      t(...[["按使用方式衡量精度损失","在同一索引上，Top-1 从 51.55% 降至 51.03%，Top-5 从 96.18% 降至 95.75%。用于自动判定时，首选准确率下降了 0.52 个百分点。用于人工复核时，前五覆盖率下降了 0.43 个百分点。该索引包含训练帧。"],["Assess accuracy loss for each use case","On the same index, including training frames, Top-1 fell from 51.55% to 51.03% and Top-5 from 96.18% to 95.75%. For automated decisions the loss is 0.52 percentage points. For reviewers using five results, coverage falls by 0.43 percentage points."]]),
+      t(...[["测量适配器的单次调用延迟","在同一台 CPU 上，FP32 适配器单次调用耗时 0.0474 ms，INT8 为 0.1605 ms，约为前者的 3.39 倍。量化节省了存储空间，却增加了这一步的耗时。判断用户等待时间还需计入图像编码与检索。"],["Measure latency per adapter call","On this CPU, one adapter call took 0.0474 ms in FP32 and 0.1605 ms in INT8, about 3.39 times as long. Quantization reduced storage and increased latency here. User-facing timing also needs to include image encoding and search."]]),
+      t(...[["按目标设备选择部署精度","存储预算紧张时，INT8 能减小安装体积。在这台 CPU 上，FP32 的调用耗时更短，首选准确率也更高。迁移到其他硬件时，需要在目标环境重新计时，再按检索质量要求取舍。"],["Choose precision for the target device","INT8 fits a tighter storage budget. On this CPU, FP32 delivers faster calls and higher first-choice accuracy. For another processor, repeat the benchmark on the target hardware and weigh the results against the required retrieval quality."]])
     ]},
     alignment: {compare:t(...["推进到 11:00","Advance to 11:00"]), steps:[
-      t(...[["区分采样时间与报告时间","样品采自 09:00，报告在 11:00 才送达。分析生产过程时，化验值应当关联 09:00 的工况。回放预测时，系统却要等到 11:00 才能使用它。我在数据模型中保留这两个时间，分别回答“测的是什么时候”和“什么时候才知道”。"],["Distinguish sample time from reporting time","The sample describes operating conditions at 09:00, but its result arrived at 11:00. I keep both timestamps on the record. One links the measurement to the process that produced it. The other determines when a forecast could first use it."]]),
-      t(...[["聚合前排查重复与缺失读数","仪表 A 每 15 分钟采一次，仪表 B 每 30 分钟采一次。按各自的采样周期检查，B 在 09:30 有两条记录，10:30 缺了一条。直接求均值会让重复时刻占双份权重。我保留原始记录，并把重复与缺测分别标记。"],["Check for duplicate and missing readings before averaging","Meter A samples every 15 minutes and B every 30. Checking each against its own schedule reveals two records for B at 09:30 and none at 10:30. A simple mean would give one time slot twice the weight. I flag both defects and retain the source readings for review."]]),
-      t(...[["对齐不同采样频率的信号","对齐时，先核对 09:30 两条记录是否来自同一次采样。图中两条记录经核实属于同一次采样，只计一次。10:30 的缺测位置保留为空。化验结果从 11:00 收到报告时起才可使用，同时保留与 09:00 原始样品的关联。"],["Align signals with different sampling rates","In this example the two 09:30 entries describe the same observation, so only one counts. The missing 10:30 slot stays empty. The lab value becomes available at 11:00 and retains a link to its 09:00 sample. All three sources now share a timeline without losing their original sampling rates."]]),
-      t(...[["重建 10 点预测时可用的输入","将回放时钟停在 10:00。此前已到达的仪表记录可以参与特征计算，09:00 的样品仍在等待报告。如果只按采样时间连接两张表，离线模型就会比现场提前一小时看到结果。"],["Reconstruct the inputs available at 10:00","At the 10:00 cutoff, the feature window contains the meter readings already received. The sample exists, but its result is still pending. Joining on sample time alone would give the backtest an hour of advance knowledge unavailable to the live model."]]),
-      t(...[["比较补录前后两次预测的输入","11:00 收到报告后，下一次预测就能使用化验值。此时重新构建 10:00 的输入，仍应排除这份报告。把这两次查询放进同一项回归测试，就能在补录、重算或调整关联规则后发现时间泄漏。"],["Compare inputs before and after the lab report arrives","The 11:00 forecast can use the report. Rebuilding the 10:00 feature window now must still exclude it. I test both queries together so that a backfill, a feature rebuild or a change to a join cannot silently introduce future information."]])
+      t(...[["区分事件发生时间与数据可用时间","采样发生在 09:00，报告到 11:00 才送达。分析生产过程时，化验值对应 09:00 的工况。回放预测时，系统从 11:00 起才能使用这个值。我在数据模型中同时保留两类时间，支持过程追溯与历史回测。"],["Distinguish event time from data availability","A 09:00 sample describes conditions at collection, but its result reaches the system at 11:00. I store both timestamps so process analysis can trace the value to its source and a backtest can determine when it first became available."]]),
+      t(...[["按采样周期识别重复与缺测","仪表 A 每 15 分钟采样，B 每 30 分钟采样。按各自的周期检查，B 在 09:30 有两条记录，10:30 缺了一条。若直接求均值，重复时刻会获得双倍权重。我保留原始记录，分别标记重复与缺测。"],["Detect duplicate and missing observations","Meter A samples every 15 minutes and B every 30. Checking each against its schedule reveals two records for B at 09:30 and none at 10:30. A simple average would count one slot twice. I retain the raw readings and flag each issue separately."]]),
+      t(...[["对齐不同采样频率的信号","先核实 09:30 两条记录来自同一次采样，只计入一次。10:30 的缺测保留为空。化验结果关联到 09:00 的样品，并从 11:00 起参与计算。这样既能联合分析多路信号，也能追溯每条记录的来源。"],["Align sources with different sampling rates","The duplicate records at 09:30 describe one observation and count once. The 10:30 gap remains empty. The lab result links back to its 09:00 sample and enters calculations at 11:00. The aligned timeline retains the origin of each value."]]),
+      t(...[["重建预测时点的特征窗口","将回放时钟停在 10:00，已经送达的仪表记录可以参与特征计算，09:00 的样品仍在等待报告。若只按采样时间关联数据，回测就会比现场提前一小时看到结果，模型评估也会受到影响。"],["Reconstruct the feature window at prediction time","At 10:00, features can use meter readings already received. The 09:00 sample still awaits its report. Joining by sample time alone would give the backtest an hour of advance information that the live model could never use."]]),
+      t(...[["检验补录数据是否改变历史输入","时钟推进到 11:00，新预测可以使用刚送达的报告。此时重建 10:00 的输入，仍应排除这份报告。将两次查询纳入同一回归测试，可以发现数据补录、特征重算或关联规则变更引入的时间泄漏。"],["Test for leakage after a backfill","At 11:00, a new forecast can use the report. Reconstructing the 10:00 inputs must still exclude it. Running both queries in one regression test exposes leakage introduced by backfills, feature rebuilds and changes to join logic."]])
     ]},
     forecast: {compare:t(...["与基线比较","Compare with baseline"]), steps:[
-      t(...[["按时间划分数据，避免预测目标跨越验证边界","要评估预测能为生产调节预留多少时间，验证时就要按现场的时间顺序回放数据。我留出连续时段或完整批次，再按目标时刻检查训练窗口。只要八个预测目标中有一个进入留出段，整个窗口就不能用于训练。"],["Set the training cutoff for an eight-step forecast","An operator needs time to act. To test how much warning a model can provide, I hold out complete runs or consecutive periods. A training window must end before that boundary, including its last target. Even one of eight targets crossing the split would expose part of the evaluation period."]]),
-      t(...[["用滞后特征描述输入与响应的时间差","在这个示例中，输入信号先上升，过程读数随后才跟上。我保留多路信号的滞后值和滚动统计量，让模型区分“刚开始变化”和“变化已经传到下游”。所有特征都只用预测起点之前或当时已到达的读数。"],["Model the delay between input and response","The input rises before the measured response follows. Lagged values show when the change began, while rolling statistics capture the recent level and variation of each signal. Features at the forecast origin use only readings already available at that time."]]),
-      t(...[["从同一时点比较未来八步的预测","模型预测信号将在第 5 步达到峰值。作为参照，最简单的基线将起点的最后一次读数保持八步不变。将两组预测与实测值逐步对照，就能看出在哪些预测步长上，模型的误差小于基线。"],["Compare eight steps from the same forecast origin","The forecast rises to a peak at step five. A persistence baseline holds the last reading constant for all eight steps. Comparing both forecasts with the observed values at each step shows where the model beats the baseline."]]),
-      t(...[["对照实测曲线，定位峰值偏差","实测信号在第 3 步见顶，预测直到第 5 步才转向。两步之间现场读数已经下降，模型仍预示上升。若提前调节依赖变化方向，这段时间的误判比一个全程平均误差更值得复盘。"],["Compare the timing of the forecast and observed peaks","The signal peaks at step three. The forecast keeps rising until step five. For two steps it points in the opposite direction to the measured process. An adjustment based on the predicted trend would be particularly sensitive to this interval."]]),
-      t(...[["分段比较模型与基线的平均绝对误差","用图中示例序列计算平均绝对误差，前四步模型为 7，基线为 23。后四步模型升至 22.75，基线降至 5。选模时需要把业务要求的提前量单独拿出来评估，再用更多批次确认这一差异能否复现。"],["Compare mean absolute error across short and long horizons","On this illustrative trace, mean absolute error is 7 for the model and 23 for persistence over steps 1–4. Over steps 5–8 it is 22.75 and 5 respectively. Model selection should reflect the lead time an operation needs and check that advantage across many runs."]])
+      t(...[["按预测目标划分训练与验证数据","为评估未来时段或新批次上的表现，我先留出连续时段或完整批次作为验证集，再核对训练窗口中每个预测目标的时间。图中只要八个目标有一个跨入验证段，就排除整个训练窗口。"],["Split training and validation data by target time","I hold out continuous periods or entire batches to test performance on later observations. Each training window must keep all its targets on the training side of the boundary. Here, even one of eight targets crossing the cutoff disqualifies the window."]]),
+      t(...[["用历史信号刻画响应滞后","图中的输入信号先上升，过程读数随后才变化。滞后特征记录变化从何时开始，滚动统计量概括各路信号近期的水平与波动。构造这些特征时，只使用预测起点已经收到的读数。"],["Model delayed responses across signals","The input rises before the process reading follows. Lagged features capture when the change began. Rolling statistics summarize the recent level and variability of each signal. Every feature uses only readings available at the forecast origin."]]),
+      t(...[["从同一时点比较多个预测步长","模型预测信号将在第 5 步达到峰值。作为参照，基线把最近一次读数保持八步不变。两条曲线从相同信息出发，待实测值到齐后，便能逐步判断在哪些时间范围内使用模型更有价值。"],["Compare forecasts from a common starting point","The model predicts a peak at step five. A persistence baseline carries the last reading forward for eight steps. Both start with the same information. Comparing each with subsequent observations shows how far ahead the model adds value."]]),
+      t(...[["定位峰值与趋势转向的偏差","实测信号在第 3 步见顶，预测峰值则出现在第 5 步。其间实测已经下降，预测仍在上升。调整预测步长，对照模型和基线的误差，可以定位哪些时段的趋势偏差可能影响调节方向。"],["Locate errors around a turning point","The observed signal peaks at step three. The forecast keeps rising until step five. For two steps the trends point in opposite directions. Adjust the horizon to compare errors and identify where a decision based on the predicted trend could go wrong."]]),
+      t(...[["按决策所需的提前量比较误差","前四步中，模型的平均绝对误差为 7，基线为 23。后四步则分别为 22.75 和 5。这组示例中，两者的优势随预测步长反转。选模时需按实际决策所需的提前量，在更多批次中验证差异。"],["Compare errors at the lead time a decision requires","Mean absolute error over steps 1–4 is 7 for the model and 23 for persistence. Over steps 5–8 it is 22.75 and 5. The preferred method reverses on this trace. Model selection needs evidence across batches at the lead time the operation requires."]])
     ]},
     decisions: {compare:t(...["收紧风险上限","Tighten the limit"]), steps:[
-      t(...[["比较质量风险与调节成本","制造质量优化需要同时考虑质量风险和调节成本。我用差分进化搜索候选参数，保留帕累托前沿上的方案。六个点分别代表一套示例参数，横轴是调节成本指数，纵轴是质量风险指数。从 A 到 F，降低风险需要付出更高的调节成本。"],["Compare quality risk and adjustment cost","I use differential evolution to search for operating settings and retain the Pareto frontier of quality risk and adjustment cost. Six illustrative candidates show the trade-off in relative units. Moving right reduces risk, but each reduction requires a more expensive adjustment."]]),
-      t(...[["按风险上限筛选可行方案","风险指数上限设为 55。A 和 B 成本较低，但均超限。可行方案中，C 的成本指数最低，为 24。它的风险指数为 48，距上限只剩 7 点。下一步要检验工况变化后这部分余量是否足够。"],["Filter plans by the risk limit","At a risk limit of 55, A and B are too risky. C has the lowest feasible cost index at 24. Its risk of 48 leaves just seven points of headroom. The next test asks whether that margin survives a change in operating conditions."]]),
-      t(...[["固定控制方案，改变仿真工况","对六组参数施加相同的工况扰动。C 的风险指数从 48 上升到 61，超过上限 6 点。空心点标出原始估计，实心点表示扰动后结果。这意味着原先成本最低的可行方案在扰动后已不满足要求。"],["Simulate a disturbance with fixed control settings","Each candidate faces the same disturbance. Hollow markers show the original risk estimates and solid markers show the new ones. C rises from 48 to 61, six points above the limit. Its original cost advantage no longer makes it a feasible choice."]]),
-      t(...[["扰动后重新选择成本最低的可行方案","扰动后仍达标的是 D、E、F。若目标是在满足质量要求的前提下尽量降低调节成本，应选择 D。与原方案 C 相比，成本指数增加 6 点，风险指数回到 45，距上限还有 10 点余量。"],["Identify the least-cost feasible plan after the disturbance","D, E and F remain feasible under the disturbance. D has the lowest cost of the three. Compared with the original selection C, its cost index increases by six points and its risk is 45, leaving ten points of headroom under the limit."]]),
-      t(...[["评估收紧风险上限的成本","保持扰动不变，将风险上限从 55 下调到 25。此时 D 和 E 都无法满足要求，只剩 F。成本指数从 30 升至 42。这个差额反映当前候选集下收紧约束的代价，也提示何时值得扩大搜索范围。"],["Measure the cost of a stricter risk limit","With the disturbance unchanged, lowering the limit from 55 to 25 eliminates D and E. Only F remains. The cost index rises from 30 to 42. That twelve-point premium applies to this set of candidates and can justify a wider search for alternatives."]])
+      t(...[["建立风险与成本的帕累托前沿","我用差分进化搜索候选参数，保留帕累托前沿上的方案。在制造质量优化示例中，横轴代表调节成本，纵轴代表质量风险。从 A 到 F，继续降低风险就要付出更高的调节成本。"],["Map the trade-off between risk and cost","I use differential evolution to search for operating settings and retain the Pareto frontier. In this quality example, the horizontal axis shows adjustment cost and the vertical axis shows risk. Moving from A to F reduces risk at an increasing total cost."]]),
+      t(...[["在约束内选择最低成本方案","风险指数上限为 55 时，A、B 虽然成本较低，却都超限。可行方案中，C 的成本指数最低，为 24。它的风险指数为 48，距上限还有 7 点。下一步要检验这部分余量能否承受工况变化。"],["Find the least-cost feasible plan","At a risk limit of 55, the two cheapest plans, A and B, are infeasible. C is the least expensive remaining option at a cost index of 24. Its risk of 48 leaves seven points of headroom. Will that margin survive a disturbance?"]]),
+      t(...[["固定参数，模拟工况扰动","对六套候选参数施加相同的工况扰动。空心点表示原始估计，实心点表示扰动后的结果。C 的风险指数从 48 升至 61，超出上限 6 点。原来的成本最优方案失效，需要重新筛选。"],["Test each candidate under the same disturbance","Hold the settings fixed and apply the same disturbance to each candidate. Hollow markers show the original risk estimates and solid markers show the new ones. C rises from 48 to 61, six points above the limit. The original least-cost choice is no longer feasible."]]),
+      t(...[["根据风险余量重新选择方案","扰动后，D、E、F 的风险指数仍低于 55。其中 D 的成本指数最低，比原方案 C 高 6 点。风险指数为 45，留有 10 点余量。调整风险上限，观察哪些候选方案退出，以及最低可行成本如何变化。"],["Reassess the options as risk margins change","After the disturbance, D, E and F remain below 55. D has the lowest cost, six index points above the original choice C. Its risk of 45 leaves ten points of headroom. Vary the limit to see when the lowest-cost feasible option changes."]]),
+      t(...[["量化收紧约束的成本","保持扰动不变，风险上限从 55 降至 25。D 和 E 退出，只剩 F，最低可行成本指数从 30 升至 42。增加的 12 点是当前候选集下的代价，可据此判断是否值得扩大参数搜索范围。"],["Quantify the cost of a tighter constraint","With the same disturbance, reducing the risk limit from 55 to 25 eliminates D and E. Only F qualifies, raising the minimum cost index from 30 to 42. That twelve-point premium applies to these candidates and can justify a wider search."]])
     ]},
     assembly: {compare:t(...["缩小孔径至 22 mm","Set bore to 22 mm"]), steps:[
-      t(...[["确定孔轴配合的基准与间隙","将轴和套筒沿共同轴线展开，先定位决定配合的两个圆柱面。图中轴径和孔径均为 24 mm，公称间隙为零。即便装配约束全部满足，设计仍未给滑动留出余量。下一步要改变孔径，同时保持轴径和轴线位置不变。"],["Establish the assembly axis and radial clearance","Separating the shaft and sleeve along their common axis exposes the two mating surfaces. A 24 mm shaft in a 24 mm bore leaves zero nominal clearance. All assembly constraints can be satisfied while the sliding requirement remains unresolved. The next change must open the bore without moving the axis or resizing the shaft."]]),
-      t(...[["保持装配基准，调整孔径","在参数化模型中，将孔径从 24 mm 改为 26 mm。两张端视图使用相同的比例和定位基准。对比轴心、轴的外轮廓和套筒内壁，既能确认目标尺寸已经更新，也能排查关联约束是否带动了本应固定的零件。"],["Change the bore diameter while preserving the assembly axis","The parametric model increases the bore from 24 to 26 mm. Both end views use the same scale and datum. Compare the centerlines and mating surfaces to confirm that the bore expanded while the shaft retained its diameter and position."]]),
-      t(...[["计算公差范围内的最小与最大径向间隙","孔径 26 mm、轴径 24 mm，同轴时单侧间隙为 1 mm。假设孔径允许偏差为 ±0.2 mm，轴径为 ±0.1 mm。分别组合两者的极限尺寸，检查滑动所需的最小间隙和可能出现的最大游隙。"],["Calculate minimum and maximum radial clearance","A 26 mm bore around a 24 mm shaft leaves 1 mm per side. Allow ±0.2 mm on the bore and ±0.1 mm on the shaft in this example. Pair the extreme dimensions to check the smallest working gap and the greatest possible play."]]),
-      t(...[["在剖面图上复核孔径与轴径","从端视图沿 A–A 剖开，在纵剖面上复核套筒内壁和轴的外缘。孔径应更新为 26 mm，轴径仍为 24 mm。把变更项和固定项一起检查，才能识别图纸标注未更新、关联件被意外修改等问题。"],["Check bore and shaft diameters in section","Section A–A cuts through the center of the assembly. The sleeve bore should now read 26 mm and the shaft should still read 24 mm. Checking both the changed and unchanged dimensions exposes stale drawing annotations and unintended edits to related parts."]]),
-      t(...[["识别尺寸变化引起的装配干涉","将孔径改为 22 mm，轴径仍为 24 mm。此时径向间隙为 −1 mm，剖面高亮区域表示材料重叠。几何重建能够完成，但自由滑动的功能要求已经失效，设计应退回修改。"],["Detect interference after a dimension change","A 22 mm bore around the unchanged 24 mm shaft gives a signed clearance of −1 mm. The highlighted band shows the overlap. The geometry can regenerate, but the intended sliding fit fails and the design needs revision."]])
+      t(...[["从功能要求确定装配基准","在参数化装配中，正确定位的零件也可能无法滑动。沿共同轴线展开轴和套筒，可以看到两个配合面。图中孔径和轴径均为 24 mm，公称间隙为零。要为滑动留出空间，需调整孔径，保持轴径和轴线不变。"],["Identify the mating surfaces and assembly datum","An assembly can satisfy its positional constraints and still fail to slide. Separating the shaft and sleeve along their shared axis reveals a 24 mm shaft in a 24 mm bore with zero nominal clearance. The change must preserve the shaft and axis."]]),
+      t(...[["调整目标参数，核对关联约束","将孔径从 24 mm 改为 26 mm，在相同比例和定位基准下对照两张端视图。检查轴心、轴的外轮廓和套筒内壁，可以确认孔径变化是否通过关联约束意外带动了其他零件。"],["Check how a parameter change propagates","Increase the bore from 24 to 26 mm. Both end views share a scale and datum. Comparing the centerline, shaft profile and sleeve wall reveals whether the updated dimension moved or resized another part through an assembly constraint."]]),
+      t(...[["用极限尺寸校核间隙范围","孔径 26 mm、轴径 24 mm，同轴时单侧间隙为 1 mm。示例中，孔径允许偏差为 ±0.2 mm，轴径为 ±0.1 mm。切换尺寸组合，分别检查最小滑动间隙与最大径向游隙。"],["Evaluate clearance at the tolerance limits","A 26 mm bore around a 24 mm shaft leaves 1 mm per side when the axes coincide. Allow ±0.2 mm on the bore and ±0.1 mm on the shaft. Switch between the extreme combinations to check the smallest working gap and the greatest play."]]),
+      t(...[["从剖视图复核设计变更","沿端视图中的 A–A 线剖开装配体。纵剖面上，套筒孔径应更新为 26 mm，轴径仍为 24 mm。将变更项和固定项一并核对，有助于识别图纸标注过期和关联件被意外修改的问题。"],["Verify changed and fixed dimensions in section","Section A–A cuts through the assembly axis. The sleeve bore should now read 26 mm and the shaft should still read 24 mm. Checking both dimensions exposes outdated drawing annotations and unintended edits to related parts."]]),
+      t(...[["识别尺寸变化引起的装配干涉","将孔径缩至 22 mm，轴径仍为 24 mm。单侧间隙变为 −1 mm，剖面高亮处出现材料重叠。模型可以完成重建，但零件已经发生干涉，无法满足自由滑动的要求。"],["Detect interference after regeneration","A 22 mm bore around the same 24 mm shaft gives a signed clearance of −1 mm. The highlighted band shows overlapping material. The model regenerates successfully, yet interference prevents the intended sliding motion."]])
     ]},
     graphics: {compare:t(...["检查上方净空","Check headroom"]), steps:[
-      t(...[["确定设备拆卸所需的检修空间","从整座车间开始，屋面和立柱提供了建筑边界，也遮住了设备之间的通道。假设要从中间机组取出部件，先要核对两侧通道的净宽，再看上方有没有足够的拆卸行程。两次检查都应使用同一个三维模型。"],["Identify clearance requirements for equipment removal","The workshop shell defines the building envelope but obscures the spaces between machines. Removing a part from the middle unit raises two questions. Which aisle provides more room for transport, and is there enough headroom to lift the part clear? Both checks should use the same model."]]),
-      t(...[["隐藏厂房外壳，查看设备间的通道","切换图层后，三台设备仍使用原来的坐标和方向。中间的 02 号机组两侧各有一条通道。斜视图便于识别设备和路径，但透视与遮挡可能误导宽度判断，需要固定测量位置后再比较。"],["Isolate the aisles between equipment","Hiding the building shell leaves all three machines in their original coordinates and orientations. An aisle runs along each side of unit 02. The oblique view identifies the routes, but the viewing angle and occlusion make direct width estimates unreliable."]]),
-      t(...[["在俯视图中确定剖切位置","在俯视图上选定穿过三台设备的 A–A 剖切线，沿线提取设备外轮廓与底座边界。这样，两条通道的测量位置一致。后续视角和图层可以继续变化，测点仍固定在模型坐标上。"],["Locate the section plane in plan view","In plan view, the A–A line crosses the footprints of all three machines. Extracting the profiles along that line places both aisle measurements at the same station. The plane stays anchored in model coordinates as the camera and visible layers change."]]),
-      t(...[["在同一剖面比较两条通道的净宽","在 A–A 剖面上，02 与 03 号机组之间的右侧通道，净宽约为左侧的 2.1 倍。可以优先检查右侧路线，再沿途逐段核对最窄处能否容纳部件，以及转弯时是否有足够的空间。"],["Compare clear aisle widths at section A–A","At A–A, the aisle between units 02 and 03 is about 2.1 times as wide as the left aisle. That makes it the first route to investigate. Confirming passage still requires checking the narrowest points, the part envelope and the space needed to turn along the entire route."]]),
-      t(...[["恢复屋面，检查垂直拆卸行程","保持剖切面不动，恢复屋面结构。02 号机组上方的净空最小。即使右侧通道足够宽，部件也必须先抬升到能够横移的高度。将所需行程和梁底净空放在一起检查，才能判断这条拆卸路径是否成立。"],["Check vertical clearance under the roof","Restoring the roof at the same section reveals the smallest overhead clearance above unit 02. Even a wide aisle is of little use if the part cannot first rise high enough to move sideways. The required lift needs to fit below the lowest overhead structure."]])
+      t(...[["从空间布局确定检修约束","评估设备布置时，除了安装位置，还要考虑部件如何拆出和运走。以中间机组为例，屋面和立柱限定可用空间，也遮住部分通道。需要从同一模型中量取两侧通道净宽和上方拆卸净空。"],["Define the space needed for maintenance","Layout reviews need to account for removal and transport as well as installation. The roof and columns define the available space and obscure parts of the route. For the middle unit, both aisle widths and overhead clearance must come from the same model."]]),
+      t(...[["分层查看设备与通行路径","隐藏厂房外壳，保留每台设备的原始坐标和朝向。此时可以看清 02 号机组两侧的通道。斜视图适合辨认设备与路线，比较净宽还需固定测量位置，消除视角和遮挡造成的误判。"],["Isolate equipment and access routes","Hide the building shell while preserving equipment positions and orientations. The oblique view reveals an aisle on each side of unit 02. Comparing their widths requires a common measurement plane to remove ambiguity from perspective and occlusion."]]),
+      t(...[["将剖切面固定在模型坐标中","俯视图中的 A–A 线穿过三台设备，沿线提取外轮廓与底座边界，两条通道便有了共同的测量基准。切换视角或恢复建筑图层后，仍可在相同位置复核尺寸。"],["Anchor the section plane in model coordinates","In plan view, line A–A crosses all three units. Extracting their profiles and base edges along this line gives both aisles a common measurement reference. The same points remain available when reviewers rotate the view or restore building layers."]]),
+      t(...[["比较路径净宽与运输需求","在 A–A 剖面上，02 与 03 号机组之间的右侧通道净宽约为左侧的 2.1 倍，值得优先评估。确定整条路线能否通行，还要把部件外形与沿途最窄处、转弯所需空间逐段对照。"],["Compare clear widths against transport needs","At A–A, the aisle between units 02 and 03 is about 2.1 times as wide as the left aisle. It is the first route to investigate. Confirming passage requires checking the part envelope against each bottleneck and the space needed to turn."]]),
+      t(...[["核对垂直行程与上方净空","保持剖切面不变，恢复屋面结构。02 号机组上方的净空最小。部件必须先抬升到能够横移的高度，因此还要比较所需拆卸行程与梁底净空，才能判断这条路径是否可用。"],["Check vertical travel against overhead clearance","Restoring the roof at the same section shows the least headroom above unit 02. The part must rise before it can move sideways. Compare the required lift with clearance under the lowest beam to determine whether removal is possible."]])
     ]},
     systems: {compare:t(...["改为退回申请","Return for revision"]), steps:[
-      t(...[["合并看板的并发查询","交班时，两名查看权限相同的用户同时打开同一批次的看板。第二个请求到达时，后端发现相同的查询仍在执行，就把这次数据库查询的结果返回给两个浏览器。两个看板都显示设备读数 68。"],["Coalesce concurrent dashboard queries","At shift change, two people with the same access rights open the same batch. Each browser sends a request. The API sees that an identical query is already running and shares the result with both clients. Both dashboards show the device reading of 68."]]),
-      t(...[["提交更正并保留已签字的原始读数","设备日志显示 68，操作员却把读数写成了 86 并签字。更正页面并排列出两项记录，操作员填写原因，申请将 86 更正为 68。后端核对操作权限和记录版本，向数据库新增一份待审申请。原记录和签字保持不变。"],["Submit a correction and preserve the signed reading","The operator entered 86 instead of 68 and signed the record. The form shows the signed entry alongside the device log. The operator proposes 68 and gives a reason. After checking permissions and the record version, the API saves a pending request. The original entry and signature remain intact."]]),
-      t(...[["断线重试时避免重复创建申请","数据库已保存申请，网络却在响应返回前中断。浏览器用同一请求编号重试，后端找到已有申请，直接返回它的状态。操作员看到了提交结果，复核人也只收到一份申请。"],["Prevent duplicate submissions after a disconnect","The database saves the correction request, but the connection drops before the browser receives confirmation. The browser retries with the same request ID. The API finds the existing request and returns its status. The operator gets confirmation and the reviewer sees just one item in the queue."]]),
-      t(...[["核对审批后的跨班次报表","复核人批准更正后，数据库保留原签字记录 86，将 68 作为当前有效值。下一班重新打开报表，后端从数据库读出 68 并返回浏览器。打开变更历史，还能查到原值、更正理由和审批人。"],["Verify the approved reading across shifts","After approval, 68 becomes the current value. The database preserves the original signed entry of 86. When the next shift opens the report, the API reads 68 from the database and sends it to the browser. The history still identifies the original entry, the reason for the change and the reviewer."]]),
-      t(...[["确认退回申请未改变报表读数","如果复核人退回申请，数据库只记录这次决定，原签字记录仍然有效。重新打开报表，浏览器从接口读到 86。设备日志中的 68 始终保留，供操作员补充依据后再次申请。"],["Verify that a returned request leaves the report unchanged","If the reviewer returns the request, the database records that decision and keeps the signed entry in effect. Reopening the report fetches 86 through the API. The device log still shows 68, so the operator can supply more evidence and resubmit."]])
+      t(...[["在权限范围内合并并发查询","交班时，多名用户可能同时查看同一批生产数据。图中两人拥有相同的查看权限，第二个请求到达时首个查询仍在执行。后端复用这次数据库查询的结果，两个浏览器都显示设备读数 68。"],["Coalesce concurrent reads within an access scope","At shift change, two users with identical access open the same batch. The second request reaches the API while the first database query is still running. Both dashboards receive the device reading of 68 from a single query."]]),
+      t(...[["保留签字原件，提交更正申请","设备日志显示 68，已签记录却写成 86。前端将设备日志和签字记录并排显示，操作员填写更正理由，申请改为 68。接口校验写入权限与记录版本，数据库新增待审申请，原始读数和签字保持不变。"],["Submit a correction while preserving the signed record","The device log shows 68 and the signed entry reads 86. The form displays both values so the operator can propose 68 and explain the change. The API checks write permissions and the revision before storing a pending request. The signed original remains intact."]]),
+      t(...[["验证断线重试的幂等性","数据库已保存申请，确认消息却因断线未能送达。浏览器沿用同一请求编号重试，接口返回已有申请的状态，复核队列中仍只有一条记录。切换账号权限或记录版本，可进一步检查哪些提交应当拒绝。"],["Verify idempotent retries after a disconnect","The database saves the request but the connection drops before confirmation. The browser retries with the same request ID. The API returns the existing status, leaving one item in the review queue. Try different permissions or revisions to test rejection paths."]]),
+      t(...[["核实审批结果在报表中的生效时间","更正获批后，68 成为当前有效值。下一班重新打开报表，接口从数据库读取 68 并返回页面。变更历史仍能追溯原签字记录 86、更正理由和审批人，便于核实读数何时、为何发生变化。"],["Verify the report after approval","Once approved, 68 becomes the active value. When the next shift opens the report, the API reads 68 from the database and returns it to the browser. Reviewers can still trace the signed value of 86, the reason for the change and the approver."]]),
+      t(...[["确认退回申请不改变有效记录","复核人退回申请后，数据库保存审批决定，已签记录继续生效。重新打开报表，浏览器仍显示 86。设备日志中的 68 保留为独立依据，操作员可以补充说明后再次提交。"],["Keep the signed value active after a return","When the reviewer returns a request, the database records the decision and leaves the signed value in effect. Reopening the report still shows 86. The device log retains 68 as independent evidence for a revised submission."]])
     ]},
     integration: {compare:t(...["模拟无应答、无读数变化","Simulate a missing reply and no sensor change"]), steps:[
-      t(...[["对齐指令、应答与传感器时间戳","联调时，我先和现场工程师核对三类事件的定义，分别记录应用发出指令、控制器确认接收和传感器首次检测到变化的时刻。将日志对齐到同一时钟，以发送时刻为起点，逐段测量响应耗时。"],["Align command, reply and sensor timestamps","I map three signals with the site team before analyzing a delayed response. The application logs transmission, the controller acknowledges receipt and a sensor records a physical change. Aligning all three clocks to the command gives each interval a clear meaning."]]),
-      t(...[["区分控制器应答与设备动作","应用发出指令后，第 1 秒收到控制器的接收确认。这个往返时间包含通信和控制器处理的时间。按照本例的接口约定，应答只确认收到指令。还要结合执行状态和传感器读数判断动作是否完成。"],["Distinguish acknowledgment from physical motion","The application receives a reply one second after sending the command. That interval includes communication and controller processing. Here the reply confirms receipt. Execution status and subsequent readings tell us whether the action finished."]]),
-      t(...[["回放并测量应答与读数变化的时间差","我在本地模拟器中重现相同的操作顺序。第 1 秒收到应答，第 4 秒读数开始上升，间隔为 3 秒。这段时间可能包括执行、过程变化和采样延迟，单凭两条时间戳还不能归因给某一台设备。"],["Measure the delay from acknowledgment to sensor response","In the simulator, the reply arrives at one second and the sensor reading starts rising at four. The remaining three seconds can include actuation, process dynamics and sampling delay. These timestamps isolate the interval worth investigating without assigning it to a particular device."]]),
-      t(...[["对照回放曲线复核现场响应","以发送时刻为起点，现场与模拟读数均在第 4 秒开始上升，说明响应起点符合预期。随后两条曲线逐渐分开。若验收要求覆盖变化幅度与稳定时间，还需分别对照允许偏差，才能判断整段响应是否合格。"],["Compare the field trace with the replay","Both traces begin to rise at four seconds, meeting the onset criterion. Their amplitudes then diverge. If the acceptance test also specifies response magnitude or settling time, each needs its own tolerance check before the team can sign off."]]),
-      t(...[["应答缺失时核查指令接收状态","应用只留下发送记录，既没有应答，也没有可见的读数变化。此时不能判断是请求未送达，还是应答丢失。先核对设备端的接收与发送日志，再决定复现哪一段，避免盲目重发导致重复执行。"],["Check command receipt when a reply is missing","The application logged a send, but there is neither a reply nor a sensor change. The command may have failed to arrive, or the reply may have been lost. Checking the device logs for receipt and transmission narrows the fault and avoids blindly repeating a command that may already have run."]])
+      t(...[["对齐应用、控制器与传感器的时间戳","分析响应延迟前，我和现场工程师分别确认应用发出指令、控制器确认接收、传感器首次检测到变化的时刻。把三路日志对齐到同一时钟后，才能逐段测量响应耗时。"],["Align application, controller and sensor clocks","I work with site engineers to define three events before measuring latency. The application sends a command, the controller acknowledges it and a sensor detects a change. Aligning the logs to a common clock makes each interval measurable."]]),
+      t(...[["区分通信应答与实际执行","发送指令后第 1 秒，应用收到控制器应答。这个往返时间包含通信和控制器处理耗时。按本例的接口约定，应答只确认接收。判断动作是否完成，还要核对执行状态与传感器读数。"],["Separate acknowledgment from execution","The reply arrives one second after transmission. The round trip includes communication and controller processing. Under this interface contract, the reply confirms receipt. Execution status and subsequent readings indicate whether the action completed."]]),
+      t(...[["回放响应过程，分解观测延迟","在本地模拟器中回放同一组操作，第 1 秒收到应答，第 4 秒读数开始上升。其间 3 秒可能包含执行、过程变化和采样延迟。改变应答时刻，保持传感器曲线不变，观察计时起点如何影响判断。"],["Break down the observed response delay","The simulator receives a reply at one second and detects a rise at four. The three-second interval can include actuation, process dynamics and sampling delay. Move the reply while keeping the sensor trace fixed to test how the choice of reference time affects the diagnosis."]]),
+      t(...[["对照现场与模拟曲线核验动态响应","以发送时刻为起点，现场与模拟读数均在第 4 秒开始上升，随后两条曲线逐渐分开。响应起点一致，还要分别核对变化幅度和稳定时间，才能判断整段响应是否达到验收要求。"],["Compare field and simulated response traces","Measured from transmission, both traces begin to rise at four seconds and then diverge. Matching the onset establishes one part of the response. Magnitude and settling time each need a separate check against acceptance tolerances."]]),
+      t(...[["应答缺失时追溯指令状态","应用只留下发送记录，没有收到应答，读数也没有变化。仅凭这些信息，无法区分请求未送达和应答丢失。先核对设备端接收与发送日志，确认指令状态，再决定复现哪一段，避免重复执行。"],["Trace a command when the reply is missing","The application logged a send but saw no reply or sensor change. Either the request or the acknowledgment could have been lost. Checking device logs for receipt and transmission narrows the fault and prevents accidental repetition of a command that already ran."]])
     ]},
     transfer: {compare:t(...["改变第 9 块内容","Alter block 9"]), steps:[
-      t(...[["核对中断时已发送与已写入的字节数","多线程 TCP 文件服务需要在连接中断后恢复进度。图中将 12 KiB 文件拆成 12 块，第 6、7 块仍在传输，接收端只连续写入了前 5 块。若按发送进度续传，文件中间就可能留下缺口。"],["Compare bytes sent with bytes saved at disconnect","In this example, a multithreaded TCP service sends a 12 KiB file in twelve blocks. Blocks six and seven are in flight when the connection drops. Only five blocks have been written in sequence at the destination. Resuming from the sender’s counter could leave a gap."]]),
-      t(...[["按接收端写入进度确定续传位置","接收端报告连续写入了 5 KiB，即 5,120 字节。双方以文件起点为零，将下一次读取与写入的偏移量都设为 5,120。第 6 块是恢复传输的起点，前 5 块可以直接保留。"],["Resume from the receiver’s saved offset","On reconnect, the receiver reports a contiguous prefix of 5 KiB, or 5,120 bytes. Both machines seek to byte offset 5,120 from the start of the file. Transfer can resume at block six without sending the first five blocks again."]]),
-      t(...[["在续传边界排查重复与遗漏","第 6 至第 9 块补写后，接收端累计写入 9 KiB，剩余 3 KiB。对照源文件检查第 5 块末尾和第 6 块开头，再核对累计长度，就能判断续传时有没有重复写入或漏掉字节。"],["Check for skipped or repeated bytes at the resume point","Writing blocks six through nine brings the total to 9 KiB, with 3 KiB left. I compare the end of block five and the start of block six with the source and check the running length. This exposes repeated or skipped bytes specific to reconnection."]]),
-      t(...[["传输完成后校验文件内容","接收端收到完整的 12 KiB 后，先核对总长度，再比对源文件与目标文件的内容。图中两行分别表示源和目标，12 块均相符。中断恢复的任务与一次传完的任务必须满足相同的成功条件。"],["Verify file contents after the transfer","The destination has all 12 KiB. The service checks the final size and then compares contents with the source. The two rows show matching data across all twelve blocks. A resumed job must satisfy the same completion criteria as an uninterrupted transfer."]]),
-      t(...[["识别文件长度相同但内容不一致的情况","测试时，故意改动目标文件第 9 块的内容，保持总长度为 12 KiB。整文件校验能发现两端内容不一致。图中标出的是测试时改动的位置，校验结果本身无法定位损坏发生在哪一块。"],["Detect a content mismatch in files of equal length","For this test I changed block 9 at the destination while keeping the file at 12 KiB. The whole-file check detects a mismatch. The diagram highlights block 9 because I changed it for this test. The whole-file check alone cannot locate the error."]])
+      t(...[["区分已发送数据和已写入数据","多线程 TCP 服务在断线时可能仍有数据在途。图中 12 KiB 的文件分为 12 块，第 6、7 块尚未确认，接收端只连续写入了前 5 块。若从发送端的进度继续，文件中间可能出现缺口。"],["Distinguish bytes sent from bytes written","A multithreaded TCP service sends a 12 KiB file in twelve blocks. Blocks six and seven are still in flight when the connection drops. The destination has written only five contiguous blocks. Resuming from the sender’s counter could leave a gap."]]),
+      t(...[["以接收端确认的连续长度恢复传输","接收端确认已从头连续写入 5 KiB，即 5,120 字节。重连后，发送端和接收端都将文件偏移量设为 5,120，从第 6 块恢复。已确认的前 5 块可以保留，避免从头重传。"],["Resume at the receiver’s confirmed offset","The receiver confirms a contiguous prefix of 5 KiB, or 5,120 bytes. On reconnect, both endpoints seek to offset 5,120 from the start of the file. Transfer resumes at block six, preserving the first five blocks."]]),
+      t(...[["在续传边界检查重复与遗漏","补写第 6 至第 9 块后，接收端共写入 9 KiB，剩余 3 KiB。将第 5 块末尾、第 6 块开头与源文件对应位置逐一比较，再核对累计长度，可以发现恢复传输时重复或遗漏的字节。"],["Check the boundary for gaps and duplicate bytes","Writing blocks six through nine brings the total to 9 KiB, with 3 KiB remaining. Compare the end of block five and the start of block six against the source, then check the running length. This targets errors at the exact point of recovery."]]),
+      t(...[["统一正常传输与续传的完成条件","接收端写满 12 KiB 后，先核对总长度，再校验源文件与目标文件的内容。图中两行对应两个文件，12 块全部匹配。无论中途是否断线，任务都应通过相同的完整性检查才能标记成功。"],["Apply the same completion checks to resumed transfers","After writing 12 KiB, the receiver verifies the total length and compares contents with the source. All twelve blocks match across the two rows. The service requires the same integrity checks for resumed and uninterrupted jobs."]]),
+      t(...[["检测等长文件中的内容差异","保持文件长度为 12 KiB，改动目标文件的第 9 块，观察任务能否识别内容不一致。图中标出的是测试时主动改动的位置。整文件校验能发现差异，精确定位还需要分块比对。"],["Detect a mismatch between equal-length files","Change block 9 at the destination while keeping the file at 12 KiB. The highlighted block marks where the test introduced the change. Whole-file verification detects the mismatch. Locating the affected data requires a finer comparison."]])
     ]},
     deployment: {compare:t(...["模拟上线后回退","Simulate rollback"]), steps:[
-      t(...[["记录升级前的回答与引用来源","现场人员在浏览器里向内网 AI 助手提问：“设备启动前要检查哪些项目？”旧版 V1 能引用正确的手册 A。升级前，先把这个问题和预期出处记入验收清单，保留可用的 V1，以便新版出现异常时恢复服务。"],["Record the original answer and its source","On the site network, an operator asks the AI assistant, “What checks are needed before startup?” V1 cites the correct manual, A. Before the upgrade, the team records the question and expected source and keeps V1 available for rollback."]]),
-      t(...[["并行安装 V2，保持 V1 在线","工厂内网不能访问互联网。我按目标主机的配置打包应用、模型、资料索引和运行库，在现场单独安装 V2，再对照清单核实各组件实际加载的版本。测试人员通过独立入口验证新版，现场用户仍使用 V1。"],["Install V2 alongside the active V1 service","The host has no internet access. I package the application, model, document index and runtime for offline installation. On site, I install V2 separately and check the loaded versions against the manifest. Testers use a separate address while staff continue working on V1."]]),
-      t(...[["重启后复核回答与手册引用","用同一个问题测试 V2，沿回答中的引用打开手册 A。重启服务，再从浏览器提问一次，仍能打开 A。两次结果一致，说明这条检索路径能在重启后恢复。若引用错误或服务未启动，用户入口就要继续指向 V1。"],["Verify the answer and manual citation after restart","Ask V2 the baseline question and open the cited manual. Restart the service, repeat the question in the browser and follow the citation again. Both attempts open manual A. This verifies recovery for one known query. If V2 fails to start or cites the wrong source, staff continue using V1."]]),
-      t(...[["切换至 V2，由现场人员独立复测","验收通过后，把原有入口从 V1 切到 V2。现场人员用自己的账号再次提问，打开手册 A，确认日常使用路径可用。交接清单记录当前版本、配置、验收结果和回退步骤，维护人员可以据此复测。"],["Switch to V2 and verify the handover on site","After acceptance, the team routes the existing user address to V2. A site user signs in, repeats the question and opens manual A. The handover records the active version, configuration, test results and rollback steps so the maintenance team can repeat the check independently."]]),
-      t(...[["引用异常时回退至 V1","如果现场用户从正式入口打开了错误的手册，先将入口切回保留的 V1。用相同账号重问，确认引用重新指向手册 A，再通知用户恢复使用。保留 V2 的运行日志和版本清单，修复后重新验收。"],["Roll back to V1 on a citation error","If the regular address opens the wrong manual after cutover, route it back to V1. Repeat the question with the same account and verify that manual A opens before resuming use. Keep V2 out of service and retain its logs and version manifest for diagnosis and retesting."]])
+      t(...[["用关键业务流程建立升级基线","离线升级前，先确定哪些功能必须保留，以及异常时如何恢复。以现场 AI 助手为例，用户询问设备启动前的检查项，V1 能引用正确的手册 A。验收清单保留问题与预期出处，同时保留可回退的 V1。"],["Establish a baseline for the upgrade","Before an offline upgrade, identify the behavior to preserve and the path back to a working release. Here, V1 cites manual A when a user asks about startup checks. The acceptance record keeps the question and expected source. V1 remains available for rollback."]]),
+      t(...[["离线打包，隔离新旧运行环境","目标主机无法访问互联网。我按现场配置打包应用、模型、资料索引和运行库，单独安装 V2，再按清单核对各组件实际加载的版本。测试人员从独立入口验证 V2，现场用户仍使用 V1。"],["Package dependencies and isolate the new release","The target host has no internet access. I package the application, model, document index and runtime for that environment. I install V2 separately and verify loaded versions against the manifest. Testers use a dedicated address while staff continue working on V1."]]),
+      t(...[["重启后验证服务与数据恢复","重启 V2 前后，从浏览器提交同一问题，沿引用打开手册 A。两次结果一致，说明这条检索路径能够恢复。切换到引用错误或启动失败的情形，检查系统能否在保留 V1 服务的同时完成修复与复测。"],["Verify service and data recovery after restart","Repeat the baseline question in the browser before and after restarting V2. Both citations open manual A, confirming recovery for this query. Try a wrong source or a startup failure to see how V1 stays available during diagnosis and retesting."]]),
+      t(...[["切换正式入口并完成现场交接","验收通过后，将用户入口切换到 V2。现场人员用自己的账号重新提问，通过日常使用的入口打开手册 A。交接清单包含生效版本、配置、验收结果和回退步骤，维护团队可独立复测与恢复服务。"],["Verify the cutover with site users","After acceptance, the regular user address switches to V2. A site user signs in, repeats the question and opens manual A. The handover records the active release, configuration, acceptance results and rollback procedure so the maintenance team can repeat the checks independently."]]),
+      t(...[["回退后从用户端确认恢复","若切换后打开了错误的手册，将入口切回保留的 V1。用同一账号重新提问，确认手册 A 能正常打开，再通知用户恢复使用。保留 V2 的日志与版本清单，供定位问题、修复和重新验收。"],["Confirm recovery from the user’s account","If the regular address opens the wrong manual after cutover, route it back to V1. Repeat the query with the same account and verify that manual A opens before resuming use. Retain V2 logs and its version manifest for diagnosis and retesting."]])
     ]},
     immersive: {compare:t(...["在区域外松手","Release outside"]), steps:[
-      t(...[["核对射线选取与实际抓取的对象","在 Unity VR 原型里，手柄射线命中方块，按下扳机后将抓取状态绑定到这个对象。旁边的圆环保持原位。用两个可交互物体做对照，能检查射线选中的对象与实际接收输入的对象是否一致。"],["Check the selection ray against the grabbed object","In the Unity VR prototype, a controller ray hits the block. Pressing the trigger binds the grab to that object. The ring stays on the bench. Two interactive objects make it possible to check that the ray target and the object receiving input are the same."]]),
-      t(...[["检查手柄移动时抓取点的稳定性","保持朝向不变，将手柄向右平移。方块应移动相同距离，抓取点相对手柄的位置不变。若画面中的方块滑动，我会依次核对手柄位姿、抓取偏移和物体的世界坐标，找出从哪一次变换开始出现偏差。"],["Check grip stability as the controller moves","Move the controller to the right without rotating it. The block should travel the same distance and retain its grip offset. If it slips, I compare the controller pose, local grip offset and object position in world space to isolate the transform that introduced the drift."]]),
-      t(...[["在三维空间中验证物体落点","从头显看，方块的投影已落在台面的目标区域内，但它仍悬在上方。切到侧视图才能看清高度差。松开扳机时，需要在场景坐标中判定落点，不能只依据屏幕上的重叠。"],["Validate the drop position in 3D","In the headset, the block appears aligned with the target on the bench. A side view reveals that it is still above the active region. On release, the interaction needs a world-space test because overlap in the projected view alone cannot establish placement."]]),
-      t(...[["核验物品合成后的可交互状态","方块进入有效区域后松手，方块和圆环合成为一个新部件。再次发出抓取事件，只有成品应当响应。这个检查能够发现原材料已经从画面消失，却仍保留碰撞体或输入绑定的问题。"],["Check which objects remain interactive after crafting","Releasing inside the target combines the block and ring into one part. On the next grab, only the new part should respond. This check catches consumed materials that disappeared from view but retained an active collider or input binding."]]),
-      t(...[["在目标区域外释放并重新抓取","改在目标区域外松手。两件材料都应保留，手柄与方块的抓取关系应解除。重新选中方块、移入区域并释放，验证上一次失败没有消耗材料，也没有留下会阻碍下一次操作的选中状态。"],["Release outside the target and retry the grab","Release outside the target. Both materials should remain available and the controller should let go. Selecting the block again and completing the placement tests whether a failed attempt consumed an object or left a stale selection that blocks the next action."]])
+      t(...[["核对射线命中与输入事件的接收对象","在 Unity VR 原型中，手柄射线命中方块，按下扳机后抓取状态绑定到方块，旁边的圆环保持原位。让两个可交互物体同时出现在场景中，可以检查选中对象是否与实际接收输入的对象一致。"],["Match the input event to the selected object","In the Unity VR prototype, the controller ray hits a block. Pressing the trigger binds the grab to that block while the ring stays on the bench. Two interactive objects reveal whether the input reaches the intended target."]]),
+      t(...[["检查局部坐标与世界坐标之间的变换","保持手柄朝向不变，向右平移。方块应移动相同距离，抓取点相对手柄的位置保持不变。若出现滑移，我会依次核对手柄位姿、局部抓取偏移和物体世界坐标，定位偏差最早出现的变换。"],["Trace a grip through local and world coordinates","Move the controller right without rotating it. The block should travel the same distance and preserve its grip offset. If it slips, I compare the controller pose, local grip offset and world position to isolate the transform that introduced the drift."]]),
+      t(...[["在三维空间判定有效落点","从头显看，方块与台面目标区域已经重叠。切换到侧视图，可以看到它仍悬在目标上方。释放时需要按场景坐标检查物体是否真正进入有效区域，避免视角变化导致误触发。"],["Validate placement in three dimensions","The headset view shows the block overlapping the target on the bench. A side view reveals that the block is still above it. Testing the actual position in world space prevents the viewing angle from triggering an invalid placement."]]),
+      t(...[["检验合成后的物体与交互状态","在目标区域内松手，方块和圆环合成为一个部件。再次抓取时，只有成品应当响应。通过这次操作，可以检查原材料消失后是否仍有碰撞体或输入绑定留在场景中。"],["Check interaction state after crafting","Releasing inside the target combines the block and ring into a single part. Only the new part should respond to the next grab. This second action exposes consumed objects that disappeared visually but retained an active collider or input binding."]]),
+      t(...[["验证失败操作能否安全重试","在目标区域外松手，两件材料都应保留，手柄同时解除抓取。重新选中方块、移入区域并释放，可以验证上一次操作是否误耗材料，或留下阻碍后续输入的选中状态。"],["Verify that an invalid action can be retried","Release outside the target. Both materials should remain available and the controller should let go. Select the block again and complete the placement to check for consumed materials or a stale selection that blocks further input."]])
     ]},
   };
 }
@@ -333,9 +333,13 @@ function engineeringArt(id,n,alt,t,value){
     const base=236,limit=base-137*1.22;
     const profile=rect(42,base,429.44,12,face)+many(34,i=>line([43+12.4*i,247],[53+12.4*i,237],slate,.85))+
       units.map(([x],i)=>local(project(x),base,machine(i,false),1.22)).join('');
+    const scale=(value??15)/10;
     const gap=aisles.map(([a,b],i)=>{
-      const x=project(a),X=project(b),c=lanes[i];
-      return path(`M${x} 145V236M${X} 145V236`,c,1.2,'none',dash)+dim(x,192,X,c);
+      const x=project(a),X=project(b),c=b-a>=29*scale?sea:hot;
+      const span=29*scale*1.22,mid=(X+x)*.5;
+      return path(`M${x} 145V236M${X} 145V236`,c,1.2,'none',dash)+dim(x,186,X,c)+
+        rect(mid-span/2,202,span,20,'none',c,2,2)+
+        many(5,j=>line([mid-span*.5+span*(j+.2)/5,220],[mid-span*.5+span*(j+.8)/5,204],c,1.1));
     }).join('');
     const roof=rect(42,42,429.44,8,edge)+rect(42,limit-4,429.44,4,edge)+
       many(13,i=>path(`M${42+33*i} 50l16.5 13 16.5-13`,slate,2.35))+
@@ -346,9 +350,9 @@ function engineeringArt(id,n,alt,t,value){
     }).join('');
     return finish(profile+(alt?headroom+
       leader('M267 81H335l13 13',267,81,hot)+label(348,114,t('最小净空','Least room'),hot):
-      gap+leader('M201 168V111L154 79H104',201,168,hot)+label(106,68,t('左侧 1.0×','Left   1.0×'),hot)+
-      leader('M352 163V125L394 97H439',352,163,sea)+label(410,86,t('右侧 2.1×','Right   2.1×'),sea))+
-      label(258,276,t('A–A 剖面','Section A–A'),sub));
+      gap+leader('M201 168V111L154 79H104',201,168,scale<=1?sea:hot)+label(106,68,t('左侧 1.0×','Left   1.0×'),scale<=1?sea:hot)+
+      leader('M352 163V125L394 97H439',352,163,scale<=2.1?sea:hot)+label(410,86,t('右侧 2.1×','Right   2.1×'),scale<=2.1?sea:hot))+
+      label(258,276,alt?t('A–A 剖面','Section A–A'):t('A–A 剖面 · 斜线框表示所需宽度','A–A · Hatched boxes show required width'),sub));
   }
 
   if(id==='immersive'){
@@ -390,15 +394,19 @@ function engineeringArt(id,n,alt,t,value){
         foot(n?t('手柄与方块等距平移','Controller and block travel equally'):t('仅方块响应抓取','Only the block responds')));
     }
     if(n===2){
+      const height=value??50,baseY=188-height,tone=height?hot:sea;
       return finish(title(t('头显投影','Headset projection'),t('侧视图','Side view'))+
         line([256,62],[256,228],hair,1)+
         path('M24 116Q29 82 62 82H194Q228 82 232 116V171Q230 198 202 198H160L145 181Q128 169 111 181L96 198H54Q27 195 24 171Z',ink,1.85)+
         rect(61,107,84,61,'none',sea,2,1.8)+rect(73,112,60,51,'none',blue,1.5,2)+
         ring(181,135,22,16,'none',sub,1.6)+ring(181,135,11,7,'none',sub,1.2)+
         rect(282,211,211,12,'none',sub,1.5,1.4)+rect(301,188,91,23,'none',sea,1.5,1.6)+
-        rect(316,77,61,61,'none',blue,2,1.9)+line([316,138],[316,188],hair,1,dash)+line([377,138],[377,188],hair,1,dash)+
-        vdim(396,138,188,hot)+label(409,169,t('高度差','Gap'),hot,'start')+
-        rect(422,194,47,17,'none',sub,2,1.4)+foot(t('投影重叠，仍在有效区域上方','Aligned in view, still above the zone'),hot));
+        rect(316,baseY-61,61,61,'none',height?blue:sea,2,1.9)+
+        (height?line([316,baseY],[316,188],hair,1,dash)+line([377,baseY],[377,188],hair,1,dash)+
+          (height>12?vdim(396,baseY,188,hot):line([396,baseY],[396,188],hot,2)):
+          signal('M316 188H377',sea,3))+
+        label(409,Math.min(180,baseY+height/2+5),height+' mm',tone,'start')+
+        rect(422,194,47,17,'none',sub,2,1.4)+foot(height?t('投影重叠，仍悬在目标面上方','Aligned in view, still above the target'):t('已接触目标面，松手可合成','In contact, ready to release'),tone));
     }
     const result=box(284,130,74,74,24,blue)+
       many(4,i=>dot(291+60*(i%2),137+60*(i>>1),2.45,blue))+
@@ -583,7 +591,7 @@ function systemsArt(id,n,alt,t,value){
         approved?t('报表更新为 68','Report updated to 68'):t('报表仍为 86','Report stays at 86'),review));
   }
   if(id==='transfer'){
-    const saved=[5,5,9,12][n],x=i=>26+i*39.4;
+    const saved=[5,5,5+(value??4),12][n],x=i=>26+i*39.4;
     const chunk=(j,y,source=false)=>{
       const missing=!source&&j>=saved,bad=!source&&alt&&j===8;
       const tone=missing?hair:bad?hot:source||n<3&&j<5?blue:sea;
@@ -592,7 +600,7 @@ function systemsArt(id,n,alt,t,value){
         txt(x(j)+17,y+20,String(j+1),missing?sub:tone,15)+
         (missing?'':many(6,k=>line([x(j)+7+k*4,y+37],[x(j)+7+k*4,y+((bits>>k)&1?26:32)],tone,2.1)));
     };
-    const active=n===3?12:n===2?9:5;
+    const active=saved;
     const source=many(12,j=>chunk(j,51,true));
     const receiver=many(12,j=>chunk(j,179));
     const transport=many(active,j=>{
@@ -608,7 +616,7 @@ function systemsArt(id,n,alt,t,value){
       label(391,144,t('传输途中断开','Connection lost'),hot):
       n===1?path('M228 137H263M258 132l5 5-5 5',hot,2)+
         label(282,143,t('从第 6 块续传','Resume at block 6'),hot,'start'):
-      n===2?label(433,143,t('剩余 3 块','3 left'),sub):'';
+      n===2&&saved<=9?label(433,143,t('剩余 '+(12-saved)+' 块',(12-saved)+' left'),sub):'';
     const c=alt?hot:n===1?blue:sea;
     return finish(
       label(26,32,t('源文件','Source'),blue,'start')+label(494,32,'12 × 1 KiB',sub,'end')+
@@ -617,7 +625,7 @@ function systemsArt(id,n,alt,t,value){
       label(494,249,saved+' / 12 KiB',ink,'end',17)+
       label(260,282,[t('第 6、7 块尚未写入','Blocks 6 and 7 still in flight'),
         t('下一字节偏移量  5,120 B','Next byte offset  5,120 B'),
-        t('保留 5 KiB，续传 4 KiB','5 KiB retained + 4 KiB resumed'),
+        t('保留 5 KiB，续传 '+(saved-5)+' KiB','5 KiB retained + '+(saved-5)+' KiB resumed'),
         alt?t('测试改动第 9 块 · 整文件校验失败','Block 9 changed in test · File check failed'):t('长度与内容均一致','Size and contents match')][n],c,'middle',18));
   }
 
@@ -765,12 +773,28 @@ const sequence={
 };
 const ranking='BFDACEG',rank=ranking.indexOf('D')+1;
 const lengths=[234,204,176,155,135,96,60];
+// Controls change a hypothetical constraint or replay position. Measurements stay fixed.
+const timeMark=k=>String(9+Math.floor(k/4)).padStart(2,'0')+':'+String(k%4*15).padStart(2,'0');
 function experiment(id,n,alt,t){
+  if(id==='efficiency'&&n===2)return [t('允许的最大降幅','Allowed accuracy drop'),0,60,50,v=>(v/100).toFixed(2)+t(' 个百分点',' pp')];
+  if(id==='alignment'&&n===3)return [t('预测时刻','Forecast cutoff'),2,8,alt?8:4,timeMark];
+  if(id==='graphics'&&n===3&&!alt)return [t('所需宽度 / 左通道净宽','Width relative to left aisle'),5,25,15,v=>(v/10).toFixed(1)+'×'];
+  if(id==='transfer'&&n===2)return [t('续传块数','Blocks resumed'),0,7,4];
+  if(id==='immersive'&&n===2)return [t('离目标面的高度','Height above target'),0,70,50,v=>v+' mm'];
   if(id==='decisions'&&n===3)return [t('风险指数上限','Risk limit'),10,100,alt?25:55];
   if(id==='forecast'&&n===3&&!alt)return [t('预测步长','Forecast horizon'),1,8,5];
   if(id==='vision'&&n===2)return [t('保留候选数','Shortlist size'),1,7,5];
 }
 function readout(id,k,t){
+  if(id==='efficiency')return k<43?t('两项都超出容差。保留 FP32，或重新评估压缩方案。','Both losses exceed the budget. Keep FP32 or revisit compression.'):k<52?t('Top-5 达标，Top-1 超出容差。是否可用，取决于系统只取首项还是展示候选。','Only Top-5 passes. The decision depends on whether the application uses the first match or shows a shortlist.'):t('两项都满足容差。部署前还需复测目标设备的延迟。','Both meet the budget. Check latency on the target hardware next.');
+  if(id==='alignment'){
+    const a=k+1,b=Math.floor(k/2)+1-(k>=6?1:0);
+    return t('截至 '+timeMark(k)+'，仪表 A 有 '+a+' 个读数，B 有 '+b+' 个。'+(k>=6?'B 在 10:30 缺测。':'')+(k===8?'报告刚送达，可用于本次预测。':'化验报告还未送达。'),
+      timeMark(k)+' · '+a+' readings from A and '+b+' from B. '+(k>=6?'B has a gap at 10:30. ':'')+(k===8?'The lab result is now available.':'Lab result pending.'));
+  }
+  if(id==='graphics')return k<=10?t('两侧净宽均满足要求。仍需核对转弯空间和上方净空。','Both aisles meet this width. Check turning clearance and headroom next.'):k<=21?t('只有右侧通道足够宽。剖面只反映此处的净宽。','Only the right aisle fits here. Check the rest of the route for narrower sections.'):t('两侧通道都太窄。需要拆分部件或改选路线。','Neither aisle fits. Consider a different route or a smaller subassembly.');
+  if(id==='transfer')return k===7?t('12 KiB 已全部写入。还需核对内容才能确认传输成功。','All 12 KiB have arrived. Verify the contents before marking the transfer complete.'):t('已写入 '+(5+k)+' KiB，下一块从偏移量 '+((5+k)*1024)+' B 开始，还差 '+(7-k)+' KiB。','Saved '+(5+k)+' KiB. Next offset '+((5+k)*1024)+' B. Remaining '+(7-k)+' KiB.');
+  if(id==='immersive')return k?t('方块仍高出目标面 '+k+' mm。正面投影已重合，松手仍不能触发合成。','The block is '+k+' mm above the target. It looks aligned but releasing it here will not trigger crafting.'):t('方块已接触目标面。现在松手可以触发合成。','The block touches the target. It can now be released to craft the new part.');
   if(id==='decisions'){
     const best=plans.stressed.findIndex(r=>r<=k),count=plans.stressed.filter(r=>r<=k).length;
     if(best<0)return t('当前没有可行方案。最低风险指数为 18。','No feasible plan. The lowest risk index is 18.');
@@ -977,6 +1001,21 @@ function draw(id,n,alt,t,value){
           mid(219,198,t('字段选择','Select fields'),sea,17,630)+mid(219,220,t('类型与日期','Type + date'),sub,15)+
           mid(419,198,t('规则执行','Apply rules'),sea,17,630)+mid(419,220,t('版本与引文','Check cites'),sub,15)+
           summary(t('比较对象','Comparison'),t('端到端问答流程','Entire pipeline'));
+        if(value){
+          const missing=value===1?t('适用日期','Date'):t('基础条款','Source rule');
+          art=columns(t('结构化流程 · 证据核验','Evidence check'),t('示例','Example'))+
+            die+mid(83,214,t('字段提取','Extract'),sub,16)+
+            run('M133 133H172M165 127L172 133 165 139',blue,1.8)+
+            seq(2,i=>{
+              const y=99+i*68,fail=i===value-1,col=fail?hot:sea;
+              return rect(180,y-24,142,48,'none',5,col,1.6)+
+                tx(193,y+5,i?t('基础条款','Source rule'):t('适用日期','Date'),col,16)+
+                at(301,y,fail?line('M-6 -6L6 6M-6 6L6 -6',hot,2):line('M-7 0L-2 5 7 -6',sea,2))+
+                run('M322 '+y+'H345V133H371',col,1.7,'4 4');
+            })+dot(395,133,22,'none',hot,2)+l(390,124,390,142,hot,3)+l(400,124,400,142,hot,3)+
+            mid(412,191,value===1?t('补充日期','Ask for date'):t('补查原文','Find source'),hot,16)+
+            summary(t('缺少依据','Missing'),missing,hot);
+        }
       }else if(!alt){
         art=columns(t('合成文档问答','Synthetic Q&A'),t('12 题，每题两种问法','12 pairs of prompts'))+
           seq(2,i=>{const y=84+i*90,c=i?sea:blue,v=i?24:13;return tx(24,y,i?t('结构化流程','Structured pipeline'):t('直接生成','Direct generation'),ink,18,'start',610)+num(494,y,v+' / 24',c,22,'end')+
@@ -1094,15 +1133,15 @@ function draw(id,n,alt,t,value){
           (n===2?
             pair(86,'51.55%','51.03%','Top-1',true)+pair(170,'96.18%','95.75%','Top-5',true)+
             seq(2,i=>{
-              const y=i?211:127,span=(i?0.43:0.52)/.60*302;
-              return tx(24,y+5,t(i?'−0.43 个百分点':'−0.52 个百分点',i?'−0.43 pp':'−0.52 pp'),hot,16)+
+              const y=i?211:127,loss=i?43:52,span=loss/60*302,threshold=478-(value??50)*302/60,score=loss<=(value??50)?sea:hot;
+              return tx(24,y+5,t(i?'−0.43 个百分点':'−0.52 个百分点',i?'−0.43 pp':'−0.52 pp'),score,16)+
                 l(176,y,478,y,rule,1.1,'5 5')+
                 seq(7,j=>l(176+j*302/6,y-6,176+j*302/6,y+6,rule,1.15))+
                 (i?num(176,236,'−0.6',sub,14,'middle')+num(327,236,'−0.3',sub,14,'middle')+num(478,236,'0',sub,14,'middle'):'')+
-                run('M478 '+y+'h-'+span,hot,2.3)+
-                dot(478,y,4,'none',sub)+sign(478-span,y,hot);
+                run('M478 '+y+'h-'+span,score,2.3)+l(threshold,y-13,threshold,y+13,blue,2.5)+
+                dot(478,y,4,'none',sub)+sign(478-span,y,score);
             })+
-            summary(t('相同评估集','Same index'),t('含训练帧','Includes training frames')):
+            summary(t('蓝线 · 容差','Blue mark · budget'),((value??50)/100).toFixed(2)+t(' 个百分点',' pp'),blue):
             pair(87,'2.006','0.507',t('文件 / MiB','File / MiB'),false)+
             pair(145,'51.55%','51.03%','Top-1',true)+
             pair(205,'0.0474','0.1605',t('耗时 / ms','CPU / ms'),true)+
@@ -1124,7 +1163,7 @@ function draw(id,n,alt,t,value){
       break;
     }
     case 'alignment':{
-      const x=i=>120+i*44,cut=n===3&&!alt?4:8,cutX=x(cut);
+      const x=i=>120+i*44,cut=n===3?(value??(alt?8:4)):8,cutX=x(cut);
       const marks=['09:00','09:30','10:00','10:30','11:00'];
       art=seq(5,j=>{
         const u=x(2*j),active=n===3&&u===cutX;
@@ -1140,11 +1179,12 @@ function draw(id,n,alt,t,value){
           mid(296,129,t('等待化验','Pending result'),sub,16)+
           summary(t('报告延迟','Reporting lag'),t('2 小时','2 hours'));
       }else{
+        if(n===3&&cut%2)art+=l(cutX,49,cutX,223,blue,1.8);
         const lane=(row,y)=>{
           const z=row?sea:blue;
           return tx(20,y+6,row?t('仪表 B','Meter B'):t('仪表 A','Meter A'),ink,16)+
             l(x(0),y,x(8),y,rule,1.1,'3 5')+
-            (row&&cut>4?run('M120 '+y+'H'+x(4),z,1.65)+l(x(4)+5,y,x(8)-5,y,rule,1,'2 7'):run('M120 '+y+'H'+cutX,z,1.65))+
+            (row&&cut>4?run('M120 '+y+'H'+x(4),z,1.65)+l(x(4)+5,y,x(8)-5,y,rule,1,'2 7'):run('M120 '+y+'H'+(row?x(2*Math.floor(cut/2)):cutX),z,1.65))+
             seq(row?5:9,j=>{
               const k=row?2*j:j,u=x(k);
               if(k>cut)return dot(u,y,4,'none',rule);
@@ -1159,15 +1199,14 @@ function draw(id,n,alt,t,value){
             mid(208,205,t('重复记录','Duplicate entry'),hot,17,600)+mid(384,205,t('缺少读数','Missing'),hot,17,600)+
             summary(t('采样间隔 A / B','Intervals A / B'),'15 min  /  30 min',blue);
         }else{
-          const pending=cut===4;
+          const pending=cut<8;
           art+=tx(20,208,t('化验','Lab'),ink,16)+dot(x(0),202,6,'none',blue,2)+
             run('M127 202H'+(cutX-10),pending?hot:sea,2.2,'5 4')+
-            (pending?sign(296,202,hot)+l(308,202,464,202,rule,1,'3 5')+
-              dot(472,202,6,'none',sub,1.3)+mid(208,186,t('等待报告','Pending'),hot,16)+
-              mid(388,186,t('尚不可用','Unavailable'),sub,16):
+            (pending?sign(cutX,202,hot)+l(cutX+10,202,464,202,rule,1,'3 5')+
+              dot(472,202,6,'none',sub,1.3)+mid(296,184,t('等待报告','Pending result'),hot,16):
               sign(472,202,sea)+end(455,188,t('收到报告','Report arrives'),sea,16))+
             summary(n===2?t('清洗后','After cleaning'):t('化验结果','Lab result'),
-              n===2?t('去重，保留缺口','Gap preserved'):pending?t('10:00  不可用','10:00   Excluded'):t('11:00  可用','11:00   Included'),pending?hot:sea);
+              n===2?t('去重，保留缺口','Gap preserved'):timeMark(cut)+(pending?t('  不可用','   Excluded'):t('  可用','   Included')),pending?hot:sea);
         }
       }
       break;
@@ -1383,68 +1422,77 @@ const alternateStep={
 // Values here determine both the narrative and the drawing. These cases use illustrative inputs.
 const scenarios=new Map();
 function scenario(id,n,alt,t){
+  if(id==='retrieval'&&n===2)return {
+    label:t('可用证据','Available evidence'),
+    options:t(['证据齐全','缺少日期','缺少原文'],['Complete','No date','No source']),
+    explain:i=>!i?null:i===1?t(
+      ['缺少适用日期时，先确认时间范围','两版规则都与问题相关，但问题没有说明业务发生日期。检索分数不能确定适用版本。先请用户补充日期，再按生效区间选择条款，保留原文位置。'],
+      ['Ask for the effective date before choosing a version','Two versions match the query. The retrieval score cannot tell which rule applied at the time. Ask when the event occurred, then check the effective interval and cite the relevant passage.']):
+      t(['引用无法追溯时，暂停作答','检索结果包含例外条款，却缺少它引用的基础规则。先在访问权限内补查原文。证据仍不完整时，指出缺少哪一项依据，保留人工复核入口。'],
+      ['Withhold an answer when the source is missing','The retrieved exception depends on a rule missing from the evidence. Look for the original clause within the reader’s permissions. If the gap remains, identify the missing source for review.'])
+  };
   if(id==='systems'&&n===2)return {
     label:t('申请保存后的再次提交','After the original request is saved'),
     options:t(['原请求重试','只读账号','旧版提交'],['Retry','Read only','Old version']),
     explain:i=>!i?null:i===1?t(
-      ['验证接口对只读账号的写入限制','原申请已进入待审队列。用只读账号直接向接口提交新申请时，后端会独立校验账号身份和写入权限，拒绝这次请求。数据库中仍只有原来的一份待审申请。'],
-      ['Test API write restrictions for a read-only account','A read-only account sends a new request directly to the API, bypassing the disabled button on the page. The service checks write permissions and refuses the change. Only the original request is pending.']):
-      t(['拦截基于旧版本的表单提交','同事在另一页打开了较早版本的记录。再次提交时，后端发现表单版本与当前版本不符，要求刷新后重新核对。现有申请和已签数据都保持原状，旧页面上的内容不会覆盖后续变动。'],
-      ['Reject a submission based on a stale revision','Another operator has an older copy of the record open. The API compares the submitted revision with the current one and asks the operator to reload. The existing request and the signed entry remain intact.'])
+      ['在接口层校验写入权限','原申请已在待审队列。此时用只读账号直接向接口提交新申请，后端独立校验身份和写入权限，拒绝这次请求。即使跳过页面上的按钮限制，数据库里也只有原来的一份待审申请。'],
+      ['Enforce write permissions at the API','A read-only account bypasses the disabled button and submits directly to the API. The service independently verifies identity and write access. It rejects the change, leaving only the original request pending.']):
+      t(['识别并发编辑造成的版本冲突','另一位操作员从旧页面提交表单，接口发现表单版本与当前记录不符，要求重新加载后核对。原签字记录和待审申请均保持不变，避免旧页面上的内容覆盖后续修改。'],
+      ['Detect a conflict between concurrent edits','An operator submits an older copy of the form. The API compares its revision with the current record and requests a reload. The pending request and signed entry remain intact, protecting newer edits from a stale submission.'])
   };
   if(id==='deployment'&&n===2)return {
     label:t('V2 重启后的验收结果','Result after restarting V2'),
     options:t(['引用正确','引用错误','服务未启动'],['Correct','Wrong source','Start failed']),
     explain:i=>!i?null:i===1?t(
-      ['排查服务重启后的引用偏差','重启前，V2 引用手册 A。重启后，同一问题返回了手册 B。先让现场用户继续使用 V1，再比对 V2 实际加载的资料索引、配置和引用位置。修正后重新启动 V2，复测原问题。'],
-      ['Investigate citation drift after a restart','Before the restart, V2 cites manual A. Afterward, the same question points to B. Keep users on V1 while checking the index, configuration and citation loaded by V2. Correct the mismatch and repeat the restart test.']):
-      t(['在 V2 启动失败时维持 V1 服务','新版没有返回任何结果。先查看启动日志，核对运行库、模型文件和访问权限。排除启动故障后，还要再从浏览器提问并打开手册 A，才能确认整条使用路径恢复。'],
-      ['Keep V1 available if V2 fails to restart','V2 returns no result. Check the startup log, runtime libraries, model files and permissions. Once the service starts, repeat the question in the browser and open manual A to verify that the entire workflow has recovered.']),
+      ['定位重启前后的引用差异','重启前，V2 引用手册 A。重启后，同一问题却指向 B。先让用户继续使用 V1，再核对 V2 实际加载的资料索引、配置和引文位置。修正后重复启动与查询过程，确认修复在重启后仍然有效。'],
+      ['Trace a citation change after restart','V2 cites manual A before restart and B afterward. Keep users on V1 while checking the loaded index, configuration and citation target in V2. Correct the discrepancy, then repeat the restart and query to verify that the fix persists.']):
+      t(['在旧版服务运行期间排查启动故障','V2 重启后没有返回结果。先保留 V1 服务，再从启动日志检查运行库、模型文件和访问权限。恢复进程后仍需通过浏览器重新提问、打开手册 A，以确认用户能完成原来的操作。'],
+      ['Diagnose a failed restart while V1 remains available','V2 returns no result. Keep V1 available and use the startup logs to check runtime dependencies, model files and permissions. Once V2 starts, repeat the question in the browser and open manual A to verify the complete user workflow.']),
     remedy:i=>i===1?t('修正引用并复测','Correct citation and retest'):t('恢复服务并复测','Restore service and retest')
   };
   if(id==='assembly'&&n===2)return {
     label:t('尺寸组合','Tolerance case'),
     options:t(['公称尺寸','最小间隙','最大间隙'],['Nominal','Tightest','Widest']),
     explain:i=>!i?null:i===1?t(
-      ['用最小孔径与最大轴径校核最小间隙','示例中孔径允许偏差为 ±0.2 mm，轴径为 ±0.1 mm。取最小孔径 25.8 mm 和最大轴径 24.1 mm，单侧间隙降至 0.85 mm。若滑动要求至少留出 1 mm，公称尺寸合格也无法保证每套零件都满足要求。'],
-      ['Check minimum clearance at the tightest fit','With tolerances of ±0.2 mm on the bore and ±0.1 mm on the shaft, the smallest bore is 25.8 mm and the largest shaft is 24.1 mm. That leaves 0.85 mm per side. A nominal gap of 1 mm cannot guarantee a minimum of 1 mm across all parts.']):
-      t(['用最大孔径与最小轴径校核最大间隙','取最大孔径 26.2 mm 和最小轴径 23.9 mm，单侧间隙达到 1.15 mm。孔越大越不容易干涉，却可能带来额外的径向游隙。评审时要同时核对最小滑动间隙和允许的最大游隙。'],
-      ['Check maximum clearance at the loosest fit','The largest bore of 26.2 mm and the smallest shaft of 23.9 mm leave 1.15 mm per side. Increasing the gap reduces interference risk but allows more radial movement. Check the upper limit on play as well as the minimum clearance.'])
+      ['校核最小间隙与滑动要求','按示例公差，最小孔径 25.8 mm 与最大轴径 24.1 mm 组合时，单侧间隙降至 0.85 mm。若滑动要求至少留出 1 mm，即使公称间隙达标，也需调整尺寸或收紧公差。'],
+      ['Check minimum clearance against the sliding requirement','The smallest bore of 25.8 mm and largest shaft of 24.1 mm leave 0.85 mm per side. If the design requires at least 1 mm, the nominal size passes but the tolerance limits call for revised dimensions or tighter tolerances.']):
+      t(['核对最大游隙与允许偏差','最大孔径 26.2 mm 与最小轴径 23.9 mm 组合时，单侧间隙达到 1.15 mm。间隙增大可以降低干涉风险，也会增加径向游隙。配合设计需要同时满足滑动间隙下限和游隙上限。'],
+      ['Check the maximum permitted play','A 26.2 mm bore around a 23.9 mm shaft leaves 1.15 mm per side. The larger gap reduces the chance of interference and allows more radial movement. A fit must meet both the minimum clearance and the upper limit on play.'])
   };
 
   if(id==='workspace'&&n===2)return {
     label:t('浏览器连接','Client connection'),
     options:t(['持续在线','断线后重连'],['Connected','Disconnect & resume']),initial:1,
     explain:i=>i?null:t(
-      ['跟踪后台任务的进度更新','确认后的尺寸和设计版本 R1 随任务一起提交。计算进程依次记录四条进度事件，浏览器按编号接收。断线时，可以用最后收到的编号定位漏掉的进度，避免重复提交任务。'],
-      ['Track progress on a background job','The job stores the approved dimensions and revision R1. As the worker runs, it records four numbered events. The browser receives them in order. If the connection drops, the last event ID tells the service which updates to replay without restarting the job.'])
+      ['跟踪长任务的执行进度','设计版本 R1 和确认后的参数随任务保存。后台进程依次记录四条进度事件，浏览器按编号接收。切换到断线重连时，可以看到系统如何根据最后收到的事件编号恢复进度。'],
+      ['Follow progress on a long-running job','The job stores the approved parameters and revision R1. A background worker records four numbered events and the browser receives them in order. Simulate a disconnect to see how the last event ID supports recovery.'])
   };
   if(id==='workspace'&&n===3)return {
     label:t('任务归属','Current job owner'),
     options:t(['原进程 A','接管进程 B'],['Original worker A','Replacement B']),
     explain:i=>!i?null:alt?t(
-      ['同时核验设计版本与任务接管状态','工程师已改用 R2，进程 B 也已接管任务。这时进程 A 才交回 R1 的结果。服务端拒绝本次写入。即使随后由 B 提交，基于 R1 计算的模型也不能覆盖 R2。'],
-      ['Check both the revision and the worker after handoff','Worker A returns its R1 model after B has taken over and the engineer has moved on to R2. The service rejects the write. Even B would have to compute against the new revision before its geometry could replace the active design.']):
-      t(['限制任务接管后的写入权限','进程 A 失联后，B 接管了同一份 R1 任务。A 恢复后也交回了结果，单看设计版本，两份结果都符合条件。服务端再核对当前任务归属，拒绝 A 的写入，只允许 B 提交。'],
-      ['Restrict writes to the new worker after handoff','Worker B takes over after A stops responding. When A recovers, both workers have a result for R1. A revision check alone would let either one write. Checking ownership at commit time prevents A from overwriting B’s work.'])
+      ['检查版本与任务归属的双重冲突','工程师已保存 R2，任务也已转交给进程 B。进程 A 此时交回基于 R1 的结果，两个条件均不满足，服务端拒绝写入。即使改由 B 提交，也必须先按 R2 重新计算。'],
+      ['Check for simultaneous revision and ownership conflicts','Worker A returns its R1 model after B has taken over and the engineer has saved R2. Both checks fail. Even the current worker B must compute against R2 before it can update the design.']):
+      t(['任务接管后撤销旧进程的写入权限','进程 A 失联后，B 接管同一份 R1 任务。A 恢复后交回的结果仍与设计版本匹配，因此还要在写入时校验任务归属。只有当前进程 B 能提交，旧进程不能覆盖接管后的结果。'],
+      ['Restrict writes to the current worker after handoff','B takes over the R1 job after A stops responding. When A recovers, its result still matches the design revision. Checking ownership at commit time ensures that only B can write to the active design.'])
   };
   if(id==='integration'&&n===2)return {
     label:t('应用收到应答的时刻','Reply arrival time'),
     options:[1,3,5].map(s=>t('应答 '+s+' 秒','Reply at '+s+' s')),
     explain:i=>!i?null:i===1?t(
-      ['区分应答延迟与设备响应延迟','保持发送时刻和传感器曲线不变，把应答推迟到第 3 秒。应答与首次读数变化只相隔 1 秒，但从发送到观测到变化仍为 4 秒。仅用应答作为计时起点，会把通信时延误判为设备性能的变化。'],
-      ['Separate a late reply from a delayed physical response','Move the reply to three seconds and keep the sensor trace fixed. The gap shrinks to one second, yet the first change still comes four seconds after the command. Starting the clock at acknowledgement would make the same process appear faster.']):
-      t(['核对传感器读数与应答的先后顺序','传感器在第 4 秒出现变化，应用到第 5 秒才收到应答。两条消息的到达顺序不能证明设备的执行顺序。排查时应核对设备侧时间戳、采集链路和时钟偏差，避免把晚到的应答当作执行失败。'],
-      ['Trace a sensor update that precedes the reply','The application sees a change at four seconds and receives the reply at five. Message arrival order does not establish execution order. Check device timestamps, clock offsets and the two communication paths before treating a late reply as a failed command.'])
+      ['识别应答时刻对延迟测量的影响','保持发送时刻和传感器曲线不变，将应答推迟到第 3 秒。应答与首次读数变化只相隔 1 秒，从发送到读数变化仍是 4 秒。若以应答时刻开始计时，就会误以为设备响应变快。'],
+      ['Measure the effect of a delayed acknowledgment','Move the reply to three seconds while keeping the command and sensor trace fixed. The gap shrinks to one second, yet the first change still occurs four seconds after transmission. Timing from the reply alone would make the same process appear faster.']):
+      t(['区分消息到达顺序与设备执行顺序','第 4 秒读数发生变化，第 5 秒应用才收到应答。先后收到的消息未必反映设备端的执行顺序。还需核对设备时间戳、时钟偏差和两条采集链路，才能判断延迟发生在哪一段。'],
+      ['Distinguish message arrival from execution order','The application sees a sensor change at four seconds and receives the reply at five. Arrival order alone cannot establish when the device acted. Compare device timestamps, clock offsets and both communication paths to locate the delay.'])
   };
   if(id==='generation'&&n===2)return {
     label:t('建模请求','Modeling request'),
     options:t(['参数正确','孔径偏小','尚未授权'],['Valid call','Small bore','No approval']),
     explain:i=>i===0?null:i===1?t(
-      ['拦截径向间隙不足的建模请求','传入的孔径是 25 mm，单位和数据类型都正确。按实际轴径反算，单侧间隙只有 0.5 mm，低于要求的 1 mm。校验器将偏差返回求解环节，阻止这次调用继续生成模型和图纸。'],
-      ['Reject a bore diameter with insufficient clearance','The proposed 25 mm bore passes the type and unit checks. Subtracting the shaft diameter and halving the difference gives 0.5 mm of clearance per side. The validator sends the discrepancy back to the solver and blocks the modeling and drawing tools.']):
-      t(['在尺寸校验后等待设计授权','26 mm 的孔径满足间隙要求，但修改当前设计还需要工程师确认。工作台保留计算结果和变更范围，暂停写入。确认后，建模工具才能据此更新零件，制图工具再根据新模型出图。'],
-      ['Require approval after validating the dimensions','A 26 mm bore meets the clearance requirement. The workspace keeps the calculation and the scope of the proposed change available for review. Writing to the active design waits for the engineer’s approval. The drawing depends on that update.']),
+      ['阻止违反设计约束的工具调用','孔径 25 mm 虽然通过单位和类型校验，与 24 mm 的轴配合后，单侧间隙却只有 0.5 mm，低于要求的 1 mm。校验器将偏差返回求解环节，暂停后续建模与制图。'],
+      ['Block a tool call that violates the design constraint','The 25 mm bore passes type and unit checks, but a 24 mm shaft leaves only 0.5 mm per side against a 1 mm requirement. The validator returns the discrepancy to the solver and pauses modeling and drawing.']):
+      t(['将尺寸校验与变更授权分开','26 mm 的孔径符合间隙要求。由于修改设计还需工程师确认，工作台保留计算依据和拟变更范围，等待授权。确认后，建模工具才能写入新尺寸，制图工具再按更新后的模型出图。'],
+      ['Keep design approval separate from validation','A 26 mm bore meets the clearance requirement. The workspace retains the supporting calculation and proposed change for the engineer to review. Approval allows the modeling tool to write the new dimension and the drawing tool to use the updated part.']),
     remedy:i=>i===1?t('重新求解孔径','Recalculate bore'):t('确认变更','Approve change')
   };
 }
@@ -1456,7 +1504,7 @@ export function diagrams(t,stories){
   const options=stories.map(([id,title],i)=>'<option value="'+i+'">'+pad(i+1)+'  '+t(zhNames[id]||title[0],shortNames[id]||title[1])+'</option>').join('');
   return `<section class="flow-lab" id="project-studies" translate="no" aria-labelledby="study-head">
     <header class="flow-header">
-      <div class="flow-brief"><span>${t('交互图解','Interactive workflow')}</span><h2 id="study-head"></h2></div>
+      <div class="flow-brief"><span>${t('交互图解','Interactive workflow')}<button type="button" data-try-step></button></span><h2 id="study-head"></h2></div>
       <div class="flow-picker">
         <button type="button" data-skip="-1" aria-label="${t('上一个项目','Previous project')}">←</button>
         <select aria-label="${t('选择图解项目','Select project')}">${options}</select>
@@ -1496,290 +1544,290 @@ export function diagrams(t,stories){
 const implications={
   "workspace": [
     [
-      "把会话、计算和设计版本分开管理",
-      "对话记录保留工程师的意图，任务记录保存执行进度，设计版本确定计算依据。把这三类状态分开后，用户可以在重连时恢复进度，也可以在计算尚未结束时修改设计，无需等旧任务退出。"
+      "会话、任务与设计版本的独立管理",
+      "在工程设计平台中，我将设计要求、任务进度和计算依据分别记录。工程师可以在计算期间继续修改方案，也可以在断线重连后查看原任务的进度。发生任务接管时，服务端仍能判断哪些结果可以写入当前设计。"
     ],
     [
-      "Separate the conversation, the job and the design revision",
-      "Conversation history captures the engineer’s intent, the job log records progress and the design revision identifies the inputs. Separating them lets engineers reconnect to a running job or keep editing while a previous calculation finishes."
+      "Manage sessions, jobs and revisions independently",
+      "I track the requested change, execution history and input revision separately. Engineers can keep editing during a calculation and reconnect to the same job later. If a worker takes over, the service still knows which result can update the active design."
     ]
   ],
   "generation": [
     [
-      "设计变更的可追溯性",
-      "我把工具调用的输入、输出和设计依据保存在一起。对于已支持的设计类型，工程师可以比较不同方案，追踪受影响的零件，并在交付前核对计算书、三维模型、图纸和物料清单是否对应同一版设计。"
+      "从工具编排到工程成果校核",
+      "工程设计中，我按版本记录工具输入、输出和计算依据，让工程师能核对关联零件、图纸与物料清单。在数据分析原型中，同样的追溯机制用于只读查询，便于从汇总结果核查原始记录。"
     ],
     [
-      "Traceability across design revisions",
-      "I keep tool inputs and outputs with their design sources. For supported designs, reviewers can compare alternatives, identify affected parts and confirm that calculations, geometry, drawings and the parts list refer to the same revision."
+      "Trace design decisions across engineering outputs",
+      "I track tool inputs, outputs and calculations by revision so engineers can check affected parts, drawings and bills of materials. In a separate analytics prototype, read-only tool calls let reviewers trace aggregates back to source records."
     ]
   ],
   "retrieval": [
     [
-      "分别评估检索命中率与回答质量",
-      "在另一组 7 题检索测试中，补充同义词后，目标文档排第一的题目从 4 道增加到 5 道，前两名覆盖全部 7 道。上图比较的是回答质量。评审模型按同一标准检查两套流程对 24 道题的回答，评审时不显示回答来自哪套流程。结果尚未经过独立人工复核。"
+      "区分检索覆盖率与回答质量",
+      "另一组 7 题检索实验中，补充同义词后，目标文档排第一的题目从 4 题增至 5 题，前两名覆盖全部 7 题。上图的 24 题则评估回答与引用。评审模型看不到回答来自哪套流程，结果尚未经过独立人工复核。"
     ],
     [
-      "Retrieval accuracy and answer quality",
-      "In a separate seven-query test, adding targeted synonyms raised first-place hits from four to five. All seven targets appeared in the top two. The answer test above used 24 prompts per pipeline and a model judge blinded to the method. There was no independent human review."
+      "Measure retrieval and answer quality separately",
+      "In a separate seven-query test, adding synonyms increased first-place hits from four to five. All seven targets ranked in the top two. The 24-case study above used a model judge blinded to the pipeline that produced each answer. The results have not undergone independent human review."
     ]
   ],
   "vision": [
     [
-      "按应用场景选择评估方法",
-      "我还用简短的阶段名称检查哪些类别容易混淆，再调整画面亮度和模糊程度，观察排名是否稳定。要检验新视频上的泛化能力，需要按整段视频划分训练和测试集，避免相邻帧跨集。"
+      "检验视觉与语言变化对排名的影响",
+      "我还用简短的阶段名称分析类别混淆，并改变画面亮度和模糊程度，检查排名对措辞和图像质量的敏感性。验证跨视频泛化时，需要按完整视频划分训练集和测试集，避免相邻帧跨集。"
     ],
     [
-      "Match the evaluation to the intended use",
-      "I also tested short phase names to identify confusable classes and examined how brightness changes and blur affected ranking. Evaluating unseen procedures requires holding out entire videos so adjacent frames cannot appear on both sides of the split."
+      "Test sensitivity to wording and image quality",
+      "I tested shorter phase names to identify confusable classes and varied brightness and blur to check ranking stability. Evaluating generalization requires holding out whole videos so adjacent frames cannot appear on both sides of the split."
     ]
   ],
   "efficiency": [
     [
-      "单独评估向量索引的压缩收益",
-      "在独立的乘积量化实验中，我把 92,289 个 512 维向量各拆为 8 段。计入共享码本后，存储估算从 180.252 MiB 降至 1.204 MiB。这个估算只适用于向量索引，近似编码对排名的影响需单独验证。"
+      "从模型权重到向量索引的压缩",
+      "在独立的乘积量化实验中，我把 92,289 个 512 维向量各拆成 8 段，计入共享码本后，估算存储量从 180.252 MiB 降至 1.204 MiB。这项收益仅针对向量索引，近似编码对检索排名的影响需另外验证。"
     ],
     [
-      "Storage savings from index compression",
-      "In a separate product quantization experiment, I split each of 92,289 vectors into eight blocks of 64 dimensions. Including shared codebooks, estimated storage fell from 180.252 MiB to 1.204 MiB. This estimate applies only to the index. Its effect on ranking needs a separate retrieval test."
+      "Evaluate compression of both weights and indexes",
+      "In a separate product quantization study, I divided 92,289 vectors of 512 dimensions into eight blocks each. Including shared codebooks, estimated storage fell from 180.252 MiB to 1.204 MiB for the index alone. Ranking quality needs a separate retrieval test."
     ]
   ],
   "alignment": [
     [
-      "区分数据处理偏差与模型误差",
-      "现场结果和历史回测出现差距时，我会选取同一个预测时点，逐项比对线上输入和离线重建值。沿特征窗口追到原始读数、质量标记和到达时间，可以判断该修正采集逻辑、特征计算，还是模型本身。"
+      "定位线上预测与离线回测的差异",
+      "看到线上表现与回测不一致时，我先选定同一个预测时点，逐项比对线上输入与离线重建值。沿聚合窗口追溯原始读数、质量标记和到达时间，再判断偏差来自数据采集、特征计算还是模型本身。"
     ],
     [
-      "Data processing errors and model errors",
-      "I compare live and reconstructed features for the same forecast. Tracing each difference through the aggregation window, quality flags and arrival times helps separate collection faults and feature bugs from errors in the model itself."
+      "Diagnose discrepancies between live and offline predictions",
+      "I compare live and reconstructed features at the same forecast origin. Tracing discrepancies through the aggregation window, quality flags and arrival times helps distinguish collection faults and feature errors from changes in model behavior."
     ]
   ],
   "forecast": [
     [
-      "按现场调节所需的提前量选择模型",
-      "我用同一批历史数据回测岭回归、树模型和最近读数基线，按工况和预测步长比较误差。对于切换频繁的过程，还会单独检查峰值偏差、转向时刻与输入延迟，判断模型能否及时支持现场决策。"
+      "在不同工况和时间尺度下验证模型",
+      "我在相同数据划分下回测岭回归、树模型和最近读数基线，按工况与预测步长分析误差。遇到频繁切换的过程，还会检查峰值幅度、转向时刻与输入延迟，判断预测能否为生产调节留出足够时间。"
     ],
     [
-      "Choose a model for the lead time operators need",
-      "I backtest ridge regression, tree models and persistence on the same splits. Alongside error by operating regime and horizon, I check peak height, turning time and input delay to see whether a forecast arrives early enough to support the decision."
+      "Evaluate forecasts across operating regimes and horizons",
+      "I backtest ridge regression, tree models and persistence on identical splits. Beyond error by regime and horizon, I examine peak magnitude, turning time and input latency to determine whether the forecast leaves enough time to act."
     ]
   ],
   "decisions": [
     [
-      "离线优化与独立现场试验",
-      "制造质量研究中，我用完整留出批次验证预测模型，再检查扰动下的可行域。水处理与公用工程调度沿用相同的约束分析，比较能耗、资源用量和调节频率。这些结果来自离线仿真。另一次现场试运行中，原有控制保持不变，系统只记录建议，供工程师与实际操作对照。"
+      "从制造质量优化到公用工程调度",
+      "在制造质量研究中，我留出完整批次验证预测模型，再检查扰动后哪些方案仍能满足约束。水处理与公用工程调度则侧重比较能耗、资源用量和调节频率。以上均为离线仿真。另一次现场试运行保留原有控制，仅记录建议，供工程师与实际操作对照。"
     ],
     [
-      "Offline studies and a separate field trial",
-      "I validated the quality model on held-out batches and tested feasibility under disturbances. In offline studies of water treatment and utility scheduling, the same approach compared energy use, resource demand and adjustment frequency. A separate field trial kept existing controls in place and logged recommendations for comparison with operator actions."
+      "Apply constrained optimization to quality and utility scheduling",
+      "I validated a quality model on held-out batches and tested feasibility under disturbances. Offline water treatment and utility studies compared energy use, resource demand and adjustment frequency. A separate field trial logged recommendations alongside operator actions, leaving existing controls in place."
     ]
   ],
   "assembly": [
     [
-      "追踪装配变更对图纸和物料清单的影响",
-      "我把尺寸、装配约束和关联零件组织成依赖关系。设计变更后，沿这条关系检查受影响的配合面、计算书、工程图和物料清单。签审时，工程师能核实哪些参数发生了变化，哪些零件应保持原样。"
+      "追踪零件、装配与工程图之间的依赖",
+      "我将尺寸、配合关系和关联零件组织成依赖图。变更发生后，沿关联路径检查配合面、计算书、工程图和物料清单。签审时，工程师可以同时确认改动是否完整、其余零件是否保持原样。"
     ],
     [
-      "Track a design change through drawings and parts lists",
-      "I link dimensions, assembly constraints and related parts so a change can be traced into mating surfaces, calculations, drawings and bills of materials. Reviewers can verify both what changed and what should have stayed fixed."
+      "Trace dependencies from parts to drawings",
+      "I link dimensions, mating constraints and related components in a dependency graph. A design review can then follow a change across mating surfaces, calculations, drawings and bills of materials, checking both the scope of the update and the parts that must stay fixed."
     ]
   ],
   "graphics": [
     [
-      "从整厂布局定位到部件间的空间冲突",
-      "渲染整座厂房时，我将静态几何体分批合并，减少绘制调用，同时保留对设备、建筑结构和剖切面的独立控制。现场人员和设计团队可以从总体布局定位到局部冲突，再用同一套坐标和测点复核尺寸。"
+      "兼顾大场景渲染与局部尺寸复核",
+      "渲染完整厂房时，我将可合并的静态几何体分批绘制，减少绘制调用，同时保留设备、建筑结构与剖切面的独立控制。设计与现场团队可以从整体布置定位到局部冲突，用同一组坐标和测点复核尺寸。"
     ],
     [
-      "Inspect individual components in a full workshop model",
-      "I batch compatible static geometry to reduce draw calls across the workshop, while keeping equipment, structure and cut planes independently controllable. Design and site teams can move from the overall layout to a local conflict without losing the spatial reference used for review."
+      "Balance large-scene rendering with local inspection",
+      "I batch compatible static geometry to reduce draw calls while keeping equipment, building layers and cut planes independently controllable. Design and site teams can move from the overall layout to an individual conflict and check dimensions against the same reference points."
     ]
   ],
   "systems": [
     [
-      "核对页面、接口与数据库中的审批结果",
-      "我从另一个账号重新打开报表，对照页面显示、接口返回值和数据库里的审批历史。在审批前重复提交，检查复核队列中只有一份申请。这样能同时发现页面沿用旧数据、后台提前改值和网络重试导致的重复写入。"
+      "从前端页面到数据库验证审批结果",
+      "验证看板、审批和报表时，我会换账号重新读取数据，对照页面、接口响应与数据库历史。再模拟并发访问、重复提交和旧版表单提交，排查页面沿用旧数据、更正提前生效或重复写入等问题。"
     ],
     [
-      "Verify the same decision across the UI, API and database",
-      "I reopen the report under a different account and compare the displayed value with the API response and the review history in storage. Before approval, retrying a submission should leave just one pending request. These checks expose stale views, premature updates and duplicate writes."
+      "Check consistency across the UI, API and database",
+      "I reopen dashboards and reports under another account, comparing what the browser shows with API responses and the approval history in storage. Concurrent reads, repeated submissions and stale forms help expose outdated views, premature changes and duplicate writes."
     ]
   ],
   "integration": [
     [
-      "把现场故障转化为可复现的回归测试",
-      "我把触发条件、操作顺序、设备状态和各段耗时写入回归用例。修复后先在模拟器中复现原工况，再与现场工程师按相同流程复测。即使最终读数相同，也能发现新版中的应答延迟或响应变慢。"
+      "将现场联调问题转化为回归用例",
+      "我将触发条件、操作顺序、设备状态和各段耗时写入测试用例。修复后先在模拟器中重放原工况，再与现场工程师按相同步骤复测。即使最终读数相同，也能发现通信延迟或过程响应变慢。"
     ],
     [
-      "Preserve the failure as a regression test",
-      "I capture the trigger, operating mode, command sequence and timing of each interval. After a fix, I replay the scenario in simulation and repeat it with site engineers. Repeating the test on each release catches delayed replies and slower responses even when the final reading is unchanged."
+      "Turn field failures into regression tests",
+      "I capture the trigger, operating mode, command sequence and interval timings. After a fix, I replay the scenario in simulation and repeat it with site engineers. The timing checks catch slower communication or process response even when the final readings match."
     ]
   ],
   "transfer": [
     [
-      "分别验证大文件续传与多文件恢复",
-      "我在两台 Linux 虚拟机之间主动断开连接。500 MB 单文件用于检查长传输中的偏移恢复，包含 50 个文件的目录用于验证多个任务的独立进度。重连后逐项核对文件内容，确认没有漏传、重写或误报成功。"
+      "验证大文件与多任务的独立恢复",
+      "我在两台 Linux 虚拟机之间主动中断传输。500 MB 单文件用于检查长传输中的偏移恢复，包含 50 个文件的目录用于验证多任务进度是否互相独立。重连后逐文件核对内容，排查漏传、重复写入和误报成功。"
     ],
     [
-      "Test large-file and batch transfer recovery",
-      "I deliberately interrupted transfers between two Linux virtual machines. I used a 500 MB file to test recovery at a large offset. A directory of 50 files tested independent progress across jobs. I then checked each destination file for omissions, duplicate writes and false completion reports."
+      "Test recovery across file sizes and concurrent jobs",
+      "I interrupted transfers between two Linux virtual machines. A 500 MB file tested recovery at large offsets. A directory of 50 files tested independent progress across jobs. After reconnecting, I checked each destination file for omissions, duplicate writes and false completion reports."
     ]
   ],
   "deployment": [
     [
-      "离线部署的验收与交接标准",
-      "用一个问题复测，只能确认一条使用路径已经恢复。我还用固定问题集检查检索召回和引用准确性，分别计时服务启动、索引加载与模型预热，再观察并发请求下的响应时间。现场团队按约定标准确认结果，并实际走一遍恢复流程。"
+      "结合功能、性能和恢复能力制定验收标准",
+      "交付工业软件时，我会验证关键操作、并发响应和重启恢复。对本地 AI 服务，还要用固定问题集检查检索召回与引文准确性，分别测量启动、索引加载和模型预热耗时。现场团队按验收标准复核结果并演练恢复流程。"
     ],
     [
-      "Acceptance criteria for offline deployment",
-      "One question checks a single path. I also use a fixed test set to evaluate retrieval and citations, time startup, index loading and model warm-up separately, and measure response times under concurrent requests. The site team reviews the results against agreed criteria and rehearses recovery."
+      "Define acceptance criteria for quality, performance and recovery",
+      "I verify critical workflows, concurrent performance and restart recovery for industrial software. For local AI services, I also test retrieval and citations on a fixed set of questions and time startup, index loading and model warm-up separately. Site teams review the results and rehearse recovery."
     ]
   ],
   "immersive": [
     [
-      "从输入事件追查到渲染结果",
-      "我用 OpenGL 实现视点控制和层级变换，在 Unity VR 原型中将手柄输入与物体的交互状态关联起来。复查故障时，先固定输入序列，再逐帧比对命中对象、空间位姿和最终画面。这样能把视觉偏差与状态更新错误分开定位。"
+      "从实时渲染追踪到交互状态",
+      "我在 OpenGL 中实现视点控制、纹理映射与层级变换，在 Unity VR 中将手柄输入关联到物体状态。复查交互问题时，固定输入序列，逐帧比对命中对象、空间位姿与最终画面，区分渲染偏差和状态更新错误。"
     ],
     [
-      "Trace an interaction from input to frame",
-      "My OpenGL work covers camera control and scene hierarchies. In Unity VR, I connect those spatial relationships to interaction state. Replaying the same input and comparing the selected object, its pose and the resulting frame helps distinguish rendering errors from incorrect state transitions."
+      "Trace real-time interactions from input to frame",
+      "My OpenGL work covers camera control, texture mapping and scene hierarchies. In Unity VR, I connect controller input to object state. Replaying the same inputs and comparing the selected object, pose and rendered frame helps distinguish rendering defects from incorrect state transitions."
     ]
   ]
 };
 const extensions={
  "workspace": [
-  "建模任务恢复与设计版本校验",
-  "Modeling job recovery and revision checks",
+  "工程设计工作台的任务恢复与版本控制",
+  "Job recovery and revision control in engineering design",
   "intent-routing",
   "意图路由与域外请求识别",
   "Intent routing and out-of-scope detection",
-  "系统需要在启动任务前识别超出支持范围的请求。这个独立实验同时评估已知任务的分类表现，以及系统误接未知请求的风险。",
-  "Before launching a job, a system has to decide whether it can handle the request. This separate study compares classification quality with the risk of accepting out-of-scope requests."
+  "启动任务前，系统需要确定请求应交给哪个服务，以及哪些请求应当拒绝。独立的客服路由实验比较 QLoRA 微调前后的意图分类、误拒与误接情况。",
+  "A system must choose the right service and recognize requests it cannot handle. A separate customer support study compares intent classification, false rejections and false acceptances before and after QLoRA fine-tuning."
  ],
  "generation": [
-  "大模型工具编排与几何尺寸校验",
-  "LLM tool orchestration and dimensional checks",
+  "大模型工具编排与设计成果校核",
+  "LLM tool orchestration and engineering verification",
   "sft-extraction",
-  "微调后的结构化信息抽取",
-  "Structured extraction after fine-tuning",
-  "工程参数缺少依据时应当留空。在另一组信息抽取实验中，我分别评估字段和整条记录的准确性，并检查模型是否填入了原文未提供的值。",
-  "An extraction model should leave unsupported fields blank. In a separate study, I checked individual fields and complete records for accuracy and looked for values the source never supplied."
+  "结构化信息抽取与缺失值校验",
+  "Structured extraction and missing-value checks",
+  "从设计参数到活动通知，自动抽取都需要区分已知信息和缺失字段。另一组微调实验同时检查单个字段、整条记录，以及模型是否会补入原文未提供的值。",
+  "Extraction must distinguish supplied facts from missing information. In a separate study of event notices, I checked field accuracy, complete records and whether fine-tuned models filled in details absent from the source."
  ],
  "retrieval": [
-  "文档问答中的引文与版本核验",
-  "Citation and revision checks in document QA",
+  "文档检索、证据核验与问答评估",
+  "Document retrieval, evidence checks and answer evaluation",
   "chart-vlm",
-  "多模态模型的图表读数与推理",
-  "Chart reading and reasoning with vision–language models",
-  "对图表而言，坐标刻度读错一步，后续计算就会沿用错误的数值。这组实验把图表读数和最终问答分开检查。",
-  "A misread axis can corrupt every calculation that follows. This experiment examines how reading a chart contributes to answer quality."
+  "多模态图表理解与数值推理",
+  "Chart understanding and numerical reasoning",
+  "文档问答有时需要从图表中提取数值再计算。这个独立实验比较视觉语言模型微调前后的表现，分别检查坐标读数和算术推理。",
+  "Some questions require both reading a chart and calculating from it. A separate study compares a vision–language model before and after fine-tuning, examining visual readings and arithmetic separately."
  ],
  "vision": [
-  "视频帧与七条候选描述的匹配排序",
-  "Ranking seven descriptions for a video frame",
+  "视觉语言检索与候选排序评估",
+  "Vision–language retrieval and ranking evaluation",
   "COSC-5455-Group-Project-Team7",
-  "扩散模型的主体保持与构图迁移",
-  "Subject preservation in image generation",
-  "视觉检索要求模型分辨相似画面，图像生成则考验模型能否在改变构图时保留主体特征。这个实验以相机为例，逐项检查机身、镜头和取景器。",
-  "In retrieval, visual features distinguish similar scenes. In this generation study, the test is whether a change in composition preserves the subject’s defining features."
+  "扩散模型的主体保持与构图控制",
+  "Subject identity and composition in diffusion models",
+  "视觉检索需要分辨相似画面，图像生成则要在构图变化时保留主体特征。这个扩散模型实验以相机为例，分别核对背景、位置和主体细节。",
+  "Retrieval distinguishes similar scenes. Generation must preserve identity as the scene changes. This diffusion study checks the background, position and defining details of a camera independently."
  ],
  "efficiency": [
-  "适配器量化对精度、体积与延迟的影响",
-  "Adapter quantization, accuracy and latency",
+  "模型量化与推理性能评估",
+  "Model quantization and inference benchmarking",
   "legalbert-kd-ner",
-  "固定参数量下的蒸馏策略对比",
-  "Distillation strategies at a fixed model size",
-  "量化改变权重精度。另一个压缩方向是训练更小的模型，在相同参数预算下比较不同监督信号带来的质量差异。",
-  "Quantization changes the precision of the weights. This separate study compares two distillation strategies using student models of the same size."
+  "固定参数预算下的知识蒸馏",
+  "Knowledge distillation at a fixed parameter budget",
+  "除了降低权重精度，还可以用知识蒸馏训练更小的模型。在法律文本实体识别实验中，我固定学生模型参数量，比较两种监督方式能保留多少识别能力。",
+  "Distillation offers another route to smaller models. In a legal entity recognition study, I held the student size fixed and measured how much recognition quality two forms of supervision preserved."
  ],
  "alignment": [
-  "预测时点的输入数据重建",
-  "Reconstructing inputs at forecast time",
+  "多源时序对齐与历史特征重建",
+  "Time-series alignment and historical feature reconstruction",
   "industrial-data-analyst",
-  "跨周事件的统计窗口与计算规则",
-  "Weekly reporting windows in generated SQL",
-  "预测要核对数据何时可用，经营统计要核对事件落在哪个窗口。两项工作都要求时间边界在数据和计算规则里保持一致。",
-  "Forecasting depends on when a value became available. Reporting depends on which part of an event belongs in the reporting window. Both require explicit time boundaries."
+  "跨周期统计与 SQL 结果校验",
+  "Reporting windows and SQL result validation",
+  "预测需要明确读数何时可用，生产统计则要划清事件归属的时间窗口。另一组实验用跨周停机记录检验生成的 SQL 能否正确计算本周时长。",
+  "Forecasting depends on when a reading becomes available. Reporting depends on which part of an event belongs to a period. This study tests generated SQL against downtime events spanning two weeks."
  ],
  "forecast": [
-  "多步预测中的峰值时间误差",
-  "Peak timing error in multi-step forecasts",
+  "多步预测与误差分析",
+  "Multi-step forecasting and error analysis",
   "Kaggle-EV-Purchase-Prediction",
-  "分类模型的分层交叉验证",
-  "Stratified cross-validation for classification",
-  "时序预测按时间切分，独立样本的分类则可以按类别分层。这个公开项目展示如何在每一折里计算特征，避免验证数据提前参与训练。",
-  "Time-series forecasts need chronological splits. For independent classification examples, stratified folds preserve the class balance. This study derives feature statistics from each training fold to keep validation data out of training."
+  "分类任务中的交叉验证与特征编码",
+  "Cross-validation and feature encoding for classification",
+  "时序预测需要按时间或批次留出数据。对于独立样本的分类问题，可以按类别分层，并在每一折内重新计算特征统计量，避免验证数据泄漏。",
+  "Forecasts require chronological or batch holdouts. For independent classification examples, stratified folds preserve class balance. Recomputing feature statistics inside each fold keeps validation data out of training."
  ],
  "decisions": [
   "多目标优化与工况扰动仿真",
   "Multi-objective optimization under process disturbances",
   "time-series-process-forecast-optimization",
-  "多步预测与连续调节优化",
-  "Multi-step forecasting and control optimization",
-  "实际调节还要考虑上一时刻的状态。独立研究把六步预测与调节响应分开建模，并同时限制参数范围和每一步的变化量。",
-  "A feasible setting may be unreachable in a single move. This separate study models six-step forecasts and responses to adjustments, limiting both absolute values and changes between steps."
+  "多步预测与动态约束优化",
+  "Multi-step forecasting with dynamic constraints",
+  "目标设定值即使落在允许范围内，也未必能从当前状态一步调到位。另一项研究分别建模六步基础趋势和调节后的响应，搜索时同时限制参数范围与相邻两步的变化量。",
+  "A feasible target may be unreachable in one move. This separate study models a six-step baseline and the response to adjustments. It constrains both absolute values and changes between successive steps."
  ],
  "assembly": [
-  "孔轴公差对径向间隙的影响",
-  "Bore and shaft tolerances in a sliding fit",
+  "参数化装配与公差分析",
+  "Parametric assembly and tolerance analysis",
   "computer_graphics",
-  "三维场景中的层级变换",
-  "Scene hierarchies and transforms",
-  "尺寸决定零件能否配合，坐标变换决定它们如何一起运动。下面用图形学项目中的层级结构区分整体移动和局部调整。",
-  "Dimensions govern fit. Transforms govern how parts move together. This graphics study separates a change to a shared parent from a local edit."
+  "场景层级、纹理映射与视点变换",
+  "Scene hierarchies, texture mapping and camera transforms",
+  "尺寸关系决定零件能否配合，坐标变换决定关联部件如何移动。另一个图形学项目从层级变换、纹理坐标与视点切换检查三维场景的一致性。",
+  "Dimensions govern fit and transforms govern how parts move together. A separate graphics project checks scene consistency through parent and child transforms, texture coordinates and camera movement."
  ],
  "graphics": [
-  "车间布局与检修空间校核",
-  "Maintenance clearance in a 3D workshop",
+  "三维布局与检修空间分析",
+  "3D layout and maintenance clearance analysis",
   "hybrid-3d-human-reconstruction",
-  "单视角点云与遮挡恢复",
-  "Single-view point clouds and occlusion",
-  "在三维模型里可以隐藏外壳，真实相机却看不到被遮住的表面。这个独立项目展示了如何区分直接观测和时序估计。",
-  "A digital model can hide a wall. A camera cannot see through it. A separate RGB-D study distinguishes directly observed surfaces from estimates made over time."
+  "单视角点云与遮挡下的姿态估计",
+  "Single-view point clouds and pose estimation under occlusion",
+  "数字模型可以分层查看。真实相机采集的点云则缺少被遮挡表面。另一个 RGB-D 研究方案利用相邻帧和关节关系估计缺失位置，明确区分直接观测和推断。",
+  "A model can expose hidden layers. A camera captures only visible surfaces. A separate RGB-D research proposal uses neighboring frames and joint relationships to estimate missing positions, distinguishing measurements from inference."
  ],
  "systems": [
-  "电子批记录的更正、审批与报表核验",
-  "Batch record corrections, approvals and reporting",
+  "生产数据的全栈处理与审批追溯",
+  "Production data and approvals across the application stack",
   "industrial-maintenance",
-  "维修工单字段与原文核验",
-  "Source verification for maintenance work orders",
-  "生产记录需要追溯到设备读数。另一项公开数据实验把同样的核对方法用于维修工单，检查每个提取字段是否有原文依据。",
-  "A batch entry can be checked against a device log. In this separate study of public maintenance records, each extracted field has to be supported by the original text."
+  "维修工单的字段抽取与原文核验",
+  "Field extraction and verification for maintenance records",
+  "生产记录可与设备读数比对，维修记录则可与原始工单核对。这项公开数据实验逐项检查抽取结果，区分计划操作、已完成操作与缺失信息。",
+  "Production records can be checked against device readings. A separate study of public maintenance logs verifies extracted fields against their source and distinguishes planned work, completed actions and missing information."
  ],
  "integration": [
-  "指令应答与设备响应的分段计时",
-  "Command acknowledgment and device response timing",
+  "工业软件联调与响应时序分析",
+  "Industrial software commissioning and response timing",
   "local-inference",
-  "推理服务的排队与执行耗时",
-  "Queue time and execution time in inference services",
-  "把分段计时用到推理服务，同样能分清排队和执行的开销。这次压测固定平均请求率，只改变请求到达的节奏。",
-  "The timing approach also separates queueing delay from inference time. This independent benchmark keeps the average request rate fixed and changes how requests arrive."
+  "推理服务的突发负载与排队延迟",
+  "Burst traffic and queueing delay in inference services",
+  "联调中使用的分段计时也能区分请求排队和模型执行的开销。这组压测固定设备、请求总量和平均速率，对比均匀流量与突发流量下的排队延迟。",
+  "Timing stages separately also distinguishes queueing from model execution. This benchmark compares steady and bursty arrivals on the same hardware with the same request count and average rate."
  ],
  "transfer": [
   "文件断点续传与完整性校验",
   "Resumable transfers and file integrity checks",
   "transfer-queue",
-  "多文件传输的断点管理",
-  "Resume points for concurrent file transfers",
-  "一批文件的传输进度各不相同。示例中的三个文件长度不同，重连时需要逐项核对文件标识、预期长度和接收端已写入的位置。",
-  "Each entry in the transfer queue has its own identity, expected length and confirmed offset. The three files in this example have progressed at different rates."
+  "多文件任务的进度与恢复",
+  "Progress and recovery across multiple files",
+  "批量传输中，每个文件都有独立的完成状态。示例中的三个文件分别处于已完成、部分写入和尚未开始的状态，重连后需要按文件核对进度。",
+  "Each file in a batch has its own recovery point. Here, one is complete, one is partially written and one has yet to start. Reconnect and check which data each file still needs."
  ],
  "deployment": [
-  "隔离网络中的 AI 助手升级与回退",
-  "AI assistant upgrades and rollback on an isolated network",
+  "离线 AI 系统的升级、验收与回退",
+  "Offline AI upgrades, acceptance testing and rollback",
   "rag-baseline",
-  "问题改写对引用准确性的影响",
-  "Citation accuracy across paraphrased questions",
-  "上面的演示验证服务恢复。下面用合成文档和成对问题检验回答与引文，说明如何把单条验收用例扩展成可重复的质量测试。",
-  "The upgrade example checks service recovery. This separate study uses synthetic documents and paired questions to show how a single acceptance case can grow into a repeatable test of answers and citations."
+  "问句改写对答案与引文的影响",
+  "Answer and citation quality across paraphrases",
+  "确认服务恢复后，还要检查不同问法能否得到一致、可核验的结论。独立的合成文档实验用成对问题评估回答完整性、引文依据和证据不足时的拒答表现。",
+  "Once the service recovers, different phrasings should still produce verifiable answers. A separate study uses paired questions and synthetic documents to check completeness, citations and abstention when evidence is insufficient."
  ],
  "immersive": [
-  "VR 场景中的选取、抓取与物品合成",
-  "Object selection, grabbing and crafting in VR",
+  "VR 空间交互与物体状态管理",
+  "Spatial interaction and object state in VR",
   "vr-survival-crafting-game",
-  "虚拟现实中的物品合成与寻路",
-  "Crafting and navigation in VR",
-  "抓取物体后，背包和合成系统能否读到正确的状态？这个 VR 原型沿同一组操作检查物品状态与合成结果，并在同一场景中测试导航。",
-  "A pickup affects inventory and crafting. The VR prototype follows the state change through game rules and tests navigation in the same scene."
+  "物品合成与场景寻路",
+  "Crafting and navigation in a virtual environment",
+  "一次抓取会改变物体状态，也会影响背包与合成结果。这个 VR 原型沿操作顺序核对材料消耗和成品数量，再通过寻路测试检验场景的可通行区域。",
+  "A pickup changes object state, inventory and crafting outcomes. The VR prototype tracks material consumption and output counts, then tests navigation through the walkable areas of the scene."
  ]
 };
 function mountExtension(root,t){
@@ -1789,7 +1837,7 @@ function mountExtension(root,t){
   const buttons=Array.from(section.querySelectorAll('[data-sample]'));
   let current='',scene='',frame=0;
   function paint(i){
-    const view=relatedStudy(scene,i,t);
+    const view=relatedStudy(scene,i,t,plate);
     frame=i;relatedSteps.set(scene,i);
     buttons.forEach((b,j)=>{b.textContent=view.labels[j];b.setAttribute('aria-pressed',String(i===j))});
     caption.textContent=view.text;
@@ -1856,21 +1904,43 @@ export function mountDiagrams(root,t,stories){
     const k=Math.min(max,Math.max(min,Number(value)));
     slider.value=String(k);
     progress.set(id,[stage,alt,k]);
-    slider.setAttribute('aria-valuetext',String(k)+' · '+readout(id,k,t));
-    output.textContent=String(k);
+    const shown=setting[4]?setting[4](k):String(k);
+    slider.setAttribute('aria-valuetext',shown+' · '+readout(id,k,t));
+    output.textContent=shown;
     $('.flow-hint').textContent=readout(id,k,t);
     if(id==='vision'){
       const [title,body]=entries[id].steps[2];
       $('.flow-copy h3').textContent=k===initial?title:k<rank?t('候选列表漏掉了正确阶段','The shortlist misses the correct phase'):t('正确阶段进入了候选列表','The shortlist includes the correct phase');
-      $('.flow-copy p').textContent=k===initial?body:k<rank?t('模型把 B 排在首位，正确的 D 排第三。只保留前 '+k+' 项，复核人就看不到 D。要区分检索遗漏和首选错误，可以逐步扩大候选列表，观察正确答案何时出现。','The model ranks B first and the correct phase D third. With a cutoff of '+k+', a reviewer never sees D. Raise the cutoff to find the smallest list that includes the correct phase.'):
-        t('正确的 D 排第三，在前 '+k+' 项之内。扩大列表可以让复核人看到 D，却不会改善首选 B 的判断。若保留全部七项，每帧都会命中，候选覆盖率也就无法区分模型优劣。','Phase D is third and appears in the top '+k+'. A longer list makes D visible to a reviewer, but B is still the incorrect first choice. With all seven descriptions included, every frame counts as a hit regardless of model quality.');
+      $('.flow-copy p').textContent=k===initial?body:k<rank?t('B 排第一，正确描述 D 排第三。保留前 '+k+' 项时，D 还在列表之外。逐步增加候选数量，观察漏检从哪一步消失，以及首选判断是否发生变化。','B ranks first and the correct phase D ranks third. A shortlist of '+k+' leaves D out. Increase the cutoff to find the smallest list that includes D and check whether the first choice changes.'):
+        t('正确描述 D 排第三，已进入前 '+k+' 项。复核人现在能找到 D，模型的首选仍是 B。若七项全部保留，每帧都会命中，候选覆盖率便无法反映排序质量。','Phase D is third and appears in the top '+k+'. A longer list makes D visible to a reviewer, but B is still the incorrect first choice. With all seven descriptions included, every frame counts as a hit regardless of model quality.');
     }
     if(id==='forecast'){
       const [title,body]=entries[id].steps[3];
       const {pred,truth}=sequence,err=Math.abs(pred[k]-truth[k]),base=Math.abs(truth[0]-truth[k]),win=err<base;
       $('.flow-copy h3').textContent=k===initial?title:t('第 '+k+' 步，'+(win?'模型误差更小':'最近读数更准'),(win?'The forecast is closer':'The last reading is closer')+' at step '+k);
-      $('.flow-copy p').textContent=k===initial?body:t('在同一个预测起点，模型给出 '+pred[k]+'，最近读数基线始终为 '+truth[0]+'，第 '+k+' 步实测为 '+truth[k]+'。'+(win?'这一步的预测值更接近实测值。对照相邻几步，还可以检查模型是否跟上了趋势变化。':'实测已经从峰值回落，模型仍估得偏高。沿用起点读数反而更接近实测。'),
-        'At step '+k+', the forecast is '+pred[k]+', the persistence baseline is '+truth[0]+' and the observed value is '+truth[k]+'. '+(win?'The model is closer to the measurement at this horizon. Compare adjacent steps to see whether it also captures the turn.':'The observations have fallen from their peak. The model is still too high, so the last reading is closer.'));
+      $('.flow-copy p').textContent=k===initial?body:t('模型预测值为 '+pred[k]+'，基线沿用起点读数 '+truth[0]+'，第 '+k+' 步的实测值为 '+truth[k]+'。'+(win?'模型在这个步长上误差较小。对照相邻几步，检查模型对变化方向的判断是否也准确。':'实测已从峰值回落，模型仍然高估。此时基线更接近实测。选择模型时还要看决策需要提前多少步。'),
+        'At step '+k+', the forecast is '+pred[k]+', the persistence baseline is '+truth[0]+' and the observed value is '+truth[k]+'. '+(win?'The model is closer to the measurement at this horizon. Compare adjacent steps to see whether it also captures the turn.':'The signal has fallen from its peak and the model overestimates it. Persistence is closer here. Compare horizons to find where that changes.'));
+    }
+    if(id==='alignment'){
+      alt=k===8;
+      progress.set(id,[stage,alt,k]);
+      const cmp=$('[data-compare]');
+      cmp.setAttribute('aria-pressed',String(alt));
+      cmp.textContent=k===4?t('快进到 11:00','Jump to 11:00'):t('返回 10:00','Back to 10:00');
+      steps[3].lastElementChild.textContent=t('时间回放','Replay');
+      const [head,copy]=entries[id].steps[alt?4:3];
+      $('.flow-copy h3').textContent=k===4||alt?head:t('回放 '+timeMark(k)+' 的可用数据','Reconstruct the inputs at '+timeMark(k));
+      $('.flow-copy p').textContent=k===4||alt?copy:t('移动预测时刻，观察哪些读数已经到达。即使样品早已采集，11:00 之前的预测也不能使用这份报告。历史回放和在线计算必须按相同的规则选取数据。','Move the cutoff to see which readings have arrived. The sample was taken at 09:00, but a forecast before 11:00 cannot use the result. Historical replay must respect the same availability rules as live predictions.');
+    }
+    if(id==='transfer'){
+      const [head,copy]=entries[id].steps[2];
+      $('.flow-copy h3').textContent=head;
+      $('.flow-copy p').textContent=k===4?copy:t('前 5 块已写入。拖动滑块，观察接收端如何从第 6 块开始补写。每次恢复都要对照连续写入的长度，避免把尚未落盘的数据算进进度。','The first five blocks are on disk. Move the slider to resume from block 6. The next offset follows the contiguous bytes actually saved, so a retry will neither skip data nor append the same block twice.');
+    }
+    if(id==='immersive'){
+      const [head,copy]=entries[id].steps[2];
+      $('.flow-copy h3').textContent=head;
+      $('.flow-copy p').textContent=k===initial?copy:t('保持方块的水平位置不变，只改变高度。头显中的轮廓始终重合，侧视图却能区分悬空与接触。三维交互需要同时校验空间位置和松手事件。','Keep the horizontal position fixed and vary the height. The headset view stays aligned, while the side view distinguishes contact from a gap. The interaction must check both position and release.');
     }
     const custom=id==='decisions'&&k!==55&&k!==25;
     if(id==='decisions'){
@@ -1878,8 +1948,8 @@ export function mountDiagrams(root,t,stories){
       progress.set(id,[stage,alt,k]);
       $('[data-compare]').setAttribute('aria-pressed',String(alt));
       const [title,body]=entries[id].steps[alt?4:3];
-      $('.flow-copy h3').textContent=custom?t('约束变化后，重新筛选可行方案','Recompute the feasible set'):title;
-      $('.flow-copy p').textContent=custom?t('保持工况扰动不变，只调整风险上限。横轴表示调节成本，纵轴表示风险。虚线以下及线上的方案都满足要求，其中最靠左的一项成本最低。若所有方案都越界，就需要重新搜索参数。','Hold the disturbance fixed and vary the risk limit. Each point on or below the dashed line meets the constraint. The leftmost feasible point has the lowest cost. If no point qualifies, the search needs new candidates.'):body;
+      $('.flow-copy h3').textContent=custom?t('按风险上限重新筛选方案','Reassess feasibility under the new limit'):title;
+      $('.flow-copy p').textContent=custom?t('保持工况扰动不变，调整风险上限。落在虚线下方或线上的方案都可行，其中最靠左的一项成本最低。若所有点都在虚线上方，就要扩大搜索范围，重新寻找可行参数。','Keep the disturbance fixed and vary the risk limit. Points on or below the dashed line qualify. The leftmost of these has the lowest cost. If every point lies above the line, the search needs new candidates.'):body;
       $('[data-compare]').textContent=custom||alt?t('恢复上限 55','Reset limit to 55'):entries[id].compare;
       steps[3].lastElementChild.textContent=custom?t('方案重选','Reassess'):alt?t(...alternateStep[id]):t(stories[+opts.value][5],stories[+opts.value][6])[3];
     }
@@ -1888,7 +1958,11 @@ export function mountDiagrams(root,t,stories){
       $('.flow-plot').setAttribute('aria-label',$('.flow-copy h3').textContent+' · '+readout(id,k,t));
     }
   }
-  slider.oninput=()=>adjust(slider.value,true);
+  let placementChanged=false;
+  slider.oninput=()=>{
+    if(id==='immersive')placementChanged=true;
+    adjust(slider.value,true);
+  };
 
   $('[data-form-replay]').onclick=()=>replay($('.flow-art'));
   function update(saved){
@@ -1916,13 +1990,14 @@ export function mountDiagrams(root,t,stories){
     const nextName=names[stage+1];
     if(id==='integration'&&stage===3&&!alt){
       const second=1+2*(scenarios.get('integration-2')||0);
-      $('.flow-copy p').textContent=t('本次回放在第 '+second+' 秒收到应答。以发送时刻为零点，模拟与现场读数均在第 4 秒开始上升，随后两条曲线逐渐分开。要判断是否满足验收要求，还需分别核对变化幅度和稳定时间。','The reply arrives at '+second+' s in this replay. Both the simulated and measured traces rise four seconds after the command, then diverge. Response magnitude and settling time each need a separate check against the acceptance criteria.');
+      $('.flow-copy p').textContent=t('本次回放在第 '+second+' 秒收到应答。从指令发出时算起，模拟和现场读数都在第 4 秒开始上升，随后两条曲线逐渐分开。验收时，除了响应起点，还要分别核对变化幅度和稳定时间。','The reply arrives at '+second+' s. Both simulated and field readings begin to rise four seconds after transmission, then diverge. Acceptance testing needs separate checks for onset, magnitude and settling time.');
     }
     steps[3].lastElementChild.textContent=alt?t(...alternateStep[id]):names[3];
     $('[data-advance]').textContent=mode?.remedy&&option?mode.remedy(option):stage<3?t('下一步 · '+nextName+' →','Next · '+nextName+' →'):t('从头查看 ↺','Restart ↺');
     $('[data-advance]').classList.toggle('restart',stage===3);
     $('[data-compare]').hidden=stage!==3;
     $('[data-compare]').textContent=id==='workspace'?(alt?t('恢复设计 R1','Restore R1'):t('改为设计 R2','Switch to R2')):alt?t('返回原结果','Original result'):info.compare;
+    if(alt&&id==='immersive')$('[data-compare]').textContent=t('移入区域再释放','Release in target');
     if(alt&&id==='systems')$('[data-compare]').textContent=t('查看批准结果','Show approval');
     if(alt&&id==='deployment')$('[data-compare]').textContent=t('查看正常交接','Show handover');
     $('[data-compare]').setAttribute('aria-pressed',String(alt));
@@ -1949,6 +2024,8 @@ export function mountDiagrams(root,t,stories){
   }
   const set=(i,state=false)=>{
     if(i===stage&&state===alt)return;
+    if(id==='immersive'&&i===3&&stage===2&&placementChanged)state=Number(slider.value)>0;
+    placementChanged=false;
     if(i===3&&steps[3].getAttribute('aria-disabled')==='true'){
       if(stage!==2){stage=2;alt=false;update()}
       $('[data-advance]').focus({preventScroll:true});
@@ -1974,8 +2051,8 @@ export function mountDiagrams(root,t,stories){
       const repair=option;
       scenarios.delete(id+'-'+stage);update();
       if(id==='deployment'){
-        $('.flow-copy h3').textContent=t('复测通过，重启前后均引用手册 A','Retest passed. Both checks open manual A.');
-        $('.flow-copy p').textContent=t((repair===1?'纠正资料索引配置后，':'恢复服务启动后，')+'重新提交同一问题，打开手册 A。再次重启 V2，重复检查，引用仍然正确。其余验收项也通过后，才能将现场用户切换到新版。',(repair===1?'After correcting the index configuration, ':'After restoring the service, ')+'the team repeats the question, restarts V2 and checks the citation again. Both runs open manual A. Switch users only after the remaining acceptance checks pass.');
+        $('.flow-copy h3').textContent=t('重启后复测，引用保持一致','The citation survives a second restart');
+        $('.flow-copy p').textContent=t((repair===1?'纠正资料索引配置后，':'恢复服务后，')+'用同一问题确认引用指向手册 A。再次重启 V2 后，重复提问仍能打开 A。待其他验收项全部通过，再将现场用户切换到新版。',(repair===1?'After correcting the index configuration, ':'After restoring the service, ')+'the team repeats the question, restarts V2 and checks the citation again. Both runs open manual A. Switch users only after the remaining acceptance checks pass.');
       }else{
         $('.flow-copy h3').textContent=repair===1?t('重新求解后，孔径修正为 26 mm','The solver corrects the bore to 26 mm'):t('变更已确认，可以调用建模工具','Approval granted for the modeling call');
       }
@@ -1986,6 +2063,7 @@ export function mountDiagrams(root,t,stories){
   };
   $('[data-compare]').onclick=()=>{
     // Animate discrete changes. Only continuous slider input needs instant redraws.
+    if(id==='alignment'){update(Number(slider.value)===4?8:4);return}
     if(id==='decisions'){update(Number(slider.value)===55?25:55);return}
     set(3,!alt);
   };
@@ -2001,12 +2079,31 @@ export function mountDiagrams(root,t,stories){
   opts.onchange=()=>select(+opts.value);
   root.querySelectorAll('[data-skip]').forEach(el=>el.onclick=()=>select(+opts.value+Number(el.dataset.skip)));
   const show=(entry,index,start)=>{
+    placementChanged=false;
     id=entry[0];
     if(start&&id===start.path){
       progress.set(id,[start.step,false]);
       scenarios.delete(id+'-2');scenarios.delete(id+'-3');
     }
     opts.value=String(index);root.dataset.project=id;
+    const jump=$('[data-try-step]');
+    const target=['graphics','decisions','alignment','forecast'].includes(id)?3:2;
+    const action=experiment(id,target,false,t)?.[0]??scenario(id,target,false,t)?.label;
+    jump.textContent=(experiment(id,target,false,t)?t('调整参数','Adjust inputs'):t('切换条件','Try scenarios'))+' ↘';
+    jump.setAttribute('aria-label',t('试一试 · ','Try it · ')+action);
+    jump.title=action;
+    jump.onclick=()=>{
+      if(stage!==target)set(target);
+      else if(alt&&control.hidden&&picks.hidden)set(target);
+      const field=control.hidden?picks.querySelector('button[aria-pressed="true"]'):slider;
+      if(!field)return;
+      field.focus({preventScroll:true});
+      const wrap=root.querySelector('.flow-stage'),box=wrap.getBoundingClientRect();
+      const area=field.getBoundingClientRect(),pic=$('.flow-plot').getBoundingClientRect();
+      const low=Math.min(area.top-42,pic.top),high=Math.max(area.bottom+85,pic.bottom);
+      const offset=high-low<innerHeight-102?low-(innerHeight-high+low+96)/2:area.top-innerHeight*.42;
+      if(box.top<64||box.bottom>innerHeight-10)scrollBy({top:offset,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    };
     const prior=progress.get(id)||[0,false];
     [stage,alt]=prior;
     const labels=t(entry[5],entry[6]);
