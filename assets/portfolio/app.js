@@ -1,5 +1,5 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-45';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-46';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-47';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-46';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-46';
 

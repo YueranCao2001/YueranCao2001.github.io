@@ -616,8 +616,8 @@ const captions=[
   "Sampling rates and reporting delays"
  ],
  [
-  "水处理过程多步预测",
-  "Multi-step forecasting in water treatment"
+  "多步预测与误差分析",
+  "Multi-step forecasting and error analysis"
  ],
  [
   "工况扰动下的风险与成本权衡",
