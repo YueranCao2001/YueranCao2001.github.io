@@ -5,12 +5,12 @@ const CACHE_KEY = 'evren-notes-index-v6';
 const PREF_KEY = 'evren-notes-view-v1';
 const TTL = 30 * 60 * 1000;
 export const topics = [
-  {id:'transformer-foundations',zh:'Transformer 基础与生成',en:'Transformer Foundations & Generation',description:{zh:'跟踪各层张量的变化，理解注意力和位置编码如何参与生成下一个词元。',en:'Trace attention, positional encoding and token generation through the tensors at each step.'}},
-  {id:'training-engineering',zh:'训练与数据工程',en:'Training & Data Engineering',description:{zh:'结合训练日志，分析优化算法、并行计算和数据加载对训练速度与稳定性的影响。',en:'Explore how optimization, parallelism and data loading affect training speed and stability.'}},
-  {id:'post-training',zh:'后训练与偏好优化',en:'Post-training & Preference Optimization',description:{zh:'比较监督微调、偏好学习与强化学习的训练目标，梳理各自的验证方法。',en:'Compare the objectives and evaluation methods for supervised fine-tuning, preference learning and reinforcement learning.'}},
-  {id:'evaluation-experiments',zh:'评估与实验方法',en:'Evaluation & Experiment Design',description:{zh:'设计对照实验，解释指标变化，回到具体样本分析错误。',en:'Design controlled comparisons, interpret changes in metrics and examine individual errors.'}},
-  {id:'inference-tools',zh:'推理部署与工具执行',en:'Inference Systems & Tool Execution',description:{zh:'从请求调度、解码到工具调用，分析推理延迟和任务失败的原因。',en:'Trace latency and failures through request scheduling, decoding and tool calls.'}},
-  {id:'rag',zh:'RAG 检索与应用工程',en:'Retrieval & RAG Engineering',description:{zh:'顺着引文回到原文，检查证据能否支持回答，再测试模型面对资料不足的问题时能否拒答。',en:'Check claims against the cited passages and test whether the model declines to answer when evidence is missing.'}}
+  {id:'transformer-foundations',zh:'Transformer 架构与文本生成',en:'Transformer architecture and text generation',description:{zh:'跟踪各层张量的变化，理解注意力和位置编码如何参与生成下一个词元。',en:'Trace attention, positional encoding and token generation through the tensors at each step.'}},
+  {id:'training-engineering',zh:'训练与数据工程',en:'Training and data engineering',description:{zh:'结合训练日志，分析优化算法、并行计算和数据加载对训练速度与稳定性的影响。',en:'Explore how optimization, parallelism and data loading affect training speed and stability.'}},
+  {id:'post-training',zh:'后训练与偏好优化',en:'Post-training and preference optimization',description:{zh:'比较监督微调、偏好学习与强化学习的训练目标，梳理各自的验证方法。',en:'Compare the objectives and evaluation methods for supervised fine-tuning, preference learning and reinforcement learning.'}},
+  {id:'evaluation-experiments',zh:'评估与实验设计',en:'Evaluation and experimental design',description:{zh:'设计对照实验，解释指标变化，回到具体样本分析错误。',en:'Design controlled comparisons, interpret changes in metrics and examine individual errors.'}},
+  {id:'inference-tools',zh:'推理系统与工具调用',en:'Inference systems and tool use',description:{zh:'从请求调度、解码到工具调用，分析推理延迟和任务失败的原因。',en:'Trace latency and failures through request scheduling, decoding and tool calls.'}},
+  {id:'rag',zh:'检索增强生成（RAG）',en:'Retrieval-augmented generation',description:{zh:'顺着引文回到原文，检查证据能否支持回答，再测试模型面对资料不足的问题时能否拒答。',en:'Check claims against the cited passages and test whether the model declines to answer when evidence is missing.'}}
 ];
 
 const foundationChapters=['模型结构','训练系统','后训练','评估方法','推理与工具','检索与问答'];
@@ -18,7 +18,7 @@ const studies=[
   {
     "id": "chart-vlm",
     "zh": "中文图表问答",
-    "en": "Chart question answering",
+    "en": "Chinese chart question answering",
     "description": {
       "zh": "把读图和计算分开评测，检查多模态微调改善了哪类问题，以及哪些错误仍会发生。",
       "en": "Compare chart reading and arithmetic errors before and after multimodal fine-tuning."
@@ -26,8 +26,8 @@ const studies=[
   },
   {
     "id": "intent-routing",
-    "zh": "英语客服意图路由",
-    "en": "Intent routing",
+    "zh": "英语客服意图识别与路由",
+    "en": "Intent routing for English customer support",
     "description": {
       "zh": "同时考察意图分类与拒答表现，比较微调后误拒有效请求和误接范围外请求的变化。",
       "en": "Measure intent classification alongside false rejections and false acceptances before and after fine-tuning."
@@ -36,7 +36,7 @@ const studies=[
   {
     "id": "sft-extraction",
     "zh": "中文通知信息抽取",
-    "en": "Structured extraction",
+    "en": "Information extraction from Chinese notices",
     "description": {
       "zh": "从活动通知中提取名称、时间和地点，逐条核对结果，检查模型是否擅自补全缺失信息。",
       "en": "Extract the event name, time and location from a notice, then check every field for omissions and unsupported details."
@@ -45,7 +45,7 @@ const studies=[
   {
     "id": "industrial-maintenance",
     "zh": "设备维护工单解析",
-    "en": "Maintenance record extraction",
+    "en": "Maintenance work order parsing",
     "description": {
       "zh": "在未参与训练的设备工单上，核对部件、告警码和执行状态，区分计划操作与已完成工作。",
       "en": "Check components, alerts and work status on records from unseen equipment. Distinguish planned actions from completed repairs."
@@ -54,7 +54,7 @@ const studies=[
   {
     "id": "rag-baseline",
     "zh": "售后政策检索与引文核验",
-    "en": "Policy retrieval and citation checks",
+    "en": "After-sales policy retrieval and citation checks",
     "description": {
       "zh": "核对引文的来源、适用范围和有效期，追查找到正确段落后仍然答错的原因。",
       "en": "Check the source, scope and effective dates of citations to explain errors even when retrieval succeeds."
@@ -62,8 +62,8 @@ const studies=[
   },
   {
     "id": "local-inference",
-    "zh": "本地推理服务压测",
-    "en": "Inference under load",
+    "zh": "本地推理服务压力测试",
+    "en": "Local inference load testing",
     "description": {
       "zh": "分别记录排队时间、首个词元返回时间和生成耗时，比较不同并发负载下的延迟。",
       "en": "Compare queue time, time to first token and generation time under different loads."
@@ -72,7 +72,7 @@ const studies=[
   {
     "id": "industrial-data-analyst",
     "zh": "工业数据分析助手",
-    "en": "Industrial Data Analyst",
+    "en": "Industrial data analysis assistant",
     "overviewFile": "README.md",
     "description": {
       "zh": "比较直接生成 SQL、预计算时间区间和校验工具参数三种方法，辨别查询能执行却答错的原因。",
@@ -114,7 +114,10 @@ function applyDirectory(list,chapters){
     if(!entry||typeof entry.id!=='string'||!/^[\w-]+$/.test(entry.id)||known.has(entry.id)||!['engineering.md','overview.md','README.md'].includes(entry.main))continue;
     if(entry.overviewFile&&!['overview.md','README.md'].includes(entry.overviewFile))continue;
     if(!['en','zh'].every(k=>typeof entry[k]==='string'&&typeof entry.description?.[k]==='string'))continue;
-    known.add(entry.id);next.push(entry);
+    known.add(entry.id);
+    // Use the site's current display names for known studies, even with a cached directory.
+    const label=defaultStudies.find(study=>study.id===entry.id);
+    next.push(label?{...entry,zh:label.zh,en:label.en}:entry);
   }
   if(!next.length)return;
   studies.splice(0,studies.length,...next);

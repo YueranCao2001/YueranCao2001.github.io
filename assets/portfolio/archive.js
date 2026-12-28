@@ -23,15 +23,15 @@ const groups=[
       ],
       [
         "election-integrity-analytics",
-        "异常检测与指标复核",
-        "Anomaly detection and review",
+        "模拟选区数据的异常检测",
+        "Anomaly detection in simulated electoral data",
         "用孤立森林筛查模拟选区数据，在 Streamlit 中从异常分数追溯到原始指标。",
         "An Isolation Forest flags unusual patterns in simulated district data. A Streamlit dashboard links each score to the underlying indicators."
       ],
       [
         "DP_Final_Project",
-        "隐私保护与频率估计",
-        "Private frequency estimation",
+        "隐私保护下的高频项识别",
+        "Privacy-preserving heavy hitter detection",
         "在隐私保护条件下比较 SFP 与 TrieHH 检出的高频项。通过重复抽样估计两种方法的 F1 和置信区间。",
         "Repeated sampling estimates F1 scores and confidence intervals for SFP and TrieHH, two methods for finding frequent items under privacy constraints."
       ]
@@ -102,8 +102,8 @@ const groups=[
       ],
       [
         "text-mining-tfidf-pipeline",
-        "文本挖掘与稀疏表示",
-        "Text mining and sparse representations",
+        "TF-IDF 与稀疏文本表示",
+        "Sparse text representation with TF-IDF",
         "将清洗、词干提取与 TF-IDF 计算封装为可复用流程，用共享词表生成稀疏文档矩阵。",
         "A reusable pipeline cleans and stems text, computes TF-IDF and builds a sparse document matrix from a shared vocabulary."
       ]
@@ -117,15 +117,15 @@ const groups=[
     [
       [
         "left_file_sharing",
-        "支持断点续传的文件传输",
-        "Resumable file transfer",
+        "多线程文件传输与断点续传",
+        "Multithreaded file transfer with resume support",
         "用 Python 实现支持断点续传的多线程 TCP 服务，在两台 Linux 虚拟机间测试 500 MB 文件和包含 50 个文件的目录传输。",
         "Built a multithreaded Python TCP service with resumable transfers. Tests between two Linux VMs covered a 500 MB file and a directory containing 50 files."
       ],
       [
         "vr-survival-crafting-game",
-        "沉浸式交互原型",
-        "Immersive interaction prototype",
+        "虚拟现实交互原型",
+        "VR interaction prototype",
         "在 Quest 2 上用 Unity 和 C# 实现抓取、合成与场景导航，核对手柄输入、对象状态和头显反馈。",
         "Built grabbing, crafting and navigation in Unity and C# on Quest 2. Tests compare controller input with object state and headset feedback."
       ],
@@ -145,8 +145,8 @@ const groups=[
       ],
       [
         "reservation",
-        "资源预约系统",
-        "Resource booking system",
+        "教室预约系统",
+        "Classroom booking system",
         "以 Java MVC 实现教室预约，通过数据访问层隔离业务规则与 MySQL 读写。",
         "A Java MVC reservation system separates scheduling rules from MySQL operations through a dedicated data access layer."
       ],
@@ -164,12 +164,12 @@ const groups=[
 
 const traces={
   "transfer-queue": [
-    ["中断时","分别续传","逐项验收"],["Disconnect","Resume","Verify"],
+    ["传输中断","逐文件续传","逐文件校验"],["Disconnect","Resume","Verify"],
     ["示意数据中，A 已完成，B 只写入 3 个块，C 尚未开始。总进度无法代替各文件的独立断点。","保留 A，从 B 的第 4 块继续，C 则从头发送。蓝色块是已保存的内容，绿色块是新写入的内容。","分别校验三份文件的长度与内容。只有全部通过，整批任务才能报告成功。"],
     ["A is complete, B has three blocks on disk and C has not started. A single aggregate offset would lose this distinction.","Keep A, resume B at block four and start C at the beginning. Blue blocks were already present. Teal blocks are new.","Verify each file against its original length and contents. The batch is complete only when every entry passes."]
   ],
   "legalbert-kd-ner": [
-    ["实体识别","只蒸馏输出","两阶段蒸馏"],
+    ["实体识别","输出层蒸馏","两阶段蒸馏"],
     ["NER task","Logits only","Two stages"],
     ["实体识别需要同时判断文本边界和类别。图中将完整日期标成一个实体。两次实验都以 1.08 亿参数的 LegalBERT 为教师，学生模型的参数量固定为 6,640 万。","先让学生模型学习教师对每个标签给出的原始分数。测试集上，学生模型的实体识别 F1 为 0.5122，比教师低 0.2685。只学习输出分数，能保留的识别能力有限。","加入中间层表征和实体标签监督后，学生模型的 F1 提高 0.1239，达到 0.6361，弥补了与教师差距的约 46%。同样的参数预算下，两阶段训练保留了更多识别能力。"],
     ["A legal NER model must identify both the boundaries and the type of an entity, such as the full date shown here. Both runs use a 108M-parameter LegalBERT teacher and a 66.4M-parameter student.","The first student learns from the teacher’s raw label scores. On the same test set, its F1 is 0.5122 versus the teacher’s 0.7807. This gap of 0.2685 gives the second run a benchmark.","Adding intermediate representations and entity labels as training targets lifted F1 by 0.1239 to 0.6361. Two-stage training closed about 46% of the original gap to the teacher without increasing the size of the student model."]
@@ -181,43 +181,43 @@ const traces={
     ["The five folds keep the share of prospective buyers similar. Filled and open dots illustrate the two classes, with example counts. One fold is reserved for validation in each round, shown here as fold 5.","With fold 5 held out, count how often each income value appears in folds 1–4. Use those frequencies to encode the held-out samples. Rebuilding the lookup table each round prevents validation data from influencing the training features.","Feature engineering and probability blending raised public ROC-AUC by 0.00328. The gain measures the combined change. Isolating the contribution of income frequency would require removing it and rerunning the model on identical folds."]
   ],
   "chart-vlm": [
-    ["刻度读数","独立测试","误差定位"],
+    ["图表读数","基线测试","错误分析"],
     ["Read values","Baseline","Error review"],
     ["示例中，第三根柱子没有数值标注，柱顶与纵轴的 30 对齐。将直接读数和算术推理分开评测，能定位错误发生在图形识别还是后续计算。","先用固定的回答格式测试基础模型，减少输出形式对判分的影响。48 道独立合成题中答对 35 道，作为后续微调的对照。","LoRA 微调后，48 题中答对 44 题。无数值标注组从 14/24 提高到 23/24，贡献了全部净增。剩下 4 道错题都要求计算差值，下一步应分别核验两个读数和相减结果。"],
     ["The third bar carries no printed value. Its height aligns with 30 on the axis. Testing visual lookup separately from arithmetic helps locate the source of an incorrect answer.","A fixed answer format limits the influence of formatting on scoring. The base model answered 35 of 48 held-out synthetic questions correctly, establishing the comparison for fine-tuning.","LoRA tuning raised the total to 44 of 48. Charts without printed values accounted for the entire gain, rising from 14 to 23 of 24. All four remaining errors involved differences. Checking the two readings and the subtraction separately would isolate the failure."]
   ],
   "intent-routing": [
-    ["请求分流","域内识别","误接与误拒"],
+    ["请求路由","域内分类","误接与误拒"],
     ["Routing","Intent F1","Trade-off"],
     ["图中列出英语客服路由的两项主要测试。330 条域内请求覆盖 11 类意图，检验服务分配是否正确。另用 200 条标准域外请求，检查系统会不会接下无法处理的任务。","域内意图分类采用宏平均 F1，各意图类别权重相同。QLoRA 微调后，得分从 95.60% 升至 98.34%，提高 2.74 个百分点。","微调后，330 条域内请求少误拒 5 条，但 200 条域外请求多误接 2 条。前者影响服务可达性，后者会把请求送错流程。上线前需要分别评估两类错误的代价。"],
     ["These two evaluation sets test different routing decisions. The 330 supported queries cover 11 service intents. Another 200 out-of-scope queries test whether the model rejects unsupported requests.","Macro F1 gives each supported intent equal weight. QLoRA tuning raises the score from 95.60% to 98.34%, a gain of 2.74 percentage points.","Fine-tuning prevented five false rejections among 330 supported queries but added two false accepts among 200 unsupported ones. A deployment decision depends on the relative cost of denying service and routing a request into the wrong workflow."]
   ],
   "sft-extraction": [
-    ["匹配标准","整条核验","空值检查"],
+    ["评分标准","完全匹配","空值检查"],
     ["Scoring","Exact match","Null fields"],
     ["从单条活动通知抽取活动名称、时间和地点。三个字段必须全部与标注一致，这条通知才算通过。这样的计分方式能揭示单字段准确率掩盖的整条记录错误。","同一批 64 条合成通知中，DPO 模型完整抽对 40 条。在此基础上继续监督微调（SFT）后，完全匹配数增至 59 条，待修正记录从 24 条降至 5 条。","原文没有提供的 28 个字段，模型全部正确输出 null。保留缺失值能避免虚构时间或地点。遇到多个活动或改期冲突时，当前单活动抽取规则仍需人工复核。"],
     ["Each notice describes one event. Its name, time and location must all match the reference for the record to pass. Scoring complete records exposes errors that per-field accuracy can hide.","The DPO model produced 40 exact matches across 64 synthetic notices. Further supervised fine-tuning raised that count to 59. The number of records requiring correction dropped from 24 to 5.","The model returned null for all 28 fields missing from the source. Explicit nulls prevent invented times or locations. Notices with several events or conflicting schedule changes still need review."]
   ],
   "industrial-maintenance": [
-    ["执行状态","字段依据","校验收益"],
+    ["执行状态","原文依据","校验效果"],
     ["Status","Evidence","Impact"],
     ["“计划检查”和“已检查”提到的操作相同，执行状态却不同。将操作和状态分别抽取，才能区分待办事项与已完成的维护记录。","抽取部件名称和告警码后，逐项回查原文。工单没有提供对应值时保留空值，即使上下文指向某个可能的部件，也不把推测写进正式记录。","对未参与训练的设备，64 条工单中五个字段全部正确的记录从 38 条增至 41 条。三处修正都源于剔除原文不支持的部件名或告警码，模型权重保持不变。"],
     ["“Plan to inspect” and “Inspected” describe the same action at different stages. Extracting the action and its status separately keeps pending work out of the completed maintenance history.","Each part name and alarm code must be supported by the work order. If the source omits a value, the field stays blank, even when the surrounding text suggests a likely answer.","On 64 work orders from a held-out machine, records with all five fields correct rose from 38 to 41. All three corrections removed unsupported part names or alarm codes. The model weights stayed fixed."]
   ],
   "rag-baseline": [
-    ["配对改写","引文核验","规则与拒答"],
+    ["成对问句","自由生成","规则校验"],
     ["Prompt pairs","Free form","Rule checks"],
     ["“能退货吗”和“这单能办理退货吗”是同一政策问题的两种问法。固定购买日期和订单条件，用 12 对合成问句检查换个说法后，系统能否找到适用条款并引用原文。","完整性和引用依据同时达标才算通过。回答需要覆盖相关条款，结论应能回溯到引文。没有足够证据时，应明确指出缺口。自由生成的 24 条回答中有 13 条通过。","模型先定位条款与购买日，程序再计算适用区间并核验引文。固定模型和检索证据后，通过数从 13/24 提升到 24/24，其中 10 道证据不足的问题均正确拒答。改进来自整套流程。"],
     ["“Can I return it?” and “Is a return allowed?” illustrate the same policy question. With the purchase date and order details held constant, 12 synthetic prompt pairs test whether rewording changes the rule selected or the evidence cited.","Passing requires both coverage and supporting citations. Each claim must trace back to the policy text. When evidence is missing, the answer should identify the gap. Thirteen of 24 free-form answers passed.","The model identifies the clause and purchase date. Code checks the effective period and citations. With the same model and retrieved evidence, the revised workflow passed 24 of 24 cases, up from 13. It correctly declined all 10 questions with insufficient evidence."]
   ],
   "local-inference": [
-    ["均匀到达","批量到达","尾部时延"],
+    ["均匀到达","突发到达","排队时延"],
     ["Steady","Bursts","P90 wait"],
     ["在同一台机器上，每隔 0.8 秒发出一次请求，共 80 次。图中每行对应 16 秒，四行合计 64 秒，平均速率为每秒 1.25 次。先按这一节奏测量排队时延。","保持设备、请求总数和平均速率不变，每 3.2 秒同时发出 4 次请求，共 20 批。图中每列四个点在同一时刻到达，短时间内争用相同的推理资源。","设备、平均发送速率和请求数相同，批量发送的 P90 排队时延却从 7.24 毫秒升至 1,482.70 毫秒。两组均完成 80 次请求。评估容量时，需要同时测试突发流量和完整回复比例。"],
     ["The steady run sends one request every 0.8 seconds on a single machine. Each row spans 16 seconds. The four rows cover 80 requests in a 64-second window, or 1.25 requests per second.","The second run sends four simultaneous requests every 3.2 seconds, keeping the machine, total request count and mean rate unchanged. Each vertical group represents one of the 20 bursts.","Both runs completed all 80 requests at the same average arrival rate. Yet P90 queue time rose from 7.24 to 1,482.70 ms with bursts. Capacity tests should vary arrival patterns and track completion rates alongside latency."]
   ],
   "industrial-data-analyst": [
-    ["直接生成","公式提示","工具参数校验"],
+    ["生成 SQL","公式提示","参数校验"],
     ["Direct SQL","Formula","Tool checks"],
     ["Qwen3-4B 直接查询合成停机记录。16 道开发题中，12 条 SQL 能执行，只有 3 条结果正确。图中每列跟踪一道题在不同方案下的表现，区分正确、结果错误和执行失败三种情况。","把跨周区间的计算公式写入提示，让模型只统计落在本周内的停机时长。答对的题目从 3 道增至 8 道，成功执行的查询却从 12 条降至 10 条。执行成功率和结果正确率需要分开记录。","同一组 16 道开发题，周视图答对 12 道。改用只读工具时，参数未经校验只答对 9 道，加入规则校验后答对 16 道。这个结果包含程序校验的贡献，独立测试仍待完成。"],
     ["Qwen3-4B generates SQL over synthetic downtime records. Twelve of 16 queries run, but only three return the right value. Each column tracks one development question, distinguishing incorrect answers from execution failures.","A formula in the prompt limits each outage to the portion within the week. Correct answers rose from three to eight, yet only 10 queries ran successfully, down from 12. Execution and answer accuracy need separate checks.","The weekly view answered 12 of 16 development questions correctly. Switching to read-only tools reduced that to nine until argument checks brought it to 16. This score includes the effect of programmatic checks. Independent testing is pending."]
@@ -253,7 +253,7 @@ const traces={
     ["In this example, the camera’s housing, lens assembly and viewfinder identify the subject. Its position and surroundings can change without changing its identity.","DreamBooth adapts a diffusion model to the subject in the reference images. The evaluation separates reproduction of the original composition from preservation of the subject under a new prompt.","The example moves the camera to the lower right against a city skyline. Reviewing position and background separately from the lens, viewfinder and body color distinguishes missed composition instructions from changes in the subject itself."]
   ],
   "cnn-approx-compression": [
-    ["分架构基线","稀疏化复测","量化复测"],
+    ["模型基线","剪枝评测","量化评测"],
     ["Baselines","Pruning","INT8 test"],
     ["为 ResNet-18 和 MobileNetV2 分别测量准确率、模型大小与推理延迟。每种架构与自身的原始版本对照，避免将架构差异误算成压缩收益。","剪枝将部分权重置零，图中省去了相应连线。模型文件是否更小、推理是否更快，还取决于存储格式和推理算子能否利用稀疏性。为此，在与基线相同的条件下复测三项指标。","对已剪枝的 ResNet-18 仅量化全连接层。动态 INT8 量化后，准确率仍为 81.6%，在测试 CPU 上每次推理却多用 0.167 毫秒。是否采用量化，要看目标硬件上的端到端实测。"],
     ["Record accuracy, model size and latency separately for ResNet-18 and MobileNetV2. Each architecture has its own baseline so that design differences do not distort the compression comparison.","Pruning sets selected weights to zero, shown as missing connections. Storage formats and inference kernels determine whether this sparsity saves space or time. The comparison repeats all three measurements under the original test conditions.","Dynamic INT8 quantization of the pruned ResNet-18’s final layer preserved 81.6% accuracy but added 0.167 ms per inference on the test CPU. An end-to-end benchmark on the target hardware is essential before adopting this change."]
@@ -271,8 +271,8 @@ const traces={
     ["The RGB-D camera records color and depth from one viewpoint. The point cloud covers visible surfaces only. Marking missing measurements prevents the depth of an occluder from being assigned to a hidden joint.","The wrist is visible before and after the middle frame. Flagging the missing joint observation prevents the depth of the occluding object from being assigned to the body.","The proposed joint graph constrains the shoulder, elbow and wrist. Temporal encoding uses neighboring frames to estimate the missing wrist position for nonrigid fusion. The dashed path is inferred, with direct observations at either end."]
   ],
   "ENLP_Project_Group3": [
-    ["片段边界","实体类别","模型对照"],
-    ["Span limits","Entity types","Model test"],
+    ["实体边界","实体类别","模型对比"],
+    ["Spans","Entity types","Model F1"],
     ["示例案名中的 A、B 和年份构成三个独立片段，连接词 v. 不属于任何实体。实体级评估要求边界精确匹配，即使类别正确，把 v. 并入任一名称也会造成识别错误。","在边界确定后核对类别。A 和 B 对应当事人，2025 对应日期。将边界偏差和类别混淆分开分析，有助于定位识别错误。","在 InLegalNER 上分别用原始语料和回译增强语料训练两个模型，形成四组对照。加入回译的 LegalBERT 取得最高实体级 F1，达到 0.8613。再按 14 类实体拆分结果，检查哪些类别存在识别短板。"],
     ["A, B and the year are three distinct spans in the example case title. Exact entity matching excludes “v.” from both names. Including it produces an error even if the predicted type is correct.","A and B are parties, and 2025 is a date. Separating incorrect span boundaries from type errors helps identify where recognition failed.","The team tested two encoders on InLegalNER, each with and without back-translation. LegalBERT with augmented data led the four runs at 0.8613 entity-level F1. Reviewing all 14 entity types separately helps identify weak categories."]
   ],
@@ -289,14 +289,14 @@ const traces={
     ["The draft moves the description of the role below the method and outcome. Each statement retains a link to its source, so a reviewer can still trace the claim after multiple revisions.","Suppose the source states 90% recall. Rewriting it as 90% accuracy preserves the number but changes the claim. Verification must match the value, the metric and the experience it describes.","Once each figure is linked to the right experience, the user reviews the wording. The editor uses the approved draft to generate an editable Word document, so its contents can be checked against the reviewed text."]
   ],
   "text-mining-tfidf-pipeline": [
-    ["分词规范化","词干归并","稀疏表示"],
+    ["清洗与分词","词干提取","TF-IDF"],
     ["Tokenize","Stemming","TF-IDF"],
     ["统一大小写、剔除标点并分词后，例句仍包含 play、playing 和 played 三个不同词项。此时直接统计词频，会把同一词干的多种形式分开计算。","提取词干后，三种词形均映射到 play，词表中只需保留一个对应特征。这种归并有助于匹配不同词形，也会舍弃部分语法信息。","示例中，play 在 D1 和 D3 中出现，文档频率为 2。每篇文档用同一列表示这个词。计算 TF-IDF 后，稀疏矩阵只保存方块所示的非零权重及其位置，省去大量零值。"],
     ["After case normalization and punctuation removal, the tokenizer still distinguishes play, playing and played. Counting at this stage would spread occurrences of a single stem across three features.","Stemming maps all three forms to play. A shared feature lets documents match across word forms at the cost of some grammatical distinctions.","In this example, play occurs in D1 and D3, so its document frequency is two. A shared vocabulary assigns it the same column throughout. Sparse storage keeps only the nonzero TF-IDF weights shown as squares and their positions."]
   ],
   "left_file_sharing": [
-    ["写入进度","断点偏移","增量补发"],
-    ["Write offset","Disconnect","Resume"],
+    ["写入进度","断点记录","断点续传"],
+    ["Progress","Byte offset","Resume"],
     ["将 12 KiB 示例文件按每格 1 KiB 展示。接收端已写入 5 KiB。续传进度以接收端完成的写入为准，发送端发出的字节数可能更多。","断线时，接收端记录下一次写入的字节偏移量 5,120。这个位置恰好接在已有的 5 KiB 数据之后，重连时双方可以据此对齐进度。","示例文件共 12 KiB。重连后从字节偏移 5,120 继续，保留已有的 5 KiB，只发送剩余 7 KiB。最后核对长度和内容，防止断点处出现重复字节或缺口。"],
     ["The example file contains twelve 1 KiB blocks. Five have been written at the destination. Progress depends on the receiver’s completed writes, since the sender may already have sent more bytes.","When the connection drops, the receiver records offset 5,120 for the next write. This places the restart immediately after the 5 KiB already saved.","The 12 KiB example resumes at byte offset 5,120. The receiver keeps 5 KiB and needs only the remaining 7 KiB. Checking both length and content catches skipped or duplicated bytes at the boundary."]
   ],

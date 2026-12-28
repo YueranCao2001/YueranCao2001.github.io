@@ -1,19 +1,19 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-45';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-45';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-44';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-43';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-46';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-46';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-46';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-44'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-46'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-44'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-46'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-45'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-46'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -190,7 +190,7 @@ function home(){
     <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("对齐控制指令、设备应答与现场读数","Align commands, device replies and sensor data")}</p></a>
     </section>
     ${atlas(t)}
-    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型实验','LLM studies')}</span> →</a></div>${projectCard()}</section>
+    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型实验','LLM experiments')}</span> →</a></div>${projectCard()}</section>
     <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} →</a></div><div id="latest-notes"></div></section>
   </div>`;
 }
@@ -199,10 +199,10 @@ function projects(){
   return `<div class="container work-catalog">
     <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1></div>
     <div class="featured-cases" role="group" aria-label="${t('代表作品','Selected work')}" translate="no">
-      <button type="button" data-case="workspace"><strong>${t('大模型工作台','LLM workspace')}</strong><span>${t('规范、计算与三维模型','Specifications to 3D models')}</span></button>
-      <button type="button" data-case="assembly"><strong>${t('参数化装配','Parametric assemblies')}</strong><span>${t('尺寸变更与装配间隙','Check the fit after a design change')}</span></button>
-      <button type="button" data-case="decisions"><strong>${t('预测与生产优化','Process optimization')}</strong><span>${t('工艺约束下的方案比较','Compare feasible plans')}</span></button>
-      <button type="button" data-case="integration"><strong>${t('监控与现场联调','Commissioning')}</strong><span>${t('设备应答与实际响应','Trace commands and feedback')}</span></button>
+      <button type="button" data-case="workspace"><strong>${t('大模型工作台','LLM workspace')}</strong><span>${t('设计规范与三维建模','Specifications and 3D modeling')}</span></button>
+      <button type="button" data-case="assembly"><strong>${t('参数化装配','Parametric assemblies')}</strong><span>${t('尺寸变更与装配间隙','Dimensions and fit')}</span></button>
+      <button type="button" data-case="decisions"><strong>${t('生产优化与仿真','Process optimization')}</strong><span>${t('工艺约束下的方案比较','Comparison of feasible plans')}</span></button>
+      <button type="button" data-case="integration"><strong>${t('设备与系统联调','System integration')}</strong><span>${t('设备应答与实际响应','Commands and device feedback')}</span></button>
     </div>
     <section class="case-viewer" translate="no">
       ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}
@@ -213,18 +213,18 @@ function projects(){
 function projectSections(){
   return `${diagrams(t,stories)}
     <nav class="catalog-jumps after-workflow" aria-label="${t('继续浏览作品','More work')}">
-      ${[['research','公开研究','Research'],['experiments','独立实验','Experiments'],['archive','项目索引','Project index']].map(([path,cn,en])=>'<a href="#projects/'+path+'">'+t(cn,en)+'<span aria-hidden="true">↓</span></a>').join('')}
+      ${[['research','研究论文','Publications'],['experiments','大模型实验','LLM experiments'],['archive','项目索引','Project index']].map(([path,cn,en])=>'<a href="#projects/'+path+'">'+t(cn,en)+'<span aria-hidden="true">↓</span></a>').join('')}
     </nav>
-    <section class="home-section" id="public-research"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
+    <section class="home-section" id="public-research"><div class="section-heading"><h2>${t('研究论文','Publications')}</h2></div>${projectCard()}</section>
     <section id="public-evaluation" class="home-section evidence" translate="no">
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2>
       <button class="fold-section" type="button" aria-expanded="true" aria-controls="model-comparisons"></button></div>
       <div class="reading-grid pair-grid" id="model-comparisons">
-        ${resultTrace('legalbert-kd-ner',t,[t('法律文本实体识别与知识蒸馏','Knowledge distillation for legal entity recognition'),t('在学生模型参数量不变的条件下，两阶段蒸馏将测试集 F1 从 0.5122 提高到 0.6361。','At a fixed 66.4 million parameters, two-stage distillation raised test F1 from 0.5122 to 0.6361.')])}
+        ${resultTrace('legalbert-kd-ner',t,[t('法律文本命名实体识别的知识蒸馏','Knowledge distillation for legal named entity recognition'),t('在学生模型参数量不变的条件下，两阶段蒸馏将测试集 F1 从 0.5122 提高到 0.6361。','At a fixed 66.4 million parameters, two-stage distillation raised test F1 from 0.5122 to 0.6361.')])}
         ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('逐折构建收入频率特征，再融合多个模型的预测概率。公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','Fold-specific income frequencies and a blend of model probabilities raised public leaderboard ROC-AUC from 0.94111 for CatBoost to 0.94439.')])}
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><div class="section-heading"><h2>${t('大模型实验','Independent LLM experiments')}</h2>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><div class="section-heading"><h2>${t('大模型实验','LLM experiments')}</h2>
       <button class="fold-section" type="button" aria-expanded="true" aria-controls="llm-studies"></button></div>
       <div class="reading-grid" id="llm-studies">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
@@ -295,16 +295,16 @@ function historyExtras(t){
   [t('乔治城大学','Georgetown University'),t('两次优秀助教奖 · 自然语言处理与大语言模型','Two Outstanding Teaching Assistant Awards · NLP and LLMs')]
  ];
  return `<section class="section career-extra" id="practice" aria-labelledby="practice-title" translate="no">
-  <div class="section-mark"><h2 id="practice-title">${t('论文与工程项目','Research & projects')}</h2></div>
+  <div class="section-mark"><h2 id="practice-title">${t('论文与工程项目','Publications and engineering projects')}</h2></div>
   <div class="section-body">${pieces.map(([z,e,k,zh,en,href])=>`<a href="${href}"><span>${k}</span><h3>${t(z,e)} <i aria-hidden="true">↗</i></h3><p>${t(zh,en)}</p></a>`).join('')}</div></section>
-  <section class="section career-extra" id="honors" aria-labelledby="honors-title" translate="no"><div class="section-mark"><h2 id="honors-title">${t('荣誉与竞赛','Honors & awards')}</h2></div><dl class="section-body">${awards.map(([name,desc])=>`<div><dt>${name}</dt><dd>${desc}</dd></div>`).join('')}</dl></section>`
+  <section class="section career-extra" id="honors" aria-labelledby="honors-title" translate="no"><div class="section-mark"><h2 id="honors-title">${t('荣誉与竞赛','Honors and competitions')}</h2></div><dl class="section-body">${awards.map(([name,desc])=>`<div><dt>${name}</dt><dd>${desc}</dd></div>`).join('')}</dl></section>`
 }
 function experience(){
   return `<div class="container history-page"><div class="page-heading"><h1>${t('个人经历','Experience')}</h1><nav class="catalog-jumps" aria-label="${t('经历章节','Experience sections')}"><a href="#projects">${t('工程项目','Engineering projects')} ↗</a><a href="#experience/timeline">${t('时间轴','Timeline')} ↓</a><a href="#experience/practice">${t('研究与荣誉','Research & honors')} ↓</a></nav></div>${fragments.experience}${historyExtras(t)}${fragments.education}</div>`;
 }
 
 function meta(){
-  const titles={home:t('工业 AI 与工程软件','Industrial AI & engineering software'),projects:t('工程与研究','Engineering & research'),experience:t('个人经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 视觉与语言','SurgClip · Vision & language')};
+  const titles={home:t('工业 AI 与工程软件','Industrial AI & engineering software'),projects:t('工程与研究','Engineering & research'),experience:t('个人经历','Experience'),learning:t('学习笔记','Learning notes'),contact:t('合作与工作机会','Collaboration & job opportunities'),surgclip:t('SurgClip · 手术阶段图文检索','SurgClip · Surgical phase retrieval')};
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }

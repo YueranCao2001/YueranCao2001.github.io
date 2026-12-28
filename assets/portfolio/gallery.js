@@ -2,11 +2,11 @@ import {cloudViewer} from './particles.js?v=prism-45';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
-    "Simulate a worker handoff"
+    "Simulate a disconnect and handoff"
   ],
   "generation": [
     "验证建模工具调用",
-    "Test a modeling request"
+    "Verify CAD tool calls"
   ],
   "retrieval": [
     "核对回答与引用",
@@ -22,7 +22,7 @@ const flowLabels={
   ],
   "alignment": [
     "还原预测时可用的数据",
-    "Rebuild a forecast input"
+    "Reconstruct forecast inputs"
   ],
   "forecast": [
     "比较不同预测步长",
@@ -41,8 +41,8 @@ const flowLabels={
     "Inspect removal clearance"
   ],
   "systems": [
-    "追踪一次更正如何生效",
-    "Trace a correction through the stack"
+    "追踪批记录更正流程",
+    "Trace a batch record correction"
   ],
   "integration": [
     "回放指令与设备响应",
@@ -66,10 +66,10 @@ export const stories=[
   "workspace",
   [
    "工程设计大模型工作台",
-   "An LLM workspace for engineers"
+   "LLM workspace for engineering design"
   ],
   [
-   "工程平台",
+   "设计平台",
    "Workspace"
   ],
   [
@@ -82,13 +82,13 @@ export const stories=[
   ],
   [
    "识别变更",
-   "核对依据",
-   "接续任务",
+   "核对规范",
+   "恢复进度",
    "提交模型"
   ],
   [
    "Change",
-   "Sources",
+   "Specs",
    "Resume",
    "Commit"
   ]
@@ -101,7 +101,7 @@ export const stories=[
   ],
   [
    "工具编排",
-   "Tool use"
+   "LLM tools"
   ],
   [
    "根据设计约束组织计算、建模与独立复测。",
@@ -113,15 +113,15 @@ export const stories=[
   ],
   [
    "解析需求",
-   "调用顺序",
-   "执行条件",
-   "导出复测"
+   "工具依赖",
+   "执行校验",
+   "尺寸复核"
   ],
   [
    "Inputs",
    "Tool order",
    "Checks",
-   "Measure"
+   "Dimensions"
   ]
  ],
  [
@@ -132,7 +132,7 @@ export const stories=[
   ],
   [
    "知识检索",
-   "Search"
+   "Retrieval"
   ],
   [
    "定位原文，交叉核对相关条款，判断证据能否支持结论。",
@@ -143,16 +143,16 @@ export const stories=[
    "A technical answer may depend on a table, a paragraph and an exception in another document. My pipeline uses OCR for scanned pages and a vision model to check ambiguous regions. It filters sources by permission and version before combining keyword and semantic search. Each citation leads back to its source page. Separate tests cover conflicting rules and cases where the evidence is insufficient to answer."
   ],
   [
-   "原页定位",
-   "补齐证据",
-   "核验规则",
+   "原文定位",
+   "补全证据",
+   "版本核验",
    "对照评测"
   ],
   [
-   "Source",
+   "Sources",
    "Evidence",
-   "Rules",
-   "Evaluate"
+   "Revisions",
+   "Evaluation"
   ]
  ],
  [
@@ -162,8 +162,8 @@ export const stories=[
    "Vision–language retrieval"
   ],
   [
-   "视觉检索",
-   "Vision"
+   "图文检索",
+   "Image–text"
   ],
   [
    "按画面与文字的相似度排序，找出最符合视频帧的描述。",
@@ -189,8 +189,8 @@ export const stories=[
  [
   "efficiency",
   [
-   "模型压缩与推理",
-   "Compression & inference"
+   "模型压缩与推理性能",
+   "Model compression and inference performance"
   ],
   [
    "模型效率",
@@ -205,10 +205,10 @@ export const stories=[
    "A smaller model can run more slowly. In SurgClip, dynamic INT8 quantization reduced the adapter file size by 74.7%, yet each call took 3.39 times as long on the same CPU. I measured retrieval quality separately and evaluated product quantization for the vector index, counting the shared codebook in the storage cost."
   ],
   [
-   "固定基线",
+   "基线设置",
    "文件大小",
-   "检索质量",
-   "实测耗时"
+   "检索精度",
+   "推理延迟"
   ],
   [
    "Baseline",
@@ -220,12 +220,12 @@ export const stories=[
  [
   "alignment",
   [
-   "多源数据与时序对齐",
-   "Data quality and alignment"
+   "多源时序数据对齐",
+   "Time alignment of multiple data sources"
   ],
   [
    "数据对齐",
-   "Data"
+   "Alignment"
   ],
   [
    "区分采样和结果可用的时间，还原预测时已有的数据。",
@@ -239,24 +239,24 @@ export const stories=[
    "可用时间",
    "数据质检",
    "信号对齐",
-   "预测回放"
+   "输入重建"
   ],
   [
    "Timing",
-   "Data checks",
+   "Quality",
    "Alignment",
-   "Replay"
+   "Inputs"
   ]
  ],
  [
   "forecast",
   [
    "多源时序预测",
-   "Time-series forecasting"
+   "Multi-source time-series forecasting"
   ],
   [
    "时序预测",
-   "Forecast"
+   "Forecasting"
   ],
   [
    "对照预测曲线与后续实测值，找出误差从何时开始扩大。",
@@ -267,14 +267,14 @@ export const stories=[
    "Process delays and changes in operating conditions affect forecasts at different horizons. I use lagged readings and rolling statistics to compare ridge regression and tree models against the last observed value. Training and evaluation use separate time blocks or entire trials. Reviewing each forecast against later readings distinguishes errors in magnitude, late turning points and bad inputs."
   ],
   [
-   "划分数据",
+   "时序划分",
    "滞后特征",
    "多步预测",
    "误差分析"
   ],
   [
    "Time split",
-   "Lag",
+   "Lag features",
    "Forecast",
    "Errors"
   ]
@@ -283,7 +283,7 @@ export const stories=[
   "decisions",
   [
    "生产优化与策略仿真",
-   "Process optimization and simulation"
+   "Process optimization and strategy simulation"
   ],
   [
    "策略仿真",
@@ -304,7 +304,7 @@ export const stories=[
    "方案选择"
   ],
   [
-   "Frontier",
+   "Plans",
    "Limits",
    "Stress test",
    "Selection"
@@ -314,7 +314,7 @@ export const stories=[
   "assembly",
   [
    "参数化建模与装配校验",
-   "Parametric modeling and assembly"
+   "Parametric modeling and assembly verification"
   ],
   [
    "装配校验",
@@ -345,7 +345,7 @@ export const stories=[
   "graphics",
   [
    "车间布局与三维可视化",
-   "3D workshop layouts"
+   "3D visualization of workshop layouts"
   ],
   [
    "三维车间",
@@ -375,8 +375,8 @@ export const stories=[
  [
   "systems",
   [
-   "生产监控与批记录全栈开发",
-   "Full-stack software for production teams"
+   "生产监控与电子批记录系统",
+   "Production monitoring and electronic batch records"
   ],
   [
    "全栈系统",
@@ -393,12 +393,12 @@ export const stories=[
   [
    "看板查询",
    "提交更正",
-   "异常处理",
-   "报表核对"
+   "断线重试",
+   "报表核验"
   ],
   [
-   "Read",
-   "Submit",
+   "Dashboard",
+   "Correction",
    "Retry",
    "Report"
   ]
@@ -406,8 +406,8 @@ export const stories=[
  [
   "integration",
   [
-   "工业软件与系统联调",
-   "Industrial software integration"
+   "工业软件与设备联调",
+   "Industrial software and equipment integration"
   ],
   [
    "系统联调",
@@ -423,13 +423,13 @@ export const stories=[
   ],
   [
    "信号对齐",
-   "接收确认",
+   "指令应答",
    "响应回放",
    "现场复测"
   ],
   [
    "Signals",
-   "Receipt",
+   "Reply",
    "Replay",
    "Field test"
   ]
@@ -437,7 +437,7 @@ export const stories=[
  [
   "transfer",
   [
-   "网络传输与中断恢复",
+   "文件传输与断点续传",
    "Resumable file transfer"
   ],
   [
@@ -453,14 +453,14 @@ export const stories=[
    "I implemented resumable transfers and integrity checks in a multithreaded TCP file service. Recovery uses the receiver’s contiguous write offset, with checks for duplicate or missing bytes at the boundary. I tested interrupted transfers of large files and multi-file directories between Linux virtual machines, verifying both the length and contents of the results."
   ],
   [
-   "连接中断",
+   "传输中断",
    "断点协商",
    "续传边界",
-   "内容校验"
+   "文件校验"
   ],
   [
-   "In flight",
-   "Resume point",
+   "Disconnect",
+   "Offset",
    "Continuity",
    "Integrity"
   ]
@@ -468,12 +468,12 @@ export const stories=[
  [
   "deployment",
   [
-   "工业 AI 的离线部署与交付",
-   "Deploying industrial AI on site"
+   "工业 AI 系统离线部署与交付",
+   "Offline deployment of industrial AI systems"
   ],
   [
    "部署交付",
-   "Delivery"
+   "Deployment"
   ],
   [
    "在隔离网络中升级一套 AI 资料助手，验证新版本并演练回退。",
@@ -592,64 +592,64 @@ const descriptions=[
 ];
 const captions=[
  [
-  "文件、模型预览与任务进度",
-  "Files, model preview and task progress"
+  "设计文件、三维预览与任务进度",
+  "Design files, 3D preview and task progress"
  ],
  [
-  "从设计要求生成带尺寸标注的零件",
-  "Design requirements to a dimensioned part"
+  "设计参数解析与三维建模",
+  "Design parameters and 3D modeling"
  ],
  [
-  "从正文和表格中检索证据，逐条标注出处",
-  "From text and tables to a cited answer"
+  "文档检索与引文溯源",
+  "Evidence retrieval and citation tracing"
  ],
  [
-  "视频帧与候选描述匹配",
-  "Matching a frame to a caption"
+  "视频帧与候选描述的匹配排序",
+  "Caption ranking for a video frame"
  ],
  [
-  "计算模块分层示意",
+  "计算模块分层结构",
   "Exploded view of a compute module"
  ],
  [
-  "两种采样频率与延迟到达的报告",
-  "Two sampling rates and a delayed report"
+  "多源信号采样与报告延迟",
+  "Sampling rates and reporting delays"
  ],
  [
-  "预测峰值比实测峰值晚两步",
-  "The forecast peak is two time steps late"
+  "水处理过程多步预测",
+  "Multi-step forecasting in water treatment"
  ],
  [
-  "工况变化时的质量风险与调节成本",
-  "Quality risk and adjustment cost as conditions change"
+  "工况扰动下的风险与成本权衡",
+  "Risk and cost under process disturbances"
  ],
  [
-  "分解装配、轴线与尺寸标注",
-  "Exploded assembly, axis and dimensions"
+  "装配分解图与尺寸标注",
+  "Exploded assembly with dimensions"
  ],
  [
   "车间结构剖视图",
-  "Cutaway of a workshop"
+  "Workshop cross section"
  ],
  [
-  "生产监控与批记录签核",
-  "Production trends and batch approvals"
+  "生产监控与批记录审批",
+  "Production monitoring and batch approval"
  ],
  [
-  "控制柜与操作终端之间的双向信号",
-  "Signals between a cabinet and a terminal"
+  "控制指令与设备反馈",
+  "Control commands and device feedback"
  ],
  [
-  "分块文件传输与中断恢复",
-  "File blocks and a resumed transfer"
+  "文件分块与传输恢复",
+  "File chunking and transfer recovery"
  ],
  [
   "离线升级、验收与回退",
   "Offline upgrade, acceptance testing and rollback"
  ],
  [
-  "虚拟现实头显与双手控制器",
-  "VR headset and tracked controllers"
+  "虚拟现实头显与手持控制器",
+  "VR headset and motion controllers"
  ]
 ];
 export function gallery(t,detail=false,copy=''){

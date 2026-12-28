@@ -1,10 +1,10 @@
-import {stack,mountStack} from './stack.js?v=prism-34';
+import {stack,mountStack} from './stack.js?v=prism-46';
 // All examples are written at the method level.
 const tracks = [
   [
     [
-      "大模型平台与编排",
-      "LLM platforms"
+      "大模型平台与任务编排",
+      "LLM platforms and orchestration"
     ],
     [
       "平台工程",
@@ -36,8 +36,8 @@ const tracks = [
   ],
   [
     [
-      "大模型生成与验证",
-      "LLM generation & validation"
+      "大模型生成与结果验证",
+      "LLM generation and validation"
     ],
     [
       "生成式 AI",
@@ -70,7 +70,7 @@ const tracks = [
   [
     [
       "知识检索与模型评测",
-      "Retrieval & LLM evaluation"
+      "Retrieval and LLM evaluation"
     ],
     [
       "大模型工程",
@@ -117,7 +117,7 @@ const tracks = [
       "多源对齐",
       "特征构建",
       "多步预测",
-      "时序验证"
+      "时序回测"
     ],
     [
       "Align",
@@ -135,8 +135,8 @@ const tracks = [
   ],
   [
     [
-      "约束优化与决策",
-      "Optimization & decisions"
+      "约束优化与决策支持",
+      "Constrained optimization"
     ],
     [
       "决策系统",
@@ -202,7 +202,7 @@ const tracks = [
   [
     [
       "生成模型与数字孪生",
-      "Generative AI & simulation"
+      "Generative models and digital twins"
     ],
     [
       "仿真与数据生成",
@@ -213,7 +213,7 @@ const tracks = [
       "I model component dependencies and use exploded assemblies, sections and clearance measurements to assess a change. Independent checks verify exported geometry. Simulation and synthetic data can supplement tests for operating conditions with few field observations."
     ],
     [
-      "参数建模",
+      "参数化建模",
       "场景生成",
       "仿真对照",
       "覆盖评估"
@@ -234,8 +234,8 @@ const tracks = [
   ],
   [
     [
-      "视觉语言与模型效率",
-      "Vision, language & efficiency"
+      "视觉语言模型与推理效率",
+      "Vision–language model efficiency"
     ],
     [
       "研究与个人实验",
@@ -267,8 +267,8 @@ const tracks = [
   ],
   [
     [
-      "全栈开发与可靠性",
-      "Full-stack systems"
+      "全栈开发与系统可靠性",
+      "Full-stack systems and reliability"
     ],
     [
       "工程实现与交付",
@@ -282,7 +282,7 @@ const tracks = [
       "界面与服务",
       "状态管理",
       "回归验证",
-      "发布恢复"
+      "发布回退"
     ],
     [
       "Build",

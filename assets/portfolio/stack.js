@@ -1,7 +1,7 @@
 const areas=[
   [
-    "模型与视觉",
-    "AI & vision",
+    "视觉语言模型",
+    "Vision and text",
     "PyTorch · OpenCLIP",
     "PyTorch · Transformers · OpenCLIP · OpenCV · LoRA · QLoRA · ONNX Runtime",
     "将图像、视频帧和文本映射到共享特征空间，用检索排名与错例分析评估领域适配效果。在目标设备上分别测量压缩前后的准确率、存储占用与推理延迟。",
@@ -63,7 +63,7 @@ const areas=[
     "Deployment packages match site hardware and network constraints. API and browser regression tests cover key workflows, error handling and recovery. Release checks include offline installation and rollback.",
     "deployment",
     "部署与交付",
-    "On-site deployment"
+    "Offline deployment"
   ],
   [
     "图形与交互",
@@ -84,7 +84,7 @@ const areas=[
     "开发数据处理工具、模型服务、实时图形应用与并发网络程序。跨进程或跨设备执行时，重点处理状态同步、任务恢复与数据完整性，验证重试不会引入重复写入。",
     "Projects span data tools, inference services, real-time graphics and concurrent network programs. Work across processes and devices calls for state synchronization, restart recovery, integrity checks and safe retries.",
     "transfer",
-    "文件传输与恢复",
+    "文件断点续传",
     "Resumable transfers"
   ]
 ];
