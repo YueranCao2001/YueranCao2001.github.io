@@ -308,6 +308,25 @@ function meta(){
   document.title=titles[current.view];
   $('meta[property="og:title"]').content=document.title;
 }
+// These blocks have the same DOM order in both languages, including collapsed items.
+const readingBlocks={
+  experience:'.experience .item-top, .experience-body > h3, .experience-body > p, .research-role > p, .org-pair, .fde-details > summary, .fde-responsibilities > li, #timeline, .career-extra .section-body > *, .education-item',
+  home:'.folio-bio p, .highlights > a, .net-drawing, .net-list > div, #branch-readout, .track-nav, .track-display, .home-section:not(.atlas)',
+  surgclip:'.intro, .result-card, .project-meta, .section-body > p, .mini-grid > *, .method-list > *, .architecture, .table-scroll, .metric, .research-note, .insight, .publication',
+  projects:'.case-current, .flow-stage, .flow-copy, #llm-studies > [data-study-key]'
+};
+function blockPosition(view,cutoff){
+  const list=readingBlocks[view];
+  if(!list)return null;
+  const edge=header.getBoundingClientRect().bottom;
+  for(const [index,node] of main.querySelectorAll(list).entries()){
+    const box=node.getBoundingClientRect();
+    if(!box.height||box.bottom<=cutoff||box.top>Math.min(cutoff+96,innerHeight))continue;
+    // Retain the heading's gap, or the fraction read within a long paragraph.
+    return {list,index,gap:Math.max(0,box.top-edge),fraction:Math.max(0,(edge-box.top)/box.height)};
+  }
+  return null;
+}
 // Preserve the visible block when the toolbar or surrounding copy changes height.
 function readingPosition(){
   if(!scrollY)return null;
@@ -322,6 +341,8 @@ function readingPosition(){
       }
     }
   }
+  const block=blockPosition(current?.view,cutoff);
+  if(block)return block;
   if(current?.view!=='projects')return null;
   const visible=el=>{const b=el.getBoundingClientRect();return b.height&&b.bottom>cutoff&&b.top<innerHeight};
   const item=Array.from(main.querySelectorAll('.index-work')).find(el=>el.querySelector('[aria-expanded=true]')&&visible(el));
@@ -341,9 +362,13 @@ function positionView(revision,focus,scroll,restore,smooth=false,reference=null)
       const title=(anchor&&(anchor.id==='timeline'?anchor:anchor.querySelector('h2,summary')||anchor))||$('h1',main);
       if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
     }
-    const target=current.view!=='learning'&&reference&&main.querySelector(reference.selector);
-    if(target){
-      scrollBy({top:target.getBoundingClientRect().top-reference.top,behavior:'instant'});
+    const target=current.view!=='learning'&&reference&&(reference.list
+      ?main.querySelectorAll(reference.list)[reference.index]
+      :main.querySelector(reference.selector));
+    if(target&&target.getBoundingClientRect().height){
+      const box=target.getBoundingClientRect();
+      const top=reference.list?header.getBoundingClientRect().bottom+reference.gap-reference.fraction*box.height:reference.top;
+      scrollBy({top:box.top-top,behavior:'instant'});
     }else if(current.anchor&&!restore&&(focus||!scroll)){
       const anchor=document.getElementById(current.anchor);
       anchor?.scrollIntoView({block:'start',behavior:smooth&&!reduce.matches?'smooth':'instant'});
