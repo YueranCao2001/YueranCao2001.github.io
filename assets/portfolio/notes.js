@@ -1389,6 +1389,7 @@ const translatedSeed = [
   "An introduction to attention"
 ];
 const englishTitles = new Map(SEED.map((note,i)=>[note.path,translatedSeed[i]]));
+englishTitles.set('daily/2026/12/2026-12-28-industrial-sql-tools.md','Tool calls and read-only queries for industrial data analysis');
 export function noteLabel(entry,lang){
   return lang==='en'?(englishTitles.get(entry.path)||entry.title):entry.title;
 }
@@ -1690,7 +1691,7 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
       const groups=new Map();
       for(const entry of entries){const month=entry.date.slice(0,7);if(!groups.has(month))groups.set(month,[]);groups.get(month).push(entry);}
       for(const [month,items]of groups){
-        const section=element('section','topic-section date-section');
+        const section=element('section','topic-section date-section');section.dataset.month=month;
         const [year,number]=month.split('-').map(Number);
         const monthTitle=lang==='en'?new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(year,number-1,1))):year+' 年 '+number+' 月';
         section.append(groupHeading(monthTitle,items.length));
@@ -1709,7 +1710,16 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
         frag.append(section);
       }
     }
+    // A background sync can replace the heading a keyboard user just navigated to.
+    const active=document.activeElement;
+    const from=results.contains(active)&&active.matches('.topic-header h2')?active.closest('.topic-section'):null;
     results.replaceChildren(frag);renderStatus(entries.length);mapGroups();
+    if(from){
+      const key=from.dataset.month?'month':'topic';
+      const current=Array.from(results.querySelectorAll('.topic-section')).find(section=>section.dataset[key]===from.dataset[key]);
+      const heading=current?.querySelector('.topic-header h2');
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+    }
   }
   function setMode(mode){if(preferences.mode===mode)return;preferences.mode=mode;rememberPreferences();renderResults();}
   dateButton.addEventListener('click',()=>setMode('date'),events);

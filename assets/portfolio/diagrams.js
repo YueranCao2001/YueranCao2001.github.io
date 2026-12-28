@@ -1262,7 +1262,7 @@ function draw(id,n,alt,t,value){
           })+summary(t('训练窗口','Training window'),t('检查全部 8 个目标','Check all 8 targets'));
         break;
       }
-      art=columns(t('多步预测','Forecast horizon'),t('未来 8 步','8 steps ahead'))+
+      art=columns(t('多步预测','Forecast horizon'),n===3?t('第 '+(value??5)+' 步 / 共 8 步','Step '+(value??5)+' of 8'):t('未来 8 步','8 steps ahead'))+
         seq(5,j=>l(21,62+38*j,480,62+38*j,rule,1,'3 5'))+
         l(X,52,X,219,sub,1.2,'5 4')+run(history,sub,2.1)+seq(10,i=>dot(21+i*dx,y(prev[i]),3,sub));
       {
@@ -1958,11 +1958,7 @@ export function mountDiagrams(root,t,stories){
       $('.flow-plot').setAttribute('aria-label',$('.flow-copy h3').textContent+' · '+readout(id,k,t));
     }
   }
-  let placementChanged=false;
-  slider.oninput=()=>{
-    if(id==='immersive')placementChanged=true;
-    adjust(slider.value,true);
-  };
+  slider.oninput=()=>adjust(slider.value,true);
 
   $('[data-form-replay]').onclick=()=>replay($('.flow-art'));
   function update(saved){
@@ -1976,7 +1972,7 @@ export function mountDiagrams(root,t,stories){
       summary.querySelector('h4').textContent=heading;
       summary.querySelector('p').textContent=copy;
     }
-    progress.set(id,[stage,alt]);
+    progress.set(id,[stage,alt,saved]);
     steps.forEach((el,i)=>{el.setAttribute('aria-pressed',String(i===stage));el.toggleAttribute('data-done',i<stage)});
     options();
     // A rejected tool call or failed acceptance check must be corrected before continuing.
@@ -1994,6 +1990,7 @@ export function mountDiagrams(root,t,stories){
     }
     steps[3].lastElementChild.textContent=alt?t(...alternateStep[id]):names[3];
     $('[data-advance]').textContent=mode?.remedy&&option?mode.remedy(option):stage<3?t('下一步 · '+nextName+' →','Next · '+nextName+' →'):t('从头查看 ↺','Restart ↺');
+    if(id==='immersive'&&stage===2)$('[data-advance]').textContent=t('松手验证 →','Release and check →');
     $('[data-advance]').classList.toggle('restart',stage===3);
     $('[data-compare]').hidden=stage!==3;
     $('[data-compare]').textContent=id==='workspace'?(alt?t('恢复设计 R1','Restore R1'):t('改为设计 R2','Switch to R2')):alt?t('返回原结果','Original result'):info.compare;
@@ -2024,15 +2021,16 @@ export function mountDiagrams(root,t,stories){
   }
   const set=(i,state=false)=>{
     if(i===stage&&state===alt)return;
-    if(id==='immersive'&&i===3&&stage===2&&placementChanged)state=Number(slider.value)>0;
-    placementChanged=false;
+    if(id==='immersive'&&i===3&&stage===2)state=Number(slider.value)>0;
+    // A comparison hides the slider. Keep its value until the visitor leaves this step.
+    const saved=i===3&&stage===3&&(id==='graphics'||id==='forecast')?progress.get(id)?.[2]:undefined;
     if(i===3&&steps[3].getAttribute('aria-disabled')==='true'){
       if(stage!==2){stage=2;alt=false;update()}
       $('[data-advance]').focus({preventScroll:true});
       return;
     }
     if(i===0){scenarios.delete(id+'-2');scenarios.delete(id+'-3')}
-    stage=i;alt=state;update();
+    stage=i;alt=state;update(saved);
     const prefix='#projects/'+id+'/flow';
     if(location.hash===prefix||location.hash.startsWith(prefix+'/')){
       history.replaceState(history.state,'',prefix+'/'+(i+1));
@@ -2079,7 +2077,6 @@ export function mountDiagrams(root,t,stories){
   opts.onchange=()=>select(+opts.value);
   root.querySelectorAll('[data-skip]').forEach(el=>el.onclick=()=>select(+opts.value+Number(el.dataset.skip)));
   const show=(entry,index,start)=>{
-    placementChanged=false;
     id=entry[0];
     if(start&&id===start.path){
       progress.set(id,[start.step,false]);

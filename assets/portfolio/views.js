@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-49';
+import {cloudViewer} from './particles.js?v=prism-50';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -135,7 +135,7 @@ function correspondence(main,t){
   }
   function load(event){set(reduce.matches);field.show('contact',event?.type==='click',reduce.matches)}
   button.onclick=()=>set(!paused);replay.onclick=load;
-  board.onpointermove=board.onpointerdown=field.touch;board.onpointerleave=field.leave;
+  board.onpointermove=board.onpointerdown=field.touch;board.onpointerleave=field.leave;board.onpointercancel=()=>field.leave();
   let inView=false;
   const visibility=()=>field.visible(inView&&!document.hidden);
   const io=new IntersectionObserver(([e])=>{inView=e.isIntersecting;visibility()});

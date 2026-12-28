@@ -25,7 +25,8 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
     pause(value){paused=value;renderer?.pause(value)},
     visible(value){visible=value;renderer?.visible(value)},
     touch(event){renderer?.touch(event)},
-    leave(){renderer?.leave()},
+    // Touch generates pointerleave on release. Let the short impulse decay naturally.
+    leave(event){if(event?.pointerType!=='touch')renderer?.leave()},
     destroy(){
       dead=true;cancelAnimationFrame(frame);clearTimeout(timer);
       if(!renderer)return;

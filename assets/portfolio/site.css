@@ -759,7 +759,8 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 .bench-measure i:after{content:'';display:block;width:var(--rate);background:var(--muted);height:100%}
 .bench-measure+.bench-measure i:after{background:var(--accent)}
 .bench-measure b{text-align:right;font-weight:500}
-#contact-section .contact-text,.highlights p {text-wrap:balance}
+#contact-section .contact-text {text-wrap:pretty}
+.highlights p {text-wrap:balance}
 .project-page .architecture img {object-fit:contain}
 :root[data-theme=dark] .project-page .architecture img{background:#f6f8fa}
 .career-ticks em{font-style:normal}
