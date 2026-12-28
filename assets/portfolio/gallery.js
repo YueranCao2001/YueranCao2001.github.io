@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-44';
+import {cloudViewer} from './particles.js?v=prism-45';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -135,7 +135,7 @@ export const stories=[
    "Search"
   ],
   [
-   "从原页定位到多条款核验，检验证据是否足以支持结论。",
+   "定位原文，交叉核对相关条款，判断证据能否支持结论。",
    "Trace claims to source passages and test whether the evidence is sufficient."
   ],
   [
@@ -534,12 +534,12 @@ const descriptions=[
   "Workspace with a file list, model preview and task progress"
  ],
  [
-  "设计要求通过模型处理，生成带尺寸标注的三维零件",
-  "Model layers turn design requirements into a dimensioned 3D part"
+  "大模型解析设计要求，调用建模工具生成带尺寸标注的三维零件",
+  "A language model interprets the design requirements and calls a CAD tool to generate a dimensioned part"
  ],
  [
-  "答案中的两处引用分别指向两份文档中的原文",
-  "Two citations connect an answer to the relevant passages in two documents"
+  "检索命中的段落和表格行分别标为 1 和 2，答案中的两处引用与原文编号一一对应。",
+  "A search retrieves a paragraph and a table row. Citations 1 and 2 in the answer match the numbered sources."
  ],
  [
   "视频帧与七条描述匹配，正确描述位列第三",
@@ -554,8 +554,8 @@ const descriptions=[
   "Two sampling rates and a delayed report"
  ],
  [
-  "水池运行趋势与八步预测，实测峰值和预测峰值相隔两步",
-  "Operating basins with measured and forecast peaks two steps apart"
+  "水处理过程的八步预测示例。实测值在第 3 步达到峰值，预测峰值出现在第 5 步。",
+  "In this eight-step water treatment example, the measured value peaks at step 3 and the forecast peaks at step 5."
  ],
  [
   "六组方案的风险与成本，扰动后选出符合约束的最低成本方案",
@@ -600,8 +600,8 @@ const captions=[
   "Design requirements to a dimensioned part"
  ],
  [
-  "对照两份原文核验答案中的引用",
-  "Checking an answer against two sources"
+  "从正文和表格中检索证据，逐条标注出处",
+  "From text and tables to a cited answer"
  ],
  [
   "视频帧与候选描述匹配",
@@ -616,12 +616,12 @@ const captions=[
   "Two sampling rates and a delayed report"
  ],
  [
-  "水处理池组与八步预测",
-  "Water basins and an eight-step forecast"
+  "预测峰值比实测峰值晚两步",
+  "The forecast peak is two time steps late"
  ],
  [
-  "工艺设备与方案权衡曲线",
-  "Process equipment and a trade-off curve"
+  "工况变化时的质量风险与调节成本",
+  "Quality risk and adjustment cost as conditions change"
  ],
  [
   "分解装配、轴线与尺寸标注",
@@ -644,8 +644,8 @@ const captions=[
   "File blocks and a resumed transfer"
  ],
  [
-  "双版本部署与离线验收",
-  "Offline release and rollback"
+  "离线升级、验收与回退",
+  "Offline upgrade, acceptance testing and rollback"
  ],
  [
   "虚拟现实头显与双手控制器",

@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-44';
+import {cloud} from './workshop.js?v=prism-45';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
@@ -61,7 +61,8 @@ function createViewer(viewport,onRest,ids,initial){
     switch(id){
       case 'workspace': return .8*x+.2*y;
       case 'generation': return x<.3?.1+.45*x:x>.7?.68+.28*h:x;
-      case 'retrieval': return .82*x+.18*y;
+      // First identify the sources, then search the index and place both citations.
+      case 'retrieval': return x<.32?.62*x+.11*y:x<.665?.34+.68*(x-.32)+.07*(1-y):.67+.36*(x-.665)+.21*y;
       case 'vision': return x<.56?.67*x:.56+.39*y;
       case 'efficiency': return .78*h+.22*(1-Math.abs(x*2-1));
       case 'alignment': return .9*x+.1*y;

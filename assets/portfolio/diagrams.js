@@ -49,7 +49,7 @@ function examples(t){
     forecast: {compare:t(...["与基线比较","Compare with baseline"]), steps:[
       t(...[["八步预测如何划分训练集和验证集？","要评估预测能为生产调节预留多少时间，验证时就要按现场的时间顺序回放数据。我留出连续时段或完整批次，再按目标时刻检查训练窗口。只要八个预测目标中有一个进入留出段，整个窗口就不能用于训练。"],["Where should training stop for an eight-step forecast?","An operator needs time to act. To test how much warning a model can provide, I hold out complete runs or consecutive periods. A training window must end before that boundary, including its last target. Even one of eight targets crossing the split would expose part of the evaluation period."]]),
       t(...[["把输入变化和过程响应放在一起看","在这个示例中，输入信号先上升，过程读数随后才跟上。我保留多路信号的滞后值和滚动统计量，让模型区分“刚开始变化”和“变化已经传到下游”。所有特征都只用预测起点之前或当时已到达的读数。"],["Represent the delay between input and response","The input rises before the measured response follows. Lagged values show when the change began, while rolling statistics capture the recent level and variation of each signal. Features at the forecast origin use only readings already available at that time."]]),
-      t(...[["从同一时点出发，比较未来八步的预测","模型预测信号将在第 5 步达到峰值。作为参照，最简单的基线将起点的最后一次读数保持八步不变。把两条预测与随后八步的实测值逐一对照，就能看出提前多久预测时，模型比沿用基线误差更小确。"],["Compare eight horizons from the same origin","The forecast rises to a peak at step five. A persistence baseline holds the last reading constant for all eight steps. Saving both trajectories at the same origin makes it possible to measure the value of the model at each lead time as observations arrive."]]),
+      t(...[["从同一时点出发，比较未来八步的预测","模型预测信号将在第 5 步达到峰值。作为参照，最简单的基线将起点的最后一次读数保持八步不变。将两组预测与实测值逐步对照，就能看出在哪些预测步长上，模型的误差小于基线。"],["Compare eight horizons from the same origin","The forecast rises to a peak at step five. A persistence baseline holds the last reading constant for all eight steps. Comparing both forecasts with the observed values at each step shows where the model beats the baseline."]]),
       t(...[["预测峰值滞后两步，可能误导调节方向","实测信号在第 3 步见顶，预测直到第 5 步才转向。两步之间现场读数已经下降，模型仍预示上升。若提前调节依赖变化方向，这段时间的误判比一个全程平均误差更值得复盘。"],["Two steps late at the turning point","The signal peaks at step three. The forecast keeps rising until step five. For two steps it points in the opposite direction to the measured process. An adjustment based on the predicted trend would be particularly sensitive to this interval."]]),
       t(...[["前四步模型更准，后四步基线更准","用图中示例序列计算平均绝对误差，前四步模型为 7，基线为 23。后四步模型升至 22.75，基线降至 5。选模时需要把业务要求的提前量单独拿出来评估，再用更多批次确认这一差异能否复现。"],["The better forecast changes with the horizon","On this illustrative trace, mean absolute error is 7 for the model and 23 for persistence over steps 1–4. Over steps 5–8 it is 22.75 and 5 respectively. Model selection should reflect the lead time an operation needs and check that advantage across many runs."]])
     ]},
@@ -1294,7 +1294,7 @@ function draw(id,n,alt,t,value){
       }else if(n===1){
         art+=l(118,89,118,114,sea,1.2)+l(164,88,164,114,sea,1.2)+run('M118 104H164',sea,2)+
           line('M125 100l-7 4 7 4M157 100l7 4-7 4',sea,1.9)+
-          tx(182,111,t('1 秒后确认接收','Receipt at 1 s'),sea,17)+
+          tx(182,111,t('第 1 秒收到应答','Reply at 1 s'),sea,17)+
           run('M118 224H164',sub,2.2)+dot(164,224,3.5,sea)+
           mid(340,202,t('等待现场反馈','Awaiting sensor response'),sub,16);
       }else if(n===2){

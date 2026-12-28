@@ -1,5 +1,5 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-44';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-44';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-45';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-45';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-44';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-43';
 
@@ -13,7 +13,7 @@ async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-44'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-44'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-45'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -241,8 +241,8 @@ function projectSections(){
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
   "industrial-data-analyst":[
-    "在同一组 16 道合成开发题上，直接生成 SQL 答对 3 道，改用周视图后答对 12 道。只读工具方案经参数校验后答对 16 道。另留 60 道题用于独立验收。",
-    "On 16 synthetic development queries, direct SQL answered 3 correctly. A weekly view yielded 12 correct answers. Read-only tools with argument checks yielded 16. A separate 60-question test is pending."
+    "在同一组 16 道合成开发题中，模型直接生成 SQL 答对 3 道，改用按周汇总的视图后答对 12 道。使用只读工具时，加入参数校验后，答对数从 9 道增至 16 道。另留 60 道题用于独立测试。",
+    "On 16 synthetic development questions, the model answered 3 correctly by generating SQL directly and 12 using a weekly view. With read-only tools, argument validation raised the score from 9 to 16. A separate 60-question test is pending."
   ],
   "chart-vlm": [
     "固定回答格式，在 48 道未参与训练的合成题上比较图表问答效果。LoRA 微调后，答对的题目从 35 道增至 44 道，净增的 9 道均来自未标注数值的图表。",

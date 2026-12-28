@@ -252,35 +252,110 @@ function lab(topic,g){
 function modules(topic,g){
   const {line,path,box,tank,circle}=g, tau=Math.PI*2;
   if(topic==='retrieval'){
-    // Two source regions enter the lens. Their corresponding citations
-    // remain separate on the answer sheet so the reader can trace each claim.
-    const frame=(x,y,w,h,c=1,z=0)=>path([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],[x,y,z]],c);
-    for(const y of [-8,119]){
-      frame(-231,y+6,123,104,0,-9);
-      frame(-237,y,123,104);
-      line([-225,y+89,0],[-161,y+89,0],1);
-      if(y>0){
-        for(const [j,w] of [94,69,86,95,71,50].entries())line([-225,y+73-j*11,0],[-225+w,y+73-j*11,0],j===2?2:1);
+    // Cards share a gentle tilt. Depth stays independent so the source
+    // markers, lens and index remain distinct as the camera moves.
+    const at=(x,y,d=0)=>{
+      const k=.475*y+.88*d;
+      return [.9*x+.436*k,-.88*y+.475*d,-.436*x+.9*k];
+    };
+    const stroke=(points,c=1)=>path(points.map(p=>at(...p)),c);
+    const panel=(x,y,z,tilt)=>{
+      const p=(u,v,d=0)=>at(x+u,y+v+tilt*u,z+d-u*.22);
+      const pen=(points,c=1)=>path(points.map(a=>p(...a)),c);
+      const rect=(u,v,w,h,c=1,d=0)=>pen([[u,v,d],[u+w,v,d],[u+w,v+h,d],[u,v+h,d],[u,v,d]],c);
+      const rule=(u,v,w,c=1,d=0)=>line(p(u,v,d),p(u+w,v,d),c);
+      const tag=(u,v,n)=>{
+        const ring=Array.from({length:25},(_,i)=>p(u+16*Math.cos(tau*i/24),v+16*Math.sin(tau*i/24),5));
+        path(ring,2);
+        const num=n===1?[[-4,-4],[1,-8],[1,8],[-4,8],[5,8]]:[[-5,-5],[-2,-8],[3,-8],[6,-5],[5,-2],[-5,8],[6,8]];
+        path(num.map(([a,b])=>p(u+1.24*a,v+1.24*b,6)),3);
+      };
+      return {p,pen,rect,rule,tag};
+    };
+    // Original text and table. Repeat each source ID next to the cited claim.
+    for(const n of [1,2]){
+      const a=n===1,y=a?-154:7;
+      const {p,pen,rect,rule,tag}=panel(-292,y,-6,.13);
+      for(let i=1;i<=3;i++)pen([[4*i,0,-5*i],[4*i,-4*i,-5*i],[165+4*i,-4*i,-5*i],[165+4*i,116-4*i,-5*i],[165,116-4*i,-5*i]],i===3?1:0);
+      rect(0,0,165,116,3);
+      rule(14,16,52,3);rule(14,20,52,1);
+      for(let i=0;i<3;i++)rule(134+i*7,17,2,2);
+      if(a){
+        for(const [i,len] of [128,102,0,0,119,73].entries())if(len)rule(14,33+i*14,len);
+        rect(9,54,120,22,2);
+        for(let t=57;t<=73;t+=4)rule(12,t,114,0);
+        rule(15,65,104,2);
       }else{
-        frame(-225,y+14,99,58,3);
-        for(const d of [42,72])line([-225+d,y+14,0],[-225+d,y+72,0],3);
-        for(const d of [28,43,58])line([-225,y+d,0],[-126,y+d,0],3);
+        rect(13,32,112,69);
+        for(const t of [49,84])pen([[t,32],[t,101]]);
+        for(const t of [50,76])rule(13,t,112);
+        for(const t of [41,63,88])for(const u of [20,56,91])rule(u,t,u===56?13:22,t===63?2:3);
+        rect(9,52,120,22,2);
       }
-      frame(-229,y+42,107,18,2);
-      path([[-122,y+51,1],[-85,y+51,1],[-50,y>0?148:93,1]],2);
+      tag(147,a?65:63,n);
+      path([p(162,a?65:63,4),at(-97,a?-68:89),at(-72,a?-74:17,12),at(-54,a?-74:-1,15)],2);
     }
-    circle(-13,121,0,46,1,'xy');circle(-13,121,0,39,2,'xy');
-    path([[14,83,0],[56,41,0],[65,51,0],[24,93,0]],1);
-    for(const d of [17,0,-17])line([-39,121+d,0],[d===-17?1:13,121+d,0],d?1:2);
-    path([[90,15,0],[90,211,0],[200,211,0],[225,186,0],[225,15,0],[90,15,0]]);
-    path([[200,211,0],[200,186,0],[225,186,0]],3);
-    line([104,188,0],[168,188,0],1);
-    for(const y of [152,84]){
-      path([[33,121,0],[60,121,0],[75,y,0],[98,y,0]],2);
-      circle(110,y,0,10,2,'xy');
-      path([[105,y,0],[109,y-4,0],[116,y+5,0]],2);
-      for(const [i,n] of [79,66,74,46].entries())line([130,y-12*i,0],[130+n,y-12*i,0],i===0?2:1);
+
+    // A three-tier search index below the lens, with ports and a dotted top.
+    const rim=(y,r,a,b,c)=>{
+      const count=Math.ceil((b-a)*r/4);
+      path(Array.from({length:count+1},(_,i)=>{
+        const angle=a+(b-a)*i/count;
+        return at(-9+r*Math.cos(angle),y+.29*r*Math.sin(angle),r*Math.sin(angle)-26);
+      }),c);
+    };
+    for(let i=0;i<3;i++){
+      const y=76+i*25;
+      rim(y,65,0,i?tau/2:tau,3);rim(y+17,65,0,tau/2,3);
+      for(let j=0;j<=48;j++){
+        const u=Math.PI*j/48,x=-9+65*Math.cos(u),v=y+19*Math.sin(u),d=65*Math.sin(u)-26;
+        stroke([[x,v,d],[x,v+17,d]],!j||j===48?3:j>33&&j<40?2:0);
+      }
+      rim(y+8,54,.31,1.29,2);
     }
+    for(let r=7;r<63;r+=6)rim(76,r,0,tau,0);
+    for(let i=-2;i<=2;i++)stroke([[-9+i*8,74,0],[-9+i*5,40,5]],i===0?2:0);
+    // Bevelled search lens. Two selected matches rise out of a field of candidates.
+    const lens=(r,d,c,start=0,end=tau)=>{
+      const count=Math.ceil((end-start)*r/4);
+      path(Array.from({length:count+1},(_,i)=>{
+        const a=start+(end-start)*i/count;
+        return at(-6+r*Math.cos(a),-42+r*Math.sin(a),d);
+      }),c);
+    };
+    lens(77,12,3);lens(74,15,1);lens(66,17,2);
+    for(let i=1;i<4;i++)lens(77-i*2,13,0,.9,3.8);
+    lens(70,16,2,3.52,4.58);
+    const handle=(u,v)=>at(-6+.66*u-.75*v,-42+.75*u+.66*v,16);
+    for(let j=-11;j<=11;j+=2)line(handle(76,j),handle(138,j),Math.abs(j)===11?3:0);
+    for(const t of [78,84,89,134,138])line(handle(t,-11),handle(t,11),t===89?2:3);
+    const hits=[[-26,-73],[20,-12]];
+    for(let i=1;i<158;i++){
+      const r=4.88*Math.sqrt(i),x=-6+r*Math.cos(i*2.4),y=-42+r*Math.sin(i*2.4);
+      if(hits.every(([u,v])=>Math.hypot(x-u,y-v)>15))g.point(...at(x,y,8+Math.sin(i)*14),i%4?0:1);
+    }
+    for(const [i,[x,y]] of hits.entries()){
+      path(Array.from({length:21},(_,j)=>at(x+10*Math.cos(tau*j/20),y+10*Math.sin(tau*j/20),17)),2);
+      for(const t of [-2,0,2])stroke([[x-3,y+t,18],[x+3,y+t,18]],2);
+      stroke([[-54,i?-1:-74,15],[x-10,y,17]],2);
+    }
+    // Keep the two routes separate through the answer and its references.
+    const {pen,rect,rule,tag,p}=panel(122,-118,4,.13);
+    for(let i=1;i<=2;i++)pen([[164,26,-6*i],[164+i*5,33,-6*i],[164+i*5,226+4*i,-6*i],[6,226+4*i,-6*i],[0,226,-6*i]],i===1?0:1);
+    pen([[0,0],[136,0],[164,28],[164,226],[0,226],[0,0]],3);
+    pen([[136,0],[136,28],[164,28]],3);
+    for(let i=4;i<28;i+=4)rule(136,i,i,0);
+    for(let i=0;i<3;i++)rule(16,20+i*3,79,3);
+    rule(16,39,106,1);
+    for(const [i,[x,y]] of hits.entries()){
+      const v=75+76*i,Y=-118+v+2;
+      path([at(x+10,y,17),at(i?51:75,y,16),at(94,Y,4),p(11,v,4)],2);
+      stroke([[105,Y-6,5],[113,Y,5],[105,Y+6,5]],2);
+      tag(26,v,i+1);
+      for(const [j,len] of [96,78,93,59].entries())rule(50,v-6+12*j,len,j===0?2:1);
+      pen([[21,v+30],[25,v+34],[34,v+24]],2);
+    }
+    rule(14,206,137,0);
   }
   if(topic==='efficiency'){
     box(0,0,0,204,10,204,1);box(0,50,0,169,8,169,3);

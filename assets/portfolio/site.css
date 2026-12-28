@@ -1991,7 +1991,7 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .home-page .folio-words .identity {margin-top:clamp(18px,1.8vw,26px);font-size:clamp(14px,1.1vw,16px)}
   .home-page .home-showcase {width:100%;max-width:580px;justify-self:center}
 }
-@media screen and (min-width:676px) and (max-width:980px) {
+@media screen and (min-width:660px) and (max-width:980px) {
   .home-page .folio-intro,html[lang=en] .home-page .folio-intro {
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto auto;
     column-gap:clamp(14px,2.4vw,23px);padding-top:16px;
@@ -2014,7 +2014,7 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .home-page .home-showcase .topic-choices button {font-size:12px;padding-inline:1px}
 }
 
-@media screen and (max-width:675px) {
+@media screen and (max-width:659.98px) {
   .home-page .folio-intro .folio-words {display:block;grid-column:1;width:100%;max-width:485px;margin-inline:auto}
   .home-page .intro-name {gap:clamp(13px,4vw,24px)}
   .home-page .intro-name img {width:clamp(74px,24vw,132px)}
@@ -2067,26 +2067,29 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .home-page .intro-name img{width:clamp(125px,12.65vw,179px)}
   .home-page .intro-name h1,html[lang=zh-CN] .home-page .intro-name h1{font-size:clamp(51px,5vw,74px)}
   html[lang=en] .home-page .intro-name h1{font-size:clamp(47px,4.4vw,66px)}
-  .home-page .intro-name .intro-role {font-size:clamp(18px,1.52vw,22px);margin-top:clamp(13px,1.3vw,20px)}
-  .home-page .intro-name .alternate-name {margin-top:9px}
+  .home-page .intro-name .intro-role {font-size:clamp(18px,1.52vw,22px);margin-top:clamp(17px,1.64vw,25px)}
+  .home-page .intro-name .alternate-name {margin-top:clamp(13px,1.2vw,18px)}
   .home-page .folio-words .identity {font-size:clamp(15px,1.16vw,17px)}
 }
-@media screen and (min-width:676px) and (max-width:980px){
+@media screen and (min-width:660px) and (max-width:980px){
   .home-page .intro-name {gap:clamp(12px,1.6vw,17px)}
   .home-page .intro-name img{width:clamp(86px,12.3vw,117px)}
+  .home-page .intro-name .alternate-name {margin-top:clamp(9px,1.3vw,12px)}
+  .home-page .intro-name .intro-role {margin-top:clamp(10px,1.6vw,14px)}
   .home-page .folio-words .identity {margin-top:18px;row-gap:8px}
   .home-page .identity li {gap:9px}
   .home-page .folio-intro .intro-links a {font-size:13px;gap:5px}
   html[lang=en] .home-page .folio-intro .intro-links a span {display:none}
 }
-@media screen and (max-width:675px){
+@media screen and (max-width:659.98px){
   .home-page .intro-name img {width:clamp(78px,26vw,142px)}
   .home-page .intro-name .intro-role {font-size:clamp(13px,3.65vw,18px)}
   .home-page .folio-intro .intro-links a {font-size:clamp(13px,3.55vw,15px);gap:6px}
   .home-page .folio-intro .intro-links {margin-top:17px}
   .home-page .folio-words .identity{margin-top:18px;gap:6px;font-size:clamp(13.5px,3.6vw,15px)}
   .home-page .folio-intro .home-showcase {margin-top:8px}
-  .home-page .intro-name .alternate-name {margin-top:6px}
+  .home-page .intro-name .alternate-name {margin-top:9px}
+  .home-page .intro-name .intro-role {margin-top:10px}
   .home-page .identity li {gap:9px}
   html[lang=en] .home-page .folio-intro .intro-links a span {display:inline}
 }
@@ -2094,7 +2097,7 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   html[lang=en] .home-page .folio-intro .intro-links a span {display:none}
   .home-page .intro-name {gap:12px}
 }
-@media screen and (min-width:676px) and (max-height:480px){
+@media screen and (min-width:660px) and (max-height:480px){
   .home-page .folio-words .identity{margin-top:14px;gap:5px}
   .home-page .folio-intro .intro-links {margin-top:15px}
   .home-page .folio-intro .intro-links a{min-height:44px}
