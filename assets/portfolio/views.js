@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-34';
+import {cloudViewer} from './particles.js?v=prism-43';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -49,7 +49,10 @@ function timeline(main,t){
       track.append(btn);
     }
   }
-  chart.id='timeline';chart.tabIndex=-1;main.querySelector('#experience-section').after(chart);
+  chart.id='timeline';chart.tabIndex=-1;
+  // Keep each time interval bound to its original node as the reading order changes.
+  const [current,,,software,product]=positions;
+  current.after(chart,software,product);
   entries.sort((a,b)=>a.node.compareDocumentPosition(b.node)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
   let active,pinned,frame,timer;
   function select(node){

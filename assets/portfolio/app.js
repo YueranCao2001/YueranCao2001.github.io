@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-34';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-42';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-43';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-43';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-36';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-36';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-43';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-37'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-42'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-43'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-42'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-43'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -218,24 +218,12 @@ function projectSections(){
     <section class="home-section" id="public-research"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
     <section id="public-evaluation" class="home-section evidence" translate="no">
       <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2></div>
-      <div class="benchmarks">
-      <article><a href="https://github.com/YueranCao2001/legalbert-kd-ner" target="_blank" rel="noopener noreferrer">
-        <h3>${t('法律文本实体识别 · 知识蒸馏','Distillation for legal NER')} ↗</h3>
-        <p>${t("在法律文本命名实体识别任务中，固定学生模型的参数量为 6,640 万，比较两种蒸馏策略。仅蒸馏教师模型的输出分数（logits）时，测试集 F1 为 0.5122。结合中间层表征与标签监督的两阶段蒸馏将 F1 提高到 0.6361。作为参照，1.08 亿参数的教师模型得分为 0.7807。","Two distillation strategies were evaluated on legal named entity recognition with student models fixed at 66.4 million parameters. Two-stage distillation with intermediate representations and label supervision raised test F1 from 0.5122 for the logits-only baseline to 0.6361. The 108-million-parameter teacher scored 0.7807.")}</p>
-        <div class="bench-measure"><span>LegalBERT</span><i style="--rate:100%"></i><b>108M</b></div>
-        <div class="bench-measure"><span>${t('学生模型','Student')}</span><i style="--rate:61.48%"></i><b>66.4M</b></div>
-        <small>${t('模型参数量','Model parameters')}</small>
-      </a>${resultTrace("legalbert-kd-ner",t)}</article>
-      <article><a href="https://github.com/YueranCao2001/Kaggle-EV-Purchase-Prediction" target="_blank" rel="noopener noreferrer">
-        <h3>${t('电动汽车购买预测 · 模型集成','EV purchase prediction · Ensembles')} ↗</h3>
-        <p>${t("采用分层五折交叉验证，在每折的训练集内计算收入值频率，避免验证信息进入特征。结合特征改进与多模型概率融合，公开榜 ROC-AUC 由 CatBoost 基线的 0.94111 提高到 0.94439。","I computed income-value frequencies within each training fold of a stratified five-fold split. Feature changes and probability blending together raised public leaderboard ROC-AUC from 0.94111 for CatBoost to 0.94439.")}</p>
-        <div class="bench-measure"><span>CatBoost</span><i style="--rate:94.111%"></i><b>0.94111</b></div>
-        <div class="bench-measure"><span>${t('集成模型','Ensemble')}</span><i style="--rate:94.439%"></i><b>0.94439</b></div>
-        <small>${t('公开榜 ROC-AUC · 0 至 1','Public ROC-AUC · 0 to 1')}</small>
-      </a>${resultTrace("Kaggle-EV-Purchase-Prediction",t)}</article>
+      <div class="benchmarks project-plates">
+        ${resultTrace('legalbert-kd-ner',t,[t('法律文本实体识别与知识蒸馏','Knowledge distillation for legal entity recognition'),t('在学生模型参数量不变的条件下，两阶段蒸馏将测试集 F1 从 0.5122 提高到 0.6361。','At a fixed 66.4 million parameters, two-stage distillation raised test F1 from 0.5122 to 0.6361.')])}
+        ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('逐折构建收入频率特征，再融合多个模型的预测概率。公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','Fold-specific income frequencies and a blend of model probabilities raised public leaderboard ROC-AUC from 0.94111 for CatBoost to 0.94439.')])}
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("对照实验分别检验模型表现、检索质量和服务性能。图表问答将读数错误与计算错误分开统计，检索问答逐条核对引文能否支持结论。推理压测固定平均请求速率，分别比较均匀与突发流量下的排队时间和生成耗时。","Controlled experiments evaluate model behavior, retrieval quality and serving performance separately. Chart tasks separate misread values from arithmetic errors. Retrieval tests check claims against cited passages. Inference benchmarks compare queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("图表问答出错时，模型是读错了数值，还是算错了结果？这组实验分别检查读图、计算和引文核验。推理服务压测则保持平均请求速率不变，比较均匀流量和突发流量下的排队时间与生成耗时。","Chart tests distinguish a misread value from a calculation error. Retrieval tests check whether each cited passage supports the answer. Inference benchmarks compare queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
       <div class="study-links">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     <section class="home-section public-code" translate="no">
@@ -369,6 +357,9 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     (!topic||(next.view==='projects'&&$('.case-current')?.dataset.topic===topic));
   if(samePage&&focus&&(next.step===undefined||restore)){
     current=next;renderedURL=location.href;
+    if(!restore&&!next.anchor&&!next.path&&!reduce.matches){
+      main.querySelector('.work-plate:not(.paused) .reform')?.click();
+    }
     restoreView(saved);
     positionView(revision,focus,scroll,restore,true);
     return;
@@ -399,7 +390,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     stopGallery=mountGallery($('.work-plate'),t,topic,true,(entry,index)=>{
       selectedStudy=[entry,index];
       showStudy?.(entry,index);
-    });
+    },Boolean(restore||reference||next.anchor));
     cleanup=stopGallery;
   }
   if(pending){
@@ -509,7 +500,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
       }
     },{rootMargin:'600px'});
     nearNotes.observe(holder);
-    const stop=mountGallery($('.work-plate'),t,current.path);
+    const stop=mountGallery($('.work-plate'),t,current.path,false,null,Boolean(restore||reference));
     cleanup=()=>{nearNotes.disconnect();stop();stopStack?.();unsubscribe?.();};
   }
   const stopViews=mountViews(main,current.view,t),stopPage=cleanup;

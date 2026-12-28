@@ -232,8 +232,18 @@ function compactSnapshot(d,model,t){
   }
   return {...model,cols};
 }
+// The initial positions encode how to read each miniature. On a change of
+// step, points shared by both plates remain in place as landmarks.
+const motions=new Map([
+  ['sweep',['time-series-process-forecast-optimization','left_file_sharing','transfer-queue','local-inference','2D_Game_Space_Fighter']],
+  ['compare',['legalbert-kd-ner','chart-vlm','cnn-approx-compression','cnn-model-design-tradeoffs','employee-attrition-prediction','ENLP_Project_Group3','DP_Final_Project']],
+  ['trace',['Kaggle-EV-Purchase-Prediction','rag-baseline','intent-routing','industrial-maintenance','industrial-data-analyst','TripWeaverAgent','JobPilotAgent','text-mining-tfidf-pipeline','sft-extraction','reservation']],
+  ['assemble',['computer_graphics','vr-survival-crafting-game','hybrid-3d-human-reconstruction','COSC-5455-Group-Project-Team7','Java_Data_Structure']],
+  ['scatter',['election-integrity-analytics']]
+].flatMap(([type,list])=>list.map(id=>[id,type])));
 function compactParticles(cloud,before){
   const {cols,width:w,height:h,id,kind,n}=cloud,keep=before?.id===id;
+  const mode=id==='legalbert-kd-ner'&&n===0?'trace':id==='Kaggle-EV-Purchase-Prediction'&&n===2?'compare':motions.get(id);
   const key=p=>((Math.round(p[0]*5)*2048+Math.round(p[1]*5))*5+p[3]);
   const prior=new Map();
   // Multiple samples can share one coordinate (occluded edges and seams).
@@ -251,7 +261,25 @@ function compactParticles(cloud,before){
     const held=!leaving&&prior.get(key(p))?.pop();
     const nx=x/w,ny=y/h;
     let sx,sy,sz,spin=0,delay,arc;
-    if(id==='transfer'&&x>139&&x<348&&y>76&&y<118){
+    if(mode==='sweep'){
+      // Left-to-right timelines grow from the last available sample.
+      sx=x*(.55+.08*k);sy=h*.55+(y-h*.55)*.23;sz=z;
+      delay=nx*.76+.05*r;arc=.025*Math.sin(phase);
+    }else if(mode==='compare'){
+      // Assemble one measure at a time from a shared reference edge.
+      sx=Math.min(x,w*.18)+3*k;sy=y+(k-.5)*10;sz=z;
+      delay=ny*.49+nx*.29+.04*r;arc=.036*Math.sin(phase);
+    }else if(mode==='trace'){
+      sx=x-Math.min(x,w*.26)*(1-.22*k);sy=y+(ny-.5)*24+8*Math.sin(phase);sz=z;
+      delay=.51*nx+.23*ny+.07*r;arc=.07*Math.cos(phase);
+    }else if(mode==='assemble'){
+      const a=1.27+.22*k;
+      sx=w*.5+(x-w*.5)*a;sy=h*.5+(y-h*.5)*a;sz=sinDepth(phase)*.24;
+      delay=.51*(1-ny)+.12*r;spin=.22*(nx-.5);arc=.055*Math.sin(phase);
+    }else if(mode==='scatter'){
+      sx=w*.42+Math.cos(phase)*19;sy=h*.52+Math.sin(phase)*19;sz=z;
+      delay=.81*Math.hypot(nx-.42,ny-.52)+.05*k;arc=.06;
+    }else if(id==='transfer'&&x>139&&x<348&&y>76&&y<118){
       sx=130+r*10;sy=97+Math.sin(phase)*8;sz=z;delay=.42*nx;arc=.04*Math.sin(phase);
     }else if(kind===1){
       // The acquisition front moves with the sample clock.
@@ -280,7 +308,7 @@ function compactParticles(cloud,before){
       sy=h*(.5+.28*Math.sin(a*2.)-.12*Math.cos(a))+(k-.5)*28;sz=sinDepth(a);
       delay=.27*nx+.14*ny+.14*k;arc=.23*Math.sin(phase);
     }
-    const sourceAlpha=before ? 0:.27+.23*r;
+    const sourceAlpha=before ? 0:mode ? .04+.08*r : .27+.23*r;
     const beam=id==='systems'&&n===3?1-nx:kind===1?nx:kind===2?1-ny:nx*.56+ny*.44;
     if(held){
       [sx,sy,sz]=held;spin=0;arc=0;delay=0;
@@ -382,7 +410,7 @@ function create(host){
   function start(next,prev,instant){
     const still=instant||motion.matches;
     if(!still&&prev&&elapsed<duration&&samples)prev=(compact?compactSnapshot:visiblePoints)(samples,prev,elapsed/duration);
-    duration=compact?1150:prev?1550:2480;
+    duration=compact?(prev?1150:1560):prev?1550:2480;
     began=last=0;elapsed=instant||motion.matches?duration:0;
     finger.until=finger.amount=0;
     samples=(compact?compactParticles:diagramParticles)(next,still?null:prev);

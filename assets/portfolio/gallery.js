@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-34';
+import {cloudViewer} from './particles.js?v=prism-43';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -77,8 +77,8 @@ export const stories=[
    "Check a proposed design change against its source, calculations and drawings."
   ],
   [
-   "我负责工程设计大模型平台的架构与全栈开发，覆盖浏览器、桌面端和本地部署。工程师可以在同一项目里查阅规范、调整约束、比较候选方案，并从三维模型回查计算依据。平台将会话与后台任务分开管理，断线后能接续进度，执行进程失联时可由其他进程接管。提交前同时核对设计版本和任务归属，防止迟到的结果覆盖新设计。",
-   "I designed and built the web, desktop and service layers of an engineering design platform. Engineers can inspect specifications, revise constraints and compare alternatives without losing the calculations behind a model. Jobs persist independently of the conversation. Reconnecting clients resume the event stream, and another worker can take over a stalled job. The service checks both revision and ownership before accepting a result."
+   "我负责工程设计大模型工作台的架构与全栈开发，覆盖浏览器、桌面客户端和本地部署。工程师可以在同一项目里查阅规范、调整约束、比较方案，并从三维模型追溯计算依据。后台任务独立于会话运行，断线后可继续查看进度。即使任务中途由另一进程接管，服务端也会核对设计版本和提交权限，防止过期结果覆盖新设计。",
+   "I designed and built an LLM workspace for engineering teams, including the web and desktop clients and the services that run on site. Engineers can compare alternatives and trace dimensions in a 3D model back to their calculations. Jobs run independently of the chat. A browser can reconnect, and another worker can take over a stalled job. The server checks both job ownership and design revision before saving a result."
   ],
   [
    "识别变更",
@@ -108,8 +108,8 @@ export const stories=[
    "Connect design constraints to calculation, modeling and independent checks."
   ],
   [
-   "我把大模型接入工程计算和三维建模流程。每轮对话都基于当前设计，先区分要修改的参数和必须保留的约束，再沿部件依赖关系检查影响范围。数值求解与几何生成由专用工具完成。工程师确认方案后，系统记录调用参数和输出，导出的模型可以重新打开、独立测量，并与计算结果和图纸逐项核对。",
-   "I integrate language models with engineering solvers and 3D modeling tools. Each turn starts from the active design, separating requested changes from constraints that must hold. Component dependencies determine what needs recalculation. Once an engineer confirms the design, the platform records the tool calls and their outputs. Reopening the exported model for independent measurement lets reviewers compare the actual geometry with the calculation and drawing."
+   "一次尺寸变更可能影响多个零件。工作台先从对话中提取变更要求，区分可调参数和固定约束，再沿装配关系找出需要重算的部件。大模型负责选择和编排工具，数值求解与几何生成交给专用程序。工程师确认方案后，系统记录每次调用的输入和输出，并重新读取导出的三维模型，独立测量关键尺寸，与计算结果和图纸核对。",
+   "One dimension change can affect several parts. I connected a language model to engineering solvers and 3D modeling tools so it can identify fixed constraints, trace dependencies and select the right calculation for each component. After the engineer approves a design, the system records each tool call and independently measures the exported geometry against the calculations and drawings."
   ],
   [
    "解析需求",
@@ -139,8 +139,8 @@ export const stories=[
    "Trace claims to source passages and test whether the evidence is sufficient."
   ],
   [
-   "面对扫描件、表格和多版本规范，我把页面识别、混合检索和答案核验拆开评估。先用 OCR 识别版面，对容易误读的区域再用视觉模型复核。检索按权限和版本筛选证据，答案保留原页位置。独立实验进一步验证了多条款引用、规则适用性和证据不足时的拒答表现。",
-   "I evaluate document recognition, retrieval and answer quality separately. OCR captures the page layout and a vision model rechecks ambiguous regions. Hybrid search respects permissions and revisions, with citations linked to the source page. A separate controlled study tests dependencies between clauses, version selection and abstention when the evidence is incomplete."
+   "一条技术结论可能同时依赖表格、正文和例外条款。我把文档解析、检索和答案核验分开评估。OCR 提取扫描页内容，视觉模型复核易误读区域。检索先按权限与版本限定资料，再结合关键词和语义匹配定位原文。回答中的引用可以逐条回到原页核对。独立实验还检查了条款冲突或证据不足时，系统能否指出分歧并暂缓作答。",
+   "A technical answer may depend on a table, a paragraph and an exception in another document. My pipeline uses OCR for scanned pages and a vision model to check ambiguous regions. It filters sources by permission and version before combining keyword and semantic search. Each citation leads back to its source page. Separate tests cover conflicting rules and cases where the evidence is insufficient to answer."
   ],
   [
    "原页定位",
@@ -201,8 +201,8 @@ export const stories=[
    "Measure accuracy, file size and inference time on the target hardware after compression."
   ],
   [
-   "模型部署受检索质量、存储容量和响应时间共同约束。在 SurgClip 中，我对轻量适配器做动态 INT8 量化，分别复测检索准确率、文件大小和 CPU 推理耗时。向量索引则单独评估乘积量化的存储收益，将共享码本计入总量，明确每种压缩方法能改善哪一项部署限制。",
-   "I evaluate compression against retrieval quality, storage limits and runtime on the target device. In SurgClip, I applied dynamic INT8 quantization to the adapter and measured retrieval accuracy, file size and CPU latency separately. For the vector index, I estimated the storage cost of product quantization, including shared codebooks."
+   "在 SurgClip 中，我分别测量了模型压缩对检索质量、存储占用和 CPU 延迟的影响。动态 INT8 量化让适配器文件缩小了 74.7%，但同一台 CPU 上的单次调用耗时增至原来的 3.39 倍。向量索引另用乘积量化评估，计算存储收益时计入共享码本，避免高估小规模索引的压缩效果。",
+   "A smaller model can run more slowly. In SurgClip, dynamic INT8 quantization reduced the adapter file size by 74.7%, yet each call took 3.39 times as long on the same CPU. I measured retrieval quality separately and evaluated product quantization for the vector index, counting the shared codebook in the storage cost."
   ],
   [
    "固定基线",
@@ -232,8 +232,8 @@ export const stories=[
    "Reconstruct what was known at forecast time using both sample and reporting times."
   ],
   [
-   "工业预测和质量分析依赖多种采样频率的设备信号、化验报告和人工补录。每条观测都保留数据来源、采样时间和实际可用时间。沿着原始读数、异常标记和特征窗口追溯，可以还原历史决策时真正具备的信息，定位回测中的时间泄漏以及补录对统计结果的影响。",
-   "I prepare sensor streams, lab reports and manual entries for industrial forecasting and quality analysis. Each observation retains its source, measurement time and availability time. Tracing a feature through its aggregation window, quality flags and original readings lets me reconstruct the information available at a historical decision point and identify leakage from late or backfilled data."
+   "设备信号、化验报告与人工补录的时间含义不同。建立特征窗口时，我分别记录采样时间和数据实际可用的时间。回测只读取预测当时已经收到的信息，并保留原始读数和异常标记。这样可以查出哪些补录改变了历史统计量，避免用事后信息高估预测能力。",
+   "A lab sample may be collected before a forecast and reported hours later. My data pipeline tracks both timestamps alongside sensor readings and manual entries. Each backtest reconstructs only the observations available at the decision point. Source readings and quality flags make it possible to trace how late entries changed a feature."
   ],
   [
    "可用时间",
@@ -264,7 +264,7 @@ export const stories=[
   ],
   [
    "多步预测需要同时捕捉过程惯性和工况变化。以最近一次读数为基线，用滞后特征和滚动统计量比较岭回归与树模型。训练、选模和验证按连续时段或完整试验划分。保留每个起点的多步预测，按工况和提前量复盘误差，区分幅度偏差、转折滞后与输入信号异常。",
-   "I model process delays with lagged sensor readings and rolling statistics, comparing ridge regression and tree models with a last-value baseline. I hold out continuous periods or complete trials for model selection and validation. Keeping each multistep forecast lets me separate amplitude errors, late turning points and input anomalies by operating condition and forecast horizon."
+   "Process delays and changes in operating conditions affect forecasts at different horizons. I use lagged readings and rolling statistics to compare ridge regression and tree models against the last observed value. Training and evaluation use separate time blocks or entire trials. Reviewing each forecast against later readings distinguishes errors in magnitude, late turning points and bad inputs."
   ],
   [
    "划分数据",
@@ -295,7 +295,7 @@ export const stories=[
   ],
   [
    "在水处理与公用工程调度中，结合滚动预测和约束优化，在水质和设备限制内比较能耗、资源用量和调节频率。制造质量研究则用完整留出批次验证预测模型，结合差分进化与帕累托前沿分析质量风险和调节成本，再通过扰动仿真检验候选方案的稳定性。两项研究均在离线环境中完成。",
-   "I studied two offline optimization problems. In water treatment and utility scheduling, I used rolling forecasts to compare energy, resource use and adjustment frequency under quality and equipment limits. For manufacturing, I validated a quality model on held-out batches, used differential evolution to explore the Pareto frontier of risk and adjustment cost, and tested candidates under simulated disturbances."
+   "Two offline studies examined the cost of operating within physical limits. For water treatment and utility scheduling, rolling forecasts informed plans that met quality and capacity constraints. For manufacturing, I validated quality predictions on held-out batches and used differential evolution to explore the trade-off between risk and adjustment cost. Simulated disturbances tested which plans remained feasible."
   ],
   [
    "候选方案",
@@ -387,8 +387,8 @@ export const stories=[
    "Trace a production record through the browser, application service and database."
   ],
   [
-   "我负责生产监控和电子批记录系统的全栈开发。操作员在看板上核对现场读数，复核人在另一端审批更正，下一班接手时能查清每次变动。前端分别显示实时读数、已签记录和待审申请。后端合并多人同时发起的相同查询，写入时校验权限与版本。数据库保留原记录、修改原因和审批决定，供报表和历史查询使用。",
-   "I designed and built the dashboards, APIs and data model for production monitoring and electronic batch records. Operators compare live readings with signed entries, reviewers handle corrections and the next shift can trace each decision. The service combines identical concurrent reads, checks permissions and record versions on writes, and keeps the original entry, reason and decision available for audit."
+   "现场读数可能已经改变，批记录仍保留签核时的数值，而更正申请还在等待审批。我负责生产监控与电子批记录系统的全栈开发。前端分别呈现三种状态，后端合并并发的相同查询，写入前校验权限与版本。原值、修改理由和审批结果都保留在历史记录中，下一班可以还原每次变更。",
+   "A live reading, a signed batch record and a pending correction can all show different values. I built the dashboards, APIs and data model that keep those states distinct. The service coalesces concurrent reads and checks roles and versions on writes. Each correction preserves the original value, the reason for the change and the reviewer’s decision so the next shift can reconstruct what happened."
   ],
   [
    "看板查询",
@@ -419,7 +419,7 @@ export const stories=[
   ],
   [
    "现场联调时，与工程师核对信号定义、接口约定和设备状态，把应用指令、设备应答与传感器反馈对齐到同一时间轴。通过本地模拟器回放操作、切换模式和复现异常，区分通信故障、执行状态偏差和工艺时滞。修复后按原流程现场复测，将确认过的故障条件纳入发布回归测试。",
-   "I work with site engineers to verify signal definitions, interface contracts and equipment states. A shared timeline connects application commands, device acknowledgments and sensor readings. I built a local simulator to replay operations and mode changes, isolating communication faults, execution discrepancies and process delays. Confirmed cases become regression tests after field verification."
+   "A device can acknowledge a command before the process responds. I align application commands, device replies and sensor data to locate the first discrepancy. Replaying the same inputs in a local simulator helps separate communication faults from execution errors and process delays. Once a fix passes on-site verification, the fault becomes a regression test."
   ],
   [
    "信号对齐",
@@ -480,8 +480,8 @@ export const stories=[
    "Upgrade a local AI assistant, test it without internet access and rehearse a rollback."
   ],
   [
-   "我负责工业 AI 应用的本地部署和现场交付。进场前，先根据服务器算力、驱动和网络限制确定运行配置，准备离线安装包与回退方案。到现场后，和使用人员一起从浏览器走完关键操作，再核对接口结果、重启恢复和并发负载下的响应时间。交接时，把实际安装清单、测试用例和恢复步骤交给维护团队。",
-   "I deploy industrial AI applications on site. Before installation, I check server capacity, drivers and network restrictions, then prepare an offline installer and rollback plan. On site, I test key workflows with users, compare browser and API results, and check recovery and latency under load. The maintenance team receives the installed versions, repeatable tests and recovery procedures."
+   "在网络受限的现场，部署前先核对服务器算力、驱动与软件依赖，把模型、索引和运行环境打成可离线安装的版本，同时准备回退方案。安装后，与使用人员从浏览器走完关键流程，核对接口结果，测试重启恢复和并发响应。验收时将实际安装版本、复测用例和恢复步骤交给维护团队。",
+   "For sites with limited connectivity, I verify hardware and driver compatibility, package the models, indexes and runtime for offline installation and prepare a rollback plan. On site, operators test key workflows in the browser while I verify API results, restart recovery and response times under load. The maintenance team receives the installed version list, repeatable tests and recovery steps."
   ],
   [
    "确认基线",
@@ -534,12 +534,12 @@ const descriptions=[
   "Workspace with a file list, model preview and task progress"
  ],
  [
-  "资料通过分层模型，生成代码与文本",
-  "A document passes through model layers to produce code and text"
+  "设计要求通过模型处理，生成带尺寸标注的三维零件",
+  "Model layers turn design requirements into a dimensioned 3D part"
  ],
  [
-  "文档高亮段落连接到立体装配图中的零件",
-  "A highlighted passage links to an exploded assembly"
+  "答案中的两处引用分别指向两份文档中的原文",
+  "Two citations connect an answer to the relevant passages in two documents"
  ],
  [
   "视频关键帧与候选描述的匹配",
@@ -570,8 +570,8 @@ const descriptions=[
   "Cutaway and wireframe of a 3D structure"
  ],
  [
-  "服务器与显示运行趋势、批记录签核状态的终端",
-  "Servers and a terminal showing trends and batch approvals"
+  "终端通过应用服务读写数据库，展示生产趋势与批记录签核状态",
+  "A terminal, application server and database for production trends and batch approvals"
  ],
  [
   "控制柜与操作终端之间的双向信号",
@@ -596,12 +596,12 @@ const captions=[
   "Files, model preview and task progress"
  ],
  [
-  "输入文档、模型层与生成结果",
-  "Source document, model layers and output"
+  "从设计要求生成带尺寸标注的零件",
+  "Design requirements to a dimensioned part"
  ],
  [
-  "从引文定位装配图中的零件",
-  "Tracing a reference to an assembly part"
+  "对照两份原文核验答案中的引用",
+  "Checking an answer against two sources"
  ],
  [
   "视频帧与候选描述匹配",
@@ -673,8 +673,8 @@ export function gallery(t,detail=false,copy=''){
   const strip=`<div class="topic-strip" role="group" aria-label="${t('切换场景','Change scene')}"><div class="topic-groups" role="group" aria-label="${t('方向','Field')}">${sections}</div><div class="topic-choices">${tabs}</div></div>`;
   return detail?copy+figure+strip:figure+strip;
 }
-let homeChapter=0,halted=null,homeShown=false;
-export function mountGallery(root,t,initial='',detail=false,showStudy=null){
+let homeChapter=0,halted=null;
+export function mountGallery(root,t,initial='',detail=false,showStudy=null,restoreFrame=false){
   const requested=stories.findIndex(s=>s[0]===initial);
   let chapter=requested!==-1?requested:detail?0:homeChapter;
   const $=s=>root.querySelector(s),area=$('.artboard'),motion=$('.work-motion'),replay=$('.reform');
@@ -704,7 +704,8 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null){
   function choose(n,manual=true,init=false){
     const next=(n+stories.length)%stories.length;
     if(!init&&manual&&next===chapter){
-      automatic=false;clearTimeout(timer);controls();return;
+      if(!stopped&&ready)replay.onclick();
+      return;
     }
     $('figcaption').setAttribute('aria-live',manual?'polite':'off');
     chapter=next;
@@ -752,8 +753,8 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null){
     }
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)));
     area.setAttribute('aria-label',t(...descriptions[chapter])+t('，概念示意',', conceptual illustration'));
-    field.show(id,false,stopped||(init&&(detail||homeShown||Boolean(initial))));
-    if(!detail)homeShown=true;
+    field.show(id,false,stopped||(init&&restoreFrame));
+    restoreFrame=false;
   }
   function pause(value){
     stopped=value;

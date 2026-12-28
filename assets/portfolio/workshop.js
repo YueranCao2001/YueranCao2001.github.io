@@ -33,13 +33,13 @@ export function cloud(topic){
     }
     for(let i=6;i<r-3;i+=6)circle(x,y+h,z,i,0);
   }
-  function box(x,y,z,w,h,d,c=1){
+  function box(x,y,z,w,h,d,c=1,fillFace=true){
     const l=x-w/2,r=x+w/2,b=z-d/2,f=z+d/2,t=y+h;
     for(const j of [y,t])path([[l,j,b],[r,j,b],[r,j,f],[l,j,f],[l,j,b]],c);
     for(const i of [l,r])for(const k of [b,f])line([i,y,k],[i,t,k],c);
     for(let X=l+5;X<r-2;X+=5)for(let Z=b+5;Z<f-2;Z+=5)point(X,t,Z,0);
     for(let Y=y+5;Y<t-2;Y+=5){
-      for(let X=l+5;X<r-2;X+=5)point(X,Y,f,0);
+      if(fillFace)for(let X=l+5;X<r-2;X+=5)point(X,Y,f,0);
       for(let Z=b+5;Z<f-2;Z+=5)point(r,Y,Z,0);
     }
   }
@@ -158,7 +158,7 @@ function lab(topic,g){
     for(let j=0;j<=8;j+=2)line([108,94+j,28],[193,94+j,28],2);
   }
   if(topic==='generation'){
-    // Context, four hidden layers, and a decoded sequence.
+    // Design specification, tool selection, then a dimensioned bearing support.
     for(let k=0;k<3;k++)rect(-226+k*7,32+k*9,-k*10,87,127,k?0:1);
     for(const [i,n] of [31,61,51,64,40,55,64,39].entries()){
       const y=143-i*13;
@@ -184,32 +184,59 @@ function lab(topic,g){
     }));
     rect(119,28,0,118,154);line([119,164,0],[237,164,0],3);
     for(let k=0;k<3;k++)ring(129+8*k,173,0,1.8,k===0?2:3);
-    path([[165,151,1],[148,136,1],[165,121,1]],2);
-    path([[193,151,1],[210,136,1],[193,121,1]],2);
-    line([173,116,1],[185,155,1],2);
-    for(const [i,n] of [64,78,53,88,39].entries()){
-      let x=132+(i%3)*7,y=102-14*i;
-      line([x,y,1],[x+n,y,1],i<3?1:3);
+    // A part the solver can measure. Its front and rear contours share a bore.
+    const bracket=(x,y,z)=>[178+x,y,z];
+    for(const z of [-13,13]){
+      const rim=[];
+      for(let j=0;j<=18;j++){
+        const a=Math.PI*j/18;
+        rim.push(bracket(28*Math.cos(a),111+28*Math.sin(a),z));
+      }
+      path([bracket(34,75,z),...rim,bracket(-34,75,z)],z>0?1:3);
+      ring(178,111,z,14,2);
+      for(const dx of [-27,27])line(bracket(dx,76,z),bracket(dx,109,z),0);
     }
-    box(183,41,1,4,11,1,2);
+    for(let i=0;i<=10;i++){
+      const a=Math.PI*i/10;
+      for(const r of [14,28])line(bracket(r*Math.cos(a),111+r*Math.sin(a),-13),bracket(r*Math.cos(a),111+r*Math.sin(a),13),i%5?0:1);
+    }
+    box(178,63,0,78,12,40,1);
+    for(const x of [139,217]){
+      line([x,61,20],[x,42,20],3);
+      const dx=x<178?8:-8;
+      path([[x+dx,47,20],[x,51,20],[x+dx,55,20]],2);
+    }
+    line([139,51,20],[217,51,20],2);
   }
   if(topic==='vision'){
     for(let i=0;i<3;i++){
       const x=-144-i*8,y=12+i*12,z=55-i*45;
-      rect(x,y,z,202,142,i===0?1:3);
-      for(let j=0;j<10;j++)for(const b of [4,130])rect(x+6+19.6*j,y+b,z,12,7,i===0?1:0);
+      if(!i)rect(x,y,z,202,142);
+      else path([[x,y+105,z],[x,y+142,z],[x+202,y+142,z],[x+202,y,z],[x+189,y,z]],3);
+      for(let j=0;j<10;j++)for(const b of i?[130]:[4,130])rect(x+6+19.6*j,y+b,z,12,7,i===0?1:0);
     }
-    for(let j=0;j<5;j++){
-      const trail=[];
-      for(let k=0;k<=38;k++)trail.push([-139+5*k,69+j*6+17*Math.sin(.21*k+j*.18),55]);
-      path(trail,3);
+    // Freeze a video frame at the tip of two instruments. The outlined
+    // region points at one matching caption, not at the surrounding film.
+    for(const [x,y,u,v] of [[-141,121,-70,83],[-135,36,-64,72]]){
+      const dy=y>v?1:-1;
+      for(const h of [-6,0,6])line([x,y+h,55],[u,v+h,55],h?1:0);
+      ring(u,v,55,5,2);
+      path([[u-1,v+3,55],[u+12,v+5-6*dy,55],[u+23,v+3-8*dy,55]],1);
+      path([[u-1,v-3,55],[u+13,v-5-6*dy,55],[u+23,v-3-8*dy,55]],1);
     }
-    rect(-75,59,56,58,53,2);ring(-46,85,56,12,2);
+    const contour=[];
+    for(let k=0;k<=51;k++){
+      const a=k/51*2*Math.PI;
+      contour.push([-6+37*Math.cos(a)+6*Math.sin(2*a),78+38*Math.sin(a)+5*Math.cos(3*a),55]);
+    }
+    path(contour,3);
+    for(let i=0;i<14;i+=2)line(contour[i],contour[50-i],0);
+    rect(-80,55,56,63,46,2);
     for(let i=0;i<4;i++){
       let y=151-40*i,c=i===1?2:3;
       rect(118,y,-14,105,31,c);
       line([128,y+20,-13],[199,y+20,-13],c);line([128,y+11,-13],[173+i*7,y+11,-13],c);
-      path([[-17,85,56],[82,85,56],[118,y+15,-14]],c===2?2:0);
+      path([[-17,78,56],[82,78,56],[118,y+15,-14]],c===2?2:0);
     }
   }
 }
@@ -217,28 +244,35 @@ function lab(topic,g){
 function modules(topic,g){
   const {line,path,box,tank,circle}=g, tau=Math.PI*2;
   if(topic==='retrieval'){
-    const page=(x,y)=>[x,y,18];
-    path([[-181,8],[-181,202],[-78,202],[-53,177],[-53,8],[-181,8]].map(p=>page(...p)));
-    path([page(-78,202),page(-78,177),page(-53,177)],3);
-    line(page(-167,181),page(-106,181),1);
-    [88,98,68,96,81,60,89,97,62,93,72].forEach((w,i)=>{
-      const y=161-i*12;line(page(-167,y),page(-167+w,y),i===4||i===5?2:3);
-    });
-    path([page(-173,121),page(-63,121),page(-63,94),page(-173,94),page(-173,121)],2);
-    const x=99,z=-8;
-    for(let i=0;i<12;i++)line([x,20+i*16,z],[x,27+i*16,z],0);
-    for(const y of [5,169]){
-      tank(x,y,z,65,12,1);circle(x,y+12,z,32,3);
-      for(let i=0;i<8;i++){
-        const a=i*tau/8;circle(x+50*Math.cos(a),y+12,z+50*Math.sin(a),5,1);
+    // Two source regions enter the lens. Their corresponding citations
+    // remain separate on the answer sheet so the reader can trace each claim.
+    const frame=(x,y,w,h,c=1,z=0)=>path([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],[x,y,z]],c);
+    for(const y of [-8,119]){
+      frame(-231,y+6,123,104,0,-9);
+      frame(-237,y,123,104);
+      line([-225,y+89,0],[-161,y+89,0],1);
+      if(y>0){
+        for(const [j,w] of [94,69,86,95,71,50].entries())line([-225,y+73-j*11,0],[-225+w,y+73-j*11,0],j===2?2:1);
+      }else{
+        frame(-225,y+14,99,58,3);
+        for(const d of [42,72])line([-225+d,y+14,0],[-225+d,y+72,0],3);
+        for(const d of [28,43,58])line([-225,y+d,0],[-126,y+d,0],3);
       }
+      frame(-229,y+42,107,18,2);
+      path([[-122,y+51,1],[-85,y+51,1],[-50,y>0?148:93,1]],2);
     }
-    tank(x,48,z,30,29,3);tank(x,105,z,49,17,2);circle(x,122,z,26,2);
-    for(let i=0;i<12;i++){
-      const a=i*tau/12; circle(x+37*Math.cos(a),122,z+37*Math.sin(a),5,1);
+    circle(-13,121,0,46,1,'xy');circle(-13,121,0,39,2,'xy');
+    path([[14,83,0],[56,41,0],[65,51,0],[24,93,0]],1);
+    for(const d of [17,0,-17])line([-39,121+d,0],[d===-17?1:13,121+d,0],d?1:2);
+    path([[90,15,0],[90,211,0],[200,211,0],[225,186,0],[225,15,0],[90,15,0]]);
+    path([[200,211,0],[200,186,0],[225,186,0]],3);
+    line([104,188,0],[168,188,0],1);
+    for(const y of [152,84]){
+      path([[33,121,0],[60,121,0],[75,y,0],[98,y,0]],2);
+      circle(110,y,0,10,2,'xy');
+      path([[105,y,0],[109,y-4,0],[116,y+5,0]],2);
+      for(const [i,n] of [79,66,74,46].entries())line([130,y-12*i,0],[130+n,y-12*i,0],i===0?2:1);
     }
-    tank(x,187,z,21,25,3);
-    path([page(-63,107),[-24,107,18],[-24,113,z],[50,113,z]],2);circle(-24,107,18,4,2,'xy');
   }
   if(topic==='efficiency'){
     box(0,0,0,204,10,204,1);box(0,50,0,169,8,169,3);
@@ -257,22 +291,30 @@ function modules(topic,g){
     }
   }
   if(topic==='systems'){
-    // Two racks feed an operator view with a trend and batch approvals.
-    for(let i=0;i<2;i++){
-      const x=-183+i*91;
+    // Persistent store, application service, operator view and sign-off.
+    for(let j=0;j<3;j++){
+      const y=11+j*37;
+      tank(-190,y,-32,43,32,1);
+      circle(-190,y+5,-32,43,3);
+      for(const a of [-.33,-.1,.13]){
+        circle(-190+44*Math.sin(a),y+18,-32+44*Math.cos(a),2.6,2,'xy');
+      }
+    }
+    path([[-190,11,9],[-190,4,64],[-92,4,64],[-92,4,2]],2);
+    {
+      const x=-92;
       box(x,0,-32,78,185,67,1);
       for(let j=0;j<7;j++){
         const y=10+j*22;
         path([[x-32,y,3],[x+32,y,3],[x+32,y+16,3],[x-32,y+16,3],[x-32,y,3]],3);
         line([x-25,y+8,4],[x+3,y+8,4],1);
-        for(const dx of [16,24])circle(x+dx,y+8,4,2,(i+j)%3===0?2:1,'xy');
+        for(const dx of [16,24])circle(x+dx,y+8,4,2,j%3===0?2:1,'xy');
       }
       for(let k=0;k<4;k++)line([x-28,166+k*3,3],[x+28,166+k*3,3],0);
-      const z=78-i*21;
-      path([[x,4,2],[x,4,z],[20+i*21,4,z],[20+i*21,4,0],[119,4,0]],i?2:3);
+      path([[x,4,2],[x,4,64],[32,4,64],[32,4,0],[119,4,0]],2);
     }
     box(119,0,0,87,5,41,3);box(119,5,0,17,29,12,1);
-    box(119,34,0,211,147,10,1);
+    box(119,34,0,211,147,10,1,false);
     const f=(x,y)=>[x,y,7];
     path([f(22,43),f(216,43),f(216,172),f(22,172),f(22,43)],3);
     line(f(22,113),f(216,113),1);
@@ -317,6 +359,8 @@ function plant(topic,g){
       if(i%36===0)circle(...wave(i),3,i<236?3:2,'xy');
     }
     line(wave(236),[53,69,-91],3);
+    // Observations beyond the forecast origin are distinct from its band.
+    for(let i=246;i<354;i+=12)circle(...wave(i,Math.sin((i-236)*.041)*(i-236)*.19),3.2,1,'xy');
   }
   if(topic==='decisions'){
     for(const [x,z,r,h] of [[-128,-36,41,157],[-24,-31,35,116],[82,-56,42,176]]){
@@ -454,11 +498,22 @@ function engineering(topic,g){
       arrow(j?-80:39,j?y:y-14,12,j?-1:1);
       dot(-30,y-7,12,5,3);
     }
-    box(130,48,0,169,113,11,1);
+    box(130,48,0,169,113,11,1,false);
     box(130,7,0,21,41,18,3);box(130,0,0,84,7,49);
     rect(54,56,7,151,97,3);
-    for(const y of [82,119])path([[62,y,8],[88,y,8],[88,y+18,8],[121,y+18,8],[121,y,8],[146,y,8],[146,y+18,8],[164,y+18,8]],y===82?2:1);
-    dot(184,106,8,14,1);check(184,106,8,.76);
+    // The command and acknowledgement are discrete. The physical reading
+    // rises later and decays gradually, all on the same horizontal time axis.
+    for(const [y,x] of [[126,89],[97,102]]){
+      path([[63,y,8],[x,y,8],[x,y+17,8],[x+46,y+17,8],[x+46,y,8],[194,y,8]],y===97?2:1);
+      line([x,63,8],[x,146,8],0);
+      dot(x,y+17,8,2.6,2);
+    }
+    const response=[];
+    for(let i=0;i<=43;i++){
+      const x=63+3*i,t=Math.max(0,x-104);
+      response.push([x,65+20*(1-Math.exp(-t/13))*Math.exp(-Math.max(0,t-46)/15),8]);
+    }
+    path(response,2);
   }
   if(topic==='transfer'){
     const file=(x,z)=>{
@@ -494,14 +549,17 @@ function engineering(topic,g){
     path([[-111,30,56],[-111,138,56],[-111,138,-45]],2);
     for(let i=0;i<7;i++)line([-104+3*i,49,56],[-104+3*i,69-5*(i%2),56],1);
     line([-58,96,0],[5,96,0],2);arrow(5,96,0);
-    box(100,18,-8,148,107,8,1);
+    // Installation and rollback are separate paths.
+    path([[5,60,0],[-8,60,0],[-21,47,0],[-58,47,0]],3);
+    path([[-49,53,0],[-58,47,0],[-49,41,0]],3);
+    box(100,18,-8,148,107,8,1,false);
     rect(32,25,-2,136,93,3);
     box(100,9,42,156,9,104,3);
     for(let j=0;j<4;j++)for(let i=0;i<10;i++)rectKey(38+14*i,6+j*15);
     function rectKey(x,z){path([[x,20,z],[x+10,20,z],[x+10,20,z+9],[x,20,z+9],[x,20,z]],0)}
     for(let i=0;i<3;i++){const y=98-i*27;dot(54,y,0,8,1);check(54,y,0,.48);line([75,y,0],[143-i%2*16,y,0],2)}
-    path([[128,141,-8],[163,154,-8],[198,141,-8],[198,111,-8],[189,93,-8],[163,77,-8],[137,93,-8],[128,111,-8],[128,141,-8]],2);
-    check(163,120,-8,1.5);
+    path([[149,159,-8],[182,172,-8],[215,159,-8],[215,129,-8],[206,111,-8],[182,95,-8],[158,111,-8],[149,129,-8],[149,159,-8]],2);
+    check(182,138,-8,1.5);
   }
   if(topic==='immersive'){
     // Rounded headset shell, rear strap and two tracked controllers.

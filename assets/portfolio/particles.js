@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=folio-7';
+import {cloud} from './workshop.js?v=prism-43';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
@@ -51,24 +51,55 @@ function createViewer(viewport,onRest,ids,initial){
   let seed=1207;
   const random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296;};
   const mix=(a,b,t)=>a+(b-a)*t;
-  let points=[],lines=[],detail=0;
-  function point(x,y,z,accent=false,tank=0){points.push({x,y,z,accent,tank,detail,signal:-1,sx:(random()-.5)*690,sy:(random()-.5)*450,sz:(random()-.5)*330,phase:random()*Math.PI*2,delay:random()*.7,size:.6+random()*.6});return points.length-1;}
+  let points=[],lines=[];
+  function point(x,y,z,accent=false,tank=0){points.push({x,y,z,accent,tank,order:0,signal:-1,sx:(random()-.5)*690,sy:(random()-.5)*450,sz:(random()-.5)*330,phase:random()*Math.PI*2,delay:random()*.7,size:.6+random()*.6});return points.length-1;}
 
+  // Compute the reading order once per model. Use the inverse isometric
+  // projection to keep physical layers level even in the tilted camera view.
+  const clamp01=x=>Math.min(1,Math.max(0,x));
+  function sequence(id,x,h,y){
+    switch(id){
+      case 'workspace': return .8*x+.2*y;
+      case 'generation': return x<.3?.1+.45*x:x>.7?.68+.28*h:x;
+      case 'retrieval': return .82*x+.18*y;
+      case 'vision': return x<.56?.67*x:.56+.39*y;
+      case 'efficiency': return .78*h+.22*(1-Math.abs(x*2-1));
+      case 'alignment': return .9*x+.1*y;
+      case 'forecast': return y>.49?.36*h+.09*x:.46+.54*x;
+      case 'decisions': return .68*h+.32*x;
+      case 'assembly': return .92*Math.abs(x*2-1)+.08*y;
+      case 'graphics': return .88*h+.12*x;
+      case 'systems': return x<.52?.83*x+.1*h:.53+.27*y+.2*x;
+      case 'integration': return .82*x+.18*y;
+      case 'transfer': return x;
+      case 'deployment': return x<.48?.8*x:.42+.29*x+.29*y;
+      case 'immersive': return .78*Math.abs(x*2-1)+.22*y;
+      default: return .72*x+.28*h;
+    }
+  }
   const forms=new Array(ids.length);
   function prepare(i){
     if(forms[i])return forms[i];
     const id=ids[i],model=cloud(id);
     seed=1207+i*1237;
     const oldPoints=points;points=[];
+    let floor=Infinity,roof=-Infinity,left=Infinity,right=-Infinity;
+    for(const [u,v,d] of model.pts){
+      const h=.475*d-.88*v;
+      floor=Math.min(h,floor);roof=Math.max(h,roof);
+      left=Math.min(left,u);right=Math.max(right,u);
+    }
+    const width=right-left||1,height=roof-floor||1;
     for(const [u,v,d,c] of model.pts){
       // Undo camera foreshortening so technical drawings keep their measured proportions.
       const depth=-.51*d,zoom=1+depth/900,rx=u*zoom,ry=v*zoom;
       const rz=(depth*.955-ry*.22)/.960425,y=(ry*.955+depth*.22)/.960425;
       const x=rx*.98558477-rz*.16918235,z=rx*.16918235+rz*.98558477;
-      detail=c===0?1:c===3?.5:0;
       const index=point(x,y,z,c===2,u< -94?1:u>94?2:0),p=points[index];
       p.size*=c===0?.64:c===2?1.13:.9;
-      if(c===2||c===3)p.signal=Math.min(1,Math.max(0,(u+310)/620));
+      const order=sequence(id,(u-left)/width,(.475*d-.88*v-floor)/height,clamp01(.5+v/349));
+      p.order=.8*order+(c===0?.2:c===3?.09:c===2?.055:0);
+      if(c===2||c===3)p.signal=order;
     }
     forms[i]={points,lines:model.edges,id,model};
     points=oldPoints;
@@ -108,9 +139,7 @@ function createViewer(viewport,onRest,ids,initial){
   // point turns about a common origin, including edges across the old bands.
   const turnAngle=.45, pullback=.095, bridgeDensity=.40;
   function arrival(p,t){
-    const sweep=Math.max(0,Math.min(1,.5+p.x/640));
-    const height=Math.max(0,Math.min(1,(p.y+215)/450));
-    return ease((t-3.31-.61*sweep-.36*height-.31*p.detail)/3.23);
+    return ease((t-3.31-1.28*p.order)/3.23);
   }
   // Generate a schematic for each field. A grain keeps its slot all the way
   // from the outgoing drawing through the moving schematic to the next drawing.
@@ -223,9 +252,8 @@ function createViewer(viewport,onRest,ids,initial){
     }
     const u=morph;
     const exit=Math.min(1,Math.max(0,.5+fromData[k]/640));
-    const enter=Math.min(1,Math.max(0,.5+x/640));
     const lift=ease((u-.025-.14*exit-.05*p.delay)/.246);
-    const land=ease((u-.42-.166*enter-.066*p.detail-.05*p.delay)/.29);
+    const land=ease((u-.42-.232*p.order-.05*p.delay)/.29);
     const j=k/2,px=bridge[j],py=bridge[j+1],a=bridge[j+2],b=bridge[j+3];
     let sx=px+a*m[0],sy=py+b*m[0];
     if(Math.abs(a)>70){
@@ -324,7 +352,7 @@ function createViewer(viewport,onRest,ids,initial){
       for(let i=0;i<pointCount;i++){
         const present=form.mask[i],p=form.samples[i];
         const[cx,cz]=centers[p.tank],azimuth=Math.atan2(p.z-cz,p.x-cx);
-        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,azimuth,Number(p.accent),p.tank,p.detail,p.signal],i*18);
+        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,azimuth,Number(p.accent),p.tank,p.order,p.signal],i*18);
         for(let j=0;j<4;j++)data[i*18+14+j]=form.bridge[i*4+j];
       }
       form.vertexBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,form.vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -363,7 +391,7 @@ function createViewer(viewport,onRest,ids,initial){
       float ease(float x){x=clamp(x,0.0,1.0);return x*x*x*(x*(x*6.0-15.0)+10.0);}
       void main(){
         float phase=a_seed.x,delay=a_seed.y,pointSize=a_seed.z,azimuth=a_seed.w;
-        float accent=a_meta.x,tank=a_meta.y,detail=a_meta.z,signal=a_meta.w,t=min(u_time,10.0);
+        float accent=a_meta.x,tank=a_meta.y,order=a_meta.z,signal=a_meta.w,t=min(u_time,10.0);
         float side=step(.5,tank),right=step(1.5,tank),ribbon=tank-1.0;
         vec3 center=vec3(mix(0.0,mix(-137.0,147.0,right),side),0.0,mix(-44.0,mix(100.0,104.0,right),side));
         vec3 local=a_target-center;
@@ -371,9 +399,7 @@ function createViewer(viewport,onRest,ids,initial){
         vec3 p=a_target;
         if(t<10.0){
         float flow=ease((t-.35-delay*.2)/3.1);
-        float height=clamp((a_target.y+215.0)/450.0,0.0,1.0);
-        float sweep=clamp(.5+a_target.x/640.0,0.0,1.0);
-        converge=ease((t-3.31-.61*sweep-.36*height-.31*detail)/3.23);
+        converge=ease((t-3.31-1.28*order)/3.23);
         settle=ease((t-5.56)/2.94);
 
         // Broad, folded ribbons share a slow current, with depth and a soft irregular edge.
@@ -401,7 +427,7 @@ function createViewer(viewport,onRest,ids,initial){
         float enterX=clamp(.5+a_target.x/640.0,0.0,1.0);
         if(u_morph<1.0){
           float lift=ease((u_morph-.025-.14*exitX-.05*delay)/.246);
-          float land=ease((u_morph-.42-.166*enterX-.066*detail-.05*delay)/.29);
+          float land=ease((u_morph-.42-.232*order-.05*delay)/.29);
           morph=.5*(lift+land);
           loose=lift*(1.0-land);
           wake=4.0*lift*(1.0-lift)+4.0*land*(1.0-land);

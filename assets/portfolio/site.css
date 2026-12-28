@@ -1156,7 +1156,7 @@ html[lang=zh-CN] .intro-name h1 {
   .container { width:calc(100% - clamp(32px,10.25vw,64px)); }
   .folio-intro {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0;padding:27px 0 30px}
   .intro-name {gap:17px}
-  .intro-name img {width:clamp(72px,19.5vw,92px)}
+
   .intro-name h1,html[lang=zh-CN] .intro-name h1 {font-size:clamp(40px,11.2vw,56px)}
   .folio-intro .intro-links {gap:clamp(18px,5.1vw,28px);margin-top:14px}
   .home-showcase {grid-column:1;grid-row:4;width:100%;max-width:490px;margin:22px auto 0}
@@ -1972,3 +1972,90 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
 
 .flow-steps button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 .flow-steps button[aria-disabled="true"] small{border-style:dashed}
+
+/* Keep the portrait and professional identity together above the narrative. */
+@media screen {
+  .home-page .intro-name {justify-content:flex-start;max-width:none;gap:clamp(16px,2vw,32px)}
+  .home-page .intro-name img {
+    order:-1;width:clamp(112px,11.8vw,168px);height:auto;aspect-ratio:1;
+    border-radius:3px;box-shadow:none;outline:1px solid var(--line);outline-offset:-1px;
+  }
+  .home-page .identity {row-gap:6px}
+  .career-chart#timeline {width:100%;margin:0 0 28px;border-top:0;padding-top:16px}
+  .archive>details>summary::before {content:none;display:none}
+  .archive .project-plates,.work-catalog .benchmarks.project-plates {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,3.4vw,52px);
+    align-items:start;margin:0;padding:2px 0 30px;
+  }
+  .work-catalog .project-plates>.illustrated {display:block;grid-row:auto;min-width:0;border:0;padding:0}
+  .illustrated .index-body {display:block;padding:0}
+  .illustrated .index-viz {padding:6px clamp(9px,1.2vw,18px) 0;overflow:hidden;border-radius:10px}
+  .illustrated .trace-options button {min-height:44px;text-wrap:balance;overflow-wrap:anywhere}
+  .illustrated .trace-plate {padding-block:clamp(10px,1.1vw,15px)}
+  .illustrated .trace-plate .instrument {width:100%;max-width:448px;margin:auto}
+  .illustrated .trace-plate svg {max-width:none}
+  .illustrated .index-heading {justify-content:space-between;gap:10px;margin-top:6px}
+  .project-plates .illustrated .index-heading a {
+    display:inline-flex;flex-direction:row;white-space:nowrap;align-items:center;gap:0;color:var(--accent);font:500 13px/1.4 var(--sans);
+    min-height:44px;padding:8px 0 8px 10px;text-decoration:none;
+  }
+  .illustrated .index-heading a:hover {text-decoration:underline;text-underline-offset:4px}
+  .illustrated .index-heading h3 {margin:0;font:620 clamp(16px,1.29vw,19px)/1.42 var(--sans);color:var(--text);text-wrap:pretty}
+  .work-catalog .illustrated p {margin:4px 0 0;line-height:1.68;font-size:var(--reading-size,15px);color:var(--muted);text-wrap:pretty}
+  .work-catalog .illustrated .step-caption {font-size:14px;color:var(--text);margin-top:10px;padding-left:12px;border-inline-start:2px solid var(--accent)}
+}
+@media screen and (min-width:981px) {
+  .home-page .folio-intro,html[lang=en] .home-page .folio-intro {padding-top:clamp(14px,1.35vw,22px)}
+  .home-page .folio-words {padding-left:clamp(0px,3vw,44px)}
+  .home-page .intro-name h1,html[lang=zh-CN] .home-page .intro-name h1 {font-size:clamp(48px,4.8vw,72px)}
+  html[lang=en] .home-page .intro-name h1 {font-size:clamp(45px,4.25vw,66px)}
+  .home-page .folio-words .identity {margin-top:clamp(18px,1.8vw,26px);font-size:clamp(14px,1.1vw,16px)}
+  .home-page .home-showcase {width:100%;max-width:580px;justify-self:center}
+}
+@media screen and (min-width:676px) and (max-width:980px) {
+  .home-page .folio-intro,html[lang=en] .home-page .folio-intro {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto auto;
+    column-gap:clamp(14px,2.4vw,23px);padding-top:16px;
+  }
+  .home-page .folio-words {display:block;align-self:center}
+  .home-page .intro-name {gap:12px}
+  .home-page .intro-name img {width:clamp(76px,11.3vw,108px)}
+  .home-page .intro-name h1,html[lang=zh-CN] .home-page .intro-name h1 {font-size:clamp(36px,5.15vw,51px)}
+  html[lang=en] .home-page .intro-name h1 {font-size:clamp(31px,4.58vw,45px)}
+  .home-page .intro-role {font-size:clamp(13px,1.66vw,16px)}
+  .home-page .alternate-name {font-size:clamp(14px,2vw,17px)}
+  .home-page .folio-intro .home-showcase {grid-column:2;grid-row:1;align-self:center;margin:0;width:100%}
+  .home-page .folio-intro .intro-links {gap:clamp(11px,1.8vw,16px);margin-top:13px}
+  .home-page .intro-links a {font-size:12px;gap:3px}
+  .home-page .intro-links a:first-child {padding-inline:12px}
+  html[lang=en] .home-page .intro-links a:not(:first-child) span {display:none}
+  .home-page .folio-intro>.folio-bio {grid-column:1/-1;grid-row:auto}
+  .home-page .folio-intro>.folio-bio:not(.bio-continuation) {margin-top:19px;border-top:1px solid var(--line);padding-top:18px}
+  .home-page .home-showcase .topic-choices {gap:2px}
+  .home-page .home-showcase .topic-choices button {font-size:12px;padding-inline:1px}
+}
+@media screen and (max-width:735px) {
+  .archive .project-plates,.work-catalog .benchmarks.project-plates {grid-template-columns:1fr;gap:26px}
+}
+@media screen and (max-width:675px) {
+  .home-page .folio-intro .folio-words {display:block;grid-column:1;width:100%;max-width:485px;margin-inline:auto}
+  .home-page .intro-name {gap:clamp(13px,4vw,24px)}
+  .home-page .intro-name img {width:clamp(74px,24vw,132px)}
+  .home-page .intro-role {font-size:clamp(13px,3.7vw,17px)}
+  .home-page .intro-name h1,html[lang=zh-CN] .home-page .intro-name h1 {font-size:clamp(37px,10.8vw,57px)}
+  html[lang=en] .home-page .intro-name h1 {font-size:clamp(34px,10vw,56px)}
+  .home-page .identity {margin:16px 0 0;gap:5px}
+  .home-page .folio-intro .intro-links {justify-content:space-between;gap:8px;max-width:372px}
+  .home-page .folio-intro .home-showcase {grid-row:auto;margin-top:14px}
+  .home-page .folio-intro>.folio-bio {grid-row:auto}
+}
+
+@media screen {
+  .illustrated .step-caption::before {content:attr(data-step);color:var(--accent);font:600 12px var(--mono);margin-right:8px}
+  .project-plates .trace-options button {scroll-margin-top:95px}
+  .illustrated .index-heading {min-height:44px}
+  .archive .illustrated .index-heading a:hover {text-decoration:underline}
+}
+@media screen and (min-width:981px) and (max-width:1150px) {
+  .home-page .folio-words {padding-left:0}
+}
