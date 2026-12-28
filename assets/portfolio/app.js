@@ -88,6 +88,14 @@ function viewState(){
 function restoreView(state){
   if(!state||current.view!==state.view)return;
   main.querySelectorAll('details').forEach((d,i)=>{if(i<state.open.length)d.open=state.open[i]});
+  // Restored lists are already open. Measure them without their entrance offset.
+  if(current.view==='experience'){
+    for(const list of main.querySelectorAll('.fde-details[open] > ul')){
+      for(const motion of list.getAnimations?.()||[]){
+        if(motion.animationName==='page-in')motion.finish();
+      }
+    }
+  }
   if(current.view==='surgclip'){
     const metric=$(state.topFive?'[data-retrieval-metric=top5]':'[data-retrieval-metric=top1]',main);
     if(metric&&metric.getAttribute('aria-pressed')!=='true')setMetric(metric);
