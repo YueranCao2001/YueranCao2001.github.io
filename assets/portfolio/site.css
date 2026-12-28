@@ -2399,3 +2399,22 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .career-lane b {background:ButtonText;forced-color-adjust:none}
   .career-heading svg {stroke:CanvasText}
 }
+/* The HTML bars provide the measurements and a no-canvas fallback. */
+@media screen {
+  .career-ink {position:absolute;inset:0 -12px;display:block;width:calc(100% + 24px);height:100%;pointer-events:none;z-index:0}
+  .career-chart.ink-ready .career-lane button i {animation:none;transform:none}
+  .career-chart.ink-ready .career-lane b,.career-chart.ink-ready .career-lane button.now i::after {opacity:0}
+  .career-chart.ink-ready .career-lane [data-highlight] b::after {animation:none}
+  .career-chart.ink-ready .career-lane {
+    background:radial-gradient(circle at 1px 50%,color-mix(in srgb,var(--tone) 26%,transparent) .6px,transparent .93px)
+      0 calc(100% - var(--baseline) + .5px)/4px 2px repeat-x
+  }
+  .career-chart.ink-ready .career-lane::after {
+    background:linear-gradient(to right,color-mix(in srgb,var(--tone) 23%,transparent) 1px,transparent 1px)
+       0 calc(100% - var(--baseline) + 4px)/calc(100% / var(--years)) 9px repeat-x
+  }
+}
+@media (forced-colors:active){
+  .career-ink {display:none}
+  .career-chart.ink-ready .career-lane b,.career-chart.ink-ready .career-lane button.now i::after {opacity:1}
+}
