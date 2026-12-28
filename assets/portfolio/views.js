@@ -17,21 +17,27 @@ function timeline(main,t){
   chart.setAttribute('aria-label',t('按时间跳转到具体经历','Jump to an experience by date'));
   chart.className='career-chart';
   const entries=[];
+  let mobileOrder=0;
   const tick=years;
   chart.style.setProperty('--years',tick);
   chart.innerHTML='<div class="career-ticks">'+Array.from({length:tick},(_,i)=>'<span><em>20</em>'+String(first+i).slice(-2)+'</span>').join('')+'</div>';
   for(const [label,ranges] of dates){
     const title=document.createElement('span'),track=document.createElement('div');
     title.textContent=label;track.className='career-lane';chart.append(title,track);
+    mobileOrder+=ranges.length;
+    let order=mobileOrder;
     for(const [a,b,c,d,node,what] of ranges){
       if(!node)continue;
       const start=(a-first)*12+b-1,finish=c?(c-first)*12+d:end;
       const btn=document.createElement('button');btn.type='button';
       btn.style.left=100*start/span+'%';btn.style.width=100*(finish-start)/span+'%';
       const stamp=(year,month)=>t(year+'.'+String(month).padStart(2,'0'),new Date(year,month-1).toLocaleDateString('en-US',{month:'short',year:'numeric'}));
-      btn.title=what+' · '+stamp(a,b)+' – '+(c?stamp(c,d):t('至今','Present'));
-      btn.setAttribute('aria-label',btn.title);
-      btn.dataset.label=what;btn.dataset.dates=btn.title.slice(what.length+3);
+      const description=what+' · '+stamp(a,b)+' – '+(c?stamp(c,d):t('至今','Present'));
+      btn.setAttribute('aria-label',description);
+      btn.style.setProperty('--draw-delay',Math.round(810*start/span)+'ms');
+      btn.style.setProperty('--draw-duration',Math.round(460+6*(finish-start))+'ms');
+      btn.style.setProperty('--phone-delay',(--order)*64+'ms');
+      btn.dataset.label=what;btn.dataset.dates=description.slice(what.length+3);
       btn.style.setProperty('--start',btn.style.left);
       btn.style.setProperty('--span',btn.style.width);
       btn.innerHTML='<i></i>';
@@ -39,7 +45,7 @@ function timeline(main,t){
       const short=node===positions[4]?'PM':node.closest('#teaching')?(what==='NLP'?'NLP':'LLM'):node===positions[0]?'FDE':t('医疗','CV');
       btn.firstChild.textContent=finish-start>=14?what:short;
       btn.setAttribute('aria-pressed','false');
-      entries.push({btn,node});
+      entries.push({btn,node,start,finish});
       btn.onclick=()=>{
         pinned=node;
         select(node);
@@ -55,15 +61,69 @@ function timeline(main,t){
   current.after(chart,software,product);
   entries.sort((a,b)=>a.node.compareDocumentPosition(b.node)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
   let active,pinned,frame,timer;
+  // The active entry follows reading position. A hover or keyboard preview never changes it.
+  const ticks=chart.querySelector('.career-ticks');
+  const yearsShown=[...ticks.children];
+  yearsShown.forEach((el,i)=>el.style.setProperty('--tick-delay',i*62+'ms'));
+  let hovered,focused,shown;
+  function highlight(){
+    const entry=hovered||focused||entries.find(candidate=>candidate.node===active);
+    if(!entry)return;
+    const preview=Boolean(hovered||focused);
+    chart.toggleAttribute('data-preview',preview);
+    if(preview)entry.btn.setAttribute('data-seen','');
+    if(entry===shown)return;
+    if(shown){
+      shown.btn.removeAttribute('data-highlight');
+      shown.btn.parentElement.previousElementSibling.removeAttribute('data-row');
+    }
+    shown=entry;
+    const {btn,start,finish}=entry;
+    btn.setAttribute('data-highlight','');
+    btn.parentElement.previousElementSibling.setAttribute('data-row','');
+    chart.style.setProperty('--range-start',btn.style.left);
+    chart.style.setProperty('--range-size',btn.style.width);
+    chart.style.setProperty('--range-mid',50*(start+finish)/span+'%');
+    ticks.dataset.period=btn.getAttribute('aria-label');
+    yearsShown.forEach((el,i)=>el.toggleAttribute('data-year',i*12<finish&&(i+1)*12>start));
+  }
+  for(const item of entries){
+    const {btn}=item;
+    btn.onpointerenter=e=>{if(e.pointerType!=='touch'){hovered=item;highlight()}};
+    btn.onpointerleave=btn.onpointercancel=()=>{if(hovered===item){hovered=null;highlight()}};
+    btn.onpointerdown=()=>btn.setAttribute('data-seen','');
+    btn.onfocus=()=>{if(btn.matches(':focus-visible')){focused=item;hovered=null;highlight()}};
+    btn.onblur=()=>{if(focused===item){focused=null;highlight()}};
+    btn.onkeydown=e=>{if(e.key==='Escape'){hovered=focused=null;highlight()}};
+  }
+  let reveal,revealTimer;
+  function endReveal(){
+    reveal?.disconnect();clearTimeout(revealTimer);
+    chart.classList.remove('timeline-in');
+  }
+  reduce.addEventListener('change',endReveal);
+  if(!reduce.matches&&'IntersectionObserver' in window){
+    reveal=new IntersectionObserver(([event])=>{
+      if(!event.isIntersecting)return;
+      reveal.disconnect();
+      if(!reduce.matches&&!chart.querySelector('button:focus')){
+        chart.classList.add('timeline-in');
+        revealTimer=setTimeout(endReveal,1550);
+      }
+    },{rootMargin:'0px 0px -6% 0px'});
+    reveal.observe(chart);
+  }
   function select(node){
     if(node===active)return;
     active=node;
+    highlight();
     for(const entry of entries)entry.btn.setAttribute('aria-pressed',String(entry.node===active));
   }
   function spy(){
     frame=0;
     if(pinned)return;
     const top=document.querySelector('.site-header').getBoundingClientRect().bottom;
+    chart.toggleAttribute('data-below',chart.getBoundingClientRect().top<top+18);
     const line=top+(innerHeight-top)*.29;
     let node=entries[0].node;
     for(const entry of entries){
@@ -83,6 +143,7 @@ function timeline(main,t){
   addEventListener('resize',update);
   main.addEventListener('toggle',update,true);
   return ()=>{
+    endReveal();reduce.removeEventListener('change',endReveal);
     clearTimeout(timer);cancelAnimationFrame(frame);
     removeEventListener('scroll',update);
     removeEventListener('resize',update);
