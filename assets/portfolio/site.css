@@ -2418,3 +2418,12 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .career-ink {display:none}
   .career-chart.ink-ready .career-lane b,.career-chart.ink-ready .career-lane button.now i::after {opacity:1}
 }
+
+/* One optional technical breakdown per earlier role. */
+.history-page .role-evidence{margin:14px 0 0}
+.history-page .role-evidence details{border-bottom:0}
+.history-page .role-evidence summary{min-height:46px;padding:11px 0;color:var(--accent)}
+.history-page .role-evidence summary:hover{color:var(--text)}
+.history-page .role-evidence .fde-responsibilities{padding:8px 0 6px}
+.history-page .role-evidence h5{font-size:15px;line-height:1.45;font-weight:640;margin:0 0 7px;color:var(--text)}
+.history-page .research-role+.research-role{margin-top:8px}

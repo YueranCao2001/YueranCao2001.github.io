@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-59';
+import {cloud} from './workshop.js?v=prism-60';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.

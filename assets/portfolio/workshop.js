@@ -54,15 +54,19 @@ export function cloud(topic){
         point(-60+84*Math.sin(a)*Math.cos(phi),84*Math.cos(a),84*Math.sin(a)*Math.sin(phi),k%3?0:3);
       }
     }
-    const flight=[];
-    for(let j=0;j<=39;j++){
-      const a=.42+j*.145;
+    // Share the exact tail anchor with both ends of the orbit. A partial
+    // turn leaves a loose end in front of the globe at most camera angles.
+    const flight=[],steps=112,tailAngle=6.075;
+    for(let j=0;j<steps;j++){
+      const a=tailAngle+2*Math.PI*j/steps;
       flight.push([-42+Math.cos(a)*158,26+Math.cos(a)*56+Math.sin(a)*33,Math.sin(a)*126]);
     }
-    path(flight,3);
-    const [x,y,z]=flight.at(-1),tip=[x+79,y+58,z-36];
-    path([tip,[x-22,y+18,z],[x,y,z],tip,[x+26,y-27,z],[x+7,y-7,z],tip],2);
-    path([[x,y,z],[x+3,y-32,z],[x+15,y-16,z]],1);
+    const tail=flight[0],[x,y,z]=tail,tip=[x+79,y+58,z-36];
+    path([...flight,tail],3);
+    const fold=[x+7,y-7,z],wing=[x+26,y-27,z];
+    const joint=fold.map((v,k)=>v+.45*(wing[k]-v));
+    path([tip,[x-22,y+18,z],tail,tip,wing,joint,fold,tip],2);
+    path([tail,[x+3,y-32,z],joint],1);
     for(let j=0;j<=14;j++){
       const a=j/14;
       line([x+79*a,y+58*a,z-36*a],[x+26+53*a,y-27+85*a,z-36*a],0);
@@ -386,8 +390,8 @@ function modules(topic,g){
       for(let j=4;j<width-2;j+=5)pen([[x+j,y+3],[x+j,y+14]],accent?2:0);
     };
     const size=170,base=29;
-    pen([[101,-82],[142,-82],[176,-116],[199,-116]],3);
-    pen([[110,45],[173,45],[191,27],[199,27]],3);
+    pen([[101,-82],[142,-82],[176,-116],[211,-116]],3);
+    pen([[110,45],[173,45],[189,base],[205,base]],3);
     for(const [x,y] of [[101,-82],[110,45]])ring(x,y,5,2);
     // File size and stopwatch symbols sit beside the two bar pairs.
     pen([[211,-146],[239,-146],[254,-131],[254,-89],[211,-89],[211,-146]]);
@@ -500,8 +504,8 @@ function plant(topic,g){
       for(const s of [-1,1])box(x+s*r*.6,0,z,9,12,14,1);
       path([[x,36,z+r],[x,36,66],[x,16,66]],3);
     }
-    path([[-128,184,-36],[-128,205,-36],[-24,205,-36],[-24,143,-31]],1);
-    path([[-24,176,-36],[40,176,-36],[40,217,-56],[82,217,-56],[82,203,-56]],3);
+    path([[-128,184,-36],[-128,205,-36],[-24,205,-31],[-24,176,-31],[-24,143,-31]],1);
+    path([[-24,176,-31],[40,176,-31],[40,217,-56],[82,217,-56],[82,203,-56]],3);
     for(const z of [66,76])line([-174,16,z],[211,16,z],1);
     for(const x of [-77,35]){
       path([[x-12,7,76],[x+12,25,76],[x+12,7,76],[x-12,25,76],[x-12,7,76]],2);
