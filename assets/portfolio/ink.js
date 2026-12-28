@@ -171,7 +171,10 @@ function diagramParticles(cloud,before){
   let j=0;
   const spatial=kind===2||(id==='generation'&&n>=2);
   const sweep=kind===1;
-  const reverse=id==='systems'?n===3:before&&related&&before.n>n;
+  // Reveal in the order a visitor would read the experiment. Navigation
+  // direction must never reverse the measured signal or a request/reply.
+  const report=id==='systems'&&n===3;
+  const timed=id==='forecast'||id==='alignment'||id==='integration';
   for(const p of cols){
     const [x,y,z,c,a,size,along]=p,match=prior.get(key(p));
     const nx=x/width,ny=y/height;
@@ -179,11 +182,40 @@ function diagramParticles(cloud,before){
     // groups together. Motion never departs more than a local part's scale.
     const hash=Math.imul(Math.round(x*51),73856093)^Math.imul(Math.round(y*73),19349663);
     const r=(hash>>>0)/4294967296,k=((hash>>>9)&1023)/1023;
-    const axis=reverse?1-nx:nx;
-    let phase=spatial ? .72*(1-ny)+.28*axis:sweep?nx:.73*axis+.27*ny;
     const signal=along!=null;
     const guide=c===4&&!signal;
-    if(signal)phase=sweep?nx:.58*phase+.42*along;
+    const reply=id==='systems'&&signal&&n<3&&y>=145;
+    const reverse=report||reply;
+    const axis=reverse?1-nx:nx;
+    let phase=spatial ? .72*(1-ny)+.28*axis:sweep?nx:.73*axis+.27*ny;
+    let dxScale=1,dyScale=0;
+    if(timed){
+      // Shared timestamps enter together, with a short delay for feedback.
+      phase=.88*nx+.12*ny;
+      dxScale=.28;
+    }else if(id==='transfer'){
+      // Source row, traveling blocks, then confirmed destination writes.
+      phase=.64*ny+.36*nx;dxScale=0;dyScale=-.78;
+    }else if(id==='systems'){
+      phase=report?1-nx:reply?.54+.46*(1-nx):.63*nx+.12*ny;
+    }else if(id==='vision'&&n>=2){
+      phase=n===2?.82*ny+.18*nx:.62*nx+.38*ny;
+      dxScale=n===2?.2:.75;
+    }else if(id==='decisions'){
+      // Read down the risk axis for each candidate before comparing cost.
+      phase=n===2?.54*nx+.46*(1-ny):.84*nx+.16*ny;
+      dxScale=0;dyScale=.78;
+    }else if(id==='workspace'&&n===2){
+      phase=.63*nx+.37*ny;dxScale=.34;dyScale=-.72;
+    }else if(id==='efficiency'||id==='retrieval'&&n===3){
+      phase=.57*nx+.43*ny;
+      if(id==='efficiency'&&n===2&&signal)phase=.7*(1-nx)+.3*ny;
+    }else if(id==='assembly'&&n===0){
+      phase=Math.abs(.5-nx)*1.55+.2*ny;dxScale=(.5-nx)*1.7;
+    }else if(id==='deployment'&&n===2){
+      phase=.46*ny+.54*nx;
+    }
+    if(signal&&!timed)phase=.62*phase+.38*along;
     const held=match&&Math.abs(match[0]-x)+Math.abs(match[1]-y)<.3;
     const span=held? .28:guide? .30:signal? .34: .46;
     let delay=guide ? .12*phase:signal ? .25+.39*phase+.015*k:.43*phase+.045*r;
@@ -192,11 +224,11 @@ function diagramParticles(cloud,before){
     delay=held?0:Math.min(delay,.985-span);
     const distance=(before ? .72:1)*(guide?4:signal?8:13+8*r);
     const drift=(k-.5)*(signal?1.8:3.6);
-    let dx=(reverse?1:-1)*distance,dy=drift;
-    if(spatial){
+    let dx=(reverse?1:-1)*distance*dxScale,dy=drift+dyScale*distance;
+    if(spatial&&!(id==='assembly'&&n===0)){
       dx=(nx-.5)*distance*.7+drift;
       dy=distance*.81;
-    }else if(!sweep){
+    }else if(!sweep&&!dyScale){
       dy=drift+(ny-.5)*distance*.68;
     }
     const datum=!before&&guide;
@@ -210,7 +242,7 @@ function diagramParticles(cloud,before){
   if(before){
     for(const [x,y,z,c,a,size] of related?prior.values():before.cols){
       const yBias=(y/height-.5)*7;
-      buffer.set([x+(reverse?-5:5),y+yBias,z,size,x,y,z,a,c,0,1,0,0,.25,0,0],j);
+      buffer.set([x+(report?-5:5),y+yBias,z,size,x,y,z,a,c,0,1,0,0,.25,0,0],j);
       j+=16;
     }
   }

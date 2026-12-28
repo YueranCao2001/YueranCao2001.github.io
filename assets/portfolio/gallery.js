@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-43';
+import {cloudViewer} from './particles.js?v=prism-44';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -542,24 +542,24 @@ const descriptions=[
   "Two citations connect an answer to the relevant passages in two documents"
  ],
  [
-  "视频关键帧与候选描述的匹配",
-  "A keyframe matched to a candidate description"
+  "视频帧与七条描述匹配，正确描述位列第三",
+  "Seven candidate descriptions ranked for one frame, with the reference in third place"
  ],
  [
   "分层展开的计算模块",
   "Exploded layers of a compute module"
  ],
  [
-  "多路信号在共同的采样时刻对齐",
-  "Signals aligned to a common time grid"
+  "两种采样频率与延迟到达的报告",
+  "Two sampling rates and a delayed report"
  ],
  [
-  "圆形水池的运行趋势与预测区间",
-  "Circular basins with a time series and forecast band"
+  "水池运行趋势与八步预测，实测峰值和预测峰值相隔两步",
+  "Operating basins with measured and forecast peaks two steps apart"
  ],
  [
-  "工艺设备、方案权衡曲线与选定的运行点",
-  "Process equipment, a trade-off curve and a selected operating point"
+  "六组方案的风险与成本，扰动后选出符合约束的最低成本方案",
+  "Cost and risk across six operating plans, with the lowest-cost feasible plan after a disturbance highlighted"
  ],
  [
   "分解装配、轴线与尺寸标注",
@@ -582,8 +582,8 @@ const descriptions=[
   "File blocks and a resumed transfer"
  ],
  [
-  "交付包、本地终端与验收清单",
-  "Package, local installation and checks"
+  "隔离网络中的双版本部署、验收与回退",
+  "Two local releases, acceptance checks and rollback on an isolated network"
  ],
  [
   "虚拟现实头显与双手控制器",
@@ -612,12 +612,12 @@ const captions=[
   "Exploded view of a compute module"
  ],
  [
-  "多路信号在共同的采样时刻对齐",
-  "Signals aligned to a common time grid"
+  "两种采样频率与延迟到达的报告",
+  "Two sampling rates and a delayed report"
  ],
  [
-  "水处理池组与预测区间",
-  "Water basins with a forecast interval"
+  "水处理池组与八步预测",
+  "Water basins and an eight-step forecast"
  ],
  [
   "工艺设备与方案权衡曲线",
@@ -644,8 +644,8 @@ const captions=[
   "File blocks and a resumed transfer"
  ],
  [
-  "交付包、本地终端与验收清单",
-  "Package, local installation and checks"
+  "双版本部署与离线验收",
+  "Offline release and rollback"
  ],
  [
   "虚拟现实头显与双手控制器",

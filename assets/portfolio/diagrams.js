@@ -1,5 +1,5 @@
-import {relatedStudy} from './archive.js?v=prism-43';
-import {plot,replay,dispose} from './ink.js?v=prism-43';
+import {relatedStudy} from './archive.js?v=prism-44';
+import {plot,replay,dispose} from './ink.js?v=prism-44';
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.
 function examples(t){
@@ -1094,10 +1094,11 @@ function draw(id,n,alt,t,value){
           (n===2?
             pair(86,'51.55%','51.03%','Top-1',true)+pair(170,'96.18%','95.75%','Top-5',true)+
             seq(2,i=>{
-              const y=i?211:127,span=(i?0.43:0.52)/.52*302;
-              return tx(24,y+5,i?'−0.43 pp':'−0.52 pp',hot,16)+
+              const y=i?211:127,span=(i?0.43:0.52)/.60*302;
+              return tx(24,y+5,t(i?'−0.43 个百分点':'−0.52 个百分点',i?'−0.43 pp':'−0.52 pp'),hot,16)+
                 l(176,y,478,y,rule,1.1,'5 5')+
-                seq(5,j=>l(176+j*75.5,y-6,176+j*75.5,y+6,rule,1.15))+
+                seq(7,j=>l(176+j*302/6,y-6,176+j*302/6,y+6,rule,1.15))+
+                (i?num(176,236,'−0.6',sub,14,'middle')+num(327,236,'−0.3',sub,14,'middle')+num(478,236,'0',sub,14,'middle'):'')+
                 run('M478 '+y+'h-'+span,hot,2.3)+
                 dot(478,y,4,'none',sub)+sign(478-span,y,hot);
             })+
@@ -1142,7 +1143,8 @@ function draw(id,n,alt,t,value){
         const lane=(row,y)=>{
           const z=row?sea:blue;
           return tx(20,y+6,row?t('仪表 B','Meter B'):t('仪表 A','Meter A'),ink,16)+
-            l(x(0),y,x(8),y,rule,1.1)+run('M120 '+y+'H'+cutX,z,1.65)+
+            l(x(0),y,x(8),y,rule,1.1,'3 5')+
+            (row&&cut>4?run('M120 '+y+'H'+x(4),z,1.65)+l(x(4)+5,y,x(8)-5,y,rule,1,'2 7'):run('M120 '+y+'H'+cutX,z,1.65))+
             seq(row?5:9,j=>{
               const k=row?2*j:j,u=x(k);
               if(k>cut)return dot(u,y,4,'none',rule);
@@ -1248,12 +1250,14 @@ function draw(id,n,alt,t,value){
         l(62,53,62,210,sub)+l(62,210,487,210,sub)+
         (n?run('M63 '+u+'H487',hot,1.75,'6 4')+num(53,u+5,String(limit),hot,16,'end'):'')+
         (!n?run('M'+risk.map((v,i)=>X(i)+' '+Y(v)).join('L'),sub,1.35,'4 5'):'')+
+        [0,25,50,75,100].map(v=>n&&Math.abs(v-limit)<12?'':num(53,Y(v)+5,''+v,sub,14,'end')+l(63,Y(v),487,Y(v),rule,1,'2 6')).join('')+
         seq(6,i=>{
           const x=X(i),y=Y(risk[i]),start=Y(baseRisk[i]),picked=n>0&&n!==2&&i===best;
           const c=n&&risk[i]>limit?hot:picked?sea:blue;
           return (n===2?dot(x,start,4,'none',sub,1.6)+run('M'+x+' '+(start-4)+'V'+(y+5),c,1.5):'')+
             (picked?dot(x,y,11.5,'none',sea,1.5):'')+dot(x,y,5.7,c)+
-            tx(x+14,y+(n>=2&&i===2?-2:6),'ABCDEF'[i],c,16,'start',650)+
+            (picked?tx(x+(i===5?-13:13),y+18,'ABCDEF'[i]+' · '+risk[i],c,16,i===5?'end':'start',650):
+              tx(x+12,y+(n>=2&&i===2?-2:6),'ABCDEF'[i],c,16,'start',650))+
             num(x,233,String(cost[i]),picked?sea:sub,15,'middle');
         })+
         summary([t('帕累托前沿','Pareto frontier'),t('最低成本方案','Least-cost option'),t('风险越界','Limit breached'),t('最低成本方案','Least-cost option')][n],

@@ -232,11 +232,19 @@ function lab(topic,g){
     path(contour,3);
     for(let i=0;i<14;i+=2)line(contour[i],contour[50-i],0);
     rect(-80,55,56,63,46,2);
-    for(let i=0;i<4;i++){
-      let y=151-40*i,c=i===1?2:3;
-      rect(118,y,-14,105,31,c);
-      line([128,y+20,-13],[199,y+20,-13],c);line([128,y+11,-13],[173+i*7,y+11,-13],c);
-      path([[-17,78,56],[82,78,56],[118,y+15,-14]],c===2?2:0);
+    // Seven ranked descriptions. The annotated phase is third in the
+    // example, even though the first two candidates scored more highly.
+    for(let i=0;i<7;i++){
+      const y=175-28*i,c=i===2?2:1;
+      const length=[100,89,76,66,54,42,26][i];
+      ring(121,y,-14,7,c);
+      if(i===2){
+        rect(106,y-12,-14,143,24,2);
+        path([[117,y,-13],[120,y-3,-13],[126,y+4,-13]],2);
+        path([[-17,78,56],[78,78,56],[93,y,-14],[106,y,-14]],2);
+      }
+      line([139,y+4,-13],[139+length,y+4,-13],c);
+      line([139,y-3,-13],[139+length*.67,y-3,-13],i===2?2:3);
     }
   }
 }
@@ -348,19 +356,35 @@ function plant(topic,g){
       line([x,39,z],[x,39,z+r-4],2);
       box(x,54,z,15,7,12,2);
     }
-    const wave=(i,d=0)=>[-183+i,108+.154*i+20*Math.sin(i*.056)+9*Math.cos(i*.112)+d,-91];
-    path([[-183,203,-91],[-183,69,-91],[175,69,-91]],0);
-    for(let i=0;i<354;i+=2){
-      line(wave(i),wave(i+2),i<236?1:2);
-      if(i>236&&i%6===0){
-        const w=(i-236)*.22; line(wave(i,-w),wave(i,w),0);point(...wave(i,-w),3);point(...wave(i,w),3);
-      }
-      if(i<235&&i%10===0)line(wave(i),[-183+i,69,-91],0);
-      if(i%36===0)circle(...wave(i),3,i<236?3:2,'xy');
+    // Use the same trace as the eight-step replay. Keep the chart upright
+    // on the isometric backdrop, then mark actual and estimated peaks.
+    const history=[16,21,17,23,35,33,27,39,42,53];
+    const observed=[53,65,75,86,78,63,57,53,47],predicted=[53,61,68,77,86,90,84,72,65];
+    const plot=(i,v)=>[-183+20*i,72+4.7*i+v*.92,-91];
+    path([plot(0,105),plot(0,0),plot(17,0)],3);
+    // Trace each instrument to the shared timeline.
+    for(const [x,z] of [[-91,27],[83,21],[132,-93]]){
+      const i=(.9*x-.436*z+125.024)/18;
+      const end=plot(i,0);
+      line([x,63,z],end,0);
+      circle(...end,3.6,2,'xy');
     }
-    line(wave(236),[53,69,-91],3);
-    // Observations beyond the forecast origin are distinct from its band.
-    for(let i=246;i<354;i+=12)circle(...wave(i,Math.sin((i-236)*.041)*(i-236)*.19),3.2,1,'xy');
+    line(plot(9,0),plot(9,98),3);
+    path(history.map((v,i)=>plot(i,v)));
+    history.forEach((v,i)=>{
+      line(plot(i,v),plot(i,0),0);
+      circle(...plot(i,v),2.8,1,'xy');
+    });
+    path(observed.map((v,i)=>plot(i+9,v)),1);
+    for(let i=1;i<=8;i++){
+      const a=predicted[i-1],b=predicted[i];
+      for(const f of [0,.5])line(plot(i+8+f,a+(b-a)*f),plot(i+8+f+.32,a+(b-a)*(f+.32)),2);
+      line(plot(i+9,b),plot(i+9,observed[i]),0);
+      circle(...plot(i+9,b),i===5?6:2.7,2,'xy');
+      circle(...plot(i+9,observed[i]),i===3?6:2.7,1,'xy');
+    }
+    const roof=plot(12,106);
+    path([plot(12,95),roof,plot(14,106),plot(14,98)],2);
   }
   if(topic==='decisions'){
     for(const [x,z,r,h] of [[-128,-36,41,157],[-24,-31,35,116],[82,-56,42,176]]){
@@ -379,14 +403,21 @@ function plant(topic,g){
       line([x,16,76],[x,48,76],2); circle(x,48,76,12,2);
     }
     // The frontier and the selected operating point are illustrative.
-    box(292,0,64,158,156,20,1);
+    box(292,0,64,158,156,20,1,false);
     const plot=(x,y)=>[x+30,y,76];
     path([plot(198,144),plot(198,54),plot(328,54)],1);
-    const front=[[207,139],[212,119],[219,103],[229,90],[242,80],[259,73],[279,68],[302,65],[321,64]];
-    path(front.map(([x,y])=>plot(x,y)),2);
-    for(const [x,y] of [[225,133],[239,116],[247,96],[260,130],[268,91],[280,109],[295,81],[311,121],[318,94]])circle(x+30,y,76,2.6,3,'xy');
-    circle(272,80,76,8,2,'xy');circle(272,80,76,3,2,'xy');
-    path([plot(198,80),plot(242,80),plot(242,54)],0);
+    // Same six candidates as the interactive simulation. Show the
+    // nominal frontier, disturbed values and lowest-cost feasible choice.
+    const costs=[12,18,24,30,36,42],points=[82,67,48,35,22,10],after=[93,76,61,45,33,18];
+    const mark=(i,r)=>plot(207+(costs[i]-12)*110/30,56+.89*r);
+    path(points.map((r,i)=>mark(i,r)),3);
+    for(let i=0;i<6;i++){
+      const a=mark(i,points[i]),b=mark(i,after[i]);
+      circle(...a,2.1,3,'xy');line(a,b,3);circle(...b,3.5,i===3?2:1,'xy');
+      if(i===3){circle(...b,8,2,'xy');line(b,plot(273,54),0)}
+    }
+    const ceiling=56+55*.89;
+    for(let x=198;x<324;x+=10)line(plot(x,ceiling),plot(x+6,ceiling),2);
     for(const [y,x] of [[36,231],[17,292]]){
       line(plot(200,y),plot(x-7,y),2);line(plot(x+7,y),plot(323,y),1);
       circle(...plot(x,y),6,2,'xy');
@@ -424,32 +455,34 @@ function engineering(topic,g){
   const dot=(x,y,z,r=4,c=2)=>circle(x,y,z,r,c,'xy');
   const check=(x,y,z,s=1)=>path([[x-10*s,y,z],[x-3*s,y-7*s,z],[x+11*s,y+8*s,z]],2);
   if(topic==='alignment'){
-    // Three unsynchronised series and their shared sampling grid.
-    for(let i=0;i<3;i++){
-      const y=162-65*i;
+    // Two sampling rates and one delayed lab report. A missing observation
+    // leaves an open interval rather than a spurious interpolated reading.
+    const values=[[2,11,4,-6,2,-11,9,13,1],[-11,1,10,-2,5,7,null,-5,10]];
+    for(let row=0;row<3;row++){
+      const y=162-65*row;
       rect(-209,y-26,2,145,55,3);
-      line([-203,y,2],[-72,y,2],0);
-      const input=[];
-      for(let j=0;j<30;j++){
-        const u=j*4.25;
-        const v=Math.sin(u*.085+i*3)*11+Math.sin(u*.23)*4;
-        if(i===1&&j>9&&j<17){if(input.length){path(input,1);input.length=0}continue}
-        input.push([-201+u,y+v,4]);if(j%5===0)dot(-201+u,y+v,5,2,2);
-      }
-      path(input,1);
       line([-60,y,0],[-8,y,0],2);arrow(-8,y,0);
+      if(row<2)for(const [start,step] of [[-196,15],[31,20]]){
+        let last=null;
+        for(let i=0;i<9;i+=row+1){
+          const v=values[row][i],x=start+step*i;
+          if(v===null){rect(x-5,y-5,2,10,10,2);last=null;continue}
+          const p=[x,y+v,2];
+          if(last)line(last,p,1);
+          dot(...p,3.5,i===4?2:1);last=p;
+          if(start<0&&row===1&&i===2)dot(x,y+v+10,2,3.5,2);
+        }
+      }
     }
     rect(11,7,0,202,182);
-    for(let i=1;i<12;i++){
-      let x=16+i*16;
-      for(let j=0;j<3;j++){
-        const y=162-65*j;
-        const v=Math.sin(i*.96+j*3)*11+Math.cos(i*2)*5;
-        if(i!==5||j!==1)dot(x,y+v,2,3.4,i===7?2:1);
-        else rect(x-5,y-5,2,10,10,2);
-        if(i>1&&!(j===1&&[5,6].includes(i)))line([x-16,y+Math.sin((i-1)*.96+j*3)*11+Math.cos((i-1)*2)*5,2],[x,y+v,2],3);
-      }
-      line([x,8,0],[x,189,0],i===7?2:0);
+    for(let i=0;i<9;i++){
+      const x=31+20*i;
+      line([x,8,0],[x,189,0],i===4?2:0);
+    }
+    for(const [a,b] of [[-191,-81],[31,191]]){
+      dot(a,32,2,6,1);dot(b,32,2,9,2);
+      path([[b,38,2],[b,32,2],[b+5,30,2]],2);
+      for(let x=a+9;x<b-10;x+=11)line([x,32,2],[x+6,32,2],3);
     }
     for(const y of [61,126])line([11,y,0],[213,y,0],3);
     line([11,-6,0],[213,-6,0],1);arrow(213,-6,0);
@@ -543,11 +576,32 @@ function engineering(topic,g){
     }
   }
   if(topic==='deployment'){
-    box(-125,30,5,104,93,99,1);
-    box(-125,123,5,110,14,105,3);
-    path([[-139,30,56],[-139,138,56],[-139,138,-45]],2);
-    path([[-111,30,56],[-111,138,56],[-111,138,-45]],2);
-    for(let i=0;i<7;i++)line([-104+3*i,49,56],[-104+3*i,69-5*(i%2),56],1);
+    // Independent release slots. The active host serves the browser
+    // while the earlier version stays available for rollback.
+    for(const [y,c] of [[29,1],[96,2]]){
+      box(-143,y,1,123,38,73,c,false);
+      rect(-198,y+6,39,49,26,c);
+      for(let k=0;k<4;k++)line([-193,y+10+k*5,40],[-155,y+10+k*5,40],3);
+      dot(-104,y+19,39,8,c);
+      dot(-104,y+19,39,3,c);
+      for(let k=0;k<3;k++)dot(-139+8*k,y+19,39,2,c);
+      for(let k=0;k<8;k++)line([-178,39+y,-24+6*k],[-111,39+y,-24+6*k],0);
+    }
+    // A crossed-out globe marks the unavailable public network.
+    dot(-24,153,0,25,1);
+    for(let side of [-1,1]){
+      const arc=[];
+      for(let j=0;j<=12;j++){
+        const a=Math.PI*j/12;
+        arc.push([-24+side*11*Math.sin(a),153+25*Math.cos(a),0]);
+      }
+      path(arc,3);
+      line([-46,153+side*10,0],[-2,153+side*10,0],3);
+    }
+    line([-45,132,0],[-3,174,0],2);
+    line([-24,124,0],[-24,115,0],0);
+    path([[-81,112,0],[-69,112,0],[-58,96,0]],2);
+    line([-81,47,0],[-58,47,0],3);
     line([-58,96,0],[5,96,0],2);arrow(5,96,0);
     // Installation and rollback are separate paths.
     path([[5,60,0],[-8,60,0],[-21,47,0],[-58,47,0]],3);

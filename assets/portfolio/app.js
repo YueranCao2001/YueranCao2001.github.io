@@ -1,19 +1,19 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-43';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-43';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-36';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-44';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-44';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-44';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-43';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-37'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-44'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-43'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-44'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-43'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-44'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -217,14 +217,16 @@ function projectSections(){
     </nav>
     <section class="home-section" id="public-research"><div class="section-heading"><h2>${t('公开研究','Published research')}</h2></div>${projectCard()}</section>
     <section id="public-evaluation" class="home-section evidence" translate="no">
-      <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2></div>
-      <div class="benchmarks project-plates">
+      <div class="section-heading"><h2>${t('模型评估','Model evaluation')}</h2>
+      <button class="fold-section" type="button" aria-expanded="true" aria-controls="model-comparisons"></button></div>
+      <div class="reading-grid pair-grid" id="model-comparisons">
         ${resultTrace('legalbert-kd-ner',t,[t('法律文本实体识别与知识蒸馏','Knowledge distillation for legal entity recognition'),t('在学生模型参数量不变的条件下，两阶段蒸馏将测试集 F1 从 0.5122 提高到 0.6361。','At a fixed 66.4 million parameters, two-stage distillation raised test F1 from 0.5122 to 0.6361.')])}
         ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('逐折构建收入频率特征，再融合多个模型的预测概率。公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','Fold-specific income frequencies and a blend of model probabilities raised public leaderboard ROC-AUC from 0.94111 for CatBoost to 0.94439.')])}
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><h2>${t('大模型实验','Independent LLM experiments')}</h2><p>${t("图表问答出错时，模型是读错了数值，还是算错了结果？这组实验分别检查读图、计算和引文核验。推理服务压测则保持平均请求速率不变，比较均匀流量和突发流量下的排队时间与生成耗时。","Chart tests distinguish a misread value from a calculation error. Retrieval tests check whether each cited passage supports the answer. Inference benchmarks compare queue and generation times under steady and bursty traffic at the same average request rate.")}</p>
-      <div class="study-links">${studyLinks()}</div>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><div class="section-heading"><h2>${t('大模型实验','Independent LLM experiments')}</h2>
+      <button class="fold-section" type="button" aria-expanded="true" aria-controls="llm-studies"></button></div>
+      <div class="reading-grid" id="llm-studies">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
     <section class="home-section public-code" translate="no">
       <div class="section-heading"><h2>${t('开源实现','Open-source implementations')}</h2></div>
@@ -238,6 +240,10 @@ function projectSections(){
 }
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
+  "industrial-data-analyst":[
+    "在同一组 16 道合成开发题上，直接生成 SQL 答对 3 道，改用周视图后答对 12 道。只读工具方案经参数校验后答对 16 道。另留 60 道题用于独立验收。",
+    "On 16 synthetic development queries, direct SQL answered 3 correctly. A weekly view yielded 12 correct answers. Read-only tools with argument checks yielded 16. A separate 60-question test is pending."
+  ],
   "chart-vlm": [
     "固定回答格式，在 48 道未参与训练的合成题上比较图表问答效果。LoRA 微调后，答对的题目从 35 道增至 44 道，净增的 9 道均来自未标注数值的图表。",
     "With the answer format fixed, LoRA fine-tuning raised the score from 35 to 44 correct answers on 48 held-out synthetic questions. All nine additional correct answers came from charts without printed values."
@@ -251,12 +257,12 @@ const studyFindings={
     "A notice counted as correct only if all three fields matched. The initial DPO model passed 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59. All 28 fields without source information remained blank."
   ],
   "industrial-maintenance": [
-    "在 64 条测试工单中区分计划与已执行的操作。保持模型权重不变，增加字段校验后，五个字段全对的工单由 38 条增至 41 条。新增通过的 3 条均纠正了原文未提及的部件或告警码。手册问答另用独立样本评估。",
-    "The annotations distinguish planned from completed work. With model weights held fixed, field validation raised the number of fully correct five-field records from 38 to 41 out of 64. All three gains came from clearing unsupported component names or alarm codes. Manual-based questions used a separate test set."
+    "保持模型权重不变，增加字段核验后，64 条工单中五个字段全部正确的由 38 条增至 41 条。改进来自删除原文中找不到依据的部件名或告警码。",
+    "With model weights fixed, validation raised fully correct records from 38 to 41 out of 64. All three gains came from clearing unsupported component names or alarm codes."
   ],
   "rag-baseline": [
-    "针对虚构政策设计 12 对同义问题，检验不同问法下答复是否完整、引用是否正确。结构化流程的 24 条答复全部通过两项检查，自由生成的 24 条答复中有 13 条通过。",
-    "Twelve pairs of paraphrased questions about fictional policies tested whether answers remained complete and correctly cited across phrasings. All 24 structured answers passed both checks, compared with 13 of 24 free-form answers."
+    "针对虚构的售后政策设计 12 对同义问题，检验不同问法下答复是否完整、引用是否正确。在模型盲评中，结构化流程的 24 条回答全部通过，自由生成通过 13 条。尚未经独立人工复核。",
+    "Twelve pairs of paraphrased questions about fictional policies tested whether answers remained complete and correctly cited across phrasings. A blind model judge accepted 24 of 24 structured answers and 13 of 24 direct answers. Independent human review is pending."
   ],
   "local-inference": [
     "两组压测各完成 80 次请求，平均速率均为每秒 1.25 次。将均匀请求改为每次集中发送 4 条，排队时间的第 90 百分位（P90）从 7.24 毫秒升至 1,482.70 毫秒。",
@@ -266,7 +272,11 @@ const studyFindings={
 function studyLinks(){
   return projectIndex().map((p,i)=>{
     const result=Object.hasOwn(studyFindings,p.id)?t(...studyFindings[p.id]):p.description?.[lang];
-    return `<article><a href="#learning/${encodeURIComponent(p.page)}"><small>${String(1+i).padStart(2,'0')}</small><div><strong>${esc(p[lang])}</strong>${result?'<p style="margin:6px 0 0;font-size:14px;line-height:1.65">'+esc(result)+'</p>':''}</div><span>↗</span></a><div class="study-actions">${p.overviewPage?`<a class="study-overview" href="#learning/${encodeURIComponent(p.overviewPage)}">${t("项目概览","Overview")} ↗</a>`:""}${resultTrace(p.id,t)}</div></article>`;
+    const link='#learning/'+encodeURIComponent(p.page);
+    const overview=p.overviewPage?'<a href="#learning/'+encodeURIComponent(p.overviewPage)+'">'+t('项目概览','Overview')+' ↗</a>':'';
+    const links=overview+'<a href="'+link+'">'+t('实验记录','Study notes')+' ↗</a>';
+    const chart=resultTrace(p.id,t,null,links);
+    return `<article class="reading-entry"><a class="entry-lead" href="${link}"><h3><small>${String(i+1).padStart(2,'0')}</small>${esc(p[lang])}</h3>${result?'<p>'+esc(result)+'</p>':''}</a>${chart||'<div class="reading-controls">'+links+'</div>'}</article>`;
   }).join('');
 }
 
@@ -320,6 +330,9 @@ function readingPosition(){
   return {selector:item?'[data-repo="'+CSS.escape(item.dataset.repo)+'"]':'#'+section.id,top:section.getBoundingClientRect().top};
 }
 function positionView(revision,focus,scroll,restore,smooth=false,reference=null){
+  if(!restore&&['public-experiments','public-evaluation'].includes(current.anchor)){
+    document.getElementById(current.anchor)?.querySelector('.fold-section[aria-expanded="false"]')?.click();
+  }
   if(current.anchor==='archive-software')document.getElementById('archive-software').open=true;
   requestAnimationFrame(()=>{
     if(revision!==renderVersion)return;
@@ -437,7 +450,11 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     roles[2].id='teaching';
     const affiliation=$('.org-pair .org-line:last-child > span:last-child');
     const location=affiliation.lastElementChild.textContent.replace(/^·\s*/, '');
-    affiliation.innerHTML=labName()+'<span class="org-place">'+icon('location')+esc(location)+'</span>';
+    affiliation.innerHTML=labName();
+    const address=document.createElement('span');
+    address.className='org-place shared-location';
+    address.innerHTML=icon('location')+esc(location);
+    $('.experience.current .item-top').after(address);
   }
   if(current.view==='projects'){
     const tail=$('[data-project-tail]');
@@ -450,7 +467,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     const archiveView=mountArchive($('.work-catalog'),t);
     let renderedStudies=studyLinks();
     const unsubscribe=onNotesUpdate(()=>{
-      const holder=$('.study-links');
+      const holder=$('#llm-studies');
       if(!holder)return;
       const html=studyLinks();
       if(html===renderedStudies)return;

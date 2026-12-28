@@ -20,7 +20,7 @@ const studies=[
     "zh": "中文图表问答",
     "en": "Chart question answering",
     "description": {
-      "zh": "分别评估图表读数和数值计算，比较多模态微调前后两类错误的变化。",
+      "zh": "把读图和计算分开评测，检查多模态微调改善了哪类问题，以及哪些错误仍会发生。",
       "en": "Compare chart reading and arithmetic errors before and after multimodal fine-tuning."
     }
   },
@@ -29,8 +29,8 @@ const studies=[
     "zh": "英语客服意图路由",
     "en": "Intent routing",
     "description": {
-      "zh": "调整判定阈值，观察模型能否正确分派请求，并识别超出服务范围的问题。",
-      "en": "Vary the decision threshold to see which requests are routed correctly and which fall outside the service scope."
+      "zh": "同时考察意图分类与拒答表现，比较微调后误拒有效请求和误接范围外请求的变化。",
+      "en": "Measure intent classification alongside false rejections and false acceptances before and after fine-tuning."
     }
   },
   {
@@ -38,23 +38,23 @@ const studies=[
     "zh": "中文通知信息抽取",
     "en": "Structured extraction",
     "description": {
-      "zh": "统计漏填和误填，检查原文未提供的信息是否保留为空。",
-      "en": "Measure missed and incorrect fields and check whether absent information stays blank."
+      "zh": "从活动通知中提取名称、时间和地点，逐条核对结果，检查模型是否擅自补全缺失信息。",
+      "en": "Extract the event name, time and location from a notice, then check every field for omissions and unsupported details."
     }
   },
   {
     "id": "industrial-maintenance",
-    "zh": "领域适配与迁移",
-    "en": "Domain adaptation",
+    "zh": "设备维护工单解析",
+    "en": "Maintenance record extraction",
     "description": {
-      "zh": "对照计划、执行记录和操作规范，检查模型能否区分计划中的操作与已经完成的工作。",
-      "en": "Check whether the model distinguishes planned work from completed actions and operating instructions."
+      "zh": "在未参与训练的设备工单上，核对部件、告警码和执行状态，区分计划操作与已完成工作。",
+      "en": "Check components, alerts and work status on records from unseen equipment. Distinguish planned actions from completed repairs."
     }
   },
   {
     "id": "rag-baseline",
-    "zh": "政策检索问答",
-    "en": "Retrieval and citations",
+    "zh": "售后政策检索与引文核验",
+    "en": "Policy retrieval and citation checks",
     "description": {
       "zh": "核对引文的来源、适用范围和有效期，追查找到正确段落后仍然答错的原因。",
       "en": "Check the source, scope and effective dates of citations to explain errors even when retrieval succeeds."
@@ -75,8 +75,8 @@ const studies=[
     "en": "Industrial Data Analyst",
     "overviewFile": "README.md",
     "description": {
-      "zh": "在同一组 16 道合成停机数据开发题上，Qwen3-4B 直接生成 SQL 答对 3/16，加入区间公式后答对 8/16，改用预先计算周内时长的 SQLite 视图和字段说明后答对 12/16。独立验收尚未进行。",
-      "en": "On 16 Text-to-SQL development questions about synthetic downtime records, Qwen3-4B scored 3/16 with direct SQL, 8/16 with an interval formula and 12/16 with a weekly SQLite view and field definitions. Independent testing is pending."
+      "zh": "比较直接生成 SQL、预计算时间区间和校验工具参数三种方法，辨别查询能执行却答错的原因。",
+      "en": "Compare direct SQL, precomputed time intervals and validated tool calls to find out why a query can run and still give the wrong answer."
     }
   }
 ];
@@ -1554,16 +1554,18 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
   }
   const head=openGuide(t('学习地图','Reading guide')+' ↗','topics/README.md','guide-lead',true);
   paths.append(head,openGuide(t('基础与方法','Foundations')+' ↗','topics/foundations.md','',true),openGuide(t('项目总览','All projects')+' ↗','practice/README.md','',true));
-  guide.append(paths);
-  const studiesGrid=element('div','guides');
+  const foldGuide=button(t('收起','Collapse'),'fold-section');
+  foldGuide.setAttribute('aria-expanded','true');foldGuide.setAttribute('aria-controls','guide-projects');
+  paths.append(foldGuide);guide.append(paths);
+  const studiesGrid=element('div','reading-grid');studiesGrid.id='guide-projects';
   studiesGrid.setAttribute('role','group');
   studiesGrid.setAttribute('aria-label',t('大模型实验与评测','Applied LLM Benchmarks'));
   function renderGuide(){
     guideView?.release(studiesGrid);
     studiesGrid.replaceChildren();
     for(const [i,p] of studies.entries()){
-      const row=element('article','guide-row');
-      const page=openGuide('',primary(p),'guide-doc');
+      const row=element('article','reading-entry');
+      const page=openGuide('',primary(p),'entry-lead');
       const heading=element('h2','',p[lang]);
       heading.prepend(element('small','',String(i+1).padStart(2,'0')));
       page.append(heading,element('p','',p.description[lang]));
@@ -1573,14 +1575,15 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
       if(p.indexed!==false)related.append(openGuide(t('实验索引','Experiment index')+' ↓',primary(p)+'#实验索引',''));
       if(!related.childElementCount)related.append(openGuide(t('项目笔记','Project notes')+' ↗',primary(p),''));
       if(lang==='en')related.append(languageBadge());
-      row.append(page,related);
+      row.append(page);
       if(resultTrace)row.insertAdjacentHTML('beforeend',resultTrace(p.id,t));
+      (row.querySelector('.reading-controls')||row).append(related);
       studiesGrid.append(row);
     }
     guideView?.restore(studiesGrid);
   }
   renderGuide();guide.append(studiesGrid);container.append(guide);
-  guideView=mountArchive?.(studiesGrid,t);
+  guideView=mountArchive?.(guide,t);
   const toolbar=element('div','notes-toolbar');
   const segmented=element('div','segmented');segmented.setAttribute('role','group');segmented.setAttribute('aria-label',t('笔记显示方式','Note view'));
   const dateButton=button(t('按日期','By date'),'');

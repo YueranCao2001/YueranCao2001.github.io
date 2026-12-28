@@ -28,7 +28,7 @@ const tracks = [
     ],
     "LLM orchestration · Session state · Task queues · SSE · Tool calling · Human review",
     [
-      8,
+      24,
       9,
       14,
       11
@@ -61,10 +61,10 @@ const tracks = [
     ],
     "LLMs · Multimodal generation · SFT · LoRA · Structured outputs · Code generation",
     [
-      8,
-      9,
+      24,
+      21,
       18,
-      23
+      35
     ]
   ],
   [
@@ -95,9 +95,9 @@ const tracks = [
     "RAG · BM25 · Vector search · OCR · Reranking · LoRA / QLoRA",
     [
       8,
-      10,
+      25,
       2,
-      23
+      17
     ]
   ],
   [
@@ -129,8 +129,8 @@ const tracks = [
     [
       1,
       4,
-      5,
-      23
+      26,
+      6
     ]
   ],
   [
@@ -160,8 +160,8 @@ const tracks = [
     ],
     "Constrained optimization · Differential evolution · Pareto analysis · Simulation · Shadow evaluation",
     [
-      16,
-      7,
+      27,
+      33,
       6,
       19
     ]
@@ -193,10 +193,10 @@ const tracks = [
     ],
     "Computer vision · Sensor fusion · Tracking · Event inference · Scheduling",
     [
-      20,
+      28,
       0,
-      10,
-      9
+      34,
+      29
     ]
   ],
   [
@@ -226,10 +226,10 @@ const tracks = [
     ],
     "Digital twins · Parametric 3D · Generative modeling · Synthetic data · Three.js · WebGL · OpenGL · Unity · VR",
     [
-      21,
+      30,
       18,
       7,
-      17
+      31
     ]
   ],
   [
@@ -293,7 +293,7 @@ const tracks = [
     "TypeScript · React · Vue · Electron · FastAPI · SQLite · PostgreSQL · MySQL · Redis · Docker · Linux · pytest · Playwright · GitHub Actions",
     [
       12,
-      13,
+      32,
       17,
       19
     ]
@@ -326,7 +326,21 @@ function glyph(id){
    'M2 8h20v20H2zM3 24l7-8 5 6 3-3 4 4M26 11h19M26 18h16M26 25h12',
    'M5 6h38M5 18h38M5 30h38M13 2v8M31 14v8M21 26v8',
    'M3 11l8 7-8 7M45 11l-8 7 8 7M16 5h16v26H16zM21 10v16M27 10v16',
-   'M3 18h42M9 18V7h5v11M22 18v12h5V18M35 18V4h5v14'];
+   'M3 18h42M9 18V7h5v11M22 18v12h5V18M35 18V4h5v14',
+   // Keep the four-step pictograms legible at 32 px. Use the same
+   // visual conventions as the corresponding interactive figures.
+   'M5 3h27v21H17l-7 7v-7H5zM12 10h13M12 16h8M38 10h5v20H24',
+   'M4 5h7v6H4zM4 15h7v6H4zM4 25h7v6H4zM16 8h19M16 18h14M16 28h9M42 29V9l-5 5M42 9l4 5',
+   'M3 30h42M6 23l6-8 6 4 6-12M24 3v24M28 9l4 4m3 3 4 5m2 1 4-3M28 9l4-2m3-1 4 3m3 2 3 1',
+   'M3 6h41M3 30h41M9 4v28M39 4v28M12 25l9-13 5 5 10-7',
+   'M4 13V4h10M34 4h10v9M4 23v9h10M34 32h10v-9M13 12h16v12H13zM29 18h9l-4-4m4 4-4 4',
+   'M4 6h12v7H4zM16 15h14v7H16zM31 24h13v7H31zM10 14v16M24 3v9M37 3v18',
+   'M5 9l14-6 14 6-14 6zM5 9v15l14 7 14-7V9M19 15v16M40 6v22m-3-18 3-4 3 4m-6 14 3 4 3-4',
+   'M4 4h39v28H4zM4 18h39M17 4v28M30 4v28M7 10l3 3 4-6M20 23l3 3 4-6M33 10l3 3 4-6',
+   'M7 9a5 5 0 1 0 10 0 5 5 0 1 0-10 0M30 27a5 5 0 1 0 10 0 5 5 0 1 0-10 0M18 9h17v10l-4-4m4 4 4-4M29 27H12V17l-4 4m4-4 4 4',
+   'M4 31V5M4 31h40M8 8l7 8 8 5 8 3 10 2M17 6v6m-3-3h6M33 9v6m-3-3h6M41 15v6m-3-3h6',
+   'M4 9h15v8H4zM29 9h15v8H29zM11 17v6h26v-6M24 23v8m-5-5 5 5 5-5',
+   'M6 9h35v21H6zM13 4h21M13 17h9M13 23h6M28 20l4 4 6-9'];
   return `<svg width="48" height="36" viewBox="0 0 48 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`;
 }
 

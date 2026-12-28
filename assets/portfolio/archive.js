@@ -1,4 +1,4 @@
-import {plot,dispose,replay} from './ink.js?v=prism-43';
+import {plot,dispose,replay} from './ink.js?v=prism-44';
 // [Repository, titles in Chinese and English, summaries in Chinese and English]
 const groups=[
   [
@@ -18,8 +18,8 @@ const groups=[
         "employee-attrition-prediction",
         "员工离职预测",
         "Employee attrition prediction",
-        "用随机森林分析预测依据，通过五折交叉验证和网格搜索选择 Extra Trees 的参数。",
-        "Random forest feature rankings inform the analysis. Five-fold validation and grid search guide the choice of Extra Trees parameters."
+        "用随机森林识别离职预测中影响较大的特征，再用五折交叉验证比较 Extra Trees 的候选参数。",
+        "A random forest ranks predictors of employee attrition. A separate five-fold search compares settings for Extra Trees."
       ],
       [
         "election-integrity-analytics",
@@ -32,8 +32,8 @@ const groups=[
         "DP_Final_Project",
         "隐私保护与频率估计",
         "Private frequency estimation",
-        "用重复抽样、F1 和置信区间比较 SFP 与 TrieHH 识别高频项的准确性和稳定性。",
-        "Repeated samples, F1 scores and confidence intervals compare how reliably SFP and TrieHH identify frequent items."
+        "在隐私保护条件下比较 SFP 与 TrieHH 检出的高频项。通过重复抽样估计两种方法的 F1 和置信区间。",
+        "Repeated sampling estimates F1 scores and confidence intervals for SFP and TrieHH, two methods for finding frequent items under privacy constraints."
       ]
     ]
   ],
@@ -54,8 +54,8 @@ const groups=[
         "cnn-approx-compression",
         "卷积网络压缩",
         "CNN compression",
-        "对比 ResNet-18 与 MobileNetV2 剪枝前后的精度、体积和延迟，再单独测量动态 INT8 量化的影响。",
-        "Measured accuracy, size and latency after pruning ResNet-18 and MobileNetV2, then isolated the effect of dynamic INT8 quantization on ResNet-18."
+        "比较两种网络剪枝前后的准确率、体积和延迟，再单独测试 ResNet-18 全连接层的动态 INT8 量化。",
+        "Benchmarked accuracy, size and latency before and after pruning two networks. A separate test isolated dynamic INT8 quantization of ResNet-18’s final layer."
       ],
       [
         "cnn-model-design-tradeoffs",
@@ -83,8 +83,8 @@ const groups=[
         "ENLP_Project_Group3",
         "法律文本命名实体识别",
         "Named entity recognition in legal texts",
-        "在 InLegalNER 上交叉比较两种模型与两种数据设置。回译增强的 LegalBERT 在团队实验中取得最高实体级 F1，达到 0.8613。",
-        "Our team tested two models with and without back-translation on InLegalNER. Augmented LegalBERT achieved the best entity-level F1 at 0.8613."
+        "团队在 InLegalNER 上比较两种模型及回译增强的效果。采用回译增强的 LegalBERT 表现最好，实体级 F1 为 0.8613。",
+        "Our team compared two encoders with and without back-translation on InLegalNER. LegalBERT trained with augmented data led with an entity-level F1 of 0.8613."
       ],
       [
         "TripWeaverAgent",
@@ -97,8 +97,8 @@ const groups=[
         "JobPilotAgent",
         "简历生成与经历核验",
         "Resume drafting and verification",
-        "逐条关联简历陈述与原始材料，修订后复核数字与经历，经用户确认再导出 Word 文档。",
-        "Each claim links to its source. The editor checks numbers against the original experience after revisions and exports the approved résumé to Word."
+        "简历中的每条陈述都可追溯到原始材料。修订后核对指标与所属经历，经用户确认再导出 Word 文档。",
+        "Each résumé claim links to its source. After revisions, the editor checks that figures still match the experience they describe, then exports the approved draft to Word."
       ],
       [
         "text-mining-tfidf-pipeline",
@@ -119,8 +119,8 @@ const groups=[
         "left_file_sharing",
         "支持断点续传的文件传输",
         "Resumable file transfer",
-        "用 Python 实现多线程 TCP 服务，在两台 Linux 虚拟机之间测试 500 MB 文件和 50 个文件的目录传输。",
-        "Tested a multithreaded Python TCP service between two Linux VMs with a 500 MB file and a folder of 50 files."
+        "用 Python 实现支持断点续传的多线程 TCP 服务，在两台 Linux 虚拟机间测试 500 MB 文件和包含 50 个文件的目录传输。",
+        "Built a multithreaded Python TCP service with resumable transfers. Tests between two Linux VMs covered a 500 MB file and a directory containing 50 files."
       ],
       [
         "vr-survival-crafting-game",
@@ -170,111 +170,111 @@ const traces={
   ],
   "legalbert-kd-ner": [
     ["实体识别","只蒸馏输出","两阶段蒸馏"],
-    ["Legal entities","Logits only","Two stages"],
-    ["法律文本里，模型要找出实体的边界并标注类别。图中日期是一个示例。以 1.08 亿参数的 LegalBERT 为教师，两次实验都用 6,640 万参数的学生模型，比较训练方式对识别效果的影响。","先让学生模型学习教师对每个标签给出的原始分数。测试集上，学生模型的实体识别 F1 为 0.5122，比教师低 0.2685。只学习输出分数，能保留的识别能力有限。","第二次训练加入中间层表征和实体标签监督。学生模型仍为 6,640 万参数，F1 达到 0.6361，比只学习输出分数提高 0.1239，弥补了与教师差距的约 46%。"],
-    ["A legal NER model must find each span and label its type, as with the date shown here. Both runs use a 108M-parameter LegalBERT teacher and a 66.4M-parameter student, isolating the effect of the training method.","The first student learns from the teacher’s raw label scores. On the same test set, its F1 is 0.5122 versus the teacher’s 0.7807. This gap of 0.2685 gives the second run a benchmark.","The second run adds supervision from intermediate representations and entity labels. At the same 66.4M parameters, the student reaches 0.6361 F1. The gain of 0.1239 closes about 46% of the original gap."]
+    ["NER task","Logits only","Two stages"],
+    ["实体识别需要同时判断文本边界和类别。图中将完整日期标成一个实体。两次实验都以 1.08 亿参数的 LegalBERT 为教师，学生模型的参数量固定为 6,640 万。","先让学生模型学习教师对每个标签给出的原始分数。测试集上，学生模型的实体识别 F1 为 0.5122，比教师低 0.2685。只学习输出分数，能保留的识别能力有限。","加入中间层表征和实体标签监督后，学生模型的 F1 提高 0.1239，达到 0.6361，弥补了与教师差距的约 46%。同样的参数预算下，两阶段训练保留了更多识别能力。"],
+    ["A legal NER model must identify both the boundaries and the type of an entity, such as the full date shown here. Both runs use a 108M-parameter LegalBERT teacher and a 66.4M-parameter student.","The first student learns from the teacher’s raw label scores. On the same test set, its F1 is 0.5122 versus the teacher’s 0.7807. This gap of 0.2685 gives the second run a benchmark.","Adding intermediate representations and entity labels as training targets lifted F1 by 0.1239 to 0.6361. Two-stage training closed about 46% of the original gap to the teacher without increasing the size of the student model."]
   ],
   "Kaggle-EV-Purchase-Prediction": [
     ["分层五折","频率编码","集成评估"],
     ["Five folds","Frequency","ROC-AUC"],
-    ["根据购车意向划分五折，尽量保持每折中两类样本的比例一致。图中实心点代表有意向的样本，空心点代表无意向的样本，数量仅作示意。五折轮流用于验证，图中选中的是第 5 折。","以第 5 折验证为例，先统计每个收入值在前四折中的出现频率，再用这张表为验证样本编码。每轮重新计算频率，避免把验证集的分布信息带入训练。","加入收入频率等特征并融合多个模型的预测概率后，公开榜 ROC-AUC 从 0.94111 升至 0.94439。部分信号可能来自合成数据的生成规则，分数提升不能说明收入如何影响真实购买决策。"],
-    ["The five folds have similar proportions of prospective buyers and nonbuyers. Filled and open dots illustrate the two classes, not the actual class balance. Each fold serves once as the validation set. Fold 5 is highlighted here.","With fold 5 held out, count how often each income value appears in folds 1–4. Use those frequencies to encode the held-out samples. Rebuilding the lookup table each round prevents validation data from influencing the training features.","Feature engineering and probability blending raised public ROC-AUC from 0.94111 to 0.94439. Some signals may reflect how the synthetic data was generated, so the gain does not establish how income affects real purchases."]
+    ["按购车意向分成五折，使每折中有购车意向的样本占比接近。实心点和空心点代表两类样本，数量仅作示意。每轮留出一折验证，图中标出的是第 5 折。","以第 5 折验证为例，先统计每个收入值在前四折中的出现频率，再用这张表为验证样本编码。每轮重新计算频率，避免把验证集的分布信息带入训练。","加入收入频率等特征并融合多个模型的预测概率后，公开榜 ROC-AUC 提高 0.00328。这个差值反映整套方案的变化。若要量化单个特征的贡献，还需在相同划分上逐项移除并复测。"],
+    ["The five folds keep the share of prospective buyers similar. Filled and open dots illustrate the two classes, with example counts. One fold is reserved for validation in each round, shown here as fold 5.","With fold 5 held out, count how often each income value appears in folds 1–4. Use those frequencies to encode the held-out samples. Rebuilding the lookup table each round prevents validation data from influencing the training features.","Feature engineering and probability blending raised public ROC-AUC by 0.00328. The gain measures the combined change. Isolating the contribution of income frequency would require removing it and rerunning the model on identical folds."]
   ],
   "chart-vlm": [
-    ["刻度读数","独立测试","增益归因"],
-    ["Read values","Baseline","LoRA gain"],
-    ["示例中，第三根柱子没有数值标注，柱顶与纵轴的 30 对齐。将直接读数和算术推理分开评测，能定位错误发生在图形识别还是后续计算。","先用固定的回答格式测试基础模型，减少输出形式对判分的影响。48 道独立合成题中答对 35 道，作为后续微调的对照。","LoRA 微调后，同一测试集答对 44 题，错误从 13 题降至 4 题。按图表是否标出数值分组，净增的 9 题全部来自必须通过图形和刻度读数的图表。"],
-    ["The third bar carries no printed value. Its height aligns with 30 on the axis. Testing visual lookup separately from arithmetic helps locate the source of an incorrect answer.","A fixed answer format limits the influence of formatting on scoring. The base model answered 35 of 48 held-out synthetic questions correctly, establishing the comparison for fine-tuning.","LoRA tuning reduced errors from 13 to 4 on the same 48 questions. Grouping charts by whether values were printed shows that all nine additional correct answers came from charts that required reading the marks against the scale."]
+    ["刻度读数","独立测试","误差定位"],
+    ["Read values","Baseline","Error review"],
+    ["示例中，第三根柱子没有数值标注，柱顶与纵轴的 30 对齐。将直接读数和算术推理分开评测，能定位错误发生在图形识别还是后续计算。","先用固定的回答格式测试基础模型，减少输出形式对判分的影响。48 道独立合成题中答对 35 道，作为后续微调的对照。","LoRA 微调后，48 题中答对 44 题。无数值标注组从 14/24 提高到 23/24，贡献了全部净增。剩下 4 道错题都要求计算差值，下一步应分别核验两个读数和相减结果。"],
+    ["The third bar carries no printed value. Its height aligns with 30 on the axis. Testing visual lookup separately from arithmetic helps locate the source of an incorrect answer.","A fixed answer format limits the influence of formatting on scoring. The base model answered 35 of 48 held-out synthetic questions correctly, establishing the comparison for fine-tuning.","LoRA tuning raised the total to 44 of 48. Charts without printed values accounted for the entire gain, rising from 14 to 23 of 24. All four remaining errors involved differences. Checking the two readings and the subtraction separately would isolate the failure."]
   ],
   "intent-routing": [
-    ["请求分流","域内识别","域外误接"],
-    ["Routing","Intent F1","False accepts"],
-    ["530 条请求分成两组。对 330 条服务范围内的请求，检查系统能否识别意图并分配到正确的服务。对其余 200 条，检查系统是否拒绝受理超出范围的请求。","域内意图分类采用宏平均 F1，各意图类别权重相同。QLoRA 微调后，得分从 95.60% 升至 98.34%，提高 2.74 个百分点。","域内分类改善的同时，200 条域外请求中的误接从 2 条增至 4 条，误接率由 1% 升至 2%。选择上线配置时，还需要比较误派任务的代价与转交人工的成本。"],
-    ["Of 530 queries, 330 fall within supported services. These test whether the model routes each query to the right service. The other 200 test whether it rejects requests the system cannot handle.","Macro F1 gives each supported intent equal weight. QLoRA tuning raises the score from 95.60% to 98.34%, a gain of 2.74 percentage points.","The same model accepts four unsupported requests out of 200, up from two. That doubles the false acceptance rate from 1% to 2%. Deployment decisions depend on the cost of an incorrect assignment relative to a human handoff."]
+    ["请求分流","域内识别","误接与误拒"],
+    ["Routing","Intent F1","Trade-off"],
+    ["图中列出英语客服路由的两项主要测试。330 条域内请求覆盖 11 类意图，检验服务分配是否正确。另用 200 条标准域外请求，检查系统会不会接下无法处理的任务。","域内意图分类采用宏平均 F1，各意图类别权重相同。QLoRA 微调后，得分从 95.60% 升至 98.34%，提高 2.74 个百分点。","微调后，330 条域内请求少误拒 5 条，但 200 条域外请求多误接 2 条。前者影响服务可达性，后者会把请求送错流程。上线前需要分别评估两类错误的代价。"],
+    ["These two evaluation sets test different routing decisions. The 330 supported queries cover 11 service intents. Another 200 out-of-scope queries test whether the model rejects unsupported requests.","Macro F1 gives each supported intent equal weight. QLoRA tuning raises the score from 95.60% to 98.34%, a gain of 2.74 percentage points.","Fine-tuning prevented five false rejections among 330 supported queries but added two false accepts among 200 unsupported ones. A deployment decision depends on the relative cost of denying service and routing a request into the wrong workflow."]
   ],
   "sft-extraction": [
     ["匹配标准","整条核验","空值检查"],
     ["Scoring","Exact match","Null fields"],
-    ["抽取通知中的三个字段，逐项对照标注。只有三项都正确，这条记录才算通过。按整条记录统计，能看出单个字段的错误会让多少条结果需要人工复核。","同一批 64 条合成通知中，DPO 模型完整抽对 40 条。在此基础上继续监督微调（SFT）后，完全匹配数增至 59 条，待修正记录从 24 条降至 5 条。","对原文缺少依据的 28 个字段单独复核，模型将它们全部正确留空。单独统计这类字段，可以识别模型是否补写了原文没有提供的内容，防止这类错误被总体匹配率掩盖。"],
-    ["The extractor returns three fields per notice. All three must match the reference for a record to pass. Tracking whole records reveals how often even one incorrect field would require human review.","The DPO model produced 40 exact matches across 64 synthetic notices. Further supervised fine-tuning raised that count to 59. The number of records requiring correction dropped from 24 to 5.","All 28 fields with no supporting value in the source stayed blank. This separate check catches unsupported entries that strong performance on common fields could otherwise conceal."]
+    ["从单条活动通知抽取活动名称、时间和地点。三个字段必须全部与标注一致，这条通知才算通过。这样的计分方式能揭示单字段准确率掩盖的整条记录错误。","同一批 64 条合成通知中，DPO 模型完整抽对 40 条。在此基础上继续监督微调（SFT）后，完全匹配数增至 59 条，待修正记录从 24 条降至 5 条。","原文没有提供的 28 个字段，模型全部正确输出 null。保留缺失值能避免虚构时间或地点。遇到多个活动或改期冲突时，当前单活动抽取规则仍需人工复核。"],
+    ["Each notice describes one event. Its name, time and location must all match the reference for the record to pass. Scoring complete records exposes errors that per-field accuracy can hide.","The DPO model produced 40 exact matches across 64 synthetic notices. Further supervised fine-tuning raised that count to 59. The number of records requiring correction dropped from 24 to 5.","The model returned null for all 28 fields missing from the source. Explicit nulls prevent invented times or locations. Notices with several events or conflicting schedule changes still need review."]
   ],
   "industrial-maintenance": [
     ["执行状态","字段依据","校验收益"],
     ["Status","Evidence","Impact"],
-    ["“计划检查”和“已检查”提到的操作相同，执行状态却不同。将操作和状态分别抽取，才能区分待办事项与已完成的维护记录。","抽取部件名称和告警码后，逐项回查原文。工单没有提供对应值时保留空值，即使上下文指向某个可能的部件，也不把推测写进正式记录。","固定模型权重，只增加字段校验。64 条工单中，五项全对的记录从 38 条增至 41 条。逐条复查发现，3 处修正都来自去除缺乏原文依据的部件名或告警码。"],
-    ["“Plan to inspect” and “Inspected” describe the same action at different stages. Extracting the action and its status separately keeps pending work out of the completed maintenance history.","Each part name and alarm code must be supported by the work order. If the source omits a value, the field stays blank, even when the surrounding text suggests a likely answer.","With model weights fixed, the checks raised five-field exact matches from 38 to 41 of 64 work orders. Reviewing the three corrections showed that each removed an unsupported part name or alarm code."]
+    ["“计划检查”和“已检查”提到的操作相同，执行状态却不同。将操作和状态分别抽取，才能区分待办事项与已完成的维护记录。","抽取部件名称和告警码后，逐项回查原文。工单没有提供对应值时保留空值，即使上下文指向某个可能的部件，也不把推测写进正式记录。","对未参与训练的设备，64 条工单中五个字段全部正确的记录从 38 条增至 41 条。三处修正都源于剔除原文不支持的部件名或告警码，模型权重保持不变。"],
+    ["“Plan to inspect” and “Inspected” describe the same action at different stages. Extracting the action and its status separately keeps pending work out of the completed maintenance history.","Each part name and alarm code must be supported by the work order. If the source omits a value, the field stays blank, even when the surrounding text suggests a likely answer.","On 64 work orders from a held-out machine, records with all five fields correct rose from 38 to 41. All three corrections removed unsupported part names or alarm codes. The model weights stayed fixed."]
   ],
   "rag-baseline": [
-    ["配对改写","引文核验","结构化回答"],
-    ["Prompt pairs","Free form","Structured"],
-    ["“申请何时截止”和“最晚哪天能申请”应当指向同一条款。测试用虚构政策构造了 12 对等义问句，分别检查改写后能否覆盖原问题的要点，并给出支持答案的引文。","每条回答同时检查两项要求。问题涉及的要点必须全部覆盖，每项结论也必须有引文支持。自由生成的 24 条回答中，13 条同时满足两项要求。","改用结构化回答流程后，24 条提问全部通过核验。在这 12 对提问中，改变问法没有造成要点遗漏或引文失配。更广泛的可靠性仍需用新问题检验。"],
-    ["“Application deadline?” and “Last day to apply?” illustrate two ways to ask about the same deadline. Twelve pairs of questions about fictional policies test whether rephrasing changes the completeness of an answer or the evidence cited.","An answer must cover every part of the question and cite material that supports each conclusion. Thirteen of the 24 free-form answers pass both checks.","The structured workflow passed both checks on all 24 prompts. In these 12 pairs, rephrasing produced no missing claims or citation errors. A broader reliability estimate would need new questions."]
+    ["配对改写","引文核验","规则与拒答"],
+    ["Prompt pairs","Free form","Rule checks"],
+    ["“能退货吗”和“这单能办理退货吗”是同一政策问题的两种问法。固定购买日期和订单条件，用 12 对合成问句检查换个说法后，系统能否找到适用条款并引用原文。","完整性和引用依据同时达标才算通过。回答需要覆盖相关条款，结论应能回溯到引文。没有足够证据时，应明确指出缺口。自由生成的 24 条回答中有 13 条通过。","模型先定位条款与购买日，程序再计算适用区间并核验引文。固定模型和检索证据后，通过数从 13/24 提升到 24/24，其中 10 道证据不足的问题均正确拒答。改进来自整套流程。"],
+    ["“Can I return it?” and “Is a return allowed?” illustrate the same policy question. With the purchase date and order details held constant, 12 synthetic prompt pairs test whether rewording changes the rule selected or the evidence cited.","Passing requires both coverage and supporting citations. Each claim must trace back to the policy text. When evidence is missing, the answer should identify the gap. Thirteen of 24 free-form answers passed.","The model identifies the clause and purchase date. Code checks the effective period and citations. With the same model and retrieved evidence, the revised workflow passed 24 of 24 cases, up from 13. It correctly declined all 10 questions with insufficient evidence."]
   ],
   "local-inference": [
     ["均匀到达","批量到达","尾部时延"],
     ["Steady","Bursts","P90 wait"],
-    ["在同一台机器上，每隔 0.8 秒发出一次请求，共 80 次。图中每行对应 16 秒，四行合计 64 秒，平均速率为每秒 1.25 次。先按这一节奏测量排队时延。","保持设备、请求总数和平均速率不变，每 3.2 秒同时发出 4 次请求，共 20 批。图中每列四个点在同一时刻到达，短时间内争用相同的推理资源。","按对数刻度比较排队时延，第 90 百分位从 7.24 毫秒升到 1,482.70 毫秒，约为均匀负载下的 205 倍。只按平均速率估算容量，会低估短时并发造成的等待。"],
-    ["The steady run sends one request every 0.8 seconds on a single machine. Each row spans 16 seconds. The four rows cover 80 requests in a 64-second window, or 1.25 requests per second.","The second run sends four simultaneous requests every 3.2 seconds, keeping the machine, total request count and mean rate unchanged. Each vertical group represents one of the 20 bursts.","On the logarithmic scale, P90 queue time rises from 7.24 ms to 1,482.70 ms, about 205 times the steady-load value. Sizing the service from the mean request rate alone would miss the cost of short bursts."]
+    ["在同一台机器上，每隔 0.8 秒发出一次请求，共 80 次。图中每行对应 16 秒，四行合计 64 秒，平均速率为每秒 1.25 次。先按这一节奏测量排队时延。","保持设备、请求总数和平均速率不变，每 3.2 秒同时发出 4 次请求，共 20 批。图中每列四个点在同一时刻到达，短时间内争用相同的推理资源。","设备、平均发送速率和请求数相同，批量发送的 P90 排队时延却从 7.24 毫秒升至 1,482.70 毫秒。两组均完成 80 次请求。评估容量时，需要同时测试突发流量和完整回复比例。"],
+    ["The steady run sends one request every 0.8 seconds on a single machine. Each row spans 16 seconds. The four rows cover 80 requests in a 64-second window, or 1.25 requests per second.","The second run sends four simultaneous requests every 3.2 seconds, keeping the machine, total request count and mean rate unchanged. Each vertical group represents one of the 20 bursts.","Both runs completed all 80 requests at the same average arrival rate. Yet P90 queue time rose from 7.24 to 1,482.70 ms with bursts. Capacity tests should vary arrival patterns and track completion rates alongside latency."]
   ],
   "industrial-data-analyst": [
-    ["直接生成","公式提示","周视图复测"],
-    ["Direct SQL","Formula","Weekly view"],
-    ["Qwen3-4B 直接查询合成停机记录。16 道开发题中，12 条 SQL 能执行，只有 3 条结果正确。图中每列跟踪一道题在不同方案下的表现，区分正确、结果错误和执行失败三种情况。","把跨周区间的计算公式写入提示，要求只统计事件与本周重叠的时长。答对的题目从 3 道增至 8 道，能执行的查询却从 12 条减至 10 条。","SQLite 视图预先计算周内有效时长，模型结合字段说明生成查询，答对 12/16。但 D12 从答对变成了答错。公式方案能识别上周延续至本周的事件，视图方案生成的查询却漏算了它。"],
-    ["Qwen3-4B generates SQL over synthetic downtime records. Twelve of 16 queries run, but only three return the right value. Each column tracks one development question, distinguishing incorrect answers from execution failures.","A formula in the prompt limits each outage to the portion that overlaps the reporting week. Correct results rise from 3 to 8, while executable queries fall from 12 to 10.","A SQLite view computes minutes within the reporting week. With the view and a field guide, the model answers 12 of 16 correctly. On D12, the view-based query misses a carryover from the prior week that the formula caught."]
+    ["直接生成","公式提示","工具参数校验"],
+    ["Direct SQL","Formula","Tool checks"],
+    ["Qwen3-4B 直接查询合成停机记录。16 道开发题中，12 条 SQL 能执行，只有 3 条结果正确。图中每列跟踪一道题在不同方案下的表现，区分正确、结果错误和执行失败三种情况。","把跨周区间的计算公式写入提示，让模型只统计落在本周内的停机时长。答对的题目从 3 道增至 8 道，成功执行的查询却从 12 条降至 10 条。执行成功率和结果正确率需要分开记录。","同一组 16 道开发题，周视图答对 12 道。改用只读工具时，参数未经校验只答对 9 道，加入规则校验后答对 16 道。这个结果包含程序校验的贡献，独立测试仍待完成。"],
+    ["Qwen3-4B generates SQL over synthetic downtime records. Twelve of 16 queries run, but only three return the right value. Each column tracks one development question, distinguishing incorrect answers from execution failures.","A formula in the prompt limits each outage to the portion within the week. Correct answers rose from three to eight, yet only 10 queries ran successfully, down from 12. Execution and answer accuracy need separate checks.","The weekly view answered 12 of 16 development questions correctly. Switching to read-only tools reduced that to nine until argument checks brought it to 16. This score includes the effect of programmatic checks. Independent testing is pending."]
   ],
   "time-series-process-forecast-optimization": [
     ["整组留出","六步预测","约束筛选"],
     ["Holdout","Six steps","Constraints"],
-    ["将 171 组试验按完整轨迹划分，136 组用于训练，35 组用于验证。这样，同一条曲线上的相邻读数不会跨越训练集和验证集。图中每条示意曲线代表一次完整试验。","用岭回归预测接下来六步的基础趋势，再用 Extra Trees 估计调整参数后的过程响应。对照两条示意曲线，可以区分过程本身的漂移和模型预计的调节效果。","差分进化提出的候选轨迹还要逐步校验。第一条越过参数上限，第二条始终处于允许范围内，却在相邻两步之间变化过大。只有第三条同时满足两类约束，进入后续离线比较。"],
-    ["Each curve illustrates one complete trial. Of 171 trials, 136 went into training and 35 into validation. Keeping each run intact prevents neighboring observations from the same trajectory appearing on both sides of the split.","Ridge regression forecasts the underlying trend six steps ahead. Extra Trees estimates the response to an adjustment. The two illustrative traces distinguish expected process drift from the modeled effect of a candidate action.","Each candidate from differential evolution is checked at every step. The first exceeds a limit. The second stays within range but changes too abruptly between steps. Only the third meets both constraints and advances to the offline comparison."]
+    ["将 171 组试验按完整轨迹划分，136 组用于训练，35 组用于验证。这样，同一条曲线上的相邻读数不会跨越训练集和验证集。图中每条示意曲线代表一次完整试验。","用岭回归预测未来六步的基础趋势，用 Extra Trees 估计调整参数时的响应。图中横轴是预测步数。分开建模便于比较自然变化和调节后的预测结果。","离线搜索同时限制每一步的取值范围和相邻两步的变化量。第一条轨迹越过上限，第二条虽然没越界，却在第 3 步到第 4 步跳变过大。差分进化生成的三个示例里，只有第三条可以进入后续比较。"],
+    ["Each curve illustrates one complete trial. Of 171 trials, 136 went into training and 35 into validation. Keeping each run intact prevents neighboring observations from the same trajectory appearing on both sides of the split.","Ridge regression predicts the baseline trend over six steps. Extra Trees estimates the response to adjustments over the same horizon. The two illustrative curves distinguish the underlying trend from the modeled response.","The offline search limits both the value at each step and the change between steps. The first example exceeds an upper bound. The second stays within bounds but jumps too far from step 3 to 4. Only the third candidate is feasible."]
   ],
   "employee-attrition-prediction": [
     ["特征重要性","五折验证","网格搜索"],
     ["Importance","Five folds","Grid search"],
-    ["将多棵决策树给出的特征重要性汇总，找出离职预测模型最依赖的输入。图中的 A 到 E 仅用于演示排序。重要性高的特征值得优先复核，但无法据此推断员工离职的原因。","对每组候选参数，轮流用四折训练、一折验证，直至每折都参与过一次验证。使用相同的划分，可以降低样本差异对参数比较的干扰。","每个网格点代表一组 Extra Trees 参数。按相同五折上的综合得分选出候选配置。由于这些数据已经参与调参，最终的泛化能力仍需通过独立测试集估计。"],
-    ["A random forest aggregates feature importance across trees to reveal which inputs the attrition model relies on most. The ranking of A through E is illustrative. It guides further analysis without implying that any feature causes employees to leave.","Each candidate trains on four folds and is validated on the fifth, rotating until every fold has been held out. Reusing the splits makes the settings directly comparable.","Each cell represents one Extra Trees configuration. The combined score across the same five folds guides selection. An independent test set is still needed to estimate how well the selected model generalizes."]
+    ["将多棵决策树给出的特征重要性汇总，找出离职预测模型最依赖的输入。图中的 A 到 E 仅用于演示排序。重要性高的特征值得优先复核，但无法据此推断员工离职的原因。","对每组候选参数，轮流用四折训练、一折验证，直至每折都参与过一次验证。使用相同的划分，可以降低样本差异对参数比较的干扰。","网格中的每格代表一组 Extra Trees 参数。所有组合都在相同的五折上评估，按平均得分选择配置。五折结果已经用于选型，判断模型能否泛化还要看独立测试集。"],
+    ["A random forest aggregates feature importance across trees to reveal which inputs the attrition model relies on most. The ranking of A through E is illustrative. It guides further analysis without implying that any feature causes employees to leave.","Each candidate trains on four folds and is validated on the fifth, rotating until every fold has been held out. Reusing the splits makes the settings directly comparable.","Each cell represents a candidate Extra Trees configuration. Each is evaluated on the same five folds, and the mean score guides selection. An independent test set is still needed because these scores were used to choose the model."]
   ],
   "election-integrity-analytics": [
     ["联合分布","随机分割","指标复核"],
     ["Distribution","Isolation","Review"],
-    ["每个点对应一个模拟选区，两个坐标分别代表一项指标。右上角样本偏离主要分布，下一步通过随机切分估计它与其他样本的隔离程度。","图中一次切分就把右上角的点单独分离。孤立森林综合多棵树的切分结果，平均隔离路径越短，样本通常越异常。","回到原始数据，把待核查选区的两项指标与典型水平逐项比较。图中 X2 偏离更大，复核时可先查它的取值和来源。异常分数用于确定核查顺序，原因仍要由原始证据判断。"],
-    ["Each point represents a simulated district, positioned by two indicators. The upper-right district sits outside the main cluster. Random partitions quantify how readily it separates from its peers.","A single split isolates the upper-right point in this illustration. Isolation Forest averages path lengths across many trees. Observations isolated in fewer splits tend to be more unusual.","The illustrated review compares each flagged value with a typical observation. X2 shows the larger deviation, making its source the first place to check. The anomaly score sets the review order, while the underlying evidence determines the cause."]
+    ["每个点对应一个模拟选区，两个坐标分别代表一项指标。右上角样本偏离主要分布，下一步通过随机切分估计它与其他样本的隔离程度。","图中一次切分就把右上角的点单独分离。孤立森林综合多棵树的切分结果，平均隔离路径越短，样本通常越异常。","按异常分数确定复核顺序，再回到原始指标。图中用相同尺度示意待查值与典型值之间的差距。X2 偏离更远，可先查它的来源和计量口径，单凭异常分数无法判断原因。"],
+    ["Each point represents a simulated district, positioned by two indicators. The upper-right district sits outside the main cluster. Random partitions quantify how readily it separates from its peers.","A single split isolates the upper-right point in this illustration. Isolation Forest averages path lengths across many trees. Observations isolated in fewer splits tend to be more unusual.","The anomaly score sets the review order. The sketch puts the two deviations on a common scale. X2 lies farther from its reference, so its source and definition merit checking first. The score alone cannot establish a cause."]
   ],
   "DP_Final_Project": [
     ["重复抽样","候选项核验","置信区间"],
     ["Resampling","Detections","Intervals"],
-    ["在同一总体中重复抽样，观察高频项是否稳定。图中每行是一次模拟抽样，右侧统计 A 在 9 个样本中出现的次数。实际评估在多轮抽样中分别检验两种隐私保护方法找回了哪些高频项。","每列对应一个候选项，着色表示被该方法选中。示例中只有 TrieHH 选中第 4 项。若它确实属于高频集合，这一项能提高召回率，否则就多了一次误报。","每轮将识别结果与真实高频项对照，用 F1 综合衡量精确率与召回率。示意图中圆点表示多轮均值，横线表示置信区间，便于把平均表现与估计的不确定性一起比较。"],
-    ["Each row illustrates a new draw of nine samples from the same population. The count of A varies with the draw. Repeated sampling tests whether the two privacy-preserving methods consistently recover frequent items.","A filled cell means the method selected that candidate. Only TrieHH selects item 4 in this example. It improves recall if it belongs to the reference set and counts as a false positive otherwise.","Each run compares recovered items with the true frequent set. F1 balances precision and recall. The illustrative dots show mean F1 across runs, and the horizontal intervals show uncertainty in those estimates."]
+    ["图中每行是一次模拟抽样，A 分别出现 4 次、2 次和 5 次。样本变化足以改变哪些项最常见，因此在多轮抽样中比较两种方法找回高频项的能力。","对同一组候选项，着色表示算法将其判为高频项。示例中只有 TrieHH 选中了 D。对照真实高频集合，才能判断这次多检出一项是减少了漏报，还是增加了误报。","每轮用 F1 衡量查准率与召回率的平衡，再汇总均值与置信区间。图中区间仅作示意。两种方法在同一批样本上评估时，可进一步比较每轮 F1 的差值，判断领先幅度是否稳定。"],
+    ["In three illustrative draws, A occurs four, two and five times. Sampling variation can change which items appear most often. Repeating the test shows how consistently each method recovers frequent items.","Filled cells mark candidates flagged as frequent. Only TrieHH flags D in this example. Comparing D with the reference set establishes whether this extra detection recovers a missed item or adds a false positive.","Mean F1 summarizes the balance between precision and recall. The intervals illustrate uncertainty around the means. When methods share the same draws, comparing paired F1 differences gives a more direct test of how consistently one leads."]
   ],
   "COSC-5455-Group-Project-Team7": [
     ["主体特征","扩散微调","构图迁移"],
     ["Reference","Fine-tuning","Composition"],
-    ["以相机为例，将机身配色、镜头结构和取景器作为辨识主体的依据。背景和相机在画面中的位置可独立变化，两者不参与主体一致性的判断。","用参考图对扩散模型做 DreamBooth 微调。评估时需要区分两种结果，模型可能只记住了原来的构图，也可能真正学会了在不同场景中保留同一主体。","目标构图把相机移到右下方，并将背景改为城市轮廓。先检查两项指令是否生效，再对照机身、镜头与取景器，分别评估构图遵循度和主体一致性。"],
-    ["In this example, the camera’s housing, lens assembly and viewfinder identify the subject. Its position and surroundings can change without changing its identity.","DreamBooth adapts a diffusion model to the subject in the reference images. The evaluation separates reproduction of the original composition from preservation of the subject under a new prompt.","The new composition calls for a city skyline and a camera in the lower right. Checking both changes against the prompt, then comparing the camera body, lens and viewfinder, separates instruction following from subject consistency."]
+    ["以相机为例，将机身配色、镜头结构和取景器作为辨识主体的依据。背景和相机在画面中的位置可独立变化，两者不参与主体一致性的判断。","用参考图对扩散模型做 DreamBooth 微调。评估时需要区分两种结果，模型可能只记住了原来的构图，也可能真正学会了在不同场景中保留同一主体。","示例要求将相机移到右下角，并把背景换成城市轮廓。先核对位置与背景，再对照镜头、取景器和机身配色。分开检查能区分构图指令没生效和主体外观发生漂移这两类问题。"],
+    ["In this example, the camera’s housing, lens assembly and viewfinder identify the subject. Its position and surroundings can change without changing its identity.","DreamBooth adapts a diffusion model to the subject in the reference images. The evaluation separates reproduction of the original composition from preservation of the subject under a new prompt.","The example moves the camera to the lower right against a city skyline. Reviewing position and background separately from the lens, viewfinder and body color distinguishes missed composition instructions from changes in the subject itself."]
   ],
   "cnn-approx-compression": [
-    ["分架构基线","稀疏化复测","全连接层"],
-    ["Baselines","Pruning","FC layer"],
-    ["为 ResNet-18 和 MobileNetV2 分别测量准确率、模型大小与推理延迟。每种架构与自身的原始版本对照，避免将架构差异误算成压缩收益。","剪枝将部分权重置零，图中省去了相应连线。模型文件是否更小、推理是否更快，还取决于存储格式和推理算子能否利用稀疏性。为此，在与基线相同的条件下复测三项指标。","在已剪枝的 ResNet-18 上，只对全连接层做动态 INT8 量化。分类准确率保持 81.6%，这台 CPU 上的单次推理却多用 0.167 毫秒。仅降低权重位宽，无法保证端到端加速。"],
-    ["Record accuracy, model size and latency separately for ResNet-18 and MobileNetV2. Each architecture has its own baseline so that design differences do not distort the compression comparison.","Pruning sets selected weights to zero, shown as missing connections. Storage formats and inference kernels determine whether this sparsity saves space or time. The comparison repeats all three measurements under the original test conditions.","Dynamic INT8 quantization of the pruned ResNet-18’s final layer preserved 81.6% accuracy but added 0.167 ms per inference on this CPU. The end-to-end timing captures costs that a reduction in weight precision alone cannot predict."]
+    ["分架构基线","稀疏化复测","量化复测"],
+    ["Baselines","Pruning","INT8 test"],
+    ["为 ResNet-18 和 MobileNetV2 分别测量准确率、模型大小与推理延迟。每种架构与自身的原始版本对照，避免将架构差异误算成压缩收益。","剪枝将部分权重置零，图中省去了相应连线。模型文件是否更小、推理是否更快，还取决于存储格式和推理算子能否利用稀疏性。为此，在与基线相同的条件下复测三项指标。","对已剪枝的 ResNet-18 仅量化全连接层。动态 INT8 量化后，准确率仍为 81.6%，在测试 CPU 上每次推理却多用 0.167 毫秒。是否采用量化，要看目标硬件上的端到端实测。"],
+    ["Record accuracy, model size and latency separately for ResNet-18 and MobileNetV2. Each architecture has its own baseline so that design differences do not distort the compression comparison.","Pruning sets selected weights to zero, shown as missing connections. Storage formats and inference kernels determine whether this sparsity saves space or time. The comparison repeats all three measurements under the original test conditions.","Dynamic INT8 quantization of the pruned ResNet-18’s final layer preserved 81.6% accuracy but added 0.167 ms per inference on the test CPU. An end-to-end benchmark on the target hardware is essential before adopting this change."]
   ],
   "cnn-model-design-tradeoffs": [
-    ["参数规模","分类准确率","边际收益"],
-    ["Parameters","Accuracy","Trade-off"],
-    ["在四种网络中选取规模差异显著的两种。瓶颈网络有 2,350 万个参数，VGG 风格网络有 1.288 亿个，后者的参数量约为前者的 5.5 倍。","在同一 MNIST 手写数字识别任务上，瓶颈网络准确率为 99.40%，VGG 风格网络为 99.54%。放大 99.3% 至 99.6% 的区间后，可以读出两者相差 0.14 个百分点。","VGG 风格网络多用约 1.053 亿个参数，准确率高出 0.14 个百分点。参数预算有限时，这组结果支持优先评估瓶颈网络，推理延迟仍需在目标设备上实测。"],
-    ["Two of the four architectures illustrate the scale difference. The VGG-style network has 128.8 million parameters, about 5.5 times the bottleneck network’s 23.5 million.","The bottleneck network reaches 99.40% on MNIST and the VGG-style model reaches 99.54%. A focused axis from 99.3% to 99.6% shows the difference of 0.14 percentage points.","The VGG-style network uses 105.3 million more parameters for a gain of 0.14 percentage points in accuracy. Under a tight parameter budget, the bottleneck network merits testing first. Latency still requires a hardware benchmark."]
+    ["网络结构","分类准确率","边际收益"],
+    ["Designs","Accuracy","Trade-off"],
+    ["从四种网络中选出两种比较。瓶颈结构先压缩再扩展通道，VGG 风格网络则沿深度堆叠卷积层。图中只示意结构差异。两种模型的实际参数量分别为 2,350 万和 1.288 亿。","在同一 MNIST 手写数字识别任务上，瓶颈网络准确率为 99.40%，VGG 风格网络为 99.54%。放大 99.3% 至 99.6% 的区间后，可以读出两者相差 0.14 个百分点。","VGG 风格网络的参数量约为瓶颈网络的 5.48 倍，准确率高出 0.14 个百分点。若参数预算有限，优先测试瓶颈结构更合适。是否更快，仍取决于目标设备上的实际推理时间。"],
+    ["The sketch contrasts a bottleneck that narrows and expands channels with a VGG-style stack of convolutions. These two designs from the four-model comparison have 23.5M and 128.8M parameters respectively.","The bottleneck network reaches 99.40% on MNIST and the VGG-style model reaches 99.54%. A focused axis from 99.3% to 99.6% shows the difference of 0.14 percentage points.","The VGG-style network uses 5.48 times as many parameters for a gain of 0.14 percentage points in accuracy. A tight parameter budget favors testing the bottleneck design first. Speed still needs to be measured on the target device."]
   ],
   "hybrid-3d-human-reconstruction": [
-    ["单视角采样","遮挡缺帧","时序估计"],
+    ["单视角采样","关节遮挡","时序估计"],
     ["RGB-D","Occlusion","Inference"],
-    ["单台 RGB-D 相机同步记录彩色图像和深度。点云只覆盖相机可见的表面。关节被遮挡时，缺少深度观测的位置需要单独标记，以免把遮挡物的深度赋给人体。","连续三帧中，手腕在前后两帧可见，中间一帧因遮挡缺少直接观测。保留遮挡前后的运动信息，可为缺失时刻提供时间约束。","研究方案以关节图表达肩、肘、腕之间的空间约束，再结合时序编码估计中间帧的手腕位置，为非刚性融合提供姿态信息。虚线表示推断轨迹，前后两帧提供直接观测。"],
-    ["The RGB-D camera records color and depth from one viewpoint. The point cloud covers visible surfaces only. Marking missing measurements prevents the depth of an occluder from being assigned to a hidden joint.","The wrist is visible in the first and last frames but hidden in the middle. Motion on either side of the gap constrains the range of plausible positions during occlusion.","The proposed joint graph constrains the shoulder, elbow and wrist. Temporal encoding uses neighboring frames to estimate the missing wrist position for nonrigid fusion. The dashed path is inferred, with direct observations at either end."]
+    ["单台 RGB-D 相机同步记录彩色图像和深度。点云只覆盖相机可见的表面。关节被遮挡时，缺少深度观测的位置需要单独标记，以免把遮挡物的深度赋给人体。","连续三帧中，手腕在前后两帧可见，中间一帧因遮挡缺少直接观测。标记缺失的关节位置，避免把遮挡物的深度当作人体表面。","研究方案以关节图表达肩、肘、腕之间的空间约束，再结合时序编码估计中间帧的手腕位置，为非刚性融合提供姿态信息。虚线表示推断轨迹，前后两帧提供直接观测。"],
+    ["The RGB-D camera records color and depth from one viewpoint. The point cloud covers visible surfaces only. Marking missing measurements prevents the depth of an occluder from being assigned to a hidden joint.","The wrist is visible before and after the middle frame. Flagging the missing joint observation prevents the depth of the occluding object from being assigned to the body.","The proposed joint graph constrains the shoulder, elbow and wrist. Temporal encoding uses neighboring frames to estimate the missing wrist position for nonrigid fusion. The dashed path is inferred, with direct observations at either end."]
   ],
   "ENLP_Project_Group3": [
     ["片段边界","实体类别","模型对照"],
     ["Span limits","Entity types","Model test"],
-    ["示例案名中的 A、B 和年份构成三个独立片段，连接词 v. 不属于任何实体。实体级评估要求边界精确匹配，即使类别正确，把 v. 并入任一名称也会造成识别错误。","在边界确定后核对类别。A 和 B 对应当事人，2025 对应日期。将边界偏差和类别混淆分开分析，有助于定位识别错误。","把 RoBERTa 和 LegalBERT 与原始数据、回译增强数据交叉组合，共比较四种配置。回译增强的 LegalBERT 实体级 F1 最高，为 0.8613。再按 14 类实体分别评估，定位整体分数掩盖的差异。"],
-    ["A, B and the year are three distinct spans in the example case title. Exact entity matching excludes “v.” from both names. Including it produces an error even if the predicted type is correct.","A and B are parties, and 2025 is a date. Separating incorrect span boundaries from type errors helps identify where recognition failed.","The team crossed two encoders with two training sets on InLegalNER. LegalBERT with back-translation reached the highest entity-level F1 at 0.8613. Separate scores for 14 types reveal errors that the aggregate can hide."]
+    ["示例案名中的 A、B 和年份构成三个独立片段，连接词 v. 不属于任何实体。实体级评估要求边界精确匹配，即使类别正确，把 v. 并入任一名称也会造成识别错误。","在边界确定后核对类别。A 和 B 对应当事人，2025 对应日期。将边界偏差和类别混淆分开分析，有助于定位识别错误。","在 InLegalNER 上分别用原始语料和回译增强语料训练两个模型，形成四组对照。加入回译的 LegalBERT 取得最高实体级 F1，达到 0.8613。再按 14 类实体拆分结果，检查哪些类别存在识别短板。"],
+    ["A, B and the year are three distinct spans in the example case title. Exact entity matching excludes “v.” from both names. Including it produces an error even if the predicted type is correct.","A and B are parties, and 2025 is a date. Separating incorrect span boundaries from type errors helps identify where recognition failed.","The team tested two encoders on InLegalNER, each with and without back-translation. LegalBERT with augmented data led the four runs at 0.8613 entity-level F1. Reviewing all 14 entity types separately helps identify weak categories."]
   ],
   "TripWeaverAgent": [
     ["路径生成","硬约束验证","中断恢复"],
@@ -285,26 +285,26 @@ const traces={
   "JobPilotAgent": [
     ["陈述溯源","指标核验","审阅导出"],
     ["Attribution","Fact check","Approval"],
-    ["示例把职责、方法和成果三项内容重新排序。通过保留每条陈述与原始材料的关联，即使简历经过多次改写，也能沿连线回查这句话来自哪段经历。","假设原始材料记录的是 90% 召回率。将它改写为 90% 准确率，数字没变，含义却变了。复核时需要同时匹配数值、指标名称与对应经历。","原始证据与改写内容核验完毕后，用户审阅最终措辞并确认待导出的版本。系统据此生成可编辑的 Word 文档，把自动核查和最终审批分开。"],
-    ["The draft moves the description of the role below the method and outcome. Each statement retains a link to its source, so a reviewer can still trace the claim after multiple revisions.","Suppose the source states 90% recall. Rewriting it as 90% accuracy preserves the number but changes the claim. Verification must match the value, the metric and the experience it describes.","The user reviews the fact-checked wording and approves a specific draft for export. That approved version supplies the editable Word document. Automated source checks support the review while the user retains control over the final wording."]
+    ["示例把职责、方法和成果三项内容重新排序。通过保留每条陈述与原始材料的关联，即使简历经过多次改写，也能沿连线回查这句话来自哪段经历。","假设原始材料记录的是 90% 召回率。将它改写为 90% 准确率，数字没变，含义却变了。复核时需要同时匹配数值、指标名称与对应经历。","确认指标和所属经历无误后，用户审阅最终措辞。导出时只读取这份已确认的草稿，生成可编辑的 Word 文档。这样可以核对导出内容是否与审阅时一致。"],
+    ["The draft moves the description of the role below the method and outcome. Each statement retains a link to its source, so a reviewer can still trace the claim after multiple revisions.","Suppose the source states 90% recall. Rewriting it as 90% accuracy preserves the number but changes the claim. Verification must match the value, the metric and the experience it describes.","Once each figure is linked to the right experience, the user reviews the wording. The editor uses the approved draft to generate an editable Word document, so its contents can be checked against the reviewed text."]
   ],
   "text-mining-tfidf-pipeline": [
     ["分词规范化","词干归并","稀疏表示"],
     ["Tokenize","Stemming","TF-IDF"],
-    ["统一大小写、剔除标点并分词后，例句仍包含 play、playing 和 played 三个不同词项。此时直接统计词频，会把同一词干的多种形式分开计算。","提取词干后，三种词形均映射到 play，词表中只需保留一个对应特征。这种归并有助于匹配不同词形，也会舍弃部分语法信息。","在共享词表上计算 TF-IDF，每行是一篇文档，首列对应 play。方格表示非零权重，点表示零。只保存非零项的位置和数值，仍能沿同一列比较不同文档。"],
-    ["After case normalization and punctuation removal, the tokenizer still distinguishes play, playing and played. Counting at this stage would spread occurrences of a single stem across three features.","Stemming maps all three forms to play. A shared feature lets documents match across word forms at the cost of some grammatical distinctions.","TF-IDF uses one vocabulary across documents, with play in the first column. Squares mark nonzero weights and dots mark zeros. Storing only the positions and values of nonzero entries preserves alignment across documents."]
+    ["统一大小写、剔除标点并分词后，例句仍包含 play、playing 和 played 三个不同词项。此时直接统计词频，会把同一词干的多种形式分开计算。","提取词干后，三种词形均映射到 play，词表中只需保留一个对应特征。这种归并有助于匹配不同词形，也会舍弃部分语法信息。","示例中，play 在 D1 和 D3 中出现，文档频率为 2。每篇文档用同一列表示这个词。计算 TF-IDF 后，稀疏矩阵只保存方块所示的非零权重及其位置，省去大量零值。"],
+    ["After case normalization and punctuation removal, the tokenizer still distinguishes play, playing and played. Counting at this stage would spread occurrences of a single stem across three features.","Stemming maps all three forms to play. A shared feature lets documents match across word forms at the cost of some grammatical distinctions.","In this example, play occurs in D1 and D3, so its document frequency is two. A shared vocabulary assigns it the same column throughout. Sparse storage keeps only the nonzero TF-IDF weights shown as squares and their positions."]
   ],
   "left_file_sharing": [
     ["写入进度","断点偏移","增量补发"],
     ["Write offset","Disconnect","Resume"],
-    ["将 12 KiB 示例文件按每格 1 KiB 展示。接收端已写入 5 KiB。续传进度以接收端完成的写入为准，发送端发出的字节数可能更多。","断线时，接收端记录下一次写入的字节偏移量 5,120。这个位置恰好接在已有的 5 KiB 数据之后，重连时双方可以据此对齐进度。","重连时从字节偏移 5,120 继续发送，接收端保留已写入的 5 KiB，只补齐剩余 7 KiB。完成后再校验文件完整性，确认断点两侧没有重复或遗漏的字节。"],
-    ["The example file contains twelve 1 KiB blocks. Five have been written at the destination. Progress depends on the receiver’s completed writes, since the sender may already have sent more bytes.","When the connection drops, the receiver records offset 5,120 for the next write. This places the restart immediately after the 5 KiB already saved.","After reconnecting, the sender resumes at byte offset 5,120. The receiver keeps its first 5 KiB and receives the remaining 7 KiB. A final integrity check detects missing or duplicated bytes across the join."]
+    ["将 12 KiB 示例文件按每格 1 KiB 展示。接收端已写入 5 KiB。续传进度以接收端完成的写入为准，发送端发出的字节数可能更多。","断线时，接收端记录下一次写入的字节偏移量 5,120。这个位置恰好接在已有的 5 KiB 数据之后，重连时双方可以据此对齐进度。","示例文件共 12 KiB。重连后从字节偏移 5,120 继续，保留已有的 5 KiB，只发送剩余 7 KiB。最后核对长度和内容，防止断点处出现重复字节或缺口。"],
+    ["The example file contains twelve 1 KiB blocks. Five have been written at the destination. Progress depends on the receiver’s completed writes, since the sender may already have sent more bytes.","When the connection drops, the receiver records offset 5,120 for the next write. This places the restart immediately after the 5 KiB already saved.","The 12 KiB example resumes at byte offset 5,120. The receiver keeps 5 KiB and needs only the remaining 7 KiB. Checking both length and content catches skipped or duplicated bytes at the boundary."]
   ],
   "vr-survival-crafting-game": [
-    ["手柄抓取","配方合成","网格寻路"],
+    ["手柄抓取","配方合成","场景寻路"],
     ["Pickup","Crafting","NavMesh"],
-    ["材料 A 被手柄选中后，检查它是否进入已拾取状态，再通过头显确认物体随手柄移动。分别核对状态和画面，可以区分抓取失败与位置跟踪异常。","示例配方消耗 A、B 各一份并生成一件成品。合成后同时检查输出物和两种材料的剩余数量，可以发现成品正常出现、输入材料却未扣除或重复扣除的问题。","场景中的角色通过 NavMesh 寻路。沿计算出的路线检查转折点和终点，验证角色能否在可通行区域内绕开障碍并抵达目的地。"],
-    ["Selecting item A should put it in the held state. Its motion in the headset should then follow the controller. Checking both helps distinguish a failed grab from a tracking problem.","The example recipe consumes one unit each of A and B and produces one item. Checking both the output and the remaining inventory catches cases where the item appears but an input was skipped or deducted twice.","A navigation mesh defines where the character can move. Inspecting the turns and endpoint of the computed path verifies whether it can reach the goal without crossing the obstacle."]
+    ["材料 A 被手柄选中后，检查它是否进入已拾取状态，再通过头显确认物体随手柄移动。分别核对状态和画面，可以区分抓取失败与位置跟踪异常。","示例配方消耗 A、B 各一份并生成一件成品。合成后同时检查输出物和两种材料的剩余数量，可以发现成品正常出现、输入材料却未扣除或重复扣除的问题。","抓取和合成验证物体状态，导航测试则检查角色如何穿过场景。图中路径沿可行走网格绕过障碍。逐段检查路线是否穿模，并核对终点是否可达，能发现网格缺口或错误连通。"],
+    ["Selecting item A should put it in the held state. Its motion in the headset should then follow the controller. Checking both helps distinguish a failed grab from a tracking problem.","The example recipe consumes one unit each of A and B and produces one item. Checking both the output and the remaining inventory catches cases where the item appears but an input was skipped or deducted twice.","After testing object interactions, a separate navigation test checks whether a character can cross the scene. Following the path around the obstacle and checking the endpoint can expose gaps or invalid connections in the navigation mesh."]
   ],
   "computer_graphics": [
     ["变换层级","纹理坐标","视点变换"],
@@ -321,14 +321,14 @@ const traces={
   "reservation": [
     ["时段映射","业务校验","持久化"],
     ["Time slot","Service","Persistence"],
-    ["选择课表中 B 教室与 10:00 的交点。界面将行列位置转换成教室与时段两个业务字段，后续处理无需依赖课表的显示顺序。","控制器接收教室与时段信息，再交给业务层处理预约规则。将规则集中在业务层，便于在更换界面时保持判断标准一致。","数据访问对象（DAO）负责 MySQL 的预约查询与写入，业务层使用预约结果判断后续流程。这样可以分别修改数据库查询与预约规则，减少表结构变化对界面和控制器的影响。"],
-    ["The selected timetable cell represents room B at 10:00. The interface converts its coordinates into a room and a time so downstream logic is independent of the display order.","The controller passes the room and time to the service layer. Keeping booking rules there preserves the same decision criteria when the interface changes.","A data access object handles MySQL reads and writes. The service works with booking records, keeping rule changes separate from query changes and limiting the effect of schema revisions on the controller and the view."]
+    ["选择课表中 B 教室与 10:00 的交点。界面将行列位置转换成教室与时段两个业务字段，后续处理无需依赖课表的显示顺序。","控制器接收教室与时段信息，再交给业务层处理预约规则。将规则集中在业务层，便于在更换界面时保持判断标准一致。","业务层根据预约记录判断教室 B 在 10:00 是否可用。数据访问对象（DAO）封装 MySQL 查询与写入。修改时段规则时可以单独测试业务判断，调整表结构时则重点复查读写结果。"],
+    ["The selected timetable cell represents room B at 10:00. The interface converts its coordinates into a room and a time so downstream logic is independent of the display order.","The controller passes the room and time to the service layer. Keeping booking rules there preserves the same decision criteria when the interface changes.","The service uses booking records to check whether room B is available at 10:00. A data access object handles MySQL queries and writes. This separation lets tests target scheduling decisions when rules change and persistence when the schema changes."]
   ],
   "Java_Data_Structure": [
-    ["只读约束","压栈状态","出栈恢复"],
+    ["读取栈顶","压栈状态","出栈恢复"],
     ["Peek","Push D","Pop D"],
-    ["初始状态自底向上是 A、B、C。调用 peek() 应返回 C，元素数量仍为 3。除了核对返回值，还要对照操作前后的完整序列，验证只读操作不会改变内部状态。","执行 push(D) 后，栈顶变为 D，元素数量从 3 增至 4，原有 A、B、C 的相对顺序保持不变。三项条件一起验证写入位置和计数更新是否一致。","pop() 应返回 D，栈顶重新指向 C，元素数量回到 3。将最终序列与初始序列逐项比较，既验证后进先出，也能发现压栈或出栈时意外改写了下层元素的问题。"],
-    ["Starting from A, B, C in bottom-to-top order, peek() should return C and leave the size at three. Comparing the full sequence before and after the call checks that the read has no side effects.","After push(D), the top becomes D, the size increases from three to four, and A, B, C retain their order. Checking all three conditions tests the insertion point and the size update together.","Calling pop() should return D, restore C to the top and reduce the size to three. Comparing the resulting sequence with the starting state detects changes below the top that a return-value check would miss."]
+    ["初始栈从底到顶依次为 A、B、C。读取栈顶时，peek() 应返回 C，元素数量仍为 3。核对返回值和完整序列，能发现读取时意外移除了栈顶元素的错误。","执行 push(D) 后，栈顶变为 D，元素数量从 3 增至 4，原有 A、B、C 的相对顺序保持不变。三项条件一起验证写入位置和计数更新是否一致。","pop() 应返回 D，栈顶重新指向 C，元素数量回到 3。将最终序列与初始序列逐项比较，既验证后进先出，也能发现压栈或出栈时意外改写了下层元素的问题。"],
+    ["The stack starts with A, B and C from bottom to top. A call to peek() should return C and leave all three elements in place. Verifying the sequence catches accidental removal even when the returned value is correct.","After push(D), the top becomes D, the size increases from three to four, and A, B, C retain their order. Checking all three conditions tests the insertion point and the size update together.","Calling pop() should return D, restore C to the top and reduce the size to three. Comparing the resulting sequence with the starting state detects changes below the top that a return-value check would miss."]
   ]
 };
 function plate(repo,s,t,scope="study") {
@@ -404,8 +404,7 @@ function plate(repo,s,t,scope="study") {
       left(123,51,t('通过率','Pass rate'),muted,12)+right(286,51,(100*a/total).toFixed(1)+'%',accent,16)+
       rule(123,63,286,63)+left(123,85,detail,warn,13);
     const names={
-      'chart-vlm':[t('基础模型','Base'),'LoRA'],
-      'sft-extraction':['DPO','DPO + SFT'],
+      'sft-extraction':['DPO','SFT'],
       'industrial-maintenance':[t('原始输出','Raw output'),t('字段校验后','After checks')],
       'rag-baseline':[t('自由回答','Free form'),t('结构化回答','Structured')]
     }[repo];
@@ -455,13 +454,13 @@ function plate(repo,s,t,scope="study") {
           p('M30 48L41 37H55V48ZM61 37H67L83 48H61ZM58 52V62M67 53H72M12 56H18M105 57H112',muted,1.3)+
           wheel(32)+wheel(93)+p('M9 81H116',line)+arrow(121,58,21)+
           left(10,104,t('有','Yes'),accent,12)+dot(40,100,3.2,accent)+left(60,104,t('无','No'),muted,12)+ring(88,100,3.4,muted)+
-          txt(224,16,t('分层抽样示意','Stratified sample'),muted,12)+
-          loop(5,i=>left(154,34+i*18,'F'+(i+1),i===4?sea:ink,12)+
+          txt(224,16,t('分层五折示意','Stratified folds'),muted,12)+
+          loop(5,i=>left(154,34+i*18,i+1,i===4?sea:ink,12)+
             loop(8,j=>j<3?dot(181+j*15,30+i*18,3.2,accent):ring(181+j*15,30+i*18,3.3,muted)))+
           rect(148,93,149,18,'none',sea,4);
       }
       if(s===1)g=left(9,16,t('训练集 · 第 1 至 4 折','Train · folds 1–4'),ink,12)+right(291,16,t('第 5 折验证','Validate · fold 5'),sea,12)+
-        loop(4,i=>txt(24+37*i,40,'F'+(i+1),accent)+rule(24+37*i,47,24+37*i,55,accent))+
+        loop(4,i=>txt(24+37*i,40,i+1,accent)+rule(24+37*i,47,24+37*i,55,accent))+
         p('M24 55H135M79 55V64',accent)+tag(8,64,143,t('收入频率表','Income frequency'),true)+
         p('M151 77H230V53l-5 6m5 -6l5 6',sea,1.9)+tag(184,25,104,t('查表编码','Look up'))+
         txt(150,111,t('每轮只用训练样本重新计算频率','Refit on training data in each round'),muted,12);
@@ -472,8 +471,15 @@ function plate(repo,s,t,scope="study") {
       if(!s)g=loop(4,i=>rule(39,99-i*24,277,99-i*24,i===3?accent:line,1,'3 4')+txt(23,103-i*24,i*10,i===3?accent:ink))+
         loop(4,i=>rect(54+i*57,99-[48,36,72,60][i],35,[48,36,72,60][i],i===2?blue:metal,i===2?'none':rim))+
         txt(185,19,'?',accent,17,'middle',700);
-      else g=counts(48,35,s===2?44:null,s===1?t('基础模型 · 答对题数','Base · correct answers'):t('图表读数 · 答对题数','Chart reading · correct answers'),
-        s===1?t('13 道错误','13 errors'):t('无标注图净增 9 题','+9 on unlabeled'));
+      if(s===1)g=counts(48,35,null,t('基础模型 · 答对题数','Base · correct answers'),t('13 道错误','13 errors'));
+      if(s===2)g=left(7,16,t('答对题数','Correct answers'))+
+        txt(168,16,t('基础模型','Base'),muted,12.5)+txt(266,16,'LoRA',accent,12.5)+
+        loop(2,i=>{
+          const y=40+i*28;
+          return left(7,y+5,i?t('未标数值','Unlabeled'):t('标出数值','Labeled'),ink,13)+
+            txt(168,y+5,i?'14 / 24':'21 / 24',muted,14)+arrow(202,y,27,i?sea:muted)+
+            txt(266,y+5,i?'23 / 24':'21 / 24',i?sea:ink,14,'middle',650);
+        })+rule(7,84,293,84)+txt(150,107,t('剩余 4 道错题均涉及求差','4 errors left · all involve subtraction'),warn,12.5);
       break;
     case 'intent-routing':
       if(!s)g=left(7,19,t('请求','Queries'))+txt(38,56,'530',ink,19,'middle',660)+
@@ -485,16 +491,18 @@ function plate(repo,s,t,scope="study") {
             left(193,y+15,i?t('拒识','Reject'):t('匹配服务','Route to service'),ink,12);
         });
       if(s===1)g=pair(t('域内宏平均 F1','Macro F1'),t('+2.74 个百分点','+2.74 pp'),[t('基线','Base'),'QLoRA'],[95.6,98.34],['95.60%','98.34%'],[95,97,99],v=>v+'%');
-      if(s===2)g=left(8,18,t('域外误接','False accepts'))+right(292,18,'1% → 2%',warn,15)+
+      if(s===2)g=left(7,17,t('错误数','Errors'))+txt(158,17,t('基础模型','Base'),muted,12.5)+txt(262,17,'QLoRA',accent,13)+
         loop(2,i=>{
-          const y=46+44*i;
-          return left(8,y+5,i?'QLoRA':t('微调前','Base'))+right(292,y+5,(i?4:2)+' / 200',warn,14)+
-            loop(4,j=>ring(103+j*29,y,9,i||j<2?warn:line)+(i||j<2?cross(103+j*29,y):''));
+          const y=43+i*44,c=i?warn:sea;
+          return left(7,y+4,i?t('误接','False accepts'):t('误拒','False rejects'),ink,13)+
+            txt(158,y+4,(i?'2 / 200':'6 / 330'),ink,14)+arrow(192,y,33,c)+
+            txt(262,y+4,i?'4 / 200':'1 / 330',c,14,'middle',650)+
+            loop(i?2:6,j=>dot(135+9*j,y+16,2.4,muted))+loop(i?4:1,j=>dot(240+9*j,y+16,2.4,c));
         });
       break;
     case 'sft-extraction':
       if(!s)g=left(8,16,t('原文标注','Labels'))+left(205,16,t('整条匹配','Record'))+
-        loop(3,i=>tag(9,23+31*i,85,t('字段 ','Field ')+(i+1))+check(105,37+31*i)+rule(124,36+31*i,143,36+31*i,sea))+
+        loop(3,i=>tag(9,23+31*i,85,t(['活动名称','时间','地点'],['Event','Time','Location'])[i])+check(105,37+31*i)+rule(124,36+31*i,143,36+31*i,sea))+
         p('M143 36V98M143 67H203',sea,1.6)+dot(143,67,3,sea)+txt(174,59,'AND',sea)+tag(206,54,83,'3 / 3',true);
       if(s===1)g=counts(64,40,59,t('三个字段全部匹配','All three fields correct'),t('净增 19 条','+19 matches'));
       if(s===2)g=left(9,17,t('原文未说明','Missing in source'))+right(291,17,t('抽取结果','Extracted field'),sea,12.5)+
@@ -517,7 +525,7 @@ function plate(repo,s,t,scope="study") {
       if(!s)g=txt(94,16,t('等义提问示例','Example pair'),muted,12)+
         loop(2,i=>{
           const y=24+i*44,c=i?sea:accent;
-          return rect(6,y,176,31,'none',c,7)+txt(94,y+20,i?t('最晚哪天能申请？','Last day to apply?'):t('申请何时截止？','Application deadline?'),c,13)+
+          return rect(6,y,176,31,'none',c,7)+txt(94,y+20,i?t('这单能办理退货吗？','Is a return allowed?'):t('能退货吗？','Can I return it?'),c,13)+
           p('M182 '+(y+15)+'Q205 '+(y+15)+' 211 61',c,1.5);
         })+
         dot(211,61,3,accent)+arrow(216,61,12)+rect(236,30,55,56,'none',muted,3)+
@@ -536,24 +544,34 @@ function plate(repo,s,t,scope="study") {
         })+txt(169,115,t('每行 16 秒 · 时间 →','16 s per row · time →'),muted,12);
       break;
     case 'industrial-data-analyst': {
-      // D01–D16, in order, from results/2026-12-27/scores.json.
-      // Symbols encode correct values, wrong values, and SQL errors/truncation.
-      const scores=["vcvvvv--vvcv--vc","ccvc-c--c-cc-v-c","cccccccccccvv-vc"];
-      const labels=t(['直接查询','区间公式','周视图'],['Direct','Formula','View']);
-      const x=i=>64+11.6*i;
-      const mark=(x,y,status)=>status==='c'?dot(x,y,4.2,sea):status==='v'?
-        p('M'+(x-3)+' '+(y-3)+'l6 6m-6 0 6-6',warn,1.9):p('M'+(x-3)+' '+y+'h6',muted,1.7);
-      g=(s===2?rect(x(11)-6,19,12,70,'none',warn,3):'')+
-        [0,3,7,11,15].map(i=>txt(x(i),14,'D'+String(i+1).padStart(2,'0'),s===2&&i===11?warn:muted,12)).join('')+
-        loop(3,j=>{
-          const y=32+j*24,c=j===s?accent:muted;
-          return txt(3,y+4.5,labels[j],c,12.5,'start',j===s?650:500)+
-            loop(16,i=>j>s?dot(x(i),y,1.4,line):mark(x(i),y,scores[j][i]))+
-            (j>s?'':txt(298,y+5,scores[j].split('c').length-1+'/16',c,13,'end',600));
-        })+p('M3 93H297',line,1)+
-        mark(10,106,'c')+txt(20,111,t('结果正确','Correct'),ink,12,'start')+
-        mark(87,106,'v')+txt(97,111,t('结果有误','Wrong value'),ink,12,'start')+
-        mark(198,106,'-')+txt(208,111,t('未执行成功','Did not run'),ink,12,'start');
+      // Results refer only to the shared 16 development questions. The tool
+      // controls below come from the paired evaluation on 2026-12-28.
+      if(s===2){
+        const rows=t(['周视图','只读工具','工具 + 参数校验'],['Weekly view','Read-only tools','Checked inputs']);
+        g=left(7,16,t('开发集 · 正确查询数','Correct development queries'))+
+          loop(3,i=>{
+            const y=37+i*32,n=[12,9,16][i],c=[ink,warn,sea][i];
+            return left(7,y+4,rows[i],ink,12.5)+right(293,y+5,n+' / 16',c,14)+
+              loop(16,j=>rule(117+j*7.2,y-7,117+j*7.2,y+7,j<n?c:line,j<n?3.1:1.4));
+          });
+        break;
+      }
+      // D01–D16 in the published order (2026-12-27/scores.json).
+      const scores=["vcvvvv--vvcv--vc","ccvc-c--c-cc-v-c"];
+      const labels=t(['直接查询','区间公式'],['Direct','Formula']);
+      const x=i=>66+11.7*i;
+      const glyph=(x,y,status)=>status==='c'?dot(x,y,3.5,sea):status==='v'?
+        p('M'+(x-3)+' '+(y-3)+'l6 6m-6 0 6-6',warn,2):p('M'+(x-3)+' '+y+'h6',muted,1.9);
+      g=[0,3,7,11,15].map(i=>txt(x(i),16,'D'+String(i+1).padStart(2,'0'),muted,12)).join('')+
+        loop(1+s,j=>{
+          const y=40+j*30,c=j===s?accent:muted;
+          return left(3,y+4,labels[j],c,12.5)+loop(16,i=>glyph(x(i),y,scores[j][i]))+
+            right(297,y+4,(j?8:3)+'/16',c,13);
+        })+(s?'':txt(150,72,t('12 条可执行 · 仅 3 条结果正确','12 queries ran · 3 correct results'),warn,12.5))+
+        rule(5,87,295,87)+
+        glyph(11,103,'c')+left(21,108,t('正确','Correct'),ink,12.5)+
+        glyph(91,103,'v')+left(101,108,t('值错误','Wrong value'),ink,12.5)+
+        glyph(201,103,'-')+left(211,108,t('执行失败','Failed'),ink,12.5);
       break;
     }
     case 'time-series-process-forecast-optimization':
@@ -596,10 +614,12 @@ function plate(repo,s,t,scope="study") {
           return left(158,y+4,'ABCDE'[i],ink,12)+rule(178,y,287,y)+rule(178,y,x,y,i===0?accent:muted,2.2)+mark(x,y,i===0?accent:muted);
         });
       if(s===1)g=foldGrid();
-      if(s===2)g=left(8,17,'Extra Trees')+right(292,17,t('示意','Illustration'),muted)+
-        loop(4,i=>loop(6,j=>rect(8+j*24,29+i*20,18,14,i===1&&j===3?blue:'none',i===1&&j===3?accent:line,2)))+
-        p('M98 56H107V46H173V85H198',accent,1.8)+
-        left(188,52,t('五折汇总','Five folds'))+tag(198,72,93,t('选定参数','Selection'),true);
+      if(s===2)g=txt(65,16,t('候选参数','Search grid'),muted,12.5)+
+        loop(4,i=>loop(5,j=>rect(8+j*23,29+i*20,16,13,i===1&&j===3?blue:'none',i===1&&j===3?accent:line,2)))+
+        p('M85 55H142l-5-5m5 5-5 5',accent,1.7)+
+        txt(222,16,t('按五折均分选择','Mean over 5 folds'),accent,12.5)+
+        loop(5,i=>txt(164+29*i,47,i+1,ink,12)+rule(164+29*i,54,164+29*i,64,accent))+
+        p('M164 64H280M222 64V78',accent)+tag(157,79,130,t('选定参数','Best setting'),true);
       break;
     case 'election-integrity-analytics': {
       const X=228,Y=17;
@@ -610,7 +630,7 @@ function plate(repo,s,t,scope="study") {
         (!s?txt(X,49,t('待核查','Candidate'),warn):s===1?txt(X,50,t('一次分离','One split'),warn):
           rule(X,25,X,36,warn)+loop(2,i=>left(181,52+25*i,'X'+(i+1),ink,12)+rule(205,48+25*i,285,48+25*i)+
             dot(226+i*7,48+25*i,3,slate)+mark(249+31*i,48+25*i,warn)))+
-        txt(150,112,s<2?t('模拟选区 · 两项指标','Simulated districts · two indicators'):t('示意 · 典型值与待核查值','Example · typical vs flagged values'),muted,12);
+        txt(150,112,s<2?t('模拟选区 · 两项指标','Simulated districts · two indicators'):t('参考值与待查值 · 同尺度示意','Reference vs flagged · same scale'),muted,12);
       break;
     }
     case 'DP_Final_Project':
@@ -620,10 +640,10 @@ function plate(repo,s,t,scope="study") {
           return left(8,42+i*31,'#'+(i+1),muted,12)+loop(9,j=>txt(44+j*21,42+i*31,draw[j],draw[j]==='A'?accent:muted,13,'middle',draw[j]==='A'?670:420))+
             arrow(222,37+i*31,16)+right(292,42+i*31,(draw.split('A').length-1)+' / 9',accent);
         });
-      if(s===1)g=loop(6,j=>txt(100+j*34,16,j+1,j===3?warn:muted,12))+
+      if(s===1)g=loop(6,j=>txt(100+j*34,16,'ABCDEF'[j],j===3?warn:muted,13))+
         loop(2,i=>left(10,41+i*35,i?'TrieHH':'SFP')+
           loop(6,j=>rect(89+j*34,26+i*35,22,20,[[0,1,4],[0,1,3,4]][i].includes(j)?blue:'none',line,2)))+
-        rect(185,21,34,66,'none',warn,4)+txt(150,111,t('示意 · 第 4 项需核验','Example · verify candidate 4'),warn);
+        rect(185,21,34,66,'none',warn,4)+txt(150,111,t('示例 · 仅 TrieHH 选中 D','Only TrieHH selects D'),warn);
       if(s===2)g=left(8,17,t('F1 置信区间','F1 intervals'))+right(292,17,t('示意','Illustration'),muted)+
         loop(2,i=>{
           const y=43+i*36,a=i?136:107,b=i?243:256;
@@ -680,11 +700,15 @@ function plate(repo,s,t,scope="study") {
             });
         });
       if(s===1)g=pair(t('MNIST 准确率','MNIST accuracy'),t('+0.14 个百分点','+0.14 pp'),['Bottleneck','VGG'],[99.4,99.54],['99.40%','99.54%'],[99.3,99.45,99.6],v=>v+'%');
-      if(s===2)g=txt(150,19,'Bottleneck → VGG')+rule(150,31,150,107)+
-        txt(76,45,t('新增参数','More parameters'),muted)+txt(225,45,t('准确率变化','Accuracy gain'),muted)+
-        txt(76,74,'+105.3M',ink,21,'middle',650)+txt(225,74,'+0.14 pp',accent,21,'middle',650)+
-        loop(2,i=>rect(15,85+13*i,122*(i?1:23.5/128.8),8,i?blue:slate,'none',1)+
-          rect(165,85+13*i,122*(i?.9954:.994),8,i?blue:slate,'none',1));
+      if(s===2)g=txt(148,16,t('参数量','Parameters'),muted,12)+
+        txt(254,16,t('准确率','Accuracy'),muted,12)+
+        loop(2,i=>{
+          const y=39+i*27;
+          return left(8,y+4,i?'VGG':'Bottleneck',ink,12.5)+
+            txt(148,y+4,i?'128.8M':'23.5M',ink,14)+
+            txt(254,y+4,i?'99.54%':'99.40%',ink,14);
+        })+rule(7,83,293,83)+left(8,106,t('变化','Change'),muted,13)+
+        txt(148,106,'5.48×',accent,15,'middle',650)+txt(254,106,t('+0.14 百分点','+0.14 pp'),sea,13,'middle',650);
       break;
     case 'hybrid-3d-human-reconstruction':{
       // With particles, a rectangle does not mask the arm behind it.
@@ -714,11 +738,14 @@ function plate(repo,s,t,scope="study") {
       break;
     }
     case 'ENLP_Project_Group3':
-      if(s===2)g=left(7,17,'InLegalNER')+right(293,17,t('14 类实体','14 entity types'),muted)+
-        loop(2,i=>left(7,48+i*45,i?'LegalBERT':'RoBERTa')+
-          loop(2,j=>rect(97+j*97,30+45*i,92,27,'none',i&&j?sea:line,3)+
-            txt(143+j*97,48+45*i,i&&j?'F1 0.8613':j?t('回译','Augmented'):t('原文','Original'),i&&j?sea:muted,12.5)))+
-        txt(240,70,t('+ 回译','Back-translation'),sea,12);
+      if(s===2)g=left(7,16,'InLegalNER',muted,12)+txt(142,16,t('原始语料','Original'),muted,12)+
+        txt(246,16,t('加入回译','Augmented'),muted,12)+loop(2,i=>{
+          const y=37+i*29;
+          return left(7,y+4,i?'LegalBERT':'RoBERTa',ink,12.5)+
+            loop(2,j=>i&&j?rect(198,y-13,95,25,'none',sea,4)+txt(245,y+4,'F1 0.8613',sea,14,'middle',650):
+              check(136+103*j,y+1,muted));
+        })+rule(7,87,293,87)+check(11,103,muted)+left(31,108,t('已评估','Tested'),muted,12)+
+        right(293,108,t('最佳结果 · 实体级 F1','Best entity-level F1'),sea,12);
       else {
         const tokens=['A','v.','B','2025'],X=[39,110,174,255];
         g=loop(4,i=>{
@@ -733,9 +760,12 @@ function plate(repo,s,t,scope="study") {
     case 'TripWeaverAgent': {
       const X=[28,89,148,206,271],Y=[65,28,57,21,64];
       if(s===1){
-        g=left(9,17,t('硬约束检查','Hard constraints'))+right(291,17,t('离线验证','Offline tests'),muted)+
-          loop(30,i=>check(10+(i%6)*28,41+Math.floor(i/6)*16))+
-          txt(232,60,'30 / 30',sea,21)+txt(232,88,t('全部通过','Cases passed'),muted);
+        g=left(9,17,t('离线行程校验','Offline route checks'))+right(291,17,'30 / 30',sea,15)+
+          loop(3,i=>{
+            const y=36+i*29;
+            return left(9,y+5,['01–10','11–20','21–30'][i],muted,12)+
+              loop(10,j=>check(70+j*23,y+2));
+          });
       }else{
         // A route across a stylized city map. Keep the waypoint labels clear of the street grid.
         g=p('M7 8H52L89 65H158L206 91H290M18 91L36 84L64 79L108 85L132 74M9 19H48L65 45M95 7L140 32L172 7M236 8V45L282 29M251 7V32L284 19M170 33L182 53L217 71H248M168 43L181 68L199 78M108 51L93 69M121 14L109 8M27 25V45M15 28V47',line,1.2)+
@@ -768,12 +798,14 @@ function plate(repo,s,t,scope="study") {
       if(s===0)g=txt(150,21,'“Play, playing… PLAYED!”')+p('M150 31v16l-5-5m5 5 5-5',accent)+
         ['play','playing','played'].map((w,i)=>tag(16+i*92,59,84,w,true)).join('');
       if(s===1)g=['play','playing','played'].map((w,i)=>tag(30,14+i*31,78,w)+p('M109 '+(27+i*31)+'L186 58',accent)).join('')+tag(186,45,78,'play',true);
-      if(s===2)g=txt(77,16,'play',accent)+txt(199,16,t('其他词项','Other terms'))+
-        loop(4,i=>left(8,40+i*22,'D'+(i+1))+
-          loop(9,j=>{
-            const x=77+j*25,y=35+i*22;
-            return (i*11+j*3)%7===0?rect(x-8,y-7,16,14,j?jade:blue,'none',2):dot(x,y,1.6,line);
-          }))+rect(63,23,28,89,'none',accent,3);
+      if(s===2)g=left(7,16,t('共享词表','Vocabulary'),muted,12.5)+txt(97,16,'play',accent,13)+
+        txt(216,16,t('其他词项','Other terms'),muted,12.5)+
+        loop(4,i=>left(8,38+i*18,'D'+(i+1),ink,12.5)+
+          loop(8,j=>{
+            const x=97+j*26,y=34+i*18;
+            return [[0,3,6],[1,5],[0,1,3],[4,7]][i].includes(j)?rect(x-7,y-5,14,10,j?jade:blue,'none',2):dot(x,y,1.5,line);
+          }))+rect(84,24,26,74,'none',accent,3)+
+          txt(150,113,t('play 出现在 4 篇文档中的 2 篇','play appears in 2 of 4 documents'),accent,12.5);
       break;
     case 'transfer-queue':{
       const size=[6,9,7],saved=[6,3,0],done=s===0?saved:s===1?[6,7,3]:size;
@@ -788,8 +820,8 @@ function plate(repo,s,t,scope="study") {
         loop(12,i=>rect(9+i*23,47,19,25,i<5?blue:s===2?jade:'none',i<5||s===2?'none':line,2))+
         rule(boundary,36,boundary,82,muted,1.5,'3 3');
       if(!s)g+=arrow(9,34,107)+txt(150,105,t('已写入 5 KiB · 每格 1 KiB','5 KiB written · 1 KiB per block'));
-      if(s===1)g+=cross(boundary,31)+txt(150,105,t('下次写入位置 · 5,120 字节','Resume at byte 5,120'),warn);
-      if(s===2)g+=arrow(132,34,149,sea)+txt(65,103,t('保留 5 KiB','Kept 5 KiB'),accent)+txt(208,103,t('补发 7 KiB','Resent 7 KiB'),sea);
+      if(s===1)g+=cross(boundary,31)+txt(150,105,t('下次写入偏移量 · 5,120 字节','Resume at offset 5,120'),warn);
+      if(s===2)g+=arrow(132,34,149,sea)+txt(65,103,t('保留 5 KiB','Kept 5 KiB'),accent)+txt(208,103,t('续传 7 KiB','Sent 7 KiB'),sea);
       break;
     }
     case 'vr-survival-crafting-game':{
@@ -872,129 +904,162 @@ function plate(repo,s,t,scope="study") {
   return '<svg viewBox="0 0 300 118" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><defs>'+defs(g)+'</defs>'+g+'</svg>';
 }
 
-// Preserve the selected step when folding a category or switching languages.
-const expanded=new Map();
-function portfolioPlate(repo,title,summary,t,tag){
-  return `<${tag} class="index-work illustrated" data-repo="${repo}" aria-labelledby="work-${repo}">
-    <div class="index-body"></div>
-    <div class="index-heading"><h3 id="work-${repo}">${title}</h3>
-      <a target="_blank" rel="noopener noreferrer" href="https://github.com/YueranCao2001/${repo}" aria-label="${title} · GitHub">${t('源码','Code')} ↗</a></div>
-    <p class="work-summary">${summary}</p>
-  </${tag}>`;
+// A collapsed chart remembers its last step independently of its category.
+const rememberedStep=new Map(),folded=new Set(),hiddenSections=new Set();
+function traceMarkup(repo,t,label,links=''){
+  if(!Object.hasOwn(traces,repo))return links;
+  return `<div class="index-work study-trace" data-repo="${repo}">
+    <div class="reading-controls">
+      <button type="button" class="index-toggle" aria-expanded="true" aria-controls="trace-${repo}"><small>${label}</small></button>
+      ${links}
+    </div>
+    <div class="index-body" id="trace-${repo}"></div>
+  </div>`;
 }
-function row([repo,z,e,desc,enDesc],t){
-  return portfolioPlate(repo,t(z,e),t(desc,enDesc),t,'li');
+function portfolioPlate(repo,title,summary,t,tag,num=''){
+  const code=`<a target="_blank" rel="noopener noreferrer" href="https://github.com/YueranCao2001/${repo}" aria-label="${title} · GitHub">${t('源码','Code')} ↗</a>`;
+  return `<${tag} class="reading-entry" aria-labelledby="work-${repo}">
+    <div class="entry-lead"><h3 id="work-${repo}">${num?'<small>'+num+'</small>':''}${title}</h3>
+    <p>${summary}</p></div>
+    ${traceMarkup(repo,t,t(tag==='li'?'项目图解':'实验图解',tag==='li'?'Project diagram':'Experiment diagram'),code)}
+  </${tag}>`;
 }
 
 export function archive(t){
   const total=groups.reduce((a,g)=>a+g[1].length,0);
   return `<section class="home-section archive" id="project-archive" translate="no" aria-labelledby="project-index">
     <div class="section-heading"><h2 id="project-index">${t('项目索引','Project index')}</h2>
-    <span class="folio-index">${total} ${t('个补充项目','additional projects')}</span></div>
-    ${groups.map(([[zh,en],rows,id])=>`<details${id?' id="'+id+'"':''}>
+    <div class="archive-tools"><span class="folio-index">${total} ${t('个项目','projects')}</span><button class="fold-all" type="button" aria-controls="archive-groups">${t('收起各类','Collapse groups')}</button></div></div>
+    <div id="archive-groups" aria-label="${total} ${t('个补充项目','additional projects')}" role="group">
+    ${groups.map(([[zh,en],rows,id],i)=>`<details id="${id||'archive-group-'+i}" open>
       <summary><span>${t(zh,en)}</span><small>${String(rows.length).padStart(2,'0')}</small></summary>
-      <ul class="project-plates">${rows.map(item=>row(item,t)).join('')}</ul>
+      <ul class="reading-grid">${rows.map(([repo,z,e,cn,en],j)=>portfolioPlate(repo,t(z,e),t(cn,en),t,'li',String(j+1).padStart(2,'0'))).join('')}</ul>
     </details>`).join('')}
+    </div>
   </section>`;
 }
-
-export function resultTrace(id,t,info){
-  if(info)return portfolioPlate(id,...info,t,"article");
-  if(!Object.hasOwn(traces,id))return '';
-  return `<div class="index-work study-trace" data-repo="${id}">
-    <button type="button" class="index-toggle" aria-expanded="false" aria-controls="trace-${id}"><small>${t('实验图解','Experiment steps')}</small></button>
-    <div class="index-body" id="trace-${id}" hidden></div>
-  </div>`;
+export function resultTrace(id,t,info,links=""){
+  if(info)return portfolioPlate(id,...info,t,'article');
+  return traceMarkup(id,t,t('实验图解','Diagram'),links);
 }
-
 export function mountArchive(root,t){
-  function step(item,n){
+  const section=el=>root.querySelector('#'+el.getAttribute('aria-controls'));
+  const scopeName=root.classList.contains('study-guide')?'notes:':'work:';
+  const groups=Array.from(root.querySelectorAll('#archive-groups>details'));
+  const all=root.querySelector('.fold-all');
+  const key=item=>scopeName+item.dataset.repo;
+  const isVisible=item=>!item.closest('details:not([open]),[hidden]');
+  // Only nearby figures need a canvas. Reserve the full footprint, including the
+  // active caption, before scrolling to a deep link or restoring history.
+  const waiting=new IntersectionObserver(entries=>{
+    for(const {target:host,isIntersecting} of entries){
+      if(!isIntersecting||!root.contains(host)||!isVisible(host))continue;
+      paint(host);
+    }
+  },{rootMargin:'300px 0px'});
+  function paint(host){
+    waiting.unobserve(host);
+    const {repo}=host.closest('.index-work').dataset,n=Number(host.dataset.step);
+    plot(host,plate(repo,n,t),repo,n);
+  }
+  function step(item,n,now=false){
     const {repo}=item.dataset,[zh,en,zNote,eNote]=traces[repo];
-    const title=item.querySelector("h3")?.textContent||"";
-    let viz=item.querySelector('.index-viz');
+    const panel=item.querySelector('.index-body');
+    let viz=panel.querySelector('figure');
     if(!viz){
-      viz=document.createElement('figure');
-      viz.className='index-viz';
+      viz=document.createElement('figure');viz.className='index-viz';
       viz.innerHTML=`<div class="trace-options" role="group" aria-label="${t('图解步骤','Illustration steps')}">${t(zh,en).map((label,i)=>`<button type="button" data-trace="${i}">${label}</button>`).join('')}</div>
-          <div class="trace-plate"></div><figcaption aria-live="polite"></figcaption>`;
-      item.querySelector('.index-body').append(viz);
-      if(title){
-        // Captions sit beneath the project title, even while a different step is in view.
-        const caption=document.createElement('p');
-        viz.querySelector('figcaption').remove();
-        caption.className='step-caption';caption.setAttribute('aria-live','polite');
-        caption.id='step-'+repo;
-        item.querySelector('.work-summary').after(caption);
-        viz.setAttribute('aria-labelledby','work-'+repo);
-        viz.setAttribute('aria-describedby',caption.id);
-      }
+        <div class="trace-plate"></div><figcaption aria-live="polite"></figcaption>`;
+      panel.append(viz);
     }
     viz.querySelectorAll('[data-trace]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
-    const plateRoot=viz.querySelector('.trace-plate');
-    plot(plateRoot,plate(repo,n,t),repo,n);
-    const caption=item.querySelector('.step-caption,figcaption');
-    caption.textContent=t(zNote,eNote)[n];
-    if(title)caption.dataset.step=String(n+1).padStart(2,'0');
-    expanded.set(repo,n);
+    viz.querySelector('figcaption').textContent=t(zNote,eNote)[n];
+    const host=viz.querySelector('.trace-plate');
+    host.dataset.step=String(n);
+    rememberedStep.set(repo,n);
+    if(now)paint(host);
+    else if(!host.querySelector('.instrument'))waiting.observe(host);
   }
-  function toggle(item,n){
-    const panel=item.querySelector('.index-body');
-    panel.hidden=!panel.hidden;
-    item.querySelector('.index-toggle').setAttribute('aria-expanded',String(!panel.hidden));
-    if(panel.hidden){release(item);expanded.delete(item.dataset.repo)}
-    else step(item,n);
+  function release(scope){
+    for(const host of scope.querySelectorAll('.index-work .trace-plate')){
+      waiting.unobserve(host);dispose(host);host.replaceChildren();
+    }
+  }
+  function display(item,open,explicit=false){
+    const panel=item.querySelector('.index-body'),btn=item.querySelector('.index-toggle');
+    panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));
+    if(explicit){if(open)folded.delete(key(item));else folded.add(key(item))}
+    if(!open)release(item);
+    else if(isVisible(item))step(item,rememberedStep.get(item.dataset.repo)??0,explicit);
+  }
+  function restore(scope){
+    for(const item of scope.querySelectorAll('.index-work')){
+      const title=item.closest('article,li')?.querySelector('h2,h3')?.lastChild?.textContent;
+      const btn=item.querySelector('.index-toggle');
+      if(title)btn.setAttribute('aria-label',title+' · '+btn.textContent);
+      display(item,!folded.has(key(item)));
+    }
+  }
+  function showSection(btn,open){
+    const block=section(btn);
+    btn.setAttribute('aria-expanded',String(open));
+    btn.textContent=open?t('收起','Collapse'):t('展开','Expand');
+    const name=btn.parentElement.querySelector('h2,.guide-lead')?.textContent;
+    if(name)btn.setAttribute('aria-label',btn.textContent+' · '+name);
+    block.hidden=!open;
+    if(open){hiddenSections.delete(block.id);restore(block)}
+    else {hiddenSections.add(block.id);release(block)}
+  }
+  function groupLabel(){
+    if(!all)return;
+    all.textContent=groups.every(d=>d.open)?t('收起全部分类','Collapse groups'):t('展开全部分类','Expand groups');
+  }
+  function disclose(e){
+    const group=e.target;
+    if(!groups.includes(group))return;
+    if(group.open)restore(group);else release(group);
+    groupLabel();
   }
   function activate(event){
-    const button=event.target.closest('.index-toggle,[data-trace]');
+    const button=event.target.closest('.index-toggle,[data-trace],.fold-all,.fold-section');
     if(!button)return;
-    const item=button.closest('.index-work');
-    if(button.hasAttribute('data-trace')){
-      if(button.getAttribute('aria-pressed')==='true')replay(item.querySelector('.trace-plate'));
-      else step(item,Number(button.dataset.trace));
+    if(button===all){
+      const open=groups.some(d=>!d.open);
+      for(const d of groups)d.open=open;
+      groupLabel();return;
     }
-    else toggle(item,0);
+    if(button.matches('.fold-section')){showSection(button,section(button).hidden);return}
+    const item=button.closest('.index-work');
+    if(button.matches('.index-toggle')){display(item,item.querySelector('.index-body').hidden,true);return}
+    const host=item.querySelector('.trace-plate');
+    if(button.getAttribute('aria-pressed')==='true'&&host.querySelector('.instrument'))replay(host);
+    else step(item,Number(button.dataset.trace),true);
   }
   function navigate(event){
     const b=event.target.closest('[data-trace]');
     if(!b)return;
-    const options=b.parentElement.children;
-    const i=Number(b.dataset.trace);
+    const options=b.parentElement.children,i=Number(b.dataset.trace);
     const pos={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:options.length-1}[event.key];
     if(pos===undefined)return;
     event.preventDefault();
     const next=options[(pos+options.length)%options.length];
-    next.focus({preventScroll:true});
-    next.click();
+    next.focus({preventScroll:true});next.click();
   }
-  function restore(scope){
-    scope.querySelectorAll('.index-work').forEach(item=>{
-      if(item.classList.contains('illustrated')){
-        if(!item.closest('details:not([open])')&&!item.querySelector('.instrument'))step(item,expanded.get(item.dataset.repo)??0);
-        return;
-      }
-      if(expanded.has(item.dataset.repo)&&item.querySelector('.index-body').hidden)toggle(item,expanded.get(item.dataset.repo));
-    });
-  }
-  function release(scope){
-    for(const host of scope.querySelectorAll('.trace-plate')){
-      dispose(host);host.replaceChildren();
-    }
-  }
-  function disclose(e){
-    if(!e.target.matches('.archive>details'))return;
-    if(e.target.open)restore(e.target);
-    else release(e.target);
-  }
+  for(const b of root.querySelectorAll('.fold-section'))showSection(b,!hiddenSections.has(section(b).id));
+  const catalog=root.querySelector('#archive-groups');
+  if(catalog)restore(catalog);
+  groupLabel();
   root.addEventListener('toggle',disclose,true);
-  restore(root);
   root.addEventListener('click',activate);
   root.addEventListener('keydown',navigate);
-
-  return {restore,release,destroy(){release(root);root.removeEventListener("toggle",disclose,true);root.removeEventListener('click',activate);root.removeEventListener('keydown',navigate)}};
+  return {restore,release,destroy(){
+    waiting.disconnect();release(root);
+    root.removeEventListener('toggle',disclose,true);
+    root.removeEventListener('click',activate);root.removeEventListener('keydown',navigate);
+  }};
 }
 
 export function relatedStudy(key,n,t){
   const [zh,en,cnNote,enNote]=traces[key];
   return {labels:t(zh,en),text:t(cnNote,enNote)[n],svg:plate(key,n,t,"related")};
 }
-
