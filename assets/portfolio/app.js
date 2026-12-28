@@ -1,5 +1,5 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-34';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-40';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-42';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-36';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-36';
 
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-37'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-39'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-42'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-40'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-42'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;

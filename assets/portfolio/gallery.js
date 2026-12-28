@@ -33,16 +33,16 @@ const flowLabels={
     "Test a risk limit"
   ],
   "assembly": [
-    "检查装配间隙",
-    "Check the assembly fit"
+    "检查装配公差",
+    "Test a tolerance range"
   ],
   "graphics": [
     "检查设备拆装空间",
     "Inspect removal clearance"
   ],
   "systems": [
-    "追溯批记录更正过程",
-    "Trace a record correction"
+    "追踪一次更正如何生效",
+    "Trace a correction through the stack"
   ],
   "integration": [
     "回放指令与设备响应",
@@ -53,12 +53,12 @@ const flowLabels={
     "Resume a transfer"
   ],
   "deployment": [
-    "验证离线部署",
-    "Test an offline install"
+    "演练一次离线升级",
+    "Walk through an offline upgrade"
   ],
   "immersive": [
-    "回放抓取与放置",
-    "Replay a VR interaction"
+    "检查抓取与合成",
+    "Test grabbing and crafting"
   ]
 };
 export const stories=[
@@ -112,16 +112,16 @@ export const stories=[
    "I integrate language models with engineering solvers and 3D modeling tools. Each turn starts from the active design, separating requested changes from constraints that must hold. Component dependencies determine what needs recalculation. Once an engineer confirms the design, the platform records the tool calls and their outputs. Reopening the exported model for independent measurement lets reviewers compare the actual geometry with the calculation and drawing."
   ],
   [
-   "界定任务",
-   "安排调用",
-   "校验参数",
-   "独立复测"
+   "解析需求",
+   "调用顺序",
+   "执行条件",
+   "导出复测"
   ],
   [
-   "Intent",
-   "Tools",
-   "Validate",
-   "Verify"
+   "Inputs",
+   "Tool order",
+   "Checks",
+   "Measure"
   ]
  ],
  [
@@ -177,13 +177,13 @@ export const stories=[
    "帧与标注",
    "图文匹配",
    "检查排名",
-   "首位命中"
+   "整体评测"
   ],
   [
    "Frames",
    "Matching",
    "Ranking",
-   "Top-1"
+   "Results"
   ]
  ],
  [
@@ -236,16 +236,16 @@ export const stories=[
    "I prepare sensor streams, lab reports and manual entries for industrial forecasting and quality analysis. Each observation retains its source, measurement time and availability time. Tracing a feature through its aggregation window, quality flags and original readings lets me reconstruct the information available at a historical decision point and identify leakage from late or backfilled data."
   ],
   [
-   "采样与到达",
-   "原始读数",
-   "特征对齐",
-   "回放十点"
+   "可用时间",
+   "数据质检",
+   "信号对齐",
+   "预测回放"
   ],
   [
-   "Two clocks",
-   "Readings",
+   "Timing",
+   "Data checks",
    "Alignment",
-   "10:00 replay"
+   "Replay"
   ]
  ],
  [
@@ -267,16 +267,16 @@ export const stories=[
    "I model process delays with lagged sensor readings and rolling statistics, comparing ridge regression and tree models with a last-value baseline. I hold out continuous periods or complete trials for model selection and validation. Keeping each multistep forecast lets me separate amplitude errors, late turning points and input anomalies by operating condition and forecast horizon."
   ],
   [
-   "验证边界",
-   "多源特征",
-   "八步预测",
-   "转折误差"
+   "划分数据",
+   "滞后特征",
+   "多步预测",
+   "误差分析"
   ],
   [
    "Time split",
-   "Features",
+   "Lag",
    "Forecast",
-   "Peak lag"
+   "Errors"
   ]
  ],
  [
@@ -298,7 +298,7 @@ export const stories=[
    "I studied two offline optimization problems. In water treatment and utility scheduling, I used rolling forecasts to compare energy, resource use and adjustment frequency under quality and equipment limits. For manufacturing, I validated a quality model on held-out batches, used differential evolution to explore the Pareto frontier of risk and adjustment cost, and tested candidates under simulated disturbances."
   ],
   [
-   "候选前沿",
+   "候选方案",
    "质量约束",
    "扰动试验",
    "方案选择"
@@ -331,13 +331,13 @@ export const stories=[
   [
    "配合基准",
    "尺寸驱动",
-   "间隙计算",
+   "公差分析",
    "图纸复核"
   ],
   [
    "Mating faces",
    "Resize",
-   "Clearance",
+   "Tolerances",
    "Drawings"
   ]
  ],
@@ -375,32 +375,32 @@ export const stories=[
  [
   "systems",
   [
-   "生产监控与电子批记录",
-   "Production monitoring and batch records"
+   "生产监控与批记录全栈开发",
+   "Full-stack software for production teams"
   ],
   [
    "全栈系统",
    "Full stack"
   ],
   [
-   "从现场读数追溯到批次记录，查看数据更正的原因和签核状态。",
-   "Trace a reading to its batch record, correction history and sign-off status."
+   "沿一条生产记录，查看前端界面、后端接口和数据库如何协作。",
+   "Trace a production record through the browser, application service and database."
   ],
   [
-   "我负责生产监控和电子批记录系统的架构设计与全栈开发。监控端将设备读数、操作事件与生产批次按时间关联，服务端合并重复查询，降低多人刷新时的负载。记录端按角色划分填报与签核权限，更正后由授权人员重新审核，原值、修改原因和审批结果共同构成跨班次可追溯的审计记录。",
-   "I designed and built production monitoring and electronic batch record systems. The monitoring service links equipment readings and operator actions to batches and coalesces duplicate queries during concurrent refreshes. Role-based permissions separate entry from sign-off. Corrections trigger a fresh review, preserving the original value, reason and decision in an audit trail across shifts."
+   "我负责生产监控和电子批记录系统的全栈开发。操作员在看板上核对现场读数，复核人在另一端审批更正，下一班接手时能查清每次变动。前端分别显示实时读数、已签记录和待审申请。后端合并多人同时发起的相同查询，写入时校验权限与版本。数据库保留原记录、修改原因和审批决定，供报表和历史查询使用。",
+   "I designed and built the dashboards, APIs and data model for production monitoring and electronic batch records. Operators compare live readings with signed entries, reviewers handle corrections and the next shift can trace each decision. The service combines identical concurrent reads, checks permissions and record versions on writes, and keeps the original entry, reason and decision available for audit."
   ],
   [
-   "批次定位",
-   "差异追查",
-   "更正申请",
-   "授权生效"
+   "看板查询",
+   "提交更正",
+   "异常处理",
+   "报表核对"
   ],
   [
-   "Trace",
-   "Reconcile",
-   "Propose",
-   "Approve"
+   "Read",
+   "Submit",
+   "Retry",
+   "Report"
   ]
  ],
  [
@@ -422,7 +422,7 @@ export const stories=[
    "I work with site engineers to verify signal definitions, interface contracts and equipment states. A shared timeline connects application commands, device acknowledgments and sensor readings. I built a local simulator to replay operations and mode changes, isolating communication faults, execution discrepancies and process delays. Confirmed cases become regression tests after field verification."
   ],
   [
-   "接口定义",
+   "信号对齐",
    "接收确认",
    "响应回放",
    "现场复测"
@@ -453,7 +453,7 @@ export const stories=[
    "I implemented resumable transfers and integrity checks in a multithreaded TCP file service. Recovery uses the receiver’s contiguous write offset, with checks for duplicate or missing bytes at the boundary. I tested interrupted transfers of large files and multi-file directories between Linux virtual machines, verifying both the length and contents of the results."
   ],
   [
-   "中断现场",
+   "连接中断",
    "断点协商",
    "续传边界",
    "内容校验"
@@ -468,42 +468,42 @@ export const stories=[
  [
   "deployment",
   [
-   "本地部署与交付验收",
-   "On-site deployment and acceptance"
+   "工业 AI 的离线部署与交付",
+   "Deploying industrial AI on site"
   ],
   [
    "部署交付",
    "Delivery"
   ],
   [
-   "按现场环境准备离线安装包，与用户共同验证关键功能。",
-   "Package the software for offline installation and verify key workflows with users on site."
+   "在隔离网络中升级一套 AI 资料助手，验证新版本并演练回退。",
+   "Upgrade a local AI assistant, test it without internet access and rehearse a rollback."
   ],
   [
-   "本地推理服务的选型取决于现场算力、网络隔离和软硬件兼容性。离线交付包逐项记录应用、模型、索引、数据和依赖的版本。发布前通过接口与浏览器回归测试检查关键流程、异常输入和中断恢复，核对安装包与回滚步骤。现场验收后，将实际配置、遗留问题和复测依据交给维护团队。",
-   "I plan local inference and offline installation around site hardware, connectivity and compatibility. I track application, model, index, data and library versions. Before release, I run API and browser tests for core workflows, invalid inputs and recovery, then check packaging and rollback procedures. I hand over the installed configuration, open issues and repeatable acceptance tests."
+   "我负责工业 AI 应用的本地部署和现场交付。进场前，先根据服务器算力、驱动和网络限制确定运行配置，准备离线安装包与回退方案。到现场后，和使用人员一起从浏览器走完关键操作，再核对接口结果、重启恢复和并发负载下的响应时间。交接时，把实际安装清单、测试用例和恢复步骤交给维护团队。",
+   "I deploy industrial AI applications on site. Before installation, I check server capacity, drivers and network restrictions, then prepare an offline installer and rollback plan. On site, I test key workflows with users, compare browser and API results, and check recovery and latency under load. The maintenance team receives the installed versions, repeatable tests and recovery procedures."
   ],
   [
-   "环境盘点",
-   "离线封装",
-   "重启验证",
-   "验收移交"
+   "确认基线",
+   "安装新版",
+   "重启验收",
+   "切换交接"
   ],
   [
-   "Preflight",
-   "Package",
-   "Restart",
+   "Baseline",
+   "Install",
+   "Test",
    "Handover"
   ]
  ],
  [
   "immersive",
   [
-   "实时图形与虚拟现实",
-   "Real-time graphics and VR"
+   "虚拟现实与实时交互",
+   "Real-time interaction in VR"
   ],
   [
-   "图形交互",
+   "VR 交互",
    "VR"
   ],
   [
@@ -518,13 +518,13 @@ export const stories=[
    "射线选取",
    "位姿跟随",
    "落点判断",
-   "状态切换"
+   "合成验证"
   ],
   [
    "Target",
    "Transform",
    "Drop zone",
-   "State"
+   "Crafting"
   ]
  ]
 ];

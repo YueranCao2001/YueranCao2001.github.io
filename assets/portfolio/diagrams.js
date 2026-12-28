@@ -1,12 +1,12 @@
-import {relatedStudy} from './archive.js?v=prism-39';
-import {plot,replay,dispose} from './ink.js?v=prism-39';
+import {relatedStudy} from './archive.js?v=prism-42';
+import {plot,replay,dispose} from './ink.js?v=prism-42';
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.
 function examples(t){
   return {
     workspace: {compare:t(...["模拟计算期间改版","Change the design mid-run"]), steps:[
-      t(...[["一句修改要求，哪些内容该变？","工程师在工作台里提出“按规范 A 调整型材宽度，保留其余截面尺寸”。大模型从规范中找到 120 mm，把这条依据关联到草图的宽度参数。工程师能同时看到原文、准备修改的尺寸和保持不变的部分。"],["A design edit with a precise scope","An engineer asks the workspace to set a section’s width to specification A while preserving the rest of its profile. The LLM locates the 120 mm requirement and links the passage to the width in the sketch. The engineer can review the source and the proposed edit together."]]),
-      t(...[["先解决两份规范的冲突","同一项目中，另一份规范把宽度写成 0.14 m。换算成毫米后，两份要求仍差 20 mm。工作台把冲突放到同一张草图上，暂停建模。工程师核对适用范围，确认采用 A，系统随任务保存这次选择。"],["Two specifications disagree by 20 mm","A second specification calls for 0.14 m. Converting both dimensions to millimetres exposes a 20 mm difference. The workspace holds the modeling job and shows both widths on the sketch. The engineer confirms that A applies, and the job records that choice."]]),
+      t(...[["把一句设计要求定位到草图尺寸","工程师在工作台里提出“按规范 A 调整型材宽度，保留其余截面尺寸”。大模型从规范中找到 120 mm，把这条依据关联到草图的宽度参数。工程师能同时看到原文、准备修改的尺寸和保持不变的部分。"],["Link a design request to a sketch dimension","An engineer asks the workspace to set a section’s width to specification A while preserving the rest of its profile. The LLM locates the 120 mm requirement and links the passage to the width in the sketch. The engineer can review the source and the proposed edit together."]]),
+      t(...[["先解决两份规范的冲突","同一项目中，另一份规范把宽度写成 0.14 m。换算成毫米后，两份要求仍差 20 mm。工作台把冲突放到同一张草图上，暂停建模。工程师核对适用范围，确认采用 A，系统随任务保存这次选择。"],["Two specifications disagree by 20 mm","A second specification calls for 0.14 m. Converting both dimensions to millimeters exposes a 20 mm difference. The workspace holds the modeling job and shows both widths on the sketch. The engineer confirms that A applies, and the job records that choice."]]),
       t(...[["浏览器断开，建模继续","确认后的参数随设计版本 R1 一起提交。浏览器收到第 1 条进度后断线，计算进程仍在运行。重连时，工作台从已收到的事件编号继续订阅，补齐第 2、3 条进度。工程师回到原任务，无需重新发起计算。"],["One job survives a dropped connection","The engineer submits revision R1 and loses the connection after the first progress update. Modeling continues on a separate worker. On reconnect, the browser sends its last event ID and receives the missing updates, 2 and 3, over the same job’s event stream."]]),
       t(...[["版本和任务归属同时匹配，才允许写入","进程 A 提交了基于 R1 计算的模型。当前设计仍是 R1，任务也仍归 A 执行，服务端接受这次提交。切换任务归属或设计版本，就能看到两项检查各自拦截哪类冲突。"],["Two checks before a model can be saved","Worker A returns geometry for R1. The design is still on R1, and A still owns the job, so the service accepts the result. Hand the job to B or change the design mid-run to see which check prevents a stale write."]]),
       t(...[["旧模型不能覆盖新设计","假设计算时工程师已把宽度改为 150 mm，并保存为 R2。原进程即使仍有写入权，算出的也是 R1 的 120 mm 模型。版本检查会拒绝这次写入，保留 R2 的参数，供下一次计算使用。"],["A valid worker can return an obsolete model","While R1 is running, the engineer changes the width to 150 mm and saves R2. The worker still owns the job, but its 120 mm model belongs to R1. The service refuses the write and leaves the new inputs intact for the next calculation."]])
@@ -26,7 +26,7 @@ function examples(t){
       t(...[["多通过的 11 题，难在哪里？","逐题复查后，8 题涉及日期与适用版本，2 题要求同时引用基础规则和例外，另 1 题缺少有效日期。按原因保留回归样例，后续更换模型或调整检索时，就能看出哪种判断受到了影响。"],["What explains the eleven extra passes?","Eight cases turned on dates and applicable versions. Two needed both the exception and the base rule. One lacked a required date. Keeping these cases grouped by cause lets a regression test reveal which decision changed after a model or retrieval update."]])
     ]},
     vision: {compare:t(...["改看前五名","Allow five candidates"]), steps:[
-      t(...[["把视频变成可逐帧复查的检索任务","相邻阶段会出现相同器械，仅凭物体类别很难区分。我按时间戳把关键帧与人工标注关联起来，让每帧在七条阶段描述中查找最匹配的一条。图中选中的帧属于 D，评分前模型看不到这个答案。"],["Give each frame a reference answer","Adjacent phases can show the same instrument. I matched keyframes to annotations by timestamp and asked the model to rank seven phase descriptions for every frame. The selected frame belongs to phase D. That annotation is reserved for scoring."]]),
+      t(...[["一帧画面对应哪段描述？","相邻阶段经常出现相同的器械。为检验模型能否分清这些画面，我按时间戳把关键帧与人工标注关联起来。推理时只输入画面和七条候选描述，再用人工标注核对排名。选中帧对应的正确描述是 D。"],["Which description matches this frame?","Adjacent phases often share the same instruments. I matched keyframes to annotations by timestamp. At inference the model sees the frame and seven candidate descriptions. The annotation is used to score the ranking. Here the reference answer is D."]]),
       t(...[["用相同画面和文字比较两版模型","我保留 CLIP 的图像和文字编码器，训练轻量适配器调整特征。原模型和适配后的模型使用同一帧、同一组阶段描述。把向量归一化后，逐一计算图文余弦相似度，就能比较适配前后的排序。"],["Keep the inputs fixed while adapting CLIP","I kept the CLIP image and text encoders and trained a lightweight adapter. Both versions receive the same frame and the same seven descriptions. After normalization, cosine similarity gives each candidate a score, so any change in rank can be traced back to the same frame."]]),
       t(...[["正确描述排第三，算命中吗？","这帧的首选是 B，人工标注 D 排第三。如果系统只能返回一个阶段，这次判断就错了。如果把前五个候选交给人复核，正确答案仍在其中。保留完整排名，才能把首选错误和候选遗漏分开分析。"],["Does third place count as a hit?","B ranks first, while the annotated phase D ranks third. A system returning a single answer gets this frame wrong. A reviewer offered five candidates can still find D. Saving the complete ranking separates a wrong first choice from an omission."]]),
       t(...[["适配后，更多正确描述排到首位","在同一组 184,578 帧上，正确描述位列第一的比例从 17.77% 升至 51.55%，提高 33.78 个百分点。这个口径最接近只返回一个答案的场景。索引含训练帧，因此不能据此推断模型在新视频上的表现。"],["More correct descriptions reach first place","On the same 184,578 frames, the correct phase ranked first 51.55% of the time after adaptation, up from 17.77%. That gain of 33.78 percentage points measures single-answer accuracy on an index that includes training frames. It does not establish performance on new videos."]]),
@@ -35,19 +35,19 @@ function examples(t){
     efficiency: {compare:t(...["并排比较部署代价","Compare the trade-offs"]), steps:[
       t(...[["只替换适配器，固定其余条件","要评估 INT8 量化值不值得，先确定改动发生在哪里。我保留 CLIP 主干、相同的评估索引和候选描述，只替换轻量适配器。文件大小、检索质量和 CPU 调用时间分别测量，避免把一个组件的变化当成整条链路的收益。"],["Change one component at a time","I kept the CLIP backbone, evaluation index and candidate descriptions fixed. Only the lightweight adapter changes between FP32 and dynamic INT8. I measured the adapter file, retrieval quality and CPU call time separately to see which deployment constraints quantization actually improves."]]),
       t(...[["适配器文件缩小了 74.7%","以相同单位比较导出的权重文件，FP32 占 2.006 MiB，INT8 占 0.507 MiB。每份适配器节省约 1.5 MiB。未量化的主干仍占用原来的空间，整个安装包能节省多少取决于适配器在其中的占比。"],["A 74.7% smaller adapter file","The exported FP32 adapter occupies 2.006 MiB. Dynamic INT8 brings it down to 0.507 MiB, saving about 1.5 MiB per copy. The backbone is unchanged, so the saving across an installation depends on how much of it the adapter accounts for."]]),
-      t(...[["复测量化后丢失的检索质量","在相同的评估索引上，Top-1 从 51.55% 降至 51.03%，Top-5 从 96.18% 降至 95.75%。首位准确率下降 0.52 个百分点，前五覆盖率下降 0.43 个百分点。是否接受这项损失，取决于产品返回单个答案还是候选列表。"],["Measure what the smaller file costs in accuracy","On the same evaluation index, Top-1 falls from 51.55% to 51.03% and Top-5 from 96.18% to 95.75%. That is a loss of 0.52 and 0.43 percentage points respectively. The relevant tolerance depends on whether the product returns a single prediction or a shortlist."]]),
+      t(...[["量化后，检索准确率下降多少？","在相同的评估索引上，Top-1 从 51.55% 降至 51.03%，Top-5 从 96.18% 降至 95.75%。首位准确率下降 0.52 个百分点，前五覆盖率下降 0.43 个百分点。是否接受这项损失，取决于产品返回单个答案还是候选列表。"],["Measure the change in retrieval accuracy","On the same evaluation index, Top-1 falls from 51.55% to 51.03% and Top-5 from 96.18% to 95.75%. That is a loss of 0.52 and 0.43 percentage points respectively. The relevant tolerance depends on whether the product returns a single prediction or a shortlist."]]),
       t(...[["文件更小，这台 CPU 上却更慢","单独计时，FP32 适配器每次调用耗时 0.0474 ms，INT8 为 0.1605 ms，约为前者的 3.39 倍。这次测试中，压缩节省了磁盘空间，却增加了计算时间。要知道用户能否感受到差异，还要计入图像编码与检索。"],["The smaller adapter runs slower on this CPU","An FP32 call took 0.0474 ms. INT8 took 0.1605 ms, about 3.39 times as long. The smaller file saves disk space at the cost of more time per adapter call on this CPU. Measuring the effect on a user request would also require timing image encoding and search."]]),
-      t(...[["把部署选择放回实际约束","若安装空间最紧张，INT8 有明确的体积优势。若优先考虑这台 CPU 上的调用时间和首位准确率，FP32 两项都占优。换硬件时需要重新计时，再根据可接受的质量损失决定采用哪种精度。"],["Choose precision against the actual bottleneck","INT8 wins on disk footprint. FP32 wins on both first-choice accuracy and call time on this CPU. A different processor could change that balance. I would rerun the timing on the target hardware and compare the measured accuracy loss with the product’s tolerance."]])
+      t(...[["安装空间与推理速度，哪一项更紧张？","若安装空间最紧张，INT8 有明确的体积优势。若优先考虑这台 CPU 上的调用时间和首位准确率，FP32 两项都占优。换硬件时需要重新计时，再根据可接受的质量损失决定采用哪种精度。"],["Which constraint matters on this device?","INT8 wins on disk footprint. FP32 wins on both first-choice accuracy and call time on this CPU. A different processor could change that balance. I would rerun the timing on the target hardware and compare the measured accuracy loss with the product’s tolerance."]])
     ]},
     alignment: {compare:t(...["推进到 11:00","Advance to 11:00"]), steps:[
       t(...[["10 点的模型能看到 9 点的化验结果吗？","样品采自 09:00，报告在 11:00 才送达。分析生产过程时，化验值应当关联 09:00 的工况。回放预测时，系统却要等到 11:00 才能使用它。我在数据模型中保留这两个时间，分别回答“测的是什么时候”和“什么时候才知道”。"],["Could a 10:00 forecast use the 09:00 sample?","The sample describes operating conditions at 09:00, but its result arrived at 11:00. I keep both timestamps on the record. One links the measurement to the process that produced it. The other determines when a forecast could first use it."]]),
       t(...[["先查采集链路，再做窗口统计","仪表 A 每 15 分钟采一次，仪表 B 每 30 分钟采一次。按各自的采样周期检查，B 在 09:30 有两条记录，10:30 缺了一条。直接求均值会让重复时刻占双份权重。我保留原始记录，并把重复与缺测分别标记。"],["Audit the readings before averaging","Meter A samples every 15 minutes and B every 30. Checking each against its own schedule reveals two records for B at 09:30 and none at 10:30. A simple mean would give one time slot twice the weight. I flag both defects and retain the source readings for review."]]),
       t(...[["把不同采样频率的信号对齐","对齐时，先核对 09:30 两条记录是否来自同一次采样。图中按确认后的重复记录去重，10:30 仍保留缺口。化验结果则从收到报告的时刻起才可使用，同时保留回查原采样时刻的关联。"],["Align streams without inventing readings","In this example the two 09:30 entries describe the same observation, so only one counts. The missing 10:30 slot stays empty. The lab value becomes available at 11:00 and retains a link to its 09:00 sample. All three sources now share a timeline without losing their original sampling rates."]]),
-      t(...[["按预测时刻重建一次真实输入","将回放时钟停在 10:00。此前已到达的仪表记录可以参与特征计算，09:00 的样品仍在等待报告。如果只按采样时间连接两张表，离线模型就会比现场提前一小时看到结果。"],["Rebuild the inputs available at 10:00","At the 10:00 cutoff, the feature window contains the meter readings already received. The sample exists, but its result is still pending. Joining on sample time alone would give the backtest an hour of advance knowledge unavailable to the live model."]]),
+      t(...[["还原 10 点时可用的输入","将回放时钟停在 10:00。此前已到达的仪表记录可以参与特征计算，09:00 的样品仍在等待报告。如果只按采样时间连接两张表，离线模型就会比现场提前一小时看到结果。"],["Rebuild the inputs available at 10:00","At the 10:00 cutoff, the feature window contains the meter readings already received. The sample exists, but its result is still pending. Joining on sample time alone would give the backtest an hour of advance knowledge unavailable to the live model."]]),
       t(...[["补录可以更新现在，不能改写过去","到 11:00，报告进入新一轮预测。此时再次回算 10:00 的输入，化验值仍应缺席。把这两次查询放进同一项回归测试，就能在补录、重算或调整关联规则后发现时间泄漏。"],["Late data belongs to a later forecast","The 11:00 forecast can use the report. Rebuilding the 10:00 feature window now must still exclude it. I test both queries together so that a backfill, a feature rebuild or a change to a join cannot silently introduce future information."]])
     ]},
     forecast: {compare:t(...["与基线比较","Compare with baseline"]), steps:[
-      t(...[["怎样判断预测能提前多久发挥作用？","生产调节需要提前量，验证集也要模拟真实的预测顺序。我留出连续时段或完整批次，再按目标时刻检查训练窗口。只要八个预测目标中有一个进入留出段，整个窗口就不能用于训练。"],["How much warning does a forecast provide?","An operator needs time to act. To test how much warning a model can provide, I hold out complete runs or consecutive periods. A training window must end before that boundary, including its last target. Even one of eight targets crossing the split would expose part of the evaluation period."]]),
+      t(...[["八步预测的训练数据在哪里截止？","生产调节需要提前量，验证集也要模拟真实的预测顺序。我留出连续时段或完整批次，再按目标时刻检查训练窗口。只要八个预测目标中有一个进入留出段，整个窗口就不能用于训练。"],["Where should training stop for an eight-step forecast?","An operator needs time to act. To test how much warning a model can provide, I hold out complete runs or consecutive periods. A training window must end before that boundary, including its last target. Even one of eight targets crossing the split would expose part of the evaluation period."]]),
       t(...[["把输入变化和过程响应放在一起看","在这个示例中，输入信号先上升，过程读数随后才跟上。我保留多路信号的滞后值和滚动统计量，让模型区分“刚开始变化”和“变化已经传到下游”。所有特征都只用预测起点之前或当时已到达的读数。"],["Represent the delay between input and response","The input rises before the measured response follows. Lagged values show when the change began, while rolling statistics capture the recent level and variation of each signal. Features at the forecast origin use only readings already available at that time."]]),
       t(...[["从同一起点比较八个提前量","模型预测信号将在第 5 步达到峰值。作为参照，最简单的基线将起点的最后一次读数保持八步不变。两条预测共用同一份历史输入，后续实测返回后，就能判断复杂模型在哪些提前量上确有增益。"],["Compare eight horizons from the same origin","The forecast rises to a peak at step five. A persistence baseline holds the last reading constant for all eight steps. Saving both trajectories at the same origin makes it possible to measure the value of the model at each lead time as observations arrive."]]),
       t(...[["峰值晚了两步，调节方向也会改变","实测信号在第 3 步见顶，预测直到第 5 步才转向。两步之间现场读数已经下降，模型仍预示上升。若提前调节依赖变化方向，这段时间的误判比一个全程平均误差更值得复盘。"],["Two steps late at the turning point","The signal peaks at step three. The forecast keeps rising until step five. For two steps it points in the opposite direction to the measured process. An adjustment based on the predicted trend would be particularly sensitive to this interval."]]),
@@ -57,13 +57,13 @@ function examples(t){
       t(...[["降低质量风险要付出多少调节成本？","制造质量优化需要同时考虑质量风险和调节成本。我用差分进化搜索候选参数，保留帕累托前沿上的方案。六个点分别代表一套示例参数，横轴是调节成本指数，纵轴是质量风险指数。从 A 到 F，降低风险需要付出更高的调节成本。"],["How much does it cost to reduce risk?","I use differential evolution to search for operating settings and retain the Pareto frontier of quality risk and adjustment cost. Six illustrative candidates show the trade-off in relative units. Moving right reduces risk, but each reduction requires a more expensive adjustment."]]),
       t(...[["先排除越界方案，再比较成本","将风险指数上限定为 55，A 和 B 虽然便宜，却都超限。C 以 24 的成本成为可行方案中最便宜的一个，但风险指数已达 48，距离上限只剩 7 点。接下来要检验这点余量能否覆盖工况变化。"],["Check the margin on the cheapest feasible plan","At a risk limit of 55, A and B are too risky. C has the lowest feasible cost index at 24. Its risk of 48 leaves just seven points of headroom. The next test asks whether that margin survives a change in operating conditions."]]),
       t(...[["固定控制方案，改变仿真工况","对六组参数施加相同的工况扰动。C 的风险指数从 48 上升到 61，超过上限 6 点。空心点标出原始估计，实心点表示扰动后结果。原先最省成本的可行方案在这次试验中失效。"],["Stress the same settings under changed conditions","Each candidate faces the same disturbance. Hollow markers show the original risk estimates and solid markers show the new ones. C rises from 48 to 61, six points above the limit. Its original cost advantage no longer makes it a feasible choice."]]),
-      t(...[["从可行方案中找到替代策略","扰动后仍达标的是 D、E、F。若目标是在满足质量要求的前提下尽量降低调节成本，应选择 D。与原方案 C 相比，成本指数增加 6 点，风险指数回到 45，距上限还有 10 点余量。"],["Find a replacement within the limit","D, E and F remain feasible under the disturbance. D has the lowest cost of the three. Compared with the original selection C, its cost index increases by six points and its risk is 45, leaving ten points of headroom under the limit."]]),
+      t(...[["扰动后，哪个方案成本最低？","扰动后仍达标的是 D、E、F。若目标是在满足质量要求的前提下尽量降低调节成本，应选择 D。与原方案 C 相比，成本指数增加 6 点，风险指数回到 45，距上限还有 10 点余量。"],["Which feasible plan now costs the least?","D, E and F remain feasible under the disturbance. D has the lowest cost of the three. Compared with the original selection C, its cost index increases by six points and its risk is 45, leaving ten points of headroom under the limit."]]),
       t(...[["量化更严格质量要求的代价","保持扰动不变，将风险上限从 55 下调到 25。此时 D 和 E 都无法满足要求，只剩 F。成本指数从 30 升至 42。这个差额反映当前候选集下收紧约束的代价，也提示何时值得扩大搜索范围。"],["What does a tighter risk limit cost?","With the disturbance unchanged, lowering the limit from 55 to 25 eliminates D and E. Only F remains. The cost index rises from 30 to 42. That twelve-point premium applies to this set of candidates and can justify a wider search for alternatives."]])
     ]},
     assembly: {compare:t(...["缩小孔径至 22 mm","Set bore to 22 mm"]), steps:[
       t(...[["同轴的两个零件，能不能自由滑动？","将轴和套筒沿共同轴线展开，先定位决定配合的两个圆柱面。图中轴径和孔径均为 24 mm，公称间隙为零。即便装配约束全部满足，设计仍未给滑动留出余量。下一步要改变孔径，同时保持轴径和轴线位置不变。"],["Will two concentric parts slide freely?","Separating the shaft and sleeve along their common axis exposes the two mating surfaces. A 24 mm shaft in a 24 mm bore leaves zero nominal clearance. All assembly constraints can be satisfied while the sliding requirement remains unresolved. The next change must open the bore without moving the axis or resizing the shaft."]]),
       t(...[["让孔径变化，保持装配基准不动","在参数化模型中，将孔径从 24 mm 改为 26 mm。两张端视图使用相同的比例和定位基准。对比轴心、轴的外轮廓和套筒内壁，既能确认目标尺寸已经更新，也能排查关联约束是否带动了本应固定的零件。"],["Preserve the assembly axis as the bore changes","The parametric model increases the bore from 24 to 26 mm. Both end views use the same scale and datum. Comparing the centerlines and mating edges checks that only the bore moved, catching any unintended change to the shaft or its position."]]),
-      t(...[["把直径差换算成单侧间隙","放大配合面的局部剖面。孔径比轴径大 2 mm，同轴装配时两侧各留 1 mm。这里得到的是公称值。若要判断制造偏差会不会导致卡滞，还需将允许的最小孔径与最大轴径代入同一计算。"],["Translate a diameter change into radial clearance","The enlarged section shows where the two millimeters of diameter difference go. With concentric parts, each side has one millimeter of nominal clearance. Checking for binding under manufacturing variation would require repeating the calculation with the minimum bore and maximum shaft diameters."]]),
+      t(...[["公称间隙是 1 mm，实际能留多少？","孔径 26 mm、轴径 24 mm，同轴时单侧间隙为 1 mm。假设孔径允许偏差为 ±0.2 mm，轴径为 ±0.1 mm。分别组合两者的极限尺寸，检查滑动所需的最小间隙和可能出现的最大游隙。"],["A nominal gap of 1 mm. What can vary?","A 26 mm bore around a 24 mm shaft leaves 1 mm per side. Allow ±0.2 mm on the bore and ±0.1 mm on the shaft in this example. Pair the extreme dimensions to check the smallest working gap and the greatest possible play."]]),
       t(...[["沿剖切线追踪一次尺寸变更","从端视图沿 A–A 剖开，在纵剖面上复核套筒内壁和轴的外缘。孔径应更新为 26 mm，轴径仍为 24 mm。把变更项和固定项一起检查，才能识别图纸标注未更新、关联件被意外修改等问题。"],["Trace the change from end view to section","Section A–A cuts through the center of the assembly. The sleeve bore should now read 26 mm and the shaft should still read 24 mm. Checking both the changed and unchanged dimensions exposes stale drawing annotations and unintended edits to related parts."]]),
       t(...[["模型可以重建，装配却会干涉","将孔径改为 22 mm，轴径仍为 24 mm。此时径向间隙为 −1 mm，剖面高亮区域表示材料重叠。几何重建能够完成，但自由滑动的功能要求已经失效，设计应退回修改。"],["A valid model can still fail the fit check","A 22 mm bore around the unchanged 24 mm shaft gives a signed clearance of −1 mm. The highlighted band shows the overlap. The geometry can regenerate, but the intended sliding fit fails and the design needs revision."]])
     ]},
@@ -71,19 +71,19 @@ function examples(t){
       t(...[["设备放得下，检修时拆得出来吗？","从整座车间开始，屋面和立柱提供了建筑边界，也遮住了设备之间的通道。假设要从中间机组取出部件，先要核对两侧通道的净宽，再看上方有没有足够的拆卸行程。两次检查都应使用同一个三维模型。"],["Will there be room for maintenance?","The workshop shell defines the building envelope but obscures the spaces between machines. Removing a part from the middle unit raises two questions. Which aisle provides more room for transport, and is there enough headroom to lift the part clear? Both checks should use the same model."]]),
       t(...[["隐藏建筑外壳，保留设备之间的关系","切换图层后，三台设备仍使用原来的坐标和方向。中间的 02 号机组两侧各有一条通道。斜视图便于识别设备和路径，但透视与遮挡可能误导宽度判断，需要固定测量位置后再比较。"],["Reveal the aisles without moving any equipment","Hiding the building shell leaves all three machines in their original coordinates and orientations. An aisle runs along each side of unit 02. The oblique view identifies the routes, but the viewing angle and occlusion make direct width estimates unreliable."]]),
       t(...[["从俯视图确定两条通道的共同测点","在俯视图上选定穿过三台设备的 A–A 剖切线，沿线提取设备外轮廓与底座边界。这样，两条通道的测量位置一致。后续视角和图层可以继续变化，测点仍固定在模型坐标上。"],["Anchor both measurements to one cut plane","In plan view, the A–A line crosses the footprints of all three machines. Extracting the profiles along that line places both aisle measurements at the same station. The plane stays anchored in model coordinates as the camera and visible layers change."]]),
-      t(...[["用横剖面定位运输路径的瓶颈","在 A–A 处，02 与 03 之间的净宽约为左侧通道的 2.1 倍，右侧值得优先核查。运输方案还要沿路线逐段比较最小净宽、部件外廓和转弯所需的空间。单个剖面只能帮助筛选路线。"],["Locate the bottleneck in section","At A–A, the aisle between units 02 and 03 is about 2.1 times as wide as the left aisle. That makes it the first route to investigate. Confirming passage still requires checking the narrowest points, the part envelope and the space needed to turn along the entire route."]]),
+      t(...[["在同一剖面比较两条通道的净宽","在 A–A 处，02 与 03 之间的净宽约为左侧通道的 2.1 倍，右侧值得优先核查。运输方案还要沿路线逐段比较最小净宽、部件外廓和转弯所需的空间。单个剖面只能帮助筛选路线。"],["Compare aisle widths at section A–A","At A–A, the aisle between units 02 and 03 is about 2.1 times as wide as the left aisle. That makes it the first route to investigate. Confirming passage still requires checking the narrowest points, the part envelope and the space needed to turn along the entire route."]]),
       t(...[["恢复屋面，检查垂直拆卸行程","保持剖切面不动，恢复屋面结构。02 号机组上方的净空最小。即使右侧通道足够宽，部件也必须先抬升到能够横移的高度。将所需行程和梁底净空放在一起检查，才能判断这条拆卸路径是否成立。"],["Check the lift before the horizontal move","Restoring the roof at the same section reveals the smallest overhead clearance above unit 02. Even a wide aisle is of little use if the part cannot first rise high enough to move sideways. The required lift needs to fit below the lowest overhead structure."]])
     ]},
-    systems: {compare:t(...["改为退回申请","Return the request"]), steps:[
-      t(...[["从批次记录回查原始读数","生产监控持续刷新，交班时要核对的却是某一批次、某台设备在特定时刻的读数。沿批次时间轴定位到 09:00，仪表与设备日志都显示 68。这条带时间戳的观测，是核对电子批记录的依据。"],["Recover the reading behind a batch entry","A live dashboard keeps changing. A shift review needs a specific observation from a particular batch and instrument. At 09:00, the instrument and equipment log both show 68. That timestamped sample becomes the reference for checking the signed batch record."]]),
-      t(...[["同一次采样，为何出现 68 和 86？","设备日志为 68，已签字的批记录却是 86。核对批次、设备与采集时间后，再查看填报过程，操作员确认录入时颠倒了数字。直接改回 68 会破坏原签字和原始内容之间的对应关系。"],["Why does the signed entry read 86?","The equipment log says 68 but the signed entry says 86. After matching the batch, device and sampling time, the operator confirms a transposition during entry. Overwriting 86 would attach the original signature to a value the reviewer never saw."]]),
-      t(...[["让拟改值和生效值同时可查","操作员提交更正申请，附上日志和原因。复核人能在同一处对照原签值 86 与拟改值 68。审批期间，生产报表仍读取已签版本，监控端继续接收实时数据。"],["Keep pending changes out of signed reports","The operator submits the reason and supporting log. Reviewers can compare the signed value of 86 with the proposed 68. Until approval, the signed record still returns 86. The monitoring view continues to show incoming observations independently."]]),
-      t(...[["批准后，下一班仍能还原原记录","授权人员复核并签字，生效值更新为 68，原签记录 86 与当时的签字一起保留。下一班从当前值回查，可以看到变更由谁提出、依据哪条观测、为何更正，以及哪次审批使它生效。"],["Trace an approved change across shifts","An authorized reviewer signs the correction, making 68 effective. The original 86 stays with its original signature. The next shift can trace the current value back to the person who proposed it, the source observation, the reason and the approval that put it into effect."]]),
-      t(...[["申请退回，业务记录会怎样变化？","仍以同一次观测为例，改为退回更正申请。审批历史新增退回决定，生效值保持 86，拟改值 68 只出现在申请中。核对历史和当前值这两处结果，能发现界面已显示退回、后台却提前改值的错误。"],["What changes when review fails?","Return the same request instead of approving it. The decision appears in the review history, but 86 stays in effect and 68 remains a proposal. Checking both outcomes catches a subtle defect where the interface shows a rejection after the service has already changed the record."]])
+    systems: {compare:t(...["改为退回申请","Return for revision"]), steps:[
+      t(...[["两个看板同时刷新，数据库查几次？","交班时，两名有相同查看权限的用户打开同一批次。浏览器各发出一次请求，后端识别出查询范围相同，且第一条查询仍在执行，便让两次请求共用一次数据库查询。两个看板都显示设备读数 68。"],["Two dashboards, one database query","At shift change, two people with the same access rights open the same batch. Each browser sends a request. The API sees that an identical query is already running and shares the result with both clients. Both dashboards show the device reading of 68."]]),
+      t(...[["提交更正后，报表为什么仍是 86？","设备日志是 68，操作员签字时把数字写反了。前端并排显示两项记录，操作员填写原因，申请将 86 更正为 68。后端核对操作权限和记录版本，向数据库新增一份待审申请。原记录和签字保持不变。"],["Why does the report still show 86?","The operator transposed the digits when entering the reading. The form shows the device log beside the signed 86. The operator proposes 68 and gives a reason. After checking permissions and the record version, the API saves a pending request. The original entry and signature remain intact."]]),
+      t(...[["提交成功后断线，重试会多一份申请吗？","数据库已保存申请，网络却在响应返回前中断。浏览器用同一请求编号重试，后端找到已有申请，直接返回它的状态。操作员看到了提交结果，复核人也只收到一份申请。"],["The request was saved, but the reply was lost","The connection drops after the database saves the correction. The browser retries with the same request ID. The API finds the existing request and returns its status. The operator gets confirmation and the reviewer sees just one item in the queue."]]),
+      t(...[["下一班打开报表，读到的是 68","复核人批准更正后，数据库保留原签字记录 86，将 68 作为当前有效值。下一班重新打开报表，后端从数据库读出 68 并返回浏览器。打开变更历史，还能查到原值、更正理由和审批人。"],["The next shift reads 68 from the report","Approval makes 68 effective while preserving the signed 86. When the next shift opens the report, the API reads 68 from the database and sends it to the browser. The history still identifies the original entry, the reason for the change and the reviewer."]]),
+      t(...[["申请被退回，报表仍显示 86","如果复核人退回申请，数据库只记录这次决定，原签字记录仍然有效。重新打开报表，浏览器从接口读到 86。设备日志中的 68 始终保留，供操作员补充依据后再次申请。"],["A returned request leaves 86 in effect","If the reviewer returns the request, the database records that decision and keeps the signed entry in effect. Reopening the report fetches 86 through the API. The device log still shows 68, so the operator can supply more evidence and resubmit."]])
     ]},
-    integration: {compare:t(...["模拟应答缺失","Remove the reply"]), steps:[
+    integration: {compare:t(...["模拟无应答、无读数变化","Simulate no reply or sensor change"]), steps:[
       t(...[["指令已发出，设备为何还没动？","联调时先与现场工程师确认三个信号的含义。应用发出指令、控制器确认接收、传感器检测到变化，各自对应一条记录。将三路日志对齐到同一时钟，以发送时刻为零点，才能判断时间消耗在哪一段。"],["A command went out. What happened next?","I map three signals with the site team before analyzing a delayed response. The application logs transmission, the controller acknowledges receipt and a sensor records a physical change. Aligning all three clocks to the command gives each interval a clear meaning."]]),
-      t(...[["收到应答后，还需确认什么？","控制器在第 1 秒返回接收确认，传感器仍未变化。这一秒是通信往返时间。按本例的接口约定，应答只能证明指令已送达，操作是否完成还要看执行状态和后续现场读数。"],["What the acknowledgment confirms","The controller acknowledges the request at one second. The sensor has yet to change. This gives a one-second round trip. Under this interface contract, confirming execution still requires the device state and the subsequent sensor trace."]]),
+      t(...[["收到应答，能确认设备动作了吗？","应用发出指令后，第 1 秒收到控制器的接收确认。这个往返时间包含通信和控制器处理的时间。按照本例的接口约定，应答只确认收到指令。还要结合执行状态和传感器读数判断动作是否完成。"],["What does the reply confirm?","The application receives a reply one second after sending the command. That interval includes communication and controller processing. Here the reply confirms receipt. Execution status and subsequent readings tell us whether the action finished."]]),
       t(...[["用回放区分通信延迟与设备响应时间","我在本地模拟器中重现相同的操作顺序。第 1 秒收到应答，第 4 秒读数开始上升，间隔为 3 秒。这段时间可能包括执行、过程变化和采样延迟，单凭两条时间戳还不能归因给某一台设备。"],["Isolate the three seconds after receipt","In the simulator, the reply arrives at one second and the sensor starts rising at four. The remaining three seconds can include actuation, process dynamics and sampling delay. These timestamps isolate the interval worth investigating without assigning it to a particular device."]]),
       t(...[["用两条曲线核对现场复测结果","以发送时刻为起点，现场与模拟读数均在第 4 秒开始上升，说明响应起点符合预期。随后两条曲线逐渐分开。若验收要求覆盖变化幅度与稳定时间，还需分别对照允许偏差，才能判断整段响应是否合格。"],["Compare the field trace with the replay","Both traces begin to rise at four seconds, meeting the onset criterion. Their amplitudes then diverge. If the acceptance test also specifies response magnitude or settling time, each needs its own tolerance check before the team can sign off."]]),
       t(...[["没有应答时，先查最后一条确定的事件","应用只留下发送记录，既没有应答，也没有可见的读数变化。此时不能判断是请求未送达，还是应答丢失。先核对设备端的接收与发送日志，再决定复现哪一段，避免盲目重发导致重复执行。"],["Find the last confirmed event","The application logged a send, but there is neither a reply nor a sensor change. The command may have failed to arrive, or the reply may have been lost. Checking the device logs for receipt and transmission narrows the fault and avoids blindly repeating a command that may already have run."]])
@@ -93,26 +93,26 @@ function examples(t){
       t(...[["重连时由接收端给出断点","接收端报告连续写入了 5 KiB，即 5,120 字节。双方以文件起点为零，将下一次读取与写入的偏移量都设为 5,120。第 6 块是恢复传输的起点，前 5 块可以直接保留。"],["Let the receiver set the resume point","On reconnect, the receiver reports a contiguous prefix of 5 KiB, or 5,120 bytes. Both machines seek to byte offset 5,120 from the start of the file. Transfer can resume at block six without sending the first five blocks again."]]),
       t(...[["跨过断点，检查是否重写或漏写","第 6 至第 9 块补写后，接收端累计写入 9 KiB，剩余 3 KiB。对照源文件检查第 5 块末尾和第 6 块开头，再核对累计长度，可以定位只在重连时出现的重复写入和跳字节问题。"],["Check both sides of the boundary","Writing blocks six through nine brings the total to 9 KiB, with 3 KiB left. I compare the end of block five and the start of block six with the source and check the running length. This exposes repeated or skipped bytes specific to reconnection."]]),
       t(...[["进度达到 100% 后再验收内容","接收端收到完整的 12 KiB 后，先核对总长度，再比对源文件与目标文件的内容。图中两行分别表示源和目标，12 块均相符。中断恢复的任务与一次传完的任务必须满足相同的成功条件。"],["A full progress bar still needs verification","The destination has all 12 KiB. The service checks the final size and then compares contents with the source. The two rows show matching data across all twelve blocks. A resumed job must satisfy the same completion criteria as an uninterrupted transfer."]]),
-      t(...[["长度完全相同，文件仍然可能出错","只改动目标文件第 9 块中的数据，保留总字节数。两端长度相同，内容校验却能识别差异。这个对照用例检验服务是否会把收到全部字节误判为文件传输成功。"],["Catch corruption that a size check misses","Change the contents of block nine at the destination while preserving its length. Both files still contain 12 KiB, but the content check fails. This case verifies that a byte counter alone cannot mark a corrupted transfer as successful."]])
+      t(...[["长度相同，整份文件仍可能校验失败","测试时，故意改动目标文件第 9 块的内容，保持总长度为 12 KiB。整文件校验能发现两端内容不一致。图中标出的是测试时改动的位置，校验结果本身无法定位损坏发生在哪一块。"],["An altered file can still have the right size","For this test I changed block 9 at the destination while keeping the file at 12 KiB. The whole-file check detects a mismatch. The highlighted block is the known test input. The check itself cannot tell us where the contents differ."]])
     ]},
-    deployment: {compare:t(...["移除运行库","Remove runtime"]), steps:[
-      t(...[["推理服务离开开发环境，还缺什么？","在隔离网络中，目标主机无法在线安装依赖。我先核对算力、驱动和运行环境，把组件分成可沿用、版本冲突与缺失三类。需要替换或补齐的部分，必须在进入现场前备好。"],["What will the offline host need?","The target machine cannot fetch dependencies during installation. I check compute capacity, drivers and the runtime against the inference service’s requirements. Classifying components as compatible, conflicting or missing determines which replacements and additions must travel with the release."]]),
-      t(...[["把应用、模型和索引锁定到一份清单","应用能启动，仍可能加载了旧模型或不匹配的检索索引。我为应用、模型、索引和运行库分别记录版本。离线包带齐所需文件，安装后逐项核对实际加载的版本，后续升级也能定位发生变化的组件。"],["Verify what the service actually loads","An application can start with an obsolete model or the wrong retrieval index. I record the application build, model, index and runtime in one manifest. After offline installation, I verify each loaded version against it. The same manifest identifies changes at the next upgrade."]]),
-      t(...[["切断服务，再运行同一次查询","以检索功能为例，选定一条测试查询和预期命中的资料。记录首次运行结果后中断服务，再启动并重复查询。对照恢复前后的命中文档，能发现进程虽已重启，索引却没有正确加载的问题。"],["Repeat a known query after a restart","For a retrieval check, I pair a test query with a document it should find. I record the first result, interrupt the service, restart it and repeat the query. Comparing the documents returned catches an index that failed to reload even though the process came back up."]]),
-      t(...[["让维护团队独立复现验收结果","交接时把实际安装版本、验收用例和待复测项关联起来。维护人员可以在升级后重放同一查询，核对预期文档与恢复结果。若结果变化，先比较组件清单，再判断应继续排查还是按预案回退。"],["Hand over a repeatable acceptance test","I hand over the installed versions, acceptance cases and outstanding checks. After an upgrade, maintainers can replay the same query and verify retrieval after restart. A difference in results can then be investigated against the manifest before deciding whether to roll back."]]),
-      t(...[["补齐依赖后，哪些测试需要重跑？","移除运行库后，版本核对首先失败。用离线包补装匹配版本，重新检查依赖，再做一次查询和中断恢复测试。只有这组结果对应修复后的运行环境，才能作为最终交接依据。"],["Retest the environment that will ship","Removing the runtime causes the manifest check to fail. After installing the matching library offline, I verify the loaded versions and repeat both the query and recovery test. The acceptance record must describe the corrected installation the team will maintain."]])
+    deployment: {compare:t(...["模拟上线后回退","Simulate rollback"]), steps:[
+      t(...[["升级前，先用旧版做一次对照","现场人员在浏览器里向内网 AI 助手提问：“设备启动前要检查哪些项目？”旧版 V1 能引用正确的手册 A。升级前，先把这个问题和预期出处记入验收清单，保留可用的 V1，以便新版出现异常时恢复服务。"],["Establish a working baseline","On the site network, an operator asks the AI assistant, “What checks are needed before startup?” V1 cites the correct manual, A. Before the upgrade, the team records the question and expected source and keeps V1 available for rollback."]]),
+      t(...[["单独安装 V2，保留 V1 供用户使用","工厂内网无法在线下载依赖。先按主机配置打包应用、模型、资料索引和运行库，在现场单独安装 V2，再核对实际加载的版本。测试人员通过独立入口验证新版，现场用户仍使用 V1。"],["Install V2 alongside the working version","The host has no internet access. I package the application, model, document index and runtime for offline installation. On site, I install V2 separately and check the loaded versions against the manifest. Testers use a separate address while staff continue working on V1."]]),
+      t(...[["重启后，回答还能指向正确的手册吗？","用同一个问题测试 V2，沿回答中的引用打开手册 A。重启服务，再从浏览器提问一次，仍能打开 A。两次结果一致，说明这条检索路径能在重启后恢复。若引用错误或服务未启动，用户入口就要继续指向 V1。"],["Does the same question still find manual A?","Ask V2 the baseline question and open the cited manual. Restart the service, repeat the question in the browser and follow the citation again. Both attempts open manual A. This checks recovery for one known query. Try the other outcomes to see when to stop the release."]]),
+      t(...[["切换用户入口，现场人员独立复测","验收通过后，把原有入口从 V1 切到 V2。现场人员用自己的账号再次提问，打开手册 A，确认日常使用路径可用。交接清单记录当前版本、配置、验收结果和回退步骤，维护人员可以据此复测。"],["Switch users to V2 and verify the handover","After acceptance, the usual address routes to V2. A site user signs in, repeats the question and opens manual A. The handover records the active version, configuration, test results and rollback steps so the maintenance team can repeat the check independently."]]),
+      t(...[["切换后发现引用异常，先恢复 V1","如果现场用户从正式入口打开了错误的手册，先将入口切回保留的 V1。用相同账号重问，确认引用重新指向手册 A，再通知用户恢复使用。保留 V2 的运行日志和版本清单，修复后重新验收。"],["Roll back when the live citation is wrong","If the regular address opens the wrong manual after cutover, route it back to V1. Repeat the question with the same account and verify that manual A opens before resuming use. Keep V2 out of service and retain its logs and version manifest for diagnosis and retesting."]])
     ]},
     immersive: {compare:t(...["在区域外松手","Release outside"]), steps:[
       t(...[["将手柄输入绑定到射线命中的物体","在 Unity VR 原型里，手柄射线命中方块，按下扳机后将抓取状态绑定到这个对象。旁边的圆环保持原位。用两个可交互物体做对照，能检查射线选中的对象与实际接收输入的对象是否一致。"],["Does the selected object receive the input?","In the Unity VR prototype, a controller ray hits the block. Pressing the trigger binds the grab to that object. The ring stays on the bench. Two interactive objects make it possible to check that the ray target and the object receiving input are the same."]]),
       t(...[["手柄平移时，抓取点不能漂移","保持朝向不变，将手柄向右平移。方块应移动相同距离，抓取点相对手柄的位置不变。若画面中的方块滑动，我会依次核对手柄位姿、抓取偏移和物体的世界坐标，找出从哪一次变换开始出现偏差。"],["Track a fixed grip through a translation","Move the controller to the right without rotating it. The block should travel the same distance and retain its grip offset. If it slips, I compare the controller pose, local grip offset and object position in world space to isolate the transform that introduced the drift."]]),
       t(...[["头显中看似对齐，空间上是否到位？","从头显看，方块的投影已落在台面的目标区域内，但它仍悬在上方。切到侧视图才能看清高度差。松开扳机时，需要在场景坐标中判定落点，不能只依据屏幕上的重叠。"],["An apparent match can hide a depth error","In the headset, the block appears aligned with the target on the bench. A side view reveals that it is still above the active region. On release, the interaction needs a world-space test because overlap in the projected view alone cannot establish placement."]]),
-      t(...[["画面更新后，再试一次抓取","方块进入有效区域后松手，方块和圆环合成为一个新部件。再次发出抓取事件，只有成品应当响应。这个检查能够发现原材料已经从画面消失，却仍保留碰撞体或输入绑定的问题。"],["Test the next grab after crafting","Releasing inside the target combines the block and ring into one part. On the next grab, only the new part should respond. This check catches consumed materials that disappeared from view but retained an active collider or input binding."]]),
+      t(...[["合成后，手柄还能抓到原材料吗？","方块进入有效区域后松手，方块和圆环合成为一个新部件。再次发出抓取事件，只有成品应当响应。这个检查能够发现原材料已经从画面消失，却仍保留碰撞体或输入绑定的问题。"],["After crafting, what can the controller pick up?","Releasing inside the target combines the block and ring into one part. On the next grab, only the new part should respond. This check catches consumed materials that disappeared from view but retained an active collider or input binding."]]),
       t(...[["无效释放后，能否直接重试？","改在目标区域外松手。两件材料都应保留，手柄与方块的抓取关系应解除。重新选中方块、移入区域并释放，验证上一次失败没有消耗材料，也没有留下会阻碍下一次操作的选中状态。"],["Recover from a missed drop","Release outside the target. Both materials should remain available and the controller should let go. Selecting the block again and completing the placement tests whether a failed attempt consumed an object or left a stale selection that blocks the next action."]])
     ]},
   };
 }
 
-function engineeringArt(id,n,alt,t){
+function engineeringArt(id,n,alt,t,value){
   const ink='var(--d-ink)',sub='var(--d-sub)',hair='var(--d-hair)',blue='var(--d-blue)',sea='var(--d-sea)',hot='var(--d-hot)';
   const paper='var(--d-paper)',pale='var(--d-pale)',wash='var(--d-wash)',white='var(--d-white)';
   const slate='#3c5a73',navy='#173953',sun='#f5fbff';
@@ -151,7 +151,9 @@ function engineeringArt(id,n,alt,t){
 
   if(id==='assembly'){
     // All projections use the same datum. The sleeve is sectioned through clear material between the bolts.
-    const bore=alt?22:n?26:24,c=alt?hot:sea;
+    const offset=n===2?[0,-1,1][value||0]:0;
+    const bore=alt?22:n?26+.2*offset:24,shaftDia=24-.1*offset,c=alt?hot:sea;
+    const gap=Number(((bore-shaftDia)/2).toFixed(2));
     const bolts=(x,y,R,k,r)=>many(8,i=>{
       const a=(i+.5)*Math.PI/4,X=x+k*R*Math.cos(a),Y=y+R*Math.sin(a);
       return ring(X,Y,r*k,r,'none',slate,1.5);
@@ -191,7 +193,7 @@ function engineeringArt(id,n,alt,t){
         leader('M303 190L361 238H479',303,190,sea)+
         label(481,261,t('孔','Bore')+'  Ø24 mm',sea,'end',17));
     }
-    const x=125,y=149,R=94,s=48,h=bore*2;
+    const x=125,y=149,R=94,s=shaftDia*2,h=bore*2;
     const flange=dot(x,y,R,'none',slate,1.7)+bolts(x,y,78,1,5.5)+
       dot(x,y,63,'none',slate,1.6)+
       dot(x,y,Math.max(h,s),'none',c,2.1)+
@@ -220,17 +222,18 @@ function engineeringArt(id,n,alt,t){
         leader('M383 193L403 235V254',383,193,blue)+label(402,277,t('轴','Shaft')+'  Ø24 mm',blue));
     }
     // Local radial detail, with a physical overlap replacing the air gap on interference.
-    const boreY=alt?170:124,shaftY=alt?124:170;
+    const boreY=alt?170:124-4.6*offset,shaftY=alt?124:170+2.3*offset;
+    const top=Math.min(boreY,shaftY),bottom=Math.max(boreY,shaftY);
     return finish(flange+
-      ring(125,alt?103:99,16,16,'none',c,2)+path(`M136 ${alt?91:87}L276 52M141 ${alt?106:102}L276 237`,c,1,'none',dash)+
+      ring(125,alt?103:99,16,16,'none',c,2)+path('M136 '+(alt?91:87)+'L276 52M141 '+(alt?106:102)+'L276 237',c,1,'none',dash)+
       label(381,32,t('径向剖面','Radial detail'),sub)+
-      hatch(276,52,210,72)+rect(276,170,210,67,blue,blue)+
-      rect(276,124,210,46,alt?hot:'none',c,0,1.25)+
-      signal(`M276 ${boreY}H486`,c,2)+signal(`M276 ${shaftY}H486`,c,2)+vdim(296,124,170,c)+
+      hatch(276,52,210,top-52)+rect(276,bottom,210,237-bottom,blue,blue)+
+      rect(276,top,210,bottom-top,alt?hot:'none',c,0,1.25)+
+      signal('M276 '+boreY+'H486',c,2)+signal('M276 '+shaftY+'H486',c,2)+vdim(296,top,bottom,c)+
       label(381,93,t('孔','Bore')+'  Ø'+bore,ink)+
-      label(381,210,t('轴','Shaft')+'  Ø24',ink)+label(390,154,'1 mm',c,'middle',19)+
-      label(125,276,alt?t('过盈配合','Interference fit'):t('间隙配合','Clearance fit'),c)+
-      label(381,276,`(${bore} − 24) / 2 = ${alt?'−':''}1 mm`,ink));
+      label(381,210,t('轴','Shaft')+'  Ø'+shaftDia,ink)+label(390,154,(gap<0?'−':'')+Math.abs(gap)+' mm',c,'middle',19)+
+      label(125,276,alt?t('发生干涉','Interference'):offset<0?t('最小间隙','Minimum gap'):offset>0?t('最大间隙','Maximum gap'):t('公称间隙','Nominal gap'),c)+
+      label(366,276,'('+bore+' − '+shaftDia+') / 2 = '+(gap<0?'−':'')+Math.abs(gap)+' mm',ink));
   }
 
   if(id==='graphics'){
@@ -411,7 +414,7 @@ function engineeringArt(id,n,alt,t){
   return '';
 }
 
-function systemsArt(id,n,alt,t){
+function systemsArt(id,n,alt,t,value){
   const ink='var(--d-ink)',sub='var(--d-sub)',hair='var(--d-hair)',blue='var(--d-blue)',sea='var(--d-sea)',hot='var(--d-hot)';
   const paper='var(--d-paper)',pale='var(--d-pale)',wash='var(--d-wash)',white='var(--d-white)';
   const slate='#3c5a73',navy='#173953',sun='#f5fbff';
@@ -452,65 +455,133 @@ function systemsArt(id,n,alt,t){
   const lock=(x,y,c)=>path(`M${x-5} ${y+1}v-5a5 5 0 0 1 10 0v5`,c,2.3)+rect(x-8,y-1,16,12,c,'none',2)+dot(x,y+4,1.8,white)+path(`M${x} ${y+4}v3`,white,1.5);
 
   if(id==='systems'){
-    // The instrument and the compressed sparkline keep the very same sample in view.
-    const dial=(a,r)=>[88+Math.cos(a)*r,120+Math.sin(a)*r];
-    const pipe=path('M27 205H158V223H27Z',ink,1.2,steel)+
-      faint(.4,many(3,i=>line([27,208+i*5],[158,208+i*5],sub,.9)))+
-      many(2,i=>{const x=35+i*104;return rect(x,201,11,26,face,ink,1,1.2)+
-        path(`M${x-3} 201h17M${x-3} 227h17M${x+5.5} 202v24`,sub,1.5)})+
-      path('M78 180v24h22v-24M73 205v12h32v-12',ink,1.3,'none')+
-      many(3,i=>line([75,188+i*5],[103,188+i*5],ink,1.6));
-    const gauge=path('M88 56L108 52A64 64 0 0 1 108 180L88 184',ink,1.6)+
-      faint(.65,many(4,i=>path(`M${92+i*4} ${56-i*.8}a64 64 0 0 1 0 128`,sub,1.1)))+
-      many(9,i=>{const a=-1.15+i*.285;const start=dial(a,64);return line(start,[start[0]+20,start[1]-4],sub,1)})+
-      ring(88,120,64,64,'none',ink,1.9)+ring(88,120,60,60,'none',sub,1.35)+
-      ring(88,120,51,51,'none',sub,1.2)+
-      many(8,i=>dot(...dial((i+.5)*Math.PI/4,55.5),2.3,white,ink,1.15))+
-      many(27,i=>{const a=(.75+1.5*i/26)*Math.PI;return line(dial(a,i%4===0?37:41),dial(a,45),i<19?sea:sub,i%4===0?2.3:1.3)})+
-      signal('M54 154A48 48 0 0 1 129 95',sea,2)+
-      txt(88,126,'68',sea,31)+txt(88,150,'09:00',ink,15,500);
-    const panel=pipe+gauge+label(94,33,t('仪表采样','Instrument'),sub)+line([188,20],[188,230],hair,1);
-    const detail=(key,value,c=sea)=>line([22,246],[498,246],hair,1)+label(24,278,key,sub,'start',16)+label(496,278,value,c,'end',19);
-    const points=[[210,166],[222,148],[244,155],[257,136],[280,148],[291,141],[307,129],[327,135],[340,121],[351,93],[364,111],[380,107],[395,120],[409,110],[427,116],[440,100],[451,103],[477,90],[492,94]];
-    const trace=small=>{
-      const samples=points.map(([x,y])=>[x,small?58+(y-93)*.4:y]);
-      return signal('M'+samples.map(point).join('L'),blue,small?1.9:2.3)+
-        (small?'':samples.map(([x,y],i)=>i===9?'':dot(x,y,2.2,white,blue,1.15)).join(''))+
-        dot(351,small?58:93,4.6,sea,white,1.25)+ring(351,small?58:93,8,8,'none',sea,1.4);
+    // One topology throughout. Upper lanes carry requests, lower lanes the corresponding replies.
+    const mode=n===2?(Number(value)||0):0;
+    const denied=mode===1,stale=mode===2,blocked=denied||stale;
+    const report=n===3,approved=report&&!alt,current=approved?'68':'86';
+    const web=n===0||n===1?blue:report?sea:sub;
+    const api=blocked?hot:n===2?blue:report?sea:ink;
+    const db=n===1||report?sea:sub;
+    const head=label(80,32,t('浏览器','Browser'),web,'middle',17)+
+      label(260,32,t('后端 API','Backend API'),api,'middle',17)+
+      label(440,32,t('数据库','Database'),db,'middle',17)+
+      line([22,46],[498,46],hair,1);
+    const bottom=(a,b,c,d,e,f=sea)=>label(80,222,a,ink,'middle',16)+
+      label(260,222,b,blocked?hot:ink,'middle',16)+label(440,222,c,ink,'middle',16)+
+      line([22,241],[498,241],hair,1)+label(23,276,d,sub,'start',16)+label(497,277,e,f,'end',18);
+    const go=(start,end,y,c,w=2.1)=>{
+      const dir=end>start?1:-1;
+      return signal(`M${start} ${y}H${end}`,c,w)+
+        path(`M${end-dir*8} ${y-4.5}l${dir*8} 4.5 ${-dir*8} 4.5`,c,w);
     };
-    const sample=label(209,33,t('设备日志','Equipment log'),ink,'start')+
-      trace(true)+label(487,33,'68',sea,'end',21);
+    const cabinet=(x,y,w,h,d,c)=>{
+      const X=x+w,Y=y+h,z=d*.5;
+      return shape([[x,y],[x+d,y-z],[X+d,y-z],[X,y]],'none',c,1.25)+
+        shape([[X,y],[X+d,y-z],[X+d,Y-z],[X,Y]],edge,c,1.2)+rect(x,y,w,h,'none',c,2,1.65)+
+        faint(.39,many(Math.floor(d/4),i=>line([X+2+i*4,y-i*2],[X+2+i*4,Y-2-i*2],sub,1)))+
+        faint(.42,many(Math.floor(w/8),i=>line([x+3+i*8,y-1],[x+d+1+i*8,y-z],sub,.85)));
+    };
+    const screen=(y,h,detail,stand=false)=>cabinet(24,y,103,h,9,web)+
+      line([25,y+14],[126,y+14],web,1.2)+
+      many(3,j=>dot(32+j*6,y+7,1.55,j===0?web:sub))+
+      line([62,y+7],[117,y+7],hair,2.25)+detail+
+      (stand?path(`M62 ${y+h}l-4 13h35l-4-13M46 ${y+h+16}h59`,sub,1.55):'');
+    const record=(y,c=sea)=>screen(y,59,
+      signal(`M31 ${y+46}l8-8 6 4 9-14 9 8 8-5`,c,1.95)+
+      line([31,y+50],[71,y+50],sub,1)+txt(99,y+44,'68',c,23));
+    const chip=(x,y,c)=>rect(x,y,12,5,c,'none',1);
+    const service=(content)=>cabinet(209,79,85,104,18,api)+
+      rect(216,86,71,47,'none',sub,3,1.15)+content+
+      many(2,i=>{
+        const y=141+i*19;
+        return rect(216,y,71,15,'none',sub,1,1.2)+
+          many(4,j=>line([222+4*j,y+4],[222+4*j,y+11],sub,1.25))+
+          chip(244,y+5,sub)+chip(260,y+5,i===0?api:blue)+dot(280,y+7.5,2.25,i===0?sea:api);
+      })+
+      path('M215 183v6h13v-6M275 183v6h13v-6',sub,1.3)+
+      many(6,i=>line([298,116+i*6],[308,111+i*6],ink,1));
+    // The two persistent rows provide room for a value and its review state.
+    const database=contents=>{
+      const layer=(y,c)=>path(`M393 ${y}v31a47 12 0 0 0 94 0v-31`,c,1.65)+
+        path(`M393 ${y}a47 12 0 0 0 94 0`,c,1.3)+
+        faint(.48,many(5,j=>{
+          const a=(j+1)*.166,X=47*Math.cos(a),v=y+12*Math.sin(a);
+          return line([440-X,v+1],[440-X,v+30],c,1.05)+line([440+X,v+1],[440+X,v+30],c,1.05);
+        }));
+      return layer(81,db)+layer(117,db)+
+        path('M393 153v20a47 12 0 0 0 94 0v-20M393 153a47 12 0 0 0 94 0',db,1.6)+
+        ring(440,81,47,12,'none',db,1.7)+ring(440,81,34,7,'none',sub,1.1)+
+        many(6,i=>line([427+i*6,78],[427+i*6,84],db,1.1))+
+        many(3,i=>dot(407+i*7,171+i*1.15,2.1,i===0?sea:sub))+
+        line([446,175],[473,172],sub,1.3)+contents;
+    };
+    const locked=lock(424,109,sub)+txt(451,116,'86',ink,19);
+    const pending=txt(440,152,t('待审 1 份','1 open'),blue,16);
     if(!n){
-      return finish(panel+label(208,33,t('批次趋势','Batch trend'),ink,'start')+
-        many(4,j=>line([210,63+j*40],[492,63+j*40],hair,1,dash))+
-        path('M351 101V195',sea,1.7,'none',dash)+trace(false)+
-        label(351,76,'68',sea,'middle',20)+label(351,221,'09:00',ink,'middle',18)+
-        detail(t('设备与日志','Instrument and log'),t('读数相符','Readings agree')));
+      // Both dashboards share a single query for the same batch.
+      const merge=signal('M222 97H232Q240 97 242 104L243 108Q245 111 253 111H282',blue,1.85)+
+        signal('M222 122H232Q240 122 242 116L243 114Q245 111 253 111',blue,1.85)+
+        dot(224,97,3.1,blue)+dot(224,122,3.1,blue)+dot(250,111,3.6,sea)+arrow(282,111,blue);
+      return finish(head+record(61)+record(135)+service(merge)+
+        database(txt(440,117,'68',sea,22)+line([417,145],[463,145],sub,1.6)+line([417,151],[448,151],sub,1.2))+
+        go(142,202,96,blue)+go(142,202,149,blue)+
+        go(202,142,114,sea)+go(202,142,170,sea)+
+        go(319,386,103,blue)+label(352,90,t('查询','Query'),blue)+
+        go(386,319,153,sea)+txt(352,142,'68',sea,17)+
+        bottom(t('两个看板','2 dashboards'),t('请求合并','Merge reads'),t('同一批次','Same batch'),
+          t('并发读取','Concurrent reads'),t('2 个请求，1 次查询','2 requests, 1 query')));
     }
     if(n===1){
-      return finish(panel+sample+
-        path('M351 67V166',sub,1.45,'none',dash)+label(329,126,'09:00',ink,'end',17)+
-        line([210,175],[487,175],hot,1.6)+ring(351,175,8,8,white,hot,1.7)+
-        dot(351,175,4.6,hot,white,1)+lock(220,209,sub)+
-        label(243,215,t('已签记录','Signed entry'),ink,'start')+label(487,215,'86',hot,'end',21)+
-        detail(t('填报偏差','Entry error'),t('两位数字颠倒','Digits reversed'),hot));
+      const form=screen(80,96,
+        label(32,112,t('日志','Log'),sub,'start',15)+txt(108,112,'68',sea,17)+
+        label(32,138,t('已签','Signed'),sub,'start',15)+txt(108,138,'86',hot,17)+
+        line([31,144],[120,144],hair,1)+path('M34 165l3-7 10-10 4 4-10 10Z',blue,1.55)+
+        label(59,164,t('原因','Reason'),blue,'start',15),true);
+      const validation=check(236,109)+check(267,109);
+      return finish(head+form+service(validation)+database(locked+pending)+
+        go(142,202,128,blue)+label(172,113,t('提交','Send'),blue)+
+        go(319,386,128,sea)+label(352,113,t('新增','Insert'),sea)+
+        bottom(t('更正申请','Correction'),t('角色与版本','Role + version'),t('保留原值','Keep original'),
+          t('已签值仍为 86','Signed value stays 86'),t('1 份待审申请','1 pending request'),blue));
     }
-    const approved=n===3&&!alt,traceColor=alt?hot:approved?sea:blue;
-    const stage=alt?t('退回','Returned'):approved?t('批准','Approved'):t('待审','Pending');
-    const decision=approved?
-      signal('M379 213V232H477V242',sea,1.9)+path('M472 237l5 5 5-5',sea,1.9):
-      alt?signal('M379 213V228H310V219',hot,1.9)+path('M305 224l5-5 5 5',hot,1.9):'';
-    return finish(panel+sample+line([209,101],[492,101],hair,1)+
-      label(209,133,t('原签值','Signed'),sub,'start')+
-      label(209,207,t('拟改值','Proposed'),ink,'start')+
-      txt(310,135,'86',sub,22)+txt(310,209,'68',traceColor,22)+
-      path('M332 128H466',sub,1.5,'none',dash)+lock(480,127,sub)+
-      signal('M332 202H368',traceColor,2.1)+decision+
-      (approved?check(379,202):alt?cross(379,202):clock(379,202))+
-      label(497,207,stage,traceColor,'end',16)+
-      detail(t('报表生效值','Value in report'),approved?t('更新为 68','Updated to 68'):t('仍为 86','Still 86'),approved?sea:alt?hot:blue));
+    if(n===2){
+      const mark=blocked?hot:blue;
+      const request=screen(80,96,
+        txt(75,124,denied?t('只读','Read only'):stale?t('旧版本','Stale rev.'):'ID · A',mark,17)+
+        (denied?lock(75,150,hot):path('M87 150a12 12 0 1 1-6-10l4 4m-9-1 9 1-1-9',mark,2)),true);
+      const validation=blocked?cross(251,109):txt(251,116,'ID · A',api,17);
+      const storeLink=blocked?
+        line([319,129],[338,129],hot,1.8,dash)+cross(352,129)+line([366,129],[386,129],hair,1.7,dash)+
+        label(352,105,t('未写入','No write'),hot):
+        '';
+      const previous=signal('M202 74H181',hot,1.4,dash)+
+        path('M168 69l9 10m0-10-9 10',hot,1.7)+line([164,74],[142,74],hair,1.15,dash);
+      return finish(head+request+service(validation)+database(locked+pending)+
+        previous+go(142,202,109,mark)+go(202,142,159,blocked?hot:sea)+
+        (blocked?storeLink:
+          go(319,386,109,blue)+label(352,95,t('查重','Lookup'),blue)+
+          go(386,319,159,sea)+label(352,146,t('已有','Found'),sea))+
+        label(172,146,denied?t('拒绝','Deny'):stale?t('刷新','Reload'):t('复用','Reuse'),blocked?hot:sea)+
+        bottom(denied?t('尝试新建','New request'):stale?t('提交变更','Submit edit'):t('沿用请求标识','Same ID'),
+          denied?t('权限不足','Access denied'):stale?t('版本冲突','Conflict'):t('识别重复请求','Duplicate ID'),
+          t('仍为 1 份','Still 1 open'),
+          denied?t('只读账号','Read-only account'):stale?t('表单已过期','Outdated form'):t('首次响应中断','First reply lost'),denied?t('拒绝新增','Creation denied'):stale?t('刷新后重试','Reload and retry'):t('返回已有申请','Existing request returned'),
+          blocked?hot:sea));
+    }
+    const review=approved?sea:hot;
+    const decision=path('M228 113q14-26 12-15l-5 21 14-16-3 12q8-8 11-6l4 4h12',review,1.9)+
+      line([228,123],[275,123],sub,1.3);
+    const result=screen(80,96,
+      txt(75,138,current,review,34)+line([42,148],[108,148],hair,1.2)+
+      label(75,167,t('生效值','Effective'),sub,'middle',15),true);
+    return finish(head+result+service(decision)+
+      database(locked+label(440,152,approved?t('批准','Approved'):t('退回','Returned'),review,'middle',15))+
+      go(386,319,128,sea,2.6)+go(202,142,128,sea,2.6)+
+      txt(352,112,current,review,20)+txt(172,112,current,review,20)+
+      bottom(t('下一班报表','Next shift'),t('读取生效值','Read current'),t('原值与决定','Audit trail'),
+        approved?t('更正获批','Approved'):t('申请退回','Returned'),
+        approved?t('报表更新为 68','Report updated to 68'):t('报表仍为 86','Report stays at 86'),review));
   }
-
   if(id==='transfer'){
     const saved=[5,5,9,12][n],x=i=>26+i*39.4;
     const chunk=(j,y,source=false)=>{
@@ -547,121 +618,141 @@ function systemsArt(id,n,alt,t){
       label(260,282,[t('第 6、7 块尚未写入','Blocks 6 and 7 still in flight'),
         t('下一字节偏移量  5,120 B','Next byte offset  5,120 B'),
         t('保留 5 KiB，续传 4 KiB','5 KiB retained + 4 KiB resumed'),
-        alt?t('长度相等，第 9 块不符','Same size, block 9 differs'):t('长度与内容均一致','Size and contents match')][n],c,'middle',18));
+        alt?t('测试改动第 9 块 · 整文件校验失败','Block 9 changed in test · File check failed'):t('长度与内容均一致','Size and contents match')][n],c,'middle',18));
   }
 
   if(id==='deployment'){
-    const heading=(left,right)=>label(25,33,left,ink,'start',17)+label(495,33,right,sub,'end')+line([24,48],[496,48],hair,1);
-    const foot=(text,c=sea)=>line([24,241],[496,241],hair,1)+label(260,277,text,c,'middle',18);
-    const link=(a,b,y,c)=>signal(`M${a} ${y}H${b}`,c,1.8)+arrow(b,y,c);
-    // Oblique projection. The right plane and top carry a quieter density of points.
-    const block=(x,y,w,h,d,c=ink)=>{
-      const X=x+w,Y=y+h,z=d*.48;
-      return shape([[x,y],[x+d,y-z],[X+d,y-z],[X,y]],'none',c,1.2)+
-        shape([[X,y],[X+d,y-z],[X+d,Y-z],[X,Y]],edge,c,1.15)+
-        rect(x,y,w,h,'none',c,1,1.45)+
-        faint(.35,many(Math.floor(d/4),i=>line([X+2+4*i,y+1-(2+4*i)*.48],[X+2+4*i,Y-(2+4*i)*.48],sub,1)))+
-        faint(.42,many(Math.floor(w/7),i=>line([x+4+i*7,y-1],[x+d+2+i*7,y-z],sub,.85)));
+    const heading=(left,right)=>label(24,32,left,ink,'start',17)+label(496,32,right,sub,'end',16)+line([23,46],[497,46],hair,1);
+    const foot=(text,c=sea)=>line([23,245],[497,245],hair,1)+txt(260,277,text,c,18,620);
+    const flow=(x,X,y,c)=>signal(`M${x} ${y}H${X}`,c,2)+arrow(X,y,c);
+    // The same front edge, receding side and cooling fins identify the local host in every view.
+    const chassis=(x,y,w,h,d,c)=>{
+      const z=d*.48;
+      return local(x,y,
+        shape([[0,0],[d,-z],[w+d,-z],[w,0]],'none',sub,1.25)+
+        shape([[w,0],[w+d,-z],[w+d,h-z],[w,h]],edge,sub,1.3)+
+        faint(.52,many(Math.floor(w/10),i=>line([5+i*10,-1],[d+3+i*10,1-z],sub,.85)))+
+        faint(.76,many(Math.floor(h/6)-1,i=>line([w+4,6+i*6],[w+d-4,10-z+i*6],sub,1.15)))+
+        rect(0,0,w,h,'none',c,2,1.65));
     };
-    const host=(x,y,k=1)=>local(x,y,
-      block(0,0,128,124,54)+
-      many(2,j=>path(`M${6+j*106} 124v6h15v-6`,ink,1.4))+
-      many(4,j=>{
-        const v=7+j*28;
-        return rect(7,v,114,23,'none',sub,2)+
-          many(3,r=>rect(12+r*22,v+5,18,12,'none',j===0?blue:sub,1)+line([16+r*22,v+9],[25+r*22,v+9],sub,1.3))+
-          many(6,r=>line([82+r*3.5,v+6],[82+r*3.5,v+17],sub,1.2))+
-          dot(112,v+11.5,2.8,j===0?blue:sea);
-      })+
-      many(2,j=>many(5,i=>line([138,33+i*5+j*43],[169,18+i*5+j*43],ink,1.75))),k);
-    const index=(x,y,k=1)=>local(x,y,
-      many(3,i=>{
-        const Y=13+i*17;
-        return path(`M0 ${Y}v12a34 10 0 0 0 68 0v-12`,sea,1.6)+
-          path(`M0 ${Y}a34 10 0 0 0 68 0`,sea,1.3)+
-          faint(.42,many(16,j=>{const a=(j+.5)*Math.PI/16,X=34+34*Math.cos(a),v=Y+10*Math.sin(a);
-            return line([X,v+1],[X,v+11],sea,1.1)}))+
-          dot(15,Y+14,1.8,sea);
-      })+ring(34,13,34,10,'none',sea,1.65)+ring(34,13,18,5,'none',sub,1),k);
-    const libraries=(x,y,k=1,c=blue)=>local(x,y,
-      many(2,i=>path(`M${16-i*8} ${i*8}h54v46h-8`,sub,1.35))+
-      rect(0,16,54,46,'none',c,2,1.7)+
-      path('M0 26H54M17 35l-8 8 8 8M37 35l8 8-8 8M30 32l-6 22',c,1.85)+
-      many(3,i=>dot(7+i*6,21,1.4,c)),k);
-    const page=(x,y,c=sea)=>local(x,y,path('M0 0H27L39 12V47H0ZM27 0V12H39',c,1.7)+
-      path('M6 0V-4H32L44 8V42H39',sub,1.1)+
-      many(4,i=>line([7,19+i*6],[i===3?20:32,19+i*6],c,1.35)));
-    const terminal=(x,y,k=1)=>local(x,y,block(0,0,84,52,8,blue)+
-      rect(5,6,74,39,'none',sub,1,1)+
-      path('M13 17L22 24 13 31M29 32H48',sea,2.3)+
-      path('M35 52L32 62H51L48 52M22 64H61',ink,1.5),k);
-    const model=(x,y)=>local(x,y,
-      many(3,i=>many(4,j=>faint(.45,line([0,13+i*20],[30,4+j*19],sea,1))))+
-      many(4,i=>many(2,j=>faint(.45,line([30,4+i*19],[63,20+j*25],sea,1))))+
-      many(3,i=>dot(0,13+i*20,4.5,white,sea,1.7))+
-      many(4,i=>dot(30,4+i*19,4.5,white,sea,1.65))+
-      many(2,i=>dot(63,20+i*25,4.6,sea,white,1)));
+    const disk=(x,y,w,c)=>local(x,y,
+      rect(0,0,w,13,'none',sub,1.5,1.15)+
+      path(`M5 4H${w-11}M5 8H${w-11}`,sub,1.15)+dot(w-5,6.5,1.75,c));
+    // Directional traces show a request leaving the browser, and the citation coming back.
+    const browser=(x,y,verified=false)=>local(x,y,
+      chassis(0,0,122,81,10,ink)+rect(6,6,110,67,'none',sub,1,1.25)+
+      path('M6 20H116M26 20V73',sub,1.1)+
+      many(3,i=>dot(12+i*6,13,1.5,i===2?sea:sub))+
+      path('M37 13H88M105 13H110',sub,1.4)+
+      many(3,i=>rect(12,27+i*15,8,8,i===0?blue:'none',i===0?blue:sub,1.5,1.25))+
+      (verified?
+        path('M39 27H60L69 36V65H39ZM60 27V36H69',sea,1.65)+
+        check(92,47):
+        path('M36 32H45M51 32H82M36 39H93M36 46H73',blue,1.7)+
+        path('M36 56H107V66H36ZM99 58l4 3-4 3',sea,1.4)+
+        dot(42,61,1.4,sea))+
+      path('M53 81L50 94H72L69 81M37 96H86',ink,1.8))+
+      (verified?txt(x+54,y+56,'A',sea,19,680):'');
+    const tower=(x,y)=>local(x,y,
+      chassis(0,0,79,95,38,ink)+
+      many(3,i=>disk(7,7+19*i,65,sea))+
+      many(2,i=>path(`M${6+52*i} 95v5h14v-5`,sub,1.8))+
+      many(7,i=>line([9+i*5,67],[9+i*5,83],sub,1.7))+
+      dot(60,76,8,'none',sea,1.7)+dot(60,76,3,sea));
+    const unit=(x,y,w,c,online)=>local(x,y,
+      chassis(0,0,w,43,25,c)+
+      disk(6,6,35,online?sea:c)+disk(6,24,35,online?sea:c)+
+      (w>90?line([49,5],[49,38],hair,1.4):'')+
+      (online?dot(w-14,21.5,6,'none',c,1.5)+dot(w-14,21.5,2.25,c):
+        w<90?path(`M${w-20} 16l11 11m0-11-11 11`,c,2.5):
+        path(`M${w-18} 16v11M${w-11} 16v11`,c,2.5)));
+    // V1 always occupies the upper slot. Changing the route never swaps the two services.
+    const slot=(y,version,state,c,online)=>unit(284,y,179,c,online)+
+      txt(359,y+28,version,c,19,680)+txt(413,y+27,state,ink,15.5,550);
     if(!n){
-      return finish(heading(t('离线主机','Offline host'),t('兼容性检查','Compatibility'))+
-        host(30,89,1.05)+
-        many(3,j=>{
-          const y=91+j*55,c=j?hot:sea;
-          return link(232,272,y,c)+(j===0?check(288,y):j===1?
-            path('M277 142h21l-6-6M298 150h-21l6 6',hot,2):cross(288,y))+
-            label(312,y+6,[t('已有版本可用','Compatible'),t('版本冲突','Version conflict'),t('本机缺失','Missing dependency')][j],c,'start',16);
-        })+foot(t('准备兼容版本与缺失依赖','Bundle replacements and missing files')));
+      const internet=local(450,127,
+        ring(0,0,34,34,'none',sub,1.7)+ring(0,0,15,34,'none',sub,1.3)+
+        path('M-34 0H34M-28 -18Q0 -7 28 -18M-28 18Q0 7 28 18M0 -34V34',sub,1.3));
+      return finish(
+        heading(t('工厂内网 · AI 资料助手','On-site AI document assistant'),t('升级目标  V1 → V2','Upgrade  V1 → V2'))+
+        browser(25,88)+tower(232,86)+
+        flow(164,224,120,blue)+signal('M224 142H164',sea,1.8)+path('M171 138L164 142L171 146',sea,1.8)+
+        txt(194,104,t('内网','LAN'),blue,15)+
+        path('M381 66V113M381 151V222',sub,1.5,'none',dash)+lock(381,131,hot)+
+        internet+txt(87,218,t('工程师浏览器','Browser'),ink)+
+        txt(290,218,t('本地服务 V1','Local service V1'),sea)+
+        txt(449,218,t('公网隔离','No internet'),hot)+
+        foot(t('保留可用的 V1，便于回退','Keep V1 available for rollback')));
     }
     if(n===1){
-      const names=[t('应用','App'),t('模型','Model'),t('索引','Index'),t('运行库','Runtime')];
-      // Four different payloads, each with its own version lock in the same manifest.
-      return finish(heading(t('离线包','Offline bundle'),t('版本清单','Version manifest'))+
-        terminal(47,75,.86)+model(174,69)+index(287,66)+libraries(402,71)+
-        path('M52 200H71M101 200H190M220 200H306M336 200H421M451 200H469',sub,1.2)+
-        names.map((s,j)=>{
-          const X=[86,205,321,436][j],c=j===0||j===3?blue:sea;
-          return label(X,160,s,ink,'middle',17)+signal(`M${X} 168V189`,c,1.8)+
-            dot(X,200,15,white,c,1.45)+lock(X,199,c);
-        }).join('')+foot(t('安装后核对实际加载版本','Check the loaded versions against the manifest')));
+      const app=local(42,67,
+        rect(0,0,51,34,'none',blue,2,1.5)+
+        path('M0 10H51M7 17H32M7 23H23M7 29H42',sub,1.5)+
+        many(3,i=>dot(6+i*5,5,1.5,blue)));
+      const network=local(147,64,
+        faint(.65,many(3,j=>many(2,k=>line([0,9+20*k],[21,j*18],blue,1.1)+
+          line([21,j*18],[42,9+20*k],blue,1.1))))+
+        many(2,j=>dot(0,9+j*20,3.5,blue)+dot(42,9+j*20,3.5,blue))+
+        many(3,j=>dot(21,j*18,3.5,white,blue,1.75)));
+      const corpus=local(44,157,
+        many(3,i=>path(`M0 ${6+i*11}v7a23 6 0 0 0 46 0v-7`,sea,1.6)+
+          path(`M0 ${6+i*11}a23 6 0 0 0 46 0`,sea,1.3))+
+        ring(23,6,23,6,'none',sea,1.45)+ring(23,6,11,2.5,'none',sub,1.1));
+      const libs=local(145,157,
+        path('M6 6V0H48V32H42M0 7H42V38H0Z',sea,1.55)+
+        path('M14 16L7 23L14 30M28 16L35 23L28 30M23 14L19 31',sub,1.8));
+      return finish(
+        heading(t('V2 离线安装包','V2 offline bundle'),t('现场主机 · 独立安装','Install V2 separately'))+
+        path('M35 56H23V70M200 56H212V70M23 217V231H35M200 231H212V217',sub,1.5)+
+        app+network+corpus+libs+
+        txt(67,127,t('应用','App'),ink)+txt(168,127,t('模型','Model'),ink)+
+        txt(67,221,t('资料索引','Index'),ink)+txt(168,221,t('运行库','Runtime'),ink)+
+        signal('M212 144H233Q246 144 246 157V174Q246 187 259 187H279',blue,2)+arrow(279,187,blue)+
+        slot(76,'V1',t('在用','Live'),sea,true)+slot(166,'V2',t('验证','Test'),blue,true)+
+        foot(t('用户继续使用 V1，单独验证 V2','Users stay on V1 while V2 is tested')));
     }
     if(n===2){
-      // Keep both runs on identical axes, including the query and expected document.
-      const query=(y,s)=>label(25,y+6,s,ink,'start')+
-        ring(154,y-4,12,12,'none',blue,2)+path(`M162 ${y+5}l12 12`,blue,2.4)+
-        link(188,235,y,blue)+index(250,y-30,.84)+link(323,368,y,sea)+
-        page(383,y-21)+check(466,y);
-      return finish(heading(t('相同查询','Same query'),t('目标文档','Expected document'))+
-        query(88,t('首次运行','First run'))+query(202,t('恢复后','After restart'))+
-        line([26,146],[151,146],hair,1.2,dash)+line([372,146],[494,146],hair,1.2,dash)+
-        label(202,152,t('中断','Stop'),hot)+link(239,279,146,sub)+label(327,152,t('重启','Restart'),blue)+
-        foot(t('两次均命中预期文档','Expected document retrieved on both runs')));
+      const state=Number(value)||0;
+      const source=(x,y,letter,c)=>local(x,y,
+        path('M6 1V-5H32L45 8V45H40',sub,1.15)+
+        path('M0 0H27L39 12V51H0ZM27 0V12H39',c,1.8)+
+        path('M6 8H17M6 43H32',c,1.5))+txt(x+19.5,y+35,letter,c,22,670);
+      const row=(y,issue)=>{
+        const stopped=issue===2,wrong=issue===1;
+        const response=stopped?
+          path(`M301 ${y}H325M354 ${y}H374`,sub,1.25,'none',dash)+cross(339,y)+
+          path(`M383 ${y-24}H411L423 ${y-12}V${y+24}H383Z`,sub,1.2,'none',dash)+
+          txt(403,y+6,'—',sub,19):
+          flow(301,371,y,wrong?hot:sea)+source(382,y-24,wrong?'B':'A',wrong?hot:sea)+
+          (wrong?cross(466,y):check(466,y));
+        return ring(131,y-4,10,10,'none',blue,1.9)+path(`M138 ${y+3}l10 10`,blue,2.4)+
+          flow(155,188,y,blue)+unit(196,y-20,66,stopped?hot:sea,!stopped)+
+          response;
+      };
+      const result=state===2?t('服务未启动 · 继续使用 V1','Service failed to start · Keep V1 live'):
+        state===1?t('服务在线但误引 B · 继续使用 V1','Online, wrong source B · Keep V1 live'):
+          t('两次均引用 A · 恢复检查通过','Both runs cite A · Recovery test passed');
+      return finish(
+        heading(t('V2 重启 · 同一问题','V2 restart · Same query'),t('预期引用 A','Expected source A'))+
+        label(24,99,t('重启前','Before'),ink,'start')+row(93,0)+
+        line([24,145],[496,145],hair,1,dash)+
+        label(24,206,t('重启后','After'),ink,'start')+row(200,state)+
+        foot(result,state?hot:sea));
     }
-    if(alt){
-      return finish(heading(t('故障复现','Fault test'),t('缺少运行库','Missing runtime'))+
-        block(36,73,139,82,12,ink)+rect(42,79,127,66,'none',sub,1,1.2)+
-        path('M95 155l-3 11h27l-3-11M78 168h53',ink,1.65)+
-        rect(53,89,43,46,'none',hot,1,1.6)+cross(74,112)+
-        label(103,117,t('缺失','Missing'),hot,'start')+
-        libraries(49,182,.75,sea)+signal('M74 189V141',sea,1.85,dash)+path('M69 147l5-6 5 6',sea,1.8)+
-        label(118,211,t('补装','Install'),sea,'start')+
-        signal('M189 206H236V83H254',blue,1.8)+arrow(254,83,blue)+path('M270 94V132M270 154V192',sea,1.5)+
-        many(3,i=>check(270,83+i*60)+label(294,89+i*60,[t('重新核对版本','Verify versions'),t('再查目标文档','Repeat query'),t('复测重启恢复','Retest restart')][i],ink,'start'))+
-        foot(t('以修复后的环境为验收依据','Record the corrected installation')));
-    }
-    const consoleView=local(27,93,block(0,0,165,101,13,ink)+
-      rect(6,6,153,86,'none',sub,1,1.2)+
-      path('M6 25H159M61 25V92M68 56H151',sub,1)+
-      many(3,i=>dot(15+i*9,15,2.4,i===2?sea:blue))+
-      many(3,i=>rect(13,34+i*19,38,12,'none',i===2?hot:sub,1,1.15)+
-        line([19,40+i*19],[35+i*4,40+i*19],i===2?hot:blue,1.35))+
-      signal('M70 46h17l10-11 13 11h9l9-9 9 9h14',blue,1.8)+
-      signal('M70 80h19v-11h13v11h25V69h12v11h12',sea,1.8)+
-      path('M68 101l-4 17h36l-4-17M44 121h76',ink,1.65));
-    return finish(heading(t('运维交接','Handover'),t('可复现的验收依据','Acceptance baseline'))+
-      consoleView+path('M208 142H221V84H237M221 142H237M221 142V201H237',sub,1.4)+
-      lock(252,84,blue)+check(252,142)+dot(252,201,10,white,hot,1.6)+path('M252 195v6l4 3',hot,1.8)+
-      many(3,i=>label(277,90+i*58,[t('已安装版本','Installed versions'),t('查询与恢复结果','Query and restart results'),t('待复测项','Open checks')][i],i===2?hot:ink,'start',16))+
-      foot(t('升级后重放相同测试','Repeat the same checks after an upgrade')));
+    const target=alt?97:187,other=alt?187:97;
+    return finish(
+      heading(alt?t('异常后回退','Rollback'):t('切换用户入口','Switch user traffic'),
+        alt?t('引用异常 · V2 → V1','Citation fault · V2 → V1'):t('验收通过 · V1 → V2','Tests passed · V1 → V2'))+
+      browser(25,93,true)+txt(87,218,t('浏览器复测','Browser retest'),ink)+
+      path(`M201 142V${other}H223M254 ${other}H275`,alt?hot:sub,1.35,'none',dash)+
+      (alt?cross(239,other):path(`M235 ${other-6}v12M242 ${other-6}v12`,sub,2.25))+
+      signal(`M164 142H201V${target}H276`,sea,2.25)+arrow(276,target,sea)+dot(201,142,4.5,sea)+
+      slot(76,'V1',alt?t('在用','Live'):t('保留','Ready'),alt?sea:sub,alt)+
+      slot(166,'V2',alt?t('停用','Off'):t('在用','Live'),alt?hot:sea,!alt)+
+      foot(alt?t('V1 复测引用 A · V2 停用待查','V1 cites A again · V2 offline for review'):
+        t('现场确认引用 A · 交接 V2','Source A verified on site · Hand over V2')));
   }
+
   return '';
 }
 
@@ -673,6 +764,7 @@ const sequence={
   truth:[53,65,75,86,78,63,57,53,47],pred:[53,61,68,77,86,90,84,72,65]
 };
 const ranking='BFDACEG',rank=ranking.indexOf('D')+1;
+const lengths=[234,204,176,155,135,96,60];
 function experiment(id,n,alt,t){
   if(id==='decisions'&&n===3)return [t('风险指数上限','Risk limit'),10,100,alt?25:55];
   if(id==='forecast'&&n===3&&!alt)return [t('预测步长','Forecast horizon'),1,8,5];
@@ -933,13 +1025,13 @@ function draw(id,n,alt,t,value){
             block(142,67,114,t('图像特征','Image'),blue)+block(142,158,114,t('文本特征','Text × 7'),sea)+
             run('M256 92C302 92 270 135 306 135',blue)+run('M256 182C302 182 270 135 306 135',sea)+
             block(306,111,99,t('适配器','Adapter'),ink)+run('M405 135H428',blue)+
-            seq(7,i=>bar(433,84+i*15,[30,60,18,42,24,48,12][i],8,i===3?sea:blue))+
+            seq(7,i=>bar(433,84+i*15,lengths[ranking.indexOf('ABCDEFG'[i])]/4,8,i===3?sea:blue))+
             summary(t('排序依据','Rank by'),t('图文余弦相似度','Cosine similarity'));
         }else{
           const labels=ranking,cut=value??5;
           art=columns(t('候选阶段排名','Ranked phases'),t('人工标注 D','Reference D'))+
             seq(7,i=>{let y=68+24.7*i,c=i===rank-1?(cut>=rank?sea:hot):i===0?blue:sub;return num(26,y+5,'0'+(i+1),sub,15)+mid(77,y+5,labels[i],c,17,650)+
-              bar(100,y-6,[234,204,176,155,135,96,60][i],12,i===2||i===0?c:rule)+(i===2?sign(281,y,c):'')})+
+              bar(100,y-6,lengths[i],12,i===2||i===0?c:rule)+(i===2?sign(281,y,c):'')})+
             line('M361 57H371V'+(78+24.7*(cut-1))+'H361',cut>=rank?sea:hot,1.8)+tx(391,85,'Top-'+cut,ink,18)+tx(391,119,cut>=rank?t('命中','Hit'):t('遗漏','Miss'),cut>=rank?sea:hot,17)+
             summary(t('正确描述','Reference'),t('第 3 位，共 7 项','Rank 3 of 7'),cut>=rank?sea:hot);
         }
@@ -1062,7 +1154,7 @@ function draw(id,n,alt,t,value){
         art+=lane(0,79)+lane(1,134);
         if(n===1){
           art+=l(208,151,208,181,hot)+l(384,145,384,181,hot)+
-            mid(208,205,t('重复采样','Duplicate'),hot,17,600)+mid(384,205,t('缺少读数','Missing'),hot,17,600)+
+            mid(208,205,t('重复记录','Duplicate entry'),hot,17,600)+mid(384,205,t('缺少读数','Missing'),hot,17,600)+
             summary(t('采样间隔 A / B','Intervals A / B'),'15 min  /  30 min',blue);
         }else{
           const pending=cut===4;
@@ -1101,7 +1193,7 @@ function draw(id,n,alt,t,value){
       const peak=(series)=>series.indexOf(Math.max(...series));
       const A=peak(truth),P=peak(pred),xa=X+dx*A,xp=X+dx*P;
       if(n===1){
-        const signals=[[14,15,15,19,36,39,38,42,42,45],prev];
+        const signals=[[14,15,15,19,36,39,38,42,42,45],[14,14,15,15,16,16,17,39,42,53]];
         art=columns(t('两路传感器','Two signals'),t('预测起点','Forecast origin'))+
           l(474,53,474,227,sub,1.2,'4 4')+seq(2,j=>{
             const baseY=124+94*j,values=signals[j],c=j?sea:blue;
@@ -1115,15 +1207,24 @@ function draw(id,n,alt,t,value){
           summary(t('特征窗口','Features'),t('滞后值与滚动统计','Lags and rolling statistics'),blue);
         break;
       }
-      art=columns(!n?t('按时间留出','Time split'):t('多步预测','Forecast horizon'),!n?t('时间 →','Time →'):t('未来 8 步','8 steps ahead'))+
+      if(!n){
+        const split=337;
+        art=columns(t('训练时段','Training period'),t('留出时段','Held-out period'))+
+          l(split,48,split,232,hot,1.6,'5 5')+
+          seq(2,i=>{
+            const start=i?178:113,row=107+i*88,c=i?hot:sea;
+            return tx(23,row-28,i?t('跨入留出段','Crosses split'):t('目标全在训练段','All targets in training'),c,16)+
+              run('M24 '+row+'H'+(start-4),blue,2.2)+dot(start-7,row,4,blue)+
+              seq(8,j=>{const x=start+27*j,beyond=x>split,color=beyond?hot:sea;
+                return rect(x,row-12,22,26,beyond?wash:pale,3,color,1.4)+num(x+11,row+6,''+(j+1),color,15,'middle')})+
+              end(496,row+6,i?t('剔除','Exclude'):t('保留','Keep'),c,17,640);
+          })+summary(t('训练窗口','Training window'),t('检查全部 8 个目标','Check all 8 targets'));
+        break;
+      }
+      art=columns(t('多步预测','Forecast horizon'),t('未来 8 步','8 steps ahead'))+
         seq(5,j=>l(21,62+38*j,480,62+38*j,rule,1,'3 5'))+
         l(X,52,X,219,sub,1.2,'5 4')+run(history,sub,2.1)+seq(10,i=>dot(21+i*dx,y(prev[i]),3,sub));
-      if(!n){
-        art+=mid(141,87,t('训练时段','Training'),blue,17,600)+run(path(truth),sea,2.6)+
-          mid(377,197,t('留出时段','Held out'),sea,17,600)+
-          run('M21 222H260',blue,2.1)+run('M268 222H480',sea,2.1)+
-          summary(t('划分依据','Split by'),t('最后一个预测目标','Last target time'));
-      }else{
+      {
         const both=n===3,step=value??5,marker=X+dx*step;
         art+=num(X,235,'t',sub,15,'middle')+
           [1,3,5,8].map(j=>num(X+dx*j,235,'+'+j,sub,15,'middle')).join('')+
@@ -1162,7 +1263,7 @@ function draw(id,n,alt,t,value){
     case 'integration':{
       // The three timelines use one clock. A dashed lead is an unknown future, not a measured delay.
       const X=i=>118+46*i,reply=n>=1&&!alt,level=n>=2&&!alt;
-      const second=n===2?1+2*(value||0):1,ack=X(second),late=second>4,replyColor=late?hot:sea;
+      const second=n>=2&&!alt?1+2*(value||0):1,ack=X(second),late=second>4,replyColor=late?hot:sea;
       const trace='M118 224H302Q324 224 338 207C365 179 391 176 420 179S465 175 486 175';
       const timeline=seq(9,i=>{
         const accent=i===0?blue:i===second&&reply?replyColor:i===4&&level?sea:sub;
@@ -1198,8 +1299,8 @@ function draw(id,n,alt,t,value){
           dot(486,175,4,blue,card,1);
       }else{
         art+=run('M118 224H302Q321 224 340 219C372 200 397 205 418 207S469 201 486 198',sea,2.7)+
-          line('M276 65H304',blue,2.3,'6 4')+tx(316,71,t('模拟回放','Simulation'),blue,16)+
-          run('M276 119H304',sea,2.7)+tx(316,125,t('现场复测','Field retest'),sea,16)+
+          line('M374 65H393',blue,2.3,'6 4')+tx(400,71,t('模拟回放','Simulation'),blue,16)+
+          run('M374 119H393',sea,2.7)+tx(400,125,t('现场复测','Field test'),sea,16)+
           dot(486,175,4,blue,card,1)+dot(486,198,4,sea,card,1)+
           l(497,175,497,198,sub,1.2)+l(493,175,501,175,sub,1.2)+l(493,198,501,198,sub,1.2)+
           end(279,197,t('同一响应起点','Same onset'),sea,16);
@@ -1208,8 +1309,8 @@ function draw(id,n,alt,t,value){
         [t('指令发出  0 s','Command at 0 s'),'1 s',late?'5 − 4 = 1 s':'4 − '+second+' = '+(4-second)+' s',alt?t('核对收发状态','Check receipt and reply'):t('均在第 4 秒响应','Both rise at 4 s')][n],alt||late?hot:sea);
       break;
     }
-    case 'systems':case 'transfer':case 'deployment':art=systemsArt(id,n,alt,t);break;
-    default:art=engineeringArt(id,n,alt,t);
+    case 'systems':case 'transfer':case 'deployment':art=systemsArt(id,n,alt,t,value);break;
+    default:art=engineeringArt(id,n,alt,t,value);
   }
   return `<svg viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${base}${art}</svg>`;
 }
@@ -1255,7 +1356,7 @@ const alternateStep={
   "Headroom"
  ],
  "systems": [
-  "退回复核",
+  "退回申请",
   "Returned"
  ],
  "integration": [
@@ -1267,8 +1368,8 @@ const alternateStep={
   "Corruption"
  ],
  "deployment": [
-  "依赖缺失",
-  "Missing runtime"
+  "回退复测",
+  "Rollback"
  ],
  "immersive": [
   "区域外释放",
@@ -1278,6 +1379,35 @@ const alternateStep={
 // Values here determine both the narrative and the drawing. These cases use illustrative inputs.
 const scenarios=new Map();
 function scenario(id,n,alt,t){
+  if(id==='systems'&&n===2)return {
+    label:t('申请已保存后，再次提交','After the original request is saved'),
+    options:t(['原请求重试','只读账号','旧版提交'],['Retry','Read only','Old version']),
+    explain:i=>!i?null:i===1?t(
+      ['只读账号能否绕过界面提交？','原申请已在队列里。即使只读账号绕过页面上禁用的按钮，直接向接口发送新增请求，后端仍会核对身份和写入权限。请求在服务端被拒绝，数据库里仍只有原来那一份待审申请。'],
+      ['Can a read-only user submit through the API?','A read-only account sends a new request directly to the API, bypassing the disabled button on the page. The service checks write permissions and refuses the change. Only the original request is pending.']):
+      t(['另一张旧表单也提交了更正','同事在另一页打开了较早版本的记录。再次提交时，后端发现表单版本与当前版本不符，要求刷新后重新核对。现有申请和已签数据都保持原状，旧页面上的内容不会覆盖后续变动。'],
+      ['A second user submits an outdated form','Another operator has an older copy of the record open. The API compares the submitted revision with the current one and asks the operator to reload. The existing request and the signed entry remain intact.'])
+  };
+  if(id==='deployment'&&n===2)return {
+    label:t('V2 重启后的验收结果','Result after restarting V2'),
+    options:t(['引用正确','引用错误','服务未启动'],['Correct','Wrong source','Start failed']),
+    explain:i=>!i?null:i===1?t(
+      ['页面能打开，引用却从 A 变成了 B','重启前，V2 引用手册 A。重启后，同一问题返回了手册 B。先让现场用户继续使用 V1，再比对 V2 实际加载的资料索引、配置和引用位置。修正后重新启动 V2，复测原问题。'],
+      ['The page loads, but the citation changes','Before the restart, V2 cites manual A. Afterward, the same question points to B. Keep users on V1 while checking the index, configuration and citation loaded by V2. Correct the mismatch and repeat the restart test.']):
+      t(['V2 启动失败，继续使用 V1','新版没有返回任何结果。先查看启动日志，核对运行库、模型文件和访问权限。排除启动故障后，还要再从浏览器提问并打开手册 A，才能确认整条使用路径恢复。'],
+      ['V2 fails to restart. V1 stays available.','V2 returns no result. Check the startup log, runtime libraries, model files and permissions. Once the service starts, repeat the question in the browser and open manual A to verify that the entire workflow has recovered.']),
+    remedy:i=>i===1?t('修正引用并复测','Correct citation and retest'):t('恢复服务并复测','Restore service and retest')
+  };
+  if(id==='assembly'&&n===2)return {
+    label:t('尺寸组合','Tolerance case'),
+    options:t(['公称尺寸','最小间隙','最大间隙'],['Nominal','Tightest','Widest']),
+    explain:i=>!i?null:i===1?t(
+      ['孔最小、轴最大时，还剩多少间隙？','示例中孔径允许偏差为 ±0.2 mm，轴径为 ±0.1 mm。取最小孔径 25.8 mm 和最大轴径 24.1 mm，单侧间隙降至 0.85 mm。若滑动要求至少留出 1 mm，公称尺寸合格也无法保证每套零件都满足要求。'],
+      ['Will the tightest pair still slide?','With tolerances of ±0.2 mm on the bore and ±0.1 mm on the shaft, the smallest bore is 25.8 mm and the largest shaft is 24.1 mm. That leaves 0.85 mm per side. A nominal gap of 1 mm cannot guarantee a minimum of 1 mm across all parts.']):
+      t(['孔最大、轴最小时，检查另一端的余量','取最大孔径 26.2 mm 和最小轴径 23.9 mm，单侧间隙达到 1.15 mm。孔越大越不容易干涉，却可能带来额外的径向游隙。评审时要同时核对最小滑动间隙和允许的最大游隙。'],
+      ['How much play can the loosest pair allow?','The largest bore of 26.2 mm and the smallest shaft of 23.9 mm leave 1.15 mm per side. Increasing the gap reduces interference risk but allows more radial movement. Check the upper limit on play as well as the minimum clearance.'])
+  };
+
   if(id==='workspace'&&n===2)return {
     label:t('浏览器连接','Client connection'),
     options:t(['持续在线','断线后重连'],['Connected','Disconnect & resume']),initial:1,
@@ -1317,8 +1447,9 @@ function scenario(id,n,alt,t){
 const progress=new Map(),relatedSteps=new Map();
 const pad=n=>String(n).padStart(2,'0');
 export function diagrams(t,stories){
-  const shortNames={workspace:'LLM workspace',generation:'LLM tool use',retrieval:'Retrieval & RAG',vision:'Visual retrieval',efficiency:'Compression',alignment:'Data alignment',forecast:'Forecasting',decisions:'Simulation',assembly:'Assembly checks',graphics:'3D workshop',systems:'Batch records',integration:'Integration',transfer:'File transfer',deployment:'Deployment',immersive:'Graphics & VR'};
-  const options=stories.map(([id,title],i)=>'<option value="'+i+'">'+pad(i+1)+'  '+t(title[0],shortNames[id]||title[1])+'</option>').join('');
+  const shortNames={workspace:'LLM workspace',generation:'LLM tool use',retrieval:'Retrieval & RAG',vision:'Visual retrieval',efficiency:'Compression',alignment:'Data alignment',forecast:'Forecasting',decisions:'Simulation',assembly:'Fit checks',graphics:'3D workshop',systems:'Full-stack app',integration:'Integration',transfer:'File transfer',deployment:'Deployment',immersive:'Graphics & VR'};
+  const zhNames={workspace:'大模型工作台',generation:'模型与工具编排',retrieval:'文档检索与引用',vision:'视觉语言检索',efficiency:'压缩与推理',alignment:'时序对齐',forecast:'多步预测',decisions:'优化与仿真',assembly:'装配与公差',graphics:'三维车间',systems:'全栈监控系统',integration:'现场联调',transfer:'文件续传',deployment:'离线部署交付',immersive:'VR 交互'};
+  const options=stories.map(([id,title],i)=>'<option value="'+i+'">'+pad(i+1)+'  '+t(zhNames[id]||title[0],shortNames[id]||title[1])+'</option>').join('');
   return `<section class="flow-lab" id="project-studies" translate="no" aria-labelledby="study-head">
     <header class="flow-header">
       <div class="flow-brief"><span>${t('交互图解','Interactive workflow')}</span><h2 id="study-head"></h2></div>
@@ -1382,11 +1513,11 @@ const implications={
   "retrieval": [
     [
       "检索命中和回答可信度分开评估",
-      "另一组 7 题检索测试中，定向同义替换使首位命中从 4 题增至 5 题，前两位覆盖全部 7 题。上面的 24 题评估的是回答，由不知道方案标签的模型评审，尚未独立人工复核。两组测试各自回答一个问题，不能合并计分。"
+      "在另一组 7 题检索测试中，补充同义词后，目标文档排第一的题目从 4 道增加到 5 道，前两名覆盖全部 7 道。上图比较的是回答质量。两套流程各回答相同的 24 道题，由不知道答案来源的模型评审，尚未经过独立人工复核。"
     ],
     [
       "Finding the passage and supporting the answer",
-      "In a separate seven-query diagnostic, targeted synonyms raised first-place hits from four to five, with all seven targets in the top two. The 24 answers above were evaluated by a model blinded to the method, without independent human review. These tests use different tasks and denominators."
+      "In a separate seven-query test, adding targeted synonyms raised first-place hits from four to five. All seven targets appeared in the top two. The answer test above used 24 prompts per pipeline and a model judge blinded to the method. There was no independent human review."
     ]
   ],
   "vision": [
@@ -1422,7 +1553,7 @@ const implications={
   "forecast": [
     [
       "按操作所需的提前量选模",
-      "我将岭回归、树模型和最近读数基线放在同一回测流程中，按工况和预测步长比较误差。对于切换频繁的过程，还会单独检查峰值偏差、转向时刻与输入延迟，判断模型能否及时支持现场决策。"
+      "我用同一批历史数据回测岭回归、树模型和最近读数基线，按工况和预测步长比较误差。对于切换频繁的过程，还会单独检查峰值偏差、转向时刻与输入延迟，判断模型能否及时支持现场决策。"
     ],
     [
       "Select for the decision window",
@@ -1431,11 +1562,11 @@ const implications={
   ],
   "decisions": [
     [
-      "从离线寻优到现场验证",
+      "离线优化与独立现场试验",
       "制造质量研究中，我用完整留出批次验证预测模型，再检查扰动下的可行域。水处理与公用工程调度沿用相同的约束分析，比较能耗、资源用量和调节频率。这些结果来自离线仿真。另一次现场试运行中，原有控制保持不变，系统只记录建议，供工程师与实际操作对照。"
     ],
     [
-      "From offline optimization to field review",
+      "Offline studies and a separate field trial",
       "I validated the quality model on held-out batches and tested feasibility under disturbances. In offline studies of water treatment and utility scheduling, the same approach compared energy use, resource demand and adjustment frequency. A separate field trial kept existing controls in place and logged recommendations for comparison with operator actions."
     ]
   ],
@@ -1461,12 +1592,12 @@ const implications={
   ],
   "systems": [
     [
-      "监控数据与签核记录如何保持一致",
-      "在全栈实现中，我将监控查询和签核写入分开处理。多人刷新时可以合并相同查询。更正和审批则要检查操作权限与记录版本，重试时避免重复提交。验证时同时核对页面显示、服务端生效值和审计历史。"
+      "怎样验证整套系统一致？",
+      "我从另一个账号重新打开报表，对照页面显示、接口返回值和数据库里的审批历史。在审批前重复提交，检查复核队列中只有一份申请。这样能同时发现页面沿用旧数据、后台提前改值和网络重试导致的重复写入。"
     ],
     [
-      "Consistency from dashboard to audit trail",
-      "I coalesce duplicate monitoring queries when several users refresh the same view. For corrections and approvals, I check permissions, record versions and duplicate submissions on retry. The test compares what the user sees with the effective value on the server and the history behind it."
+      "Checking the result from a second account",
+      "I reopen the report under a different account and compare the displayed value with the API response and the review history in storage. Before approval, retrying a submission should leave just one pending request. These checks expose stale views, premature updates and duplicate writes."
     ]
   ],
   "integration": [
@@ -1491,12 +1622,12 @@ const implications={
   ],
   "deployment": [
     [
-      "可用性、检索质量与负载表现分别验收",
-      "一条查询验证了恢复路径。发布前，我还用固定问题集复测召回率，分别计时应用冷启动、索引初始化与模型预热，并在多个 OCR 任务并发时观察 P95 延迟。这样可以区分启动开销、检索退化与高负载下的长等待。"
+      "如何判断可以交付？",
+      "用一个问题复测，只能确认一条使用路径已经恢复。我还用固定问题集检查检索召回和引用准确性，分别计时服务启动、索引加载与模型预热，再观察并发请求下的响应时间。现场团队按约定标准确认结果，并实际走一遍恢复流程。"
     ],
     [
-      "Separate recovery, retrieval quality and latency",
-      "One query exercises the recovery path. I also measure recall over a fixed question set, time startup, index initialization and model warm-up separately, and inspect P95 latency under concurrent OCR jobs. Each test isolates a different way an otherwise healthy service can fail users."
+      "What the acceptance test covers",
+      "One question checks a single path. I also use a fixed test set to evaluate retrieval and citations, time startup, index loading and model warm-up separately, and measure response times under concurrent requests. The site team reviews the results against agreed criteria and rehearses recovery."
     ]
   ],
   "immersive": [
@@ -1510,12 +1641,10 @@ const implications={
     ]
   ]
 };
-
-// Keep the main workflow separate from the independent demonstrations.
 const extensions={
  "workspace": [
-  "多轮设计中的任务与版本管理",
-  "Managing long-running design jobs",
+  "设计改版后，后台结果还能写入吗？",
+  "Which design jobs can still save their results?",
   "intent-routing",
   "任务路由与域外请求识别",
   "Routing requests outside a model’s scope",
@@ -1523,7 +1652,7 @@ const extensions={
   "Before launching a job, a system has to decide whether it can handle the request. This separate study compares classification quality with the risk of accepting out-of-scope requests."
  ],
  "generation": [
-  "从自然语言到工程工具调用",
+  "大模型如何调用工程工具并核验结果？",
   "From a design request to verified geometry",
   "sft-extraction",
   "微调后的结构化信息抽取",
@@ -1532,8 +1661,8 @@ const extensions={
   "Missing inputs must stay missing. A separate extraction study checks individual fields, full records and the handling of values with no basis in the source."
  ],
  "retrieval": [
-  "文档识别、检索与证据核验",
-  "From scanned pages to supported answers",
+  "如何核对答案引用的条款和版本？",
+  "Checking cited rules and revisions",
   "chart-vlm",
   "多模态模型如何读取图表",
   "Reading charts with a vision–language model",
@@ -1541,26 +1670,26 @@ const extensions={
   "A misread axis can corrupt every calculation that follows. This experiment examines how reading a chart contributes to answer quality."
  ],
  "vision": [
-  "视频理解与跨模态排序",
-  "Ranking text against video frames",
+  "从视频帧到七条候选描述的排序",
+  "Ranking seven descriptions for a video frame",
   "COSC-5455-Group-Project-Team7",
   "扩散模型的主体保持与构图迁移",
   "Subject preservation in image generation",
-  "检索研究考察特征能否区分相似画面。换到图像生成，检验方式随之改变，重点是构图变化后能否保留主体特征。",
+  "这里换一个视觉任务。检索时，模型要区分相似画面。生成时，即使构图改变，相机的机身、镜头和取景器也应保留原有特征。",
   "In retrieval, visual features distinguish similar scenes. In this generation study, the test is whether a change in composition preserves the subject’s defining features."
  ],
  "efficiency": [
-  "部署时如何权衡体积、质量与延迟",
-  "Trading storage for accuracy and latency",
+  "量化后，体积、准确率和延迟如何变化？",
+  "Balancing file size, accuracy and latency",
   "legalbert-kd-ner",
   "固定学生模型规模，比较蒸馏策略",
   "Distillation at a fixed model size",
   "量化改变权重精度。另一个压缩方向是训练更小的模型，在相同参数预算下比较不同监督信号带来的质量差异。",
-  "Quantization changes weight precision. Distillation offers a second route to a smaller model. Holding student size fixed isolates the effect of the training objective."
+  "Quantization changes the precision of the weights. This separate study compares two distillation strategies using student models of the same size."
  ],
  "alignment": [
-  "多源时序数据的质量与可用性",
-  "Reconstructing the data available at decision time",
+  "还原预测当时能用的数据",
+  "Reconstructing the data available at prediction time",
   "industrial-data-analyst",
   "跨周事件与统计口径",
   "Time windows in generated SQL",
@@ -1568,11 +1697,11 @@ const extensions={
   "Forecasting depends on when a value became available. Reporting depends on which part of an event belongs in the reporting window. Both require explicit time boundaries."
  ],
  "forecast": [
-  "从历史回测到预测提前量",
-  "How far ahead can the model forecast?",
+  "多步预测能提前多久捕捉峰值？",
+  "How early can a model anticipate a peak?",
   "Kaggle-EV-Purchase-Prediction",
-  "独立预测项目中的特征验证与融合",
-  "Feature validation and ensembling",
+  "另一种验证方法 · 分层交叉验证",
+  "A separate classification study with stratified folds",
   "时序预测按时间切分，独立样本的分类则可以按类别分层。这个公开项目展示如何在每一折里计算特征，避免验证数据提前参与训练。",
   "Time series call for chronological splits. For independent classification samples, stratified folds can be appropriate. This public example fits features inside each fold to protect validation data."
  ],
@@ -1586,8 +1715,8 @@ const extensions={
   "A feasible setting may be unreachable in a single move. This separate study models six-step forecasts and responses to adjustments, limiting both absolute values and changes between steps."
  ],
  "assembly": [
-  "参数化装配与设计变更复核",
-  "Checking an assembly after a design change",
+  "公差如何影响装配间隙？",
+  "How tolerances affect a sliding fit",
   "computer_graphics",
   "三维场景中的层级变换",
   "Scene hierarchies and transforms",
@@ -1604,13 +1733,13 @@ const extensions={
   "A digital model can hide a wall. A camera cannot see through it. A separate RGB-D study distinguishes directly observed surfaces from estimates made over time."
  ],
  "systems": [
-  "生产数据追溯与批记录审核",
-  "Tracing batch records through review",
+  "从浏览器到数据库，一次更正如何生效",
+  "How a correction moves through the full stack",
   "industrial-maintenance",
-  "公开维修工单的字段复核",
-  "Field verification on public work orders",
-  "批记录需要保留每次变更的依据。对于从原文提取的工单，复核重点是字段能否在原文中找到支持，以及哪些信息必须保留为空。",
-  "An amended record needs a reason for the change. Extracted work orders need a source for every populated field. This study checks both unsupported values and justified omissions."
+  "公开数据实验 · 维修工单的字段核验",
+  "Public data study · Checking fields in work orders",
+  "生产记录需要追溯到设备读数。另一项公开数据实验把同样的核对方法用于维修工单，检查每个提取字段是否有原文依据。",
+  "A batch entry can be checked against a device log. In this separate study of public maintenance records, each extracted field has to be supported by the original text."
  ],
  "integration": [
   "从通信应答追到现场响应",
@@ -1622,8 +1751,8 @@ const extensions={
   "The timing approach also separates queueing delay from inference time. This independent benchmark keeps the average request rate fixed and changes how requests arrive."
  ],
  "transfer": [
-  "中断恢复与传输完整性",
-  "Recovery and file integrity",
+  "连接中断后，文件从哪里继续传？",
+  "Where should an interrupted transfer resume?",
   "transfer-queue",
   "一批文件中断后，如何分别恢复？",
   "Recovery across a batch of files",
@@ -1631,17 +1760,17 @@ const extensions={
   "Each entry in the transfer queue has its own identity, expected length and confirmed offset. The three files in this example have progressed at different rates."
  ],
  "deployment": [
-  "离线部署、故障恢复与交接",
-  "Offline deployment and recovery",
+  "如何在工厂内网升级 AI 资料助手？",
+  "Upgrading an AI assistant on an isolated network",
   "rag-baseline",
-  "恢复后怎样复测回答质量？",
-  "Checking answer quality after recovery",
-  "系统能够返回结果后，还需要一组可复用的问题来检验答案与引文。下面是独立的合成语料实验，可用来说明怎样设计这类检查。",
-  "Once the service responds, a repeatable test set can check answers and citations. This separate study on synthetic documents illustrates the design of such a test."
+  "独立实验 · 换一种问法，引用还准确吗？",
+  "Separate study · Do citations survive rephrasing?",
+  "上面的演示验证服务恢复。下面用合成文档和成对问题检验回答与引文，说明如何把单条验收用例扩展成可重复的质量测试。",
+  "The upgrade example checks service recovery. This separate study uses synthetic documents and paired questions to show how a single acceptance case can grow into a repeatable test of answers and citations."
  ],
  "immersive": [
-  "空间交互与实时状态管理",
-  "Spatial interaction and real-time state",
+  "从手柄选中物体到合成新部件",
+  "From controller input to a crafted object",
   "vr-survival-crafting-game",
   "从物体交互延伸到合成和寻路",
   "Crafting and navigation in VR",
@@ -1726,8 +1855,24 @@ export function mountDiagrams(root,t,stories){
     slider.setAttribute('aria-valuetext',String(k)+' · '+readout(id,k,t));
     output.textContent=String(k);
     $('.flow-hint').textContent=readout(id,k,t);
-    const custom=id==='decisions'&&k!==initial;
+    if(id==='vision'){
+      const [title,body]=entries[id].steps[2];
+      $('.flow-copy h3').textContent=k===initial?title:k<rank?t('候选列表漏掉了正确阶段','The shortlist misses the correct phase'):t('正确阶段进入了候选列表','The shortlist includes the correct phase');
+      $('.flow-copy p').textContent=k===initial?body:k<rank?t('模型把 B 排在首位，正确的 D 排第三。只保留前 '+k+' 项，复核人就看不到 D。要区分检索遗漏和首选错误，可以逐步扩大候选列表，观察正确答案何时出现。','The model ranks B first and the correct phase D third. With a cutoff of '+k+', a reviewer never sees D. Raise the cutoff to find the smallest list that includes the correct phase.'):
+        t('正确的 D 排第三，在前 '+k+' 项之内。扩大列表可以让复核人看到 D，却不会改善首选 B 的判断。若保留全部七项，每帧都会命中，候选覆盖率也就无法区分模型优劣。','Phase D is third and appears in the top '+k+'. A longer list makes D visible to a reviewer, but B is still the incorrect first choice. With all seven descriptions included, every frame counts as a hit regardless of model quality.');
+    }
+    if(id==='forecast'){
+      const [title,body]=entries[id].steps[3];
+      const {pred,truth}=sequence,err=Math.abs(pred[k]-truth[k]),base=Math.abs(truth[0]-truth[k]),win=err<base;
+      $('.flow-copy h3').textContent=k===initial?title:t('第 '+k+' 步，'+(win?'模型误差更小':'最近读数更准'),(win?'The model leads':'Persistence wins')+' at step '+k);
+      $('.flow-copy p').textContent=k===initial?body:t('在同一个预测起点，模型给出 '+pred[k]+'，最近读数基线始终为 '+truth[0]+'，第 '+k+' 步实测为 '+truth[k]+'。'+(win?'模型捕捉到了读数上升的趋势，比直接沿用起点读数更准确。':'实测已经从峰值回落，模型仍估得偏高。沿用起点读数反而更接近实测。'),
+        'At step '+k+', the forecast is '+pred[k]+', the persistence baseline is '+truth[0]+' and the observed value is '+truth[k]+'. '+(win?'The model captures the rise better than simply repeating the last reading.':'The observations have fallen from their peak. The model is still too high, so the last reading is closer.'));
+    }
+    const custom=id==='decisions'&&k!==55&&k!==25;
     if(id==='decisions'){
+      alt=k===25;
+      progress.set(id,[stage,alt,k]);
+      $('[data-compare]').setAttribute('aria-pressed',String(alt));
       const [title,body]=entries[id].steps[alt?4:3];
       $('.flow-copy h3').textContent=custom?t('约束变化后，重新筛选可行方案','Recompute the feasible set'):title;
       $('.flow-copy p').textContent=custom?t('保持工况扰动不变，只调整风险上限。横轴表示调节成本，纵轴表示风险。虚线以下及线上的方案都满足要求，其中最靠左的一项成本最低。若所有方案都越界，就需要重新搜索参数。','Hold the disturbance fixed and vary the risk limit. Each point on or below the dashed line meets the constraint. The leftmost feasible point has the lowest cost. If no point qualifies, the search needs new candidates.'):body;
@@ -1756,17 +1901,26 @@ export function mountDiagrams(root,t,stories){
     progress.set(id,[stage,alt]);
     steps.forEach((el,i)=>{el.setAttribute('aria-pressed',String(i===stage));el.toggleAttribute('data-done',i<stage)});
     options();
+    // A rejected tool call or failed acceptance check must be corrected before continuing.
+    const blocked=(id==='generation'||id==='deployment')&&!!scenarios.get(id+'-2');
+    steps[3].setAttribute('aria-disabled',String(blocked));
     const [title,body]=mode?.explain(option)??info.steps[alt?4:stage];
     $('.flow-copy h3').textContent=title;
     $('.flow-copy p').textContent=body;
     const labels=stories[+opts.value];
     const names=t(labels[5],labels[6]);
     const nextName=names[stage+1];
+    if(id==='integration'&&stage===3&&!alt){
+      const second=1+2*(scenarios.get('integration-2')||0);
+      $('.flow-copy p').textContent=t('本次回放在第 '+second+' 秒收到应答。以发送时刻为零点，模拟与现场读数均在第 4 秒开始上升，随后两条曲线逐渐分开。要判断是否满足验收要求，还需分别核对变化幅度和稳定时间。','The reply arrives at '+second+' s in this replay. Both the simulated and measured traces rise four seconds after the command, then diverge. Response magnitude and settling time each need a separate check against the acceptance criteria.');
+    }
     steps[3].lastElementChild.textContent=alt?t(...alternateStep[id]):names[3];
     $('[data-advance]').textContent=mode?.remedy&&option?mode.remedy(option):stage<3?t('下一步 · '+nextName+' →','Next · '+nextName+' →'):t('从头查看 ↺','Restart ↺');
     $('[data-advance]').classList.toggle('restart',stage===3);
     $('[data-compare]').hidden=stage!==3;
     $('[data-compare]').textContent=id==='workspace'?(alt?t('恢复设计 R1','Restore R1'):t('改为设计 R2','Switch to R2')):alt?t('返回原结果','Original result'):info.compare;
+    if(alt&&id==='systems')$('[data-compare]').textContent=t('查看批准结果','Show approval');
+    if(alt&&id==='deployment')$('[data-compare]').textContent=t('查看正常交接','Show handover');
     $('[data-compare]').setAttribute('aria-pressed',String(alt));
     setting=experiment(id,stage,alt,t);
     control.hidden=!setting;
@@ -1775,9 +1929,13 @@ export function mountDiagrams(root,t,stories){
       slider.min=String(setting[1]);slider.max=String(setting[2]);
       adjust(saved??setting[3],false);
     }
-    plot($('.flow-art'),draw(id,stage,alt,t,setting?Number(slider.value):option),id,stage);
+    const argument=setting?Number(slider.value):id==='integration'&&stage===3?scenarios.get('integration-2'):option;
+    plot($('.flow-art'),draw(id,stage,alt,t,argument),id,stage);
     $('.flow-plot').setAttribute('aria-label',steps[stage].lastElementChild.textContent+' · '+$('.flow-copy p').textContent);
-    const note=id==='vision'&&stage===3?t('SurgClip · 含训练帧的完整评估集','SurgClip · Full set including training frames'):
+    const note=id==='systems'?t('全栈系统示例 · 设备读数与签字记录','Full-stack example · Readings and signed records'):
+      id==='deployment'?t('离线升级示例 · V1 原版 / V2 新版','Offline upgrade · V1 original / V2 upgrade'):
+      id==='assembly'?t('装配示例 · 尺寸与公差均为示意','Illustrative dimensions and tolerances'):
+      id==='vision'&&stage===3?t('SurgClip · 含训练帧的完整评估集','SurgClip · Full set including training frames'):
       id==='efficiency'?t('SurgClip · 压缩实验','SurgClip · Compression study'):
       id==='decisions'||id==='forecast'?t('离线仿真示例','Illustrative simulation'):
       id==='workspace'||id==='generation'?t('工程设计 · 示例参数','Illustrative design inputs'):
@@ -1787,7 +1945,12 @@ export function mountDiagrams(root,t,stories){
   }
   const set=(i,state=false)=>{
     if(i===stage&&state===alt)return;
-    if(i===0||id==='generation'&&i===3){scenarios.delete(id+'-2');scenarios.delete(id+'-3')}
+    if(i===3&&steps[3].getAttribute('aria-disabled')==='true'){
+      if(stage!==2){stage=2;alt=false;update()}
+      $('[data-advance]').focus({preventScroll:true});
+      return;
+    }
+    if(i===0){scenarios.delete(id+'-2');scenarios.delete(id+'-3')}
     stage=i;alt=state;update();
     const prefix='#projects/'+id+'/flow';
     if(location.hash===prefix||location.hash.startsWith(prefix+'/')){
@@ -1803,11 +1966,22 @@ export function mountDiagrams(root,t,stories){
     };
   });
   $('[data-advance]').onclick=()=>{
-    if(mode?.remedy&&option){scenarios.delete(id+'-'+stage);update();return}
+    if(mode?.remedy&&option){
+      const repair=option;
+      scenarios.delete(id+'-'+stage);update();
+      if(id==='deployment'){
+        $('.flow-copy h3').textContent=t('复测通过，重启前后均引用手册 A','Retest passed. Both checks open manual A.');
+        $('.flow-copy p').textContent=t((repair===1?'纠正资料索引配置后，':'恢复服务启动后，')+'重新提交同一问题，打开手册 A。再次重启 V2，重复检查，引用仍然正确。其余验收项也通过后，才能将现场用户切换到新版。',(repair===1?'After correcting the index configuration, ':'After restoring the service, ')+'the team repeats the question, restarts V2 and checks the citation again. Both runs open manual A. Switch users only after the remaining acceptance checks pass.');
+      }else{
+        $('.flow-copy h3').textContent=repair===1?t('重新求解后，孔径修正为 26 mm','The solver corrects the bore to 26 mm'):t('变更已确认，可以调用建模工具','Approval granted for the modeling call');
+      }
+      $('.flow-plot').setAttribute('aria-label',$('.flow-copy h3').textContent+' · '+$('.flow-copy p').textContent);
+      return;
+    }
     set((stage+1)%4);
   };
   $('[data-compare]').onclick=()=>{
-    if(id==='decisions'&&!alt&&Number(slider.value)!==55){adjust(55,true);return}
+    if(id==='decisions'){adjust(Number(slider.value)===55?25:55,true);return}
     set(3,!alt);
   };
   function select(i){

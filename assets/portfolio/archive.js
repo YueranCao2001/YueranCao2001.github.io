@@ -1,4 +1,4 @@
-import {plot,dispose} from './ink.js?v=prism-39';
+import {plot,dispose} from './ink.js?v=prism-42';
 // [Repository, titles in Chinese and English, summaries in Chinese and English]
 const groups=[
   [
@@ -172,7 +172,7 @@ const traces={
     ["固定参数量","只蒸馏输出","两阶段蒸馏"],
     ["Model size","Logits only","Two stages"],
     ["教师模型有 1.08 亿个参数。两种蒸馏方案都使用 6,640 万参数的学生模型，规模约为教师模型的 61.5%。在同一参数预算下，才能比较两种训练方案保留了多少实体识别能力。","基线方案只拟合教师对各标签输出的原始分数。相同测试集上，教师的 F1 为 0.7807，学生为 0.5122。两者相差 0.2685，这也是评估后续改进的基准。","两阶段蒸馏将学生模型的 F1 提高到 0.6361，在不增加参数的情况下追回 0.1239。与教师的差距缩小到 0.1446，相当于弥补了原有差距的 46%。"],
-    ["Both distillation runs use a 66.4M-parameter student, 61.5% the size of the 108M teacher. Holding student size constant isolates the effect of the training strategy on legal entity recognition.","The baseline student learns from the teacher’s raw label scores, or logits. On the same legal NER test, F1 falls from 0.7807 to 0.5122. The resulting gap of 0.2685 sets the benchmark for the second run.","Two-stage distillation raises F1 to 0.6361 without adding parameters. The gain of 0.1239 closes about 46% of the original gap, leaving a difference of 0.1446 from the teacher."]
+    ["Both distillation runs use a 66.4M-parameter student, 61.5% the size of the 108M teacher. The two training strategies can therefore be compared at the same parameter budget on the legal entity recognition task.","The baseline student learns from the teacher’s raw label scores, or logits. On the same legal NER test, F1 falls from 0.7807 to 0.5122. The resulting gap of 0.2685 sets the benchmark for the second run.","Two-stage distillation raises F1 to 0.6361 without adding parameters. The gain of 0.1239 closes about 46% of the original gap, leaving a difference of 0.1446 from the teacher."]
   ],
   "Kaggle-EV-Purchase-Prediction": [
     ["分层五折","频率编码","融合收益"],

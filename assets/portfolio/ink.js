@@ -171,7 +171,7 @@ function diagramParticles(cloud,before){
   let j=0;
   const spatial=kind===2||(id==='generation'&&n>=2);
   const sweep=kind===1;
-  const reverse=before&&related&&before.n>n;
+  const reverse=id==='systems'?n===3:before&&related&&before.n>n;
   for(const p of cols){
     const [x,y,z,c,a,size,along]=p,match=prior.get(key(p));
     const nx=x/width,ny=y/height;
@@ -281,7 +281,7 @@ function compactParticles(cloud,before){
       delay=.27*nx+.14*ny+.14*k;arc=.23*Math.sin(phase);
     }
     const sourceAlpha=before ? 0:.27+.23*r;
-    const beam=kind===1?nx:kind===2?1-ny:nx*.56+ny*.44;
+    const beam=id==='systems'&&n===3?1-nx:kind===1?nx:kind===2?1-ny:nx*.56+ny*.44;
     if(held){
       [sx,sy,sz]=held;spin=0;arc=0;delay=0;
     }
