@@ -40,9 +40,26 @@ function timeline(main,t){
   const tick=years;
   chart.style.setProperty('--years',tick);
   chart.innerHTML='<div class="career-ticks">'+Array.from({length:tick},(_,i)=>'<span><em>20</em>'+String(first+i).slice(-2)+'</span>').join('')+'</div>';
-  for(const [label,ranges] of dates){
+  // Category labels and the corresponding rails always share one grid row.
+  const marks=[
+    'M3 7h18v13H3z M8 7V4h8v3 M3 11q9 4 18 0 M12 12v3',
+    'M9 3h6 M10 3v6L4 19q-.7 2 1.8 2h12.4q2.5 0 1.8-2L14 9V3 M7.5 13.5q2.5-1 4.5 0t4.5 0',
+    'M3 4h18v13H3z M7 21l3-4m7 4-3-4 M7 12l3-3 3 2 4-4',
+    'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7'
+  ];
+  const lanes=[];
+  for(const [index,[label,ranges]] of dates.entries()){
     const title=document.createElement('span'),track=document.createElement('div');
-    title.textContent=label;track.className='career-lane';chart.append(title,track);
+    title.className='career-heading';
+    title.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+marks[index]+'"/></svg>';
+    title.append(label);
+    track.className='career-lane';
+    for(const el of [title,track]){
+      el.style.gridRow=String(index+2);
+      el.dataset.lane=String(index);
+    }
+    chart.append(title,track);
+    lanes.push({title,track});
     for(const [a,b,c,d,node,tag,what,id] of ranges){
       if(!node)continue;
       const start=(a-first)*12+b-1,finish=c?(c-first)*12+d:end;
@@ -55,9 +72,7 @@ function timeline(main,t){
       btn.style.setProperty('--draw-duration',Math.round(460+6*(finish-start))+'ms');
       btn.dataset.kind=id;
       btn.dataset.label=what;btn.dataset.dates=description.slice(what.length+3);
-      btn.style.setProperty('--start',btn.style.left);
-      btn.style.setProperty('--span',btn.style.width);
-      btn.innerHTML='<i aria-hidden="true"></i><span class="career-tag"></span>';
+      btn.innerHTML='<i aria-hidden="true"><b></b></i><span class="career-tag"></span>';
       if(!c)btn.classList.add('now');
       btn.lastElementChild.textContent=tag;
       btn.setAttribute('aria-pressed','false');
@@ -100,7 +115,10 @@ function timeline(main,t){
     chart.style.setProperty('--range-start',btn.style.left);
     chart.style.setProperty('--range-size',btn.style.width);
     chart.style.setProperty('--range-mid',50*(start+finish)/span+'%');
+    chart.dataset.tone=btn.parentElement.dataset.lane;
     ticks.dataset.period=btn.getAttribute('aria-label');
+    ticks.dataset.role=btn.dataset.label;
+    ticks.dataset.dates=btn.dataset.dates;
     yearsShown.forEach((el,i)=>el.toggleAttribute('data-year',i*12<finish&&(i+1)*12>start));
   }
   for(const item of entries){
@@ -112,13 +130,45 @@ function timeline(main,t){
     btn.onblur=()=>{if(focused===item){focused=null;highlight()}};
     btn.onkeydown=e=>{if(e.key==='Escape'){hovered=focused=null;highlight()}};
   }
-  // Leave narrow bars at their true length. Move their labels alongside instead of clipping them.
+  // Centre every label above its own interval. When two labels collide, move
+  // both just far enough apart, preserving their order and the date scale.
   function fitLabels(){
-    const widths=entries.map(({btn})=>btn.lastElementChild.offsetWidth+7>btn.clientWidth);
-    entries.forEach(({btn},i)=>btn.toggleAttribute('data-outside',widths[i]));
+    const placements=[];
+    for(const {title,track} of lanes){
+      const bounds=track.getBoundingClientRect();
+      if(!bounds.width)continue;
+      const inset=Math.max(0,title.getBoundingClientRect().right-bounds.left);
+      const items=[...track.children].map(btn=>{
+        const box=btn.getBoundingClientRect(),tag=btn.lastElementChild;
+        return {tag,centre:box.left+box.width/2-bounds.left,width:tag.getBoundingClientRect().width};
+      });
+      const room=bounds.width-inset-items.reduce((total,item)=>total+item.width,0);
+      const gap=Math.max(2,Math.min(16,bounds.width*.036,room/items.length));
+      const left=inset?inset+gap:0;
+      const groups=[];
+      let cursor=left;
+      for(const item of items){
+        item.ideal=cursor+item.width/2;
+        cursor+=item.width+gap;
+        let group={offset:item.centre-item.ideal,items:[item]};
+        while(groups.length&&groups.at(-1).offset>group.offset){
+          const prior=groups.pop();
+          const count=prior.items.length+group.items.length;
+          group.offset=(prior.offset*prior.items.length+group.offset*group.items.length)/count;
+          group.items=prior.items.concat(group.items);
+        }
+        groups.push(group);
+      }
+      const limit=Math.max(0,bounds.width-cursor+gap);
+      for(const group of groups){
+        const offset=Math.min(limit,Math.max(0,group.offset));
+        for(const item of group.items)placements.push([item.tag,item.ideal+offset-item.centre]);
+      }
+    }
+    for(const [tag,dx] of placements)tag.style.setProperty('--shift',dx.toFixed(2)+'px');
   }
   const fit=new ResizeObserver(fitLabels);
-  fit.observe(chart);
+  for(const {track,title} of lanes){fit.observe(track);fit.observe(title)}
   for(const {btn} of entries)fit.observe(btn.lastElementChild);
   fitLabels();
   let reveal,revealTimer;
@@ -148,7 +198,7 @@ function timeline(main,t){
     frame=0;
     if(pinned)return;
     const top=document.querySelector('.site-header').getBoundingClientRect().bottom;
-    chart.toggleAttribute('data-below',chart.getBoundingClientRect().top<top+18);
+    chart.toggleAttribute('data-below',chart.getBoundingClientRect().top<top+(innerWidth<420?50:30));
     const line=top+(innerHeight-top)*.29;
     let node=entries[0].node;
     for(const entry of entries){

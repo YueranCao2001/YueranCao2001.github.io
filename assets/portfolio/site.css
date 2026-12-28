@@ -678,12 +678,6 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 }
 
 /* Work history, reports and correspondence */
-.career-chart {display:grid;grid-template-columns:clamp(105px,14vw,180px) minmax(0,1fr);align-items:center;gap:0;margin:0 0 24px;padding:12px 0 16px;border-block:1px solid var(--line);font-size:13px;color:var(--muted)}
-.career-ticks {display:grid;grid-column:2;grid-template-columns:repeat(var(--years),1fr);font:12px var(--mono);margin:0 0 7px}
-.career-lane{background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100% / var(--years)));box-shadow:inset -1px 0 var(--line);height:33px;position:relative}
-.career-lane button{position:absolute;inset-block:0;padding:0;display:flex;align-items:center;background:none;border:0;min-width:0;color:var(--text)}
-.career-lane i {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;width:100%;font:550 11.5px/22px var(--sans);height:22px;background:color-mix(in srgb,var(--sea) 21%,var(--bg));border-left:3px solid var(--sea);border-radius:2px;text-align:center}
-.career-lane button.now i{border:0}
 .experience:focus,.education-item:focus,.research-role:focus {outline:2px solid var(--accent);outline-offset:5px}
 .case-viewer,.history-page,.work-catalog,.project-page {min-width:0}
 #results .score-cell {background:linear-gradient(to right,var(--sea) 0 var(--rate),var(--line) var(--rate) 100%) no-repeat center calc(100% - 8px)/calc(100% - 32px) 4px;padding-bottom:21px;font-variant-numeric:tabular-nums}
@@ -719,13 +713,12 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
   .folio-words>.intro-links{animation-delay:.18s}
   .map-fill:after,.size-chart i:before{animation:draw-bar .68s var(--settle) backwards;transform-origin:left}
   @keyframes draw-bar{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
-  .work-plate figcaption a,.topic-strip button:before,.guide-row,.case-current a,.career-lane i {transition:color .2s,background-color .28s,transform .36s var(--settle)}
+  .work-plate figcaption a,.topic-strip button:before,.guide-row,.case-current a {transition:color .2s,background-color .28s,transform .36s var(--settle)}
   .topic-strip button:hover:before{transform:scaleY(1.65)}
   .guide-row:focus-within,.guide-row:hover{transform:translateY(-2px)}
 }
 @media(max-width:860px){
  #contact-section.contact-section{gap:3%;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
- .career-lane i{font-size:10px}
 }
 @media(max-width:760px){
  #contact-section.contact-section{display:flex;flex-direction:column;gap:22px}
@@ -733,11 +726,6 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
  #contact-section .section-body{width:100%}
  .contact-orbit .zone-pair {padding-top:6px;display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
  .zone-pair time{display:inline;margin-left:6px;font-size:14px}
- .career-chart{grid-template-columns:87px minmax(0,1fr);margin:0 0 12px;font-size:12px}
- .career-ticks {font-size:10.5px}
- .career-lane {height:34px}
- .career-lane i{height:18px;font-size:0}
- .career-lane button:before{content:'';position:absolute;inset:1px -2px}
  #results .table-scroll table{width:100%;min-width:0;table-layout:fixed}
  #results .table-scroll td,#results .table-scroll th {min-width:0;padding-inline:6px;font-size:12px}
  #results .table-scroll :is(td,th):first-child{width:44%;white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}
@@ -762,19 +750,15 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 .highlights p {text-wrap:balance}
 .project-page .architecture img {object-fit:contain}
 :root[data-theme=dark] .project-page .architecture img{background:#f6f8fa}
-.career-ticks em{font-style:normal}
 @media(max-width:760px){
   .benchmarks{grid-template-columns:1fr}
   .benchmarks h3{font-size:16px}
   .benchmarks p{font-size:14px}
-  .career-ticks em{display:none}
-  .career-ticks span{font-size:11px}
 }
-@media(min-width:761px) and (max-width:950px){.career-lane .now i{font-size:9px}}
 
 .intro-name h1,.page-heading h1,.contact-text,.case-current h2,.benchmarks h3 {text-wrap:balance}
-.work-plate button:focus-visible,.career-lane button:focus-visible,.map-item:focus-visible,.topic-strip button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(forced-colors:active){.career-lane button,.map-fill,.bench-measure i{border:1px solid ButtonText}}
+.work-plate button:focus-visible,.map-item:focus-visible,.topic-strip button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(forced-colors:active){.map-fill,.bench-measure i{border:1px solid ButtonText}}
 
 .markdown-body .note-figure{display:block;max-width:100%;border:0;cursor:zoom-in}
 .markdown-body .note-figure img{display:block;width:100%;height:auto}
@@ -967,18 +951,15 @@ main h2[tabindex="-1"]:focus-visible{outline-offset:7px}
  .history-page .research-role h4{font-size:15px}
  .history-page .research-role>p{font-size:14px}
  .history-page .experience.current .experience-body>p{font-size:14.5px}
- .career-chart{font-size:11px}
 }
 
 .history-page :is(.experience,.research-role,.education-item):focus:not(:focus-visible){outline:none}
 .history-page :is(.experience,.research-role,.education-item):focus-visible{outline:1px solid var(--line);outline-offset:6px}
 .history-page .experience-body>p,.history-page .research-role>p{ text-wrap:pretty }
 @media(max-width:760px){
- .career-lane button.now i{min-width:0;font-size:0}
  .net-controls .net-motion{padding-inline:0}
  .net-head h2{margin-bottom:0}
 }
-@media(min-width:761px) and (max-width:1040px){.career-lane i{font-size:9px}}
 @media(max-width:405px){.stack-map .stack-head{align-items:center;gap:6px}.stack-map .stack-head h2{font-size:clamp(21px,5.85vw,24px)}.net-controls .net-motion{width:30px;height:34px}.net-controls button{font-size:12px;min-height:33px;padding:5px 8px}.net-controls,.net-controls [role=group]{gap:2px}}
 @media(max-width:352px){.stack-map .stack-head h2{font-size:20px}.net-controls .net-motion{width:27px}.net-controls button{padding-inline:6px}}
 
@@ -994,60 +975,6 @@ main h2[tabindex="-1"]:focus-visible{outline-offset:7px}
  .net-controls [role=group] button{min-height:36px}
 }
 
-/* Four compact rows. Text sits outside any bar too short to contain it. */
-.career-chart:focus-visible {outline:2px solid var(--sea);outline-offset:3px}
-.career-tag {
-  position:absolute;left:50%;transform:translateX(-50%);width:max-content;white-space:nowrap;
-  font:550 11.5px/22px var(--sans);color:var(--text);padding:0;z-index:1
-}
-.career-lane [data-kind=software] i {box-shadow:-2px 0 var(--bg)}
-.career-lane button[data-highlight] .career-tag {color:var(--bg)}
-.career-lane [data-outside] .career-tag {left:auto;right:calc(100% + 5px);transform:none}
-.career-lane :is([data-kind=software],[data-kind=llm])[data-outside] .career-tag {right:auto;left:calc(100% + 5px)}
-.career-lane button[data-highlight][data-outside] .career-tag {color:var(--accent)}
-@media screen and (min-width:761px) and (max-width:1100px) {
-  .career-chart {grid-template-columns:104px minmax(0,1fr)}
-  .career-tag {font-size:11px}
-  @supports (width:100cqw){
-    #experience-section {container-type:inline-size}
-    #experience-section .career-chart#timeline {width:100cqw;margin-inline-start:calc(100% - 100cqw)}
-  }
-}
-@media screen and (max-width:760px) {
-  .career-chart {grid-template-columns:clamp(70px,17vw,106px) minmax(0,1fr);padding-top:6px}
-  .career-ticks {margin-bottom:5px}
-  .career-lane {height:46px}
-  .career-lane button i,.career-lane button.now i {height:7px;top:10px;border-left-width:2px}
-  .career-lane button::before {content:none}
-  .career-chart .career-lane button .career-tag {
-    top:0;right:auto;left:50%;transform:translateX(-50%);line-height:26px;font-size:11px;color:var(--text)
-  }
-  .career-chart .career-lane button[data-highlight] .career-tag {color:var(--accent)}
-  .career-chart .career-lane :is([data-kind=games],[data-kind=nlp]) .career-tag {
-    left:auto;right:2px;transform:none
-  }
-  .career-chart .career-lane :is([data-kind=software],[data-kind=llm]) .career-tag {
-    left:5px;right:auto;transform:none
-  }
-  .career-chart .career-lane :is([data-kind=medical],[data-kind=fde]) .career-tag {
-    left:auto;right:0;transform:none
-  }
-  .career-chart .career-lane [data-kind=pm] .career-tag {left:auto;right:100%;transform:none}
-  /* Both intervals include August. Anchor the labels to opposite sides of that month. */
-  .career-chart .career-lane [data-kind=software] .career-tag {left:calc(100% / 13 + 7px)}
-  .career-tag::before {content:"";position:absolute;inset:0 0 -7px}
-}
-@media screen and (min-width:461px) and (max-width:760px) {
-  .career-chart .career-lane [data-kind=pm] .career-tag {right:auto;left:50%;transform:translateX(-50%)}
-}
-@media screen and (max-width:365px){
-  .career-chart {grid-template-columns:63px minmax(0,1fr);font-size:11px}
-  .career-chart .career-lane button .career-tag {font-size:10px}
-}
-@media (prefers-reduced-motion:no-preference){
-  .career-chart.timeline-in button:not([data-seen]) .career-tag {animation:career-label .32s ease-out var(--draw-delay) backwards}
-  @keyframes career-label {from{opacity:0}}
-}
 .entry-fallback {max-width:660px;margin:clamp(40px,11vh,120px) auto;padding-inline:12px}
 .entry-fallback h1 {font:500 clamp(34px,6vw,58px)/1.1 var(--serif,Georgia,serif);letter-spacing:-.04em}
 .entry-fallback nav {display:flex;flex-wrap:wrap;gap:8px 22px}
@@ -1807,9 +1734,6 @@ main .markdown-body :is(code, pre, kbd, samp, .katex, .note-equation) {
 .org-pair .org-marks {background:#fff;border-radius:10px}
 :root[data-theme=dark] .org-pair .org-marks {background:#f5f6f3;border:1px solid #ffffff24}
 .org-marks .org-company {width:94%;height:auto;object-fit:contain;max-height:100%}
-.career-lane button[aria-pressed=true] i {background:var(--accent);color:var(--bg);box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--accent)}
-.career-lane button[aria-pressed=true]::before {font-weight:650;color:var(--accent)}
-.career-lane button[aria-pressed=true]::after {color:var(--accent)}
 main :is(time,.date,.bar-row,table,.size-chart,.score,.metric-number,.bench-measure) {font-variant-numeric:tabular-nums}
 html[lang=en] main :is(p,li,dd) {hyphens:manual}
 html[lang=en] .contact-section .contact-text {text-wrap:pretty}
@@ -2017,7 +1941,6 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
     border-radius:3px;box-shadow:none;outline:1px solid var(--line);outline-offset:-1px;
   }
   .home-page .identity {row-gap:6px}
-  .career-chart#timeline {width:100%;margin:0 0 28px;border-top:0;padding-top:16px}
 }
 @media screen and (min-width:981px) {
   .home-page .folio-intro,html[lang=en] .home-page .folio-intro {padding-top:clamp(14px,1.35vw,22px)}
@@ -2321,60 +2244,158 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
 }
 .trace-options button[title][aria-pressed=true]::after{background:var(--accent)}
 
-/* Reveal the time intervals when the chart reaches the viewport. Keep the type at its native size. */
-.career-chart .career-ticks {position:relative}
-.career-chart .career-ticks span,.career-chart>span {transition:color .18s}
-.career-chart .career-ticks [data-year],.career-chart>[data-row] {color:var(--accent);font-weight:650}
-.career-lane i {position:relative}
-.career-lane button[data-highlight] i {color:var(--bg);background:var(--accent)}
-.career-chart[data-preview] .career-lane [aria-pressed=true]:not([data-highlight]) i {box-shadow:none;color:var(--text);background:color-mix(in srgb,var(--accent) 23%,var(--bg))}
-@media screen and (min-width:761px) {
+
+/* A single label line above each rail, independent of the duration. */
+@media screen {
+  .career-chart {
+    --label-w:clamp(106px,16%,148px);
+    --row:55px;
+    --bar:8px;
+    --baseline:15px;
+    --rule:color-mix(in srgb,var(--line) 74%,transparent);
+    --work:#2b60b8;--research:#0c766e;--teaching:#7657ac;--education:#526d8c;
+    position:relative;isolation:isolate;display:grid;grid-template-columns:var(--label-w) minmax(0,1fr);
+    width:100%;margin:0 0 30px;padding:8px 0 13px;border-bottom:1px solid var(--line);
+    color:var(--text);font:500 13px/1.35 var(--sans)
+  }
+  [data-theme=dark] .career-chart {
+    --work:#84b6ff;--research:#59d4be;--teaching:#c0a6fa;--education:#9cb5d4;
+    --rule:color-mix(in srgb,var(--line) 88%,transparent)
+  }
+  .career-chart [data-lane="0"],.career-chart[data-tone="0"] {--tone:var(--work)}
+  .career-chart [data-lane="1"],.career-chart[data-tone="1"] {--tone:var(--research)}
+  .career-chart [data-lane="2"],.career-chart[data-tone="2"] {--tone:var(--teaching)}
+  .career-chart [data-lane="3"],.career-chart[data-tone="3"] {--tone:var(--education)}
+  .career-chart:focus-visible {outline:none}
+  .career-chart:focus-visible .career-heading[data-row] {color:var(--tone)}
+  .career-ticks {
+    grid-column:2;display:grid;grid-template-columns:repeat(var(--years),minmax(0,1fr));position:relative;
+    text-align:center;color:var(--muted);font:500 12px/28px var(--mono);margin-bottom:1px
+  }
+  .career-ticks em {font-style:normal}
+  .career-ticks [data-year] {color:var(--tone);font-weight:700}
+  .career-heading {
+    grid-column:1;display:flex;align-items:center;gap:10px;align-self:end;justify-self:start;
+    line-height:24px;margin-bottom:calc(var(--baseline) + 8px);
+    color:var(--text);font-size:14px;font-weight:600;white-space:nowrap
+  }
+  .career-heading svg {
+    width:18px;height:18px;fill:none;stroke:var(--tone);stroke-width:1.7;
+    stroke-linejoin:round;stroke-linecap:round
+  }
+  .career-lane {
+    position:relative;grid-column:2;height:var(--row);
+    background:linear-gradient(var(--rule),var(--rule)) 0 calc(100% - var(--baseline))/100% 1px no-repeat
+  }
+  .career-lane::after {
+    content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+    background:linear-gradient(to right,var(--rule) 1px,transparent 1px) 0 calc(100% - var(--baseline) + 4px)/calc(100% / var(--years)) 9px repeat-x
+  }
+  .career-lane button {
+    position:absolute;inset-block:0;margin:0;padding:0;border:0;background:none;
+    color:var(--text);min-width:0;appearance:none;text-align:center;font:inherit
+  }
+  .career-tag {
+    position:absolute;left:calc(50% + var(--shift,0px));bottom:calc(var(--baseline) + 8px);
+    transform:translateX(-50%);z-index:1;display:block;width:max-content;white-space:nowrap;
+    font:550 13px/24px var(--sans);letter-spacing:.005em
+  }
+  .career-tag::after {content:"";position:absolute;inset:-4px 0 -6px}
+  .career-lane i {
+    display:block;position:absolute;left:0;bottom:calc(var(--baseline) - var(--bar)/2 + .5px);
+    height:var(--bar);width:100%;pointer-events:none
+  }
+  .career-lane b {
+    display:block;position:absolute;inset:0;overflow:hidden;border-radius:99px;
+    background:linear-gradient(95deg,var(--tone),color-mix(in srgb,var(--tone) 68%,var(--bg)));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 22%,transparent)
+  }
+  /* August is shared. Let the two intervals meet at the middle of that month. */
+  .career-lane [data-kind=games] b {right:calc(12.5% + 1.5px)}
+  .career-lane [data-kind=software] b {left:calc(100% / 26 + 1.5px)}
+  .career-lane button.now i::after {
+    content:"";position:absolute;top:50%;right:0;transform:translateY(-50%);width:var(--bar);height:var(--bar);
+    border-radius:50%;background:var(--tone);
+    box-shadow:0 0 0 2px var(--bg),0 0 0 5px color-mix(in srgb,var(--tone) 16%,transparent)
+  }
+  .career-lane button:focus-visible {outline:none}
+  .career-lane button:focus-visible .career-tag {outline:2px solid var(--tone);outline-offset:2px;border-radius:4px}
+  .career-lane [data-highlight] .career-tag,.career-lane button:active .career-tag,
+  .career-chart[data-preview] .career-heading[data-row] {color:var(--tone)}
+  .career-lane [data-highlight] b {background:var(--tone)}
+  .career-chart[data-preview] [data-highlight] b {box-shadow:0 2px 8px color-mix(in srgb,var(--tone) 27%,transparent)}
   .career-lane::before {
-    content:"";position:absolute;inset-block:0;left:var(--range-start);width:var(--range-size);
-    pointer-events:none;background:color-mix(in srgb,var(--accent) 6%,transparent);
-    border-inline:1px solid color-mix(in srgb,var(--accent) 24%,transparent);
-    opacity:0;box-sizing:border-box
+    content:"";position:absolute;z-index:-1;inset-block:0;left:var(--range-start);width:var(--range-size);
+    background:color-mix(in srgb,var(--tone) 6%,transparent);pointer-events:none;opacity:0
   }
-  .career-chart[data-preview] .career-lane::before {opacity:1}
+  .career-chart[data-preview] .career-lane::before {opacity:1;background:var(--window)}
+  .career-chart[data-preview] {--window:color-mix(in srgb,var(--tone) 6%,transparent)}
   .career-ticks::after {
-    content:attr(data-period);position:absolute;bottom:calc(100% + 6px);z-index:1;
-    left:clamp(0px,calc(var(--range-mid) - 174px),calc(100% - 348px));width:348px;
-    text-align:center;color:var(--text);font:550 12px/24px var(--sans);white-space:nowrap;
-    background:var(--surface);border:1px solid var(--line);border-radius:7px;
-    box-shadow:0 3px 12px #05162613;opacity:0;pointer-events:none
+    content:attr(data-period);position:absolute;z-index:3;bottom:calc(100% + 5px);pointer-events:none;
+    left:clamp(min(175px,50%),var(--range-mid),max(50%,100% - 175px));
+    transform:translateX(-50%);opacity:0;width:max-content;max-width:100%;box-sizing:border-box;
+    border-radius:7px;background:var(--text);box-shadow:0 3px 12px #06162a1c;color:var(--bg);
+    padding:7px 12px;font:500 12px/1.4 var(--sans);font-variant-numeric:tabular-nums
   }
+  .career-chart[data-below] .career-ticks::after {bottom:auto;top:calc(100% + 4 * var(--row) + 4px)}
   .career-chart[data-preview] .career-ticks::after {opacity:1}
-  .career-chart[data-below] .career-ticks::after {bottom:auto;top:calc(100% + 146px)}
-  .career-chart[data-preview] [data-highlight] i {box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 22%,transparent)}
 }
-@media (prefers-reduced-motion:no-preference) {
+@media screen and (min-width:761px) and (max-width:1100px) {
+  @supports (width:100cqw){
+    #experience-section {container-type:inline-size}
+    #experience-section .career-chart {width:100cqw;margin-inline-start:calc(100% - 100cqw)}
+  }
+}
+@media screen and (max-width:760px) {
+  .career-chart {--row:52px;--baseline:14px;--bar:7px;--label-w:104px;margin-bottom:24px;padding:4px 0 12px}
+  .career-heading {gap:6px;font-size:13px}
+  .career-heading svg {width:16px;height:16px}
+  .career-tag {font-size:12px}
+  .career-ticks {font-size:11px}
+}
+@media screen and (max-width:570px){
+  .career-chart {grid-template-columns:minmax(0,1fr);--bar:6px;--row:51px;--baseline:13px}
+  .career-lane,.career-ticks {grid-column:1}
+  .career-heading {z-index:1;font-size:12px;gap:5px}
+  .career-heading svg {width:15px;height:15px}
+}
+@media screen and (max-width:419px) {
+  html[lang=en] .career-ticks::after {content:attr(data-role) "\A" attr(data-dates);white-space:pre-line}
+}
+@media screen and (max-width:400px) {
+  .career-tag,.career-heading {font-size:11.5px}
+}
+@media screen and (max-width:350px) {
+  .career-tag,.career-heading {font-size:11px}
+  .career-heading svg {width:13px;height:13px}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
   .career-chart.timeline-in button:not([data-seen]) i {
     animation:career-reveal var(--draw-duration) cubic-bezier(.25,.66,.22,1) var(--draw-delay) backwards
   }
+  .career-chart.timeline-in button:not([data-seen]) .career-tag {animation:career-label .32s ease-out var(--draw-delay) backwards}
   .career-chart.timeline-in .career-ticks span {animation:career-date .45s var(--settle) var(--tick-delay) backwards}
-  .career-lane button i::after {
+  .career-lane::before {transition:left .26s var(--settle),width .26s var(--settle),opacity .15s}
+  .career-heading,.career-tag,.career-ticks span {transition:color .18s}
+  .career-lane i {transition:transform .28s var(--settle)}
+  .career-chart[data-preview] [data-highlight] i {transform:scaleY(1.14)}
+  .career-lane b::after {
     content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(110deg,transparent 25%,#fff5,transparent 75%);transform:translateX(-105%)
+    background:linear-gradient(110deg,transparent 20%,#fff7,transparent 80%);transform:translateX(-105%)
   }
-  .career-chart[data-preview] [data-highlight] i::after {animation:career-light .67s ease-out both}
-  .career-lane button:active i {transform:scaleY(.78)}
+  .career-chart[data-preview] [data-highlight] b::after {animation:career-light .7s ease-out both}
+  .career-lane button:active i {transform:scaleY(.8)}
+  .career-ticks::after {transition:opacity .15s}
   @keyframes career-reveal {
-    0% {opacity:0;clip-path:inset(-5px calc(100% + 5px) -5px -5px)}
+    0% {opacity:0;clip-path:inset(-6px calc(100% + 6px) -6px -6px)}
     30% {opacity:1}
-    100% {opacity:1;clip-path:inset(-5px)}
+    100% {opacity:1;clip-path:inset(-6px)}
   }
+  @keyframes career-label {from{opacity:0}}
   @keyframes career-light {to{transform:translateX(106%)}}
   @keyframes career-date {from{opacity:.25;transform:translateY(4px)}}
 }
-@media screen and (min-width:761px) and (prefers-reduced-motion:no-preference) {
-  .career-lane::before {transition:left .28s var(--settle),width .28s var(--settle),opacity .18s}
-  .career-ticks::after {transform:translateY(4px);transition:opacity .14s,transform .26s var(--settle),left .27s var(--settle)}
-  .career-chart[data-preview] .career-ticks::after {transform:translateY(0)}
-  .career-chart[data-preview] [data-highlight] i {transform:translateY(-1px)}
-}
-@media screen and (max-width:760px) {
-  .career-chart.timeline-in button i {--draw-duration:.54s}
-  .career-lane button:active i {background:var(--accent)}
-  .career-lane button:active::before,.career-lane button:active::after {color:var(--accent)}
-  .career-lane button:focus-visible::before,.career-lane button:focus-visible::after {color:var(--accent)}
+@media(forced-colors:active) {
+  .career-lane b {background:ButtonText;forced-color-adjust:none}
+  .career-heading svg {stroke:CanvasText}
 }
