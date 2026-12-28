@@ -1985,7 +1985,8 @@ export function mountDiagrams(root,t,stories){
     set((stage+1)%4);
   };
   $('[data-compare]').onclick=()=>{
-    if(id==='decisions'){adjust(Number(slider.value)===55?25:55,true);return}
+    // Animate discrete changes. Only continuous slider input needs instant redraws.
+    if(id==='decisions'){update(Number(slider.value)===55?25:55);return}
     set(3,!alt);
   };
   function select(i){
