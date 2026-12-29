@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-73';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-74';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-76';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-76';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-75';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-76';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -59,7 +59,6 @@ const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(
   office:'<path class="facade" d="M4 21V5l10-3v19ZM14 8l6 2v11h-6Z"/><path d="M2 21h20M4 21V5l10-3v19M14 8l6 2v11M7.5 8h.15m3.05-1h.15M7.5 11.5h.15m3.05-1h.15M7.5 15h.15m3.05-1h.15M17 12.5h.2m-.2 3.3h.2M8 21v-3h2v3"/>',
   campus:'<path class="facade" d="m2 8 10-5.5L22 8v1H2Z"/><path d="m2 8 10-5.5L22 8v1H2ZM5 11.5v6m4.7-6v6m4.6-6v6m4.7-6v6M4 18.5h16M2 21h20"/><circle cx="12" cy="6.4" r=".85" fill="currentColor" stroke="none"/>',
   pin:'<path class="facade" d="M19 9.25C19 13.5 12 20 12 20S5 13.5 5 9.25a7 7 0 0 1 14 0Z"/><path d="M19 9.25C19 13.5 12 20 12 20S5 13.5 5 9.25a7 7 0 0 1 14 0Z"/><circle cx="12" cy="9.25" r="2.55"/><path opacity=".7" d="M6.5 17.7C.2 19.4 5 22 12 22s11.8-2.6 5.5-4.3"/>',
-  location:'<path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>'
 }[name]||'')+'</svg>';
 const routes=[['home','首页','Home'],['projects','作品','Projects'],['experience','经历','Experience'],['learning','笔记','Notes'],['contact','联系','Contact']];
 function translate(scope){if(lang!=='en')return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest('script,style,pre,[translate="no"]'))continue;const raw=node.nodeValue,key=raw.trim();if(words[key])node.nodeValue=raw.replace(key,words[key]);}for(const el of scope.querySelectorAll('*'))for(const attr of ['aria-label','title','alt','placeholder']){const value=el.getAttribute(attr);if(words[value])el.setAttribute(attr,words[value]);else if(attr==='aria-label'&&value?.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));}}
@@ -512,8 +511,25 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     affiliation.innerHTML=labName();
     const address=document.createElement('span');
     address.className='org-place shared-location';
-    address.innerHTML=icon('location')+esc(location);
+    address.innerHTML=icon('pin')+esc(location);
     $('.experience.current .item-top').after(address);
+    const addCloud=(parent,key,full=false)=>{
+      const fig=document.createElement('figure');
+      fig.className='career-cloud'+(full?' lead-cloud':'');
+      fig.dataset.figure=key;
+      fig.innerHTML='<div class="cloud-surface" aria-hidden="true"></div><div class="cloud-bar">'+
+        '<button type="button" aria-label="'+t('重播粒子动画','Replay animation')+'"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg></button></div>';
+      parent.append(fig);
+      return fig;
+    };
+    addCloud($('.current .role-heading',main),'aisle',true);
+    const modes=['survey','generation','retrieval','decisions','graphics','integration'];
+    main.querySelectorAll('.current .fde-details').forEach((detail,i)=>{
+      const fig=addCloud(detail,modes[i]);
+      detail.querySelector('summary').after(fig);
+    });
+    for(const node of main.querySelectorAll('.experience.past'))addCloud(node.querySelector('.role-heading'),node.dataset.field);
+    for(const key of ['practice','honors','education'])addCloud($('#'+key+(key==='education'?'-section':'')+' .section-mark',main),key);
   }
   if(current.view==='projects'){
     const tail=$('[data-project-tail]');
@@ -578,6 +594,14 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     nearNotes.observe(holder);
     const stop=mountGallery($('.work-plate'),t,current.path,false,null,Boolean(restore||reference));
     cleanup=()=>{nearNotes.disconnect();stop();stopStack?.();unsubscribe?.();};
+  }
+  if(current.view==='experience'){
+    const root=main.querySelector('.history-page');
+    let close;
+    import('/assets/portfolio/career.js?v=prism-76').then(({mountCareer})=>{
+      if(root.isConnected)close=mountCareer(root,t);
+    }).catch(()=>root.classList.add('no-scenes'));
+    cleanup=()=>close?.();
   }
   const stopViews=mountViews(main,current.view,t),stopPage=cleanup;
   cleanup=()=>{stopViews();stopPage?.()};

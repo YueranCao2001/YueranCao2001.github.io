@@ -2543,9 +2543,6 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   #experience-section .role-heading h3 {margin:0;line-height:1.28;font-size:clamp(22px,1.93vw,28px);letter-spacing:-.025em}
   #experience-section .role-heading :is(.organization,.date){display:block;margin:10px 0 0;color:var(--muted);line-height:1.55}
   #experience-section .role-heading .organization{font-size:1rem}
-  #experience-section .role-figure {display:block; width:clamp(124px,10.7vw,166px);margin:22px 0 0 -10px;color:var(--ink);overflow:visible}
-  #experience-section .role-dots {color:var(--text);opacity:.79}
-  #experience-section .role-dots.edge {color:var(--ink);opacity:1}
   #experience-section .role-records, #experience-section .role-records .research-role {min-width:0;margin:0;padding:0}
   #experience-section .role-records .research-role + .research-role {margin-top:clamp(24px,2.1vw,34px);padding-top:clamp(24px,2.1vw,34px);border-top:1px solid var(--line)}
   #experience-section .past .item-top {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 18px;margin:0}
@@ -2578,7 +2575,6 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   #experience-section .past .experience-body {grid-template-columns:minmax(0,1fr);gap:20px}
   #experience-section .role-heading {display:flex;justify-content:space-between;gap:12px;align-items:center;position:static}
   #experience-section .role-heading :is(.date,.organization){margin-top:5px;font-size:.875rem}
-  #experience-section .role-figure {flex:none;width:clamp(74px,16vw,105px);margin:0}
 }
 @media screen and (max-width:760px) {
   #experience-section .experience.past {padding-block:23px 30px}
@@ -2590,11 +2586,154 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   #experience-section .past .fde-details summary,#experience-section .past .fde-responsibilities h5 {font-size:.96rem}
   #experience-section .past .fde-responsibilities p {font-size:.9rem}
 }
-@media screen and (prefers-reduced-motion:no-preference) {
-  .past.enter-section .role-dots{animation:role-trace .9s cubic-bezier(.2,.7,.3,1) both}
-  .past.enter-section .role-dots.edge{animation-delay:.08s}
-  .past.enter-section .role-ink{animation:role-reveal .6s .22s ease-out both}
-  @keyframes role-trace {from{opacity:.08;stroke-dashoffset:12;transform:translateY(5px)}}
-  @keyframes role-reveal {from{opacity:0;transform:translateY(3px)}}
+@media print {.career-cloud{display:none}.role-heading h3{font-size:17pt}.past .research-role h4{font-size:13pt}}
+
+/* Experience: one common column for roles and their live point clouds.
+   The timeline occupies the full reading width between career groups. */
+@media screen {
+  .history-page {--chapter:clamp(266px,27%,364px);--gutter:clamp(32px,3.5vw,60px)}
+  main .history-page #experience-section {display:block;container-type:normal}
+  .history-page #experience-section>.section-mark {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;padding:0;white-space:nowrap}
+  #experience-section .experience-list {display:block;width:100%;min-width:0}
+  #experience-section .experience.past, #experience-section .career-chart {width:100%;margin-inline:0}
+  .history-page #experience-section .experience.current {padding:clamp(24px,2.5vw,38px) 0 clamp(26px,3vw,40px);border-top:1px solid var(--line);margin:0 0 24px}
+  #experience-section .experience.current::before {content:"";position:absolute;inset:-1px auto auto 0;width:56px;height:3px;background:var(--accent)}
+  #experience-section .career-chart {padding:5px 0 23px;margin-bottom:0;border-bottom:0}
+  #experience-section .experience.current .experience-body, #experience-section .experience.past .experience-body,
+  .history-page .career-extra, .history-page #education-section {display:grid;align-items:stretch;grid-template-columns:var(--chapter) minmax(0,1fr);gap:var(--gutter)}
+  #experience-section .experience.current .role-records {min-width:0}
+  #experience-section .current .item-top {display:block;margin:0}
+  #experience-section .current .role-heading h3 {font-size:clamp(22px,1.87vw,27px);text-wrap:balance;overflow-wrap:anywhere}
+  #experience-section .current .role-heading .date {font-size:.85rem;margin-top:10px}
+  #experience-section .current .shared-location {display:flex;gap:8px;align-items:center;margin:12px 0 0;color:var(--muted);font:500 .94rem/1.48 var(--sans)}
+  #experience-section .current .shared-location .icon {width:1.42em;height:1.42em;flex:none;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+  .shared-location .icon .facade {stroke:none;fill:currentColor;fill-opacity:.105}
+  #experience-section .current .org-pair {margin:20px 0 0;gap:12px;grid-template-columns:minmax(0,1fr)}
+  #experience-section .current .org-line {grid-template-columns:98px minmax(0,1fr);display:grid;gap:12px;font-size:.88rem;line-height:1.5}
+  #experience-section .current .org-marks {width:98px;height:44px;padding:2px;border-radius:7px;align-self:center;margin:0}
+  #experience-section .current .org-line>span:last-child {grid-column:2;text-wrap:pretty;overflow-wrap:anywhere;min-width:0}
+  #experience-section .current .org-line :is(.org-part,.school-name) {display:inline;white-space:normal}
+  #experience-section .current .org-crest {width:32px;height:32px}
+  #experience-section .current .org-lab {width:54px;height:36px;transform:none}
+  #experience-section .current .org-lab img {width:143px;height:143px;top:-46px}
+  #experience-section .current .role-records>p:first-child {margin-top:0}
+  html:lang(zh) #experience-section .current .org-line .org-part {display:block}
+  html:lang(en) #experience-section .current .org-line {font-size:.858rem;line-height:1.43}
+  html:lang(en) #experience-section .current .org-line .school-name {display:block}
+  #experience-section .current .org-line .lab-code {white-space:nowrap}
+  #experience-section .current .org-line:has(.marks-unavailable) {display:block}
+  #experience-section .current .role-heading {max-width:100%}
+  #experience-section .current .role-records>p {margin:14px 0 0;line-height:1.86;font-size:1rem;text-wrap:pretty;color:var(--muted)}
+  #experience-section .current .role-breakdown {margin:22px 0 0;display:grid;gap:10px}
+  #experience-section .current .fde-details {
+    margin:0;border:0;background:color-mix(in srgb,var(--accent) 4.4%,var(--bg));border-radius:7px;
+    --rule:color-mix(in srgb,var(--accent) 16%,var(--bg));--inside:clamp(16px,1.5vw,24px)
+  }
+  #experience-section .current .fde-details[open] {box-shadow:inset 0 0 0 1px var(--rule)}
+  #experience-section .current .fde-details summary {gap:10px;padding:15px var(--inside);font-size:clamp(1rem,.84rem + .32vw,1.19rem);line-height:1.45;font-weight:650}
+  #experience-section .current .fde-details summary small {font:500 .8rem/1 var(--mono);margin-right:12px;opacity:.85}
+  #experience-section .current .fde-details summary span {text-wrap:pretty}
+  #experience-section .current .fde-details summary:focus-visible {outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  #experience-section .current .fde-details[open] .fde-responsibilities {margin:0 var(--inside);border-top:1px solid var(--rule);padding:0 0 18px;gap:0}
+  #experience-section .current .fde-details[open] .fde-responsibilities li {border:0;padding:0 var(--inside) 0 0;margin-top:22px;min-width:0}
+  #experience-section .current .fde-details[open] li:nth-child(2n) {border-left:1px solid var(--rule);padding:0 0 0 var(--inside)}
+  #experience-section .current .fde-details[open] p {font-size:.9125rem;line-height:1.76;text-wrap:pretty}
+  .history-page :is(#practice,#honors,#education-section)>.section-mark {align-self:start;position:sticky;top:100px;margin:0;min-width:0}
+  .history-page :is(#practice,#honors,#education-section)>.section-mark h2 {font-size:clamp(22px,1.93vw,28px);line-height:1.3;letter-spacing:-.025em;text-wrap:balance}
+  .history-page .career-extra>.section-body, .history-page .education-list {min-width:0}
+  .history-page .career-cloud {position:relative;display:block;isolation:isolate;width:100%;margin:20px 0 0;color:var(--accent);background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--accent) 7%,transparent),transparent 98%)}
+  .history-page .cloud-surface {position:relative;aspect-ratio:720/442;width:100%;touch-action:pan-y pinch-zoom}
+  .history-page .cloud-surface :is(canvas,svg) {position:absolute;inset:0;width:100%;height:100%;display:block}
+  .history-page .cloud-surface canvas[hidden]{display:none}
+  .history-page .cloud-bar {display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted)}
+  .history-page .cloud-bar button {flex:none;display:grid;place-items:center;padding:0;width:36px;height:36px;color:var(--accent);border:0;background:none;border-radius:50%;cursor:pointer}
+  .history-page .cloud-bar button svg {display:block;width:17px;height:17px}
+  .history-page .cloud-bar button:hover,.history-page .cloud-bar button:focus-visible {background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  .history-page .career-cloud .cloud-bar {position:absolute;right:0;bottom:-10px;opacity:.75}
+  .history-page .career-cloud .cloud-bar:hover {opacity:1}
+  .history-page.no-scenes .career-cloud, .history-page .fde-details>.career-cloud {display:none}
 }
-@media print {.role-figure{display:none}.role-heading h3{font-size:17pt}.past .research-role h4{font-size:13pt}}
+@media screen and (min-width:961px) {
+  #experience-section .current .org-pair {gap:10px}
+  #experience-section .current .org-line {min-width:0}
+  .history-page .role-heading .lead-cloud {width:100%;margin-left:0;margin-top:23px}
+  #experience-section .past .role-heading,.history-page :is(#practice,#honors,#education-section)>.section-mark {top:94px}
+}
+@media screen and (min-width:961px) and (max-height:560px) {
+  #experience-section .role-heading, .history-page :is(#practice,#honors,#education-section)>.section-mark {position:static}
+}
+@media screen and (max-width:960px) {
+  #experience-section .experience.current .experience-body,#experience-section .experience.past .experience-body,
+  .history-page .career-extra,.history-page #education-section {grid-template-columns:minmax(0,1fr);gap:20px}
+  #experience-section .current .role-heading, .history-page :is(#practice,#honors,#education-section)>.section-mark {display:grid;position:static;grid-template-columns:minmax(0,1fr) minmax(180px,39%);align-items:center;column-gap:13px;row-gap:6px}
+  #experience-section .current .item-top {align-self:end}
+  #experience-section .current .shared-location {align-self:start;margin:0}
+  .history-page :is(#practice,#honors,#education-section) .career-cloud {grid-row:1/3;grid-column:2;align-self:center}
+  #experience-section .current .role-heading .lead-cloud {grid-row:1/4;grid-column:2;align-self:center}
+  #experience-section .current .org-pair {margin:8px 0 0;grid-row:3;align-self:start}
+  #experience-section .current .role-heading {align-content:center;grid-template-rows:auto auto auto}
+  #experience-section .current .role-heading :is(.item-top,.shared-location,.org-pair) {grid-column:1}
+  #experience-section .current .org-pair {width:100%}
+  .history-page #education-section .section-mark h2 {align-self:end}
+  .history-page #education-section .section-mark>p {align-self:start;margin:0}
+  .history-page .career-cloud {flex:none;width:clamp(146px,33vw,240px);margin:0}
+  .history-page .lead-cloud {width:100%}
+  #experience-section .current .lead-cloud .cloud-bar {bottom:-11px;right:0}
+  .history-page .fde-details[open]>.career-cloud {display:block;margin:0 auto 14px;width:min(87%,310px)}
+  #experience-section .current .fde-details[open]>.career-cloud .cloud-bar {bottom:-5px}
+}
+@media screen and (max-width:760px) {
+  #experience-section .current .role-records>p {font-size:.94rem}
+  #experience-section .current .fde-details[open] .fde-responsibilities {grid-template-columns:minmax(0,1fr)}
+  #experience-section .current .fde-details[open] .fde-responsibilities li {padding:0;border:0;margin-top:16px}
+  #experience-section .current .fde-details[open] .fde-responsibilities li+li {padding-top:16px;border-top:1px solid var(--rule)}
+  #experience-section .current .fde-details summary {padding:13px 14px}
+  .history-page .cloud-bar button{width:40px;height:40px}
+  .history-page .career-cloud .cloud-bar {right:-5px;bottom:-20px}
+  #experience-section .current .shared-location {font-size:.875rem}
+  .history-page :is(#practice,#honors,#education-section)>.section-mark {grid-template-columns:minmax(0,1fr) auto}
+  .history-page :is(#practice,#honors,#education-section)>.section-mark h2 {font-size:1.32rem}
+}
+@media screen and (max-width:600px) {
+  #experience-section .current .role-heading {display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  #experience-section .current .item-top {align-self:stretch}
+  #experience-section .current .role-heading .lead-cloud{margin-block:8px;width:min(100%,360px)}
+  #experience-section .current .org-pair {margin:10px 0 0}
+  .history-page #experience-section .experience.current {padding-top:20px}
+  html:lang(zh) #experience-section .current .org-line .org-part{display:inline}
+  #experience-section .current .role-heading .date {margin-top:5px}
+  #experience-section .current .lead-cloud {width:min(100%,360px);align-self:center;margin-top:4px}
+  .history-page .career-cloud:not(.lead-cloud) {width:clamp(116px,37vw,185px)}
+  .history-page .fde-details[open]>.career-cloud:not(.lead-cloud) {width:min(86%,310px)}
+  #experience-section .past .role-heading {gap:8px}
+  #experience-section .past .role-heading h3 {word-break:normal;text-wrap:balance;font-size:clamp(1.14rem,4.9vw,1.32rem)}
+}
+@media (prefers-reduced-motion:reduce),print {
+  .history-page .cloud-bar button {display:none}
+}
+@media screen and (min-width:961px) and (max-height:675px) {
+  #experience-section .current .role-heading {top:78px}
+  #experience-section .current .role-heading .lead-cloud {max-width:296px;margin-top:15px}
+  #experience-section .current .org-pair {margin-top:12px}
+}
+@media screen and (min-width:961px) and (max-height:585px) {
+  #experience-section .current .role-heading {position:static}
+}
+/* Date ranges must fit beside the diagrams in split-screen panes. */
+@media screen and (max-width:600px){
+  #experience-section .past .role-heading > div {min-width:0}
+  #experience-section .past .role-heading .date {font-size:clamp(12px,3.8vw,14px);white-space:normal;text-wrap:balance}
+  #experience-section .past .role-heading h3, .history-page :is(#practice,#honors,#education-section)>.section-mark h2 {overflow-wrap:anywhere;hyphens:auto}
+}
+@media screen and (max-width:325px) {
+  #experience-section .past .role-heading .career-cloud,
+  .history-page :is(#practice,#honors,#education-section)>.section-mark .career-cloud {width:34vw}
+  #experience-section .current .org-line {column-gap:8px}
+  .history-page .career-cloud .cloud-bar {right:0}
+}
+@media screen and (min-width:961px) {
+  .history-page .role-heading[data-unpinned],
+  .history-page #experience-section .experience .role-heading[data-unpinned],
+  .history-page :is(#practice,#honors,#education-section)>.section-mark[data-unpinned] {position:static}
+}
+.history-page .career-cloud:has(.cloud-surface canvas[hidden]) .cloud-bar {display:none}

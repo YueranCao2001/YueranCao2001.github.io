@@ -5,15 +5,15 @@ const galleryIds=["workspace","generation","retrieval","vision","efficiency","al
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
 const parked = new Map();
-export function cloudViewer(viewport,onRest,ids=galleryIds){
+export function cloudViewer(viewport,onRest,ids=galleryIds,edition=null){
   const key=ids.join(',');
   let renderer,dead=false,pending,paused=false,visible=false,frame,timer;
   function mount(){
     if(dead||!pending||!viewport.isConnected)return;
-    renderer=parked.get(key);
-    parked.delete(key);
+    renderer=edition?edition.pool.pop():parked.get(key);
+    if(!edition)parked.delete(key);
     if(renderer && renderer.reusable())renderer.attach(viewport,onRest);
-    else renderer=createViewer(viewport,onRest,ids,pending[0]);
+    else renderer=createViewer(viewport,onRest,ids,pending[0],edition);
     renderer.pause(paused);
     renderer.show(...pending);
     renderer.visible(visible);
@@ -32,13 +32,15 @@ export function cloudViewer(viewport,onRest,ids=galleryIds){
       if(!renderer)return;
       if(renderer.reusable()){
         renderer.park();
-        parked.set(key,renderer);
+        if(!edition)parked.set(key,renderer);
+        else if(edition.pool.length<3)edition.pool.push(renderer);
+        else renderer.destroy();
       }else renderer.destroy();
       renderer=null;
     }
   };
 }
-function createViewer(viewport,onRest,ids,initial){
+function createViewer(viewport,onRest,ids,initial,edition){
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
   viewport.replaceChildren(canvas);
@@ -66,6 +68,10 @@ function createViewer(viewport,onRest,ids,initial){
   const clamp01=x=>Math.min(1,Math.max(0,x));
   function sequence(id,x,h,y){
     switch(id){
+      case 'aisle': return x<.36?.16+.45*x:.29+.39*x+.32*y;
+      case 'education': case 'honors': case 'teaching': return .76*(1-y)+.24*x;
+      case 'research': return y>.72?.72+.28*x:.65*x+.08*y;
+      case 'survey': case 'product': case 'practice': return .77*x+.23*y;
       case 'workspace': return .8*x+.2*y;
       case 'generation': return x<.3?.1+.45*x:x>.7?.68+.28*h:x;
       // First identify the sources, then search the index and place both citations.
@@ -88,7 +94,7 @@ function createViewer(viewport,onRest,ids,initial){
   const forms=new Array(ids.length);
   function prepare(i){
     if(forms[i])return forms[i];
-    const id=ids[i],model=cloud(id);
+    const id=ids[i],model=(edition?.model||cloud)(id);
     seed=1207+i*1237;
     const oldPoints=points;points=[];
     let floor=Infinity,roof=-Infinity,left=Infinity,right=-Infinity;
@@ -142,7 +148,7 @@ function createViewer(viewport,onRest,ids,initial){
   let lineStart=1,lineAge=0,lineGain=1;
   let morph=1,morphing=false,signalClock=1.8,elapsed=0,outgoing=null;
   // Keep the same choreography on 60, 90 and 120 Hz displays.
-  const formationMs=7600,transitionMs=5400;
+  const formationMs=edition?4900:7600,transitionMs=edition?3250:5400;
   // The three currents separate only the loose cloud. During capture, every
   // point turns about a common origin, including edges across the old bands.
   const turnAngle=.45, pullback=.095, bridgeDensity=.40;
@@ -190,6 +196,8 @@ function createViewer(viewport,onRest,ids,initial){
         if(!big)phi+=Math.PI/teeth;
         x=radius*Math.cos(phi);y=radius*Math.sin(phi);
         a=big?-80:112;b=big?1:-1.4;
+      }else if(group>=4){
+        [x,y,a,b]=edition.bridge(group,u,v,r,angle);
       }else if(group===3){
         // Three great circles and an oblique relay orbit lead into the globe.
         const ring=Math.floor(u*4),axis=[0,.95,-.95,-.32][ring];
@@ -218,7 +226,7 @@ function createViewer(viewport,onRest,ids,initial){
     }
     motifs.set(group,data);return data;
   }
-  const currents=ids.map(id=>id==='contact'?3:Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
+  const currents=ids.map(id=>id==='contact'?3:edition?.flows[id]??Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
   const currentPhase=new Float32Array(4);
   function motion(group,t){
     const u=(t-.47)*1.85;
@@ -531,7 +539,7 @@ function createViewer(viewport,onRest,ids,initial){
     if(!viewport||!initialized||fallback||!width||!height)return;
     report();
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
-    gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),(canvas.width/width)*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
+    gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442)*(edition?1.032:1),(canvas.width/width)*Math.min(1.05,Math.max(edition ? .63 : .72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
     gl.uniform4fv(uniforms.current,motion(currents[selected],clock<10?clock*.148:morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
