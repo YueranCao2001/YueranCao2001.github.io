@@ -1,4 +1,4 @@
-import {plot,dispose,replay} from './ink.js?v=prism-49';
+import {plot,dispose,replay} from './ink.js?v=prism-83';
 // [Repository, titles in Chinese and English, summaries in Chinese and English]
 const groups=[
   [
@@ -556,9 +556,9 @@ function plate(repo,s,t,scope="study",v) {
       left(123,51,t('通过率','Pass rate'),muted,12)+right(286,51,(100*a/total).toFixed(1)+'%',accent,16)+
       rule(123,63,286,63)+left(123,85,detail,warn,13);
     const names={
-      'sft-extraction':['DPO','SFT'],
+      'sft-extraction':['DPO','DPO → SFT'],
       'industrial-maintenance':[t('原始输出','Raw output'),t('字段校验后','After checks')],
-      'rag-baseline':[t('自由回答','Free form'),t('结构化回答','Structured')]
+      'rag-baseline':[t('自由回答','Free form'),t('结构化流程','Structured')]
     }[repo];
     return txt(150,15,title,ink,12.5)+arc(55,a,accent)+arc(245,b,sea)+
       txt(55,108,names[0],accent,12.5)+txt(245,108,names[1],sea,12.5)+
@@ -603,7 +603,7 @@ function plate(repo,s,t,scope="study",v) {
               rule(100,cy,224,cy)+rule(100,cy,x,cy,c,2.6)+mark(x,cy,c)+right(293,cy+5,['0.7807','0.5122','0.6361'][i],c,14);
           })+rule(196.8,42,196.8,guideEnd,ink,1.2,'2 3')+
           (s===1?p('M164 73v5H197v-5',warn)+txt(150,104,t('仅学习教师输出的标签分数','Learn from label scores alone'),muted,12):
-            txt(150,113,t('学生模型参数不变 · F1 提升 0.1239','Same size · F1 gain of 0.1239'),sea,12));
+            txt(150,113,t('学生模型参数量不变 · F1 提升 0.1239','Same size · F1 gain of 0.1239'),sea,12));
       }
       break;
     }

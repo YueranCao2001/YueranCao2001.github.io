@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-66';
+import {cloud} from './workshop.js?v=prism-83';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
@@ -19,7 +19,10 @@ export function cloudViewer(viewport,onRest,ids=galleryIds,edition=null){
     renderer.visible(visible);
   }
   // Paint navigation, text and controls before starting a new WebGL context.
-  frame=requestAnimationFrame(()=>{timer=setTimeout(mount,0)});
+  // A first visit may need an expensive shader compile. Let quick onward
+  // navigation cancel cold secondary canvases before they acquire a context.
+  const coldSecondary=edition?!edition.pool.length:ids.length===1&&!parked.has(key);
+  frame=requestAnimationFrame(()=>{timer=setTimeout(mount,coldSecondary && viewport.closest('.route-change')?140:0)});
   return {
     show(...args){pending=args;renderer?.show(...args)},
     pause(value){paused=value;renderer?.pause(value)},

@@ -396,7 +396,11 @@ function create(host){
   let cachedPoints=0;
   const finger={x:-80,y:-80,amount:0,until:0};
   const compact=host.classList.contains('trace-plate');
-  let pendingBuild=null,near=false;
+  let pendingBuild=null,near=false,warmTimer=0;
+  // Delay only the first cold, below-fold study on a route change.
+  // Explicit step selection and deep links should remain immediate.
+  const warmAfter=!compact && !spare && !motion.matches && host.closest('.route-change') && !location.hash.includes('/flow')
+    ? performance.now()+130 : 0;
   if(!compact&&spare){
     if(spare.driver.usable()){
       canvas=spare.canvas;driver=spare.driver;canvas.hidden=true;
@@ -463,6 +467,10 @@ function create(host){
   // Avoid compiling a diagram below the fold while the user is navigating.
   function scheduleBuild(){
     if(!pendingBuild||!near||closed||buildId)return;
+    if(warmAfter>performance.now()&&!model&&!host.closest('.flow-lab')?.contains(document.activeElement)){
+      if(!warmTimer)warmTimer=setTimeout(()=>{warmTimer=0;scheduleBuild()},Math.ceil(warmAfter-performance.now()));
+      return;
+    }
     buildId=requestAnimationFrame(()=>{
       buildId=0;
       if(!near||closed)return;
@@ -534,7 +542,7 @@ function create(host){
     },
     replay(){if(model&&!motion.matches)start(model,null,false)},
     close(){
-      closed=true;cancelAnimationFrame(request);cancelAnimationFrame(buildId);
+      closed=true;cancelAnimationFrame(request);cancelAnimationFrame(buildId);clearTimeout(warmTimer);
       io.disconnect();proximity.disconnect();pendingBuild=null;ro.disconnect();colors.disconnect();motion.removeEventListener('change',changed);
       host.removeEventListener('pointermove',touch);host.removeEventListener('pointerdown',touch);
       document.removeEventListener('visibilitychange',resume);

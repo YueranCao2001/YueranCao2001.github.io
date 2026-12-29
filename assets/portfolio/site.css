@@ -2752,12 +2752,12 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
 
 /* Keep replay controls clear of point-cloud geometry at small sizes. */
 @media screen and (prefers-reduced-motion:no-preference) {
-  .history-page .career-cloud:is(.lead-cloud,[data-figure="survey"],[data-figure="development"],[data-figure="games"]) .cloud-bar {
+  .history-page .career-cloud:is(.lead-cloud,.fde-details>.career-cloud,[data-figure="development"],[data-figure="games"]) .cloud-bar {
     position:static;
     justify-content:flex-end;
     margin-top:1px;
   }
   @media (pointer:fine) {
-    .history-page .career-cloud:is(.lead-cloud,[data-figure="survey"],[data-figure="development"],[data-figure="games"]) .cloud-bar button {width:34px;height:32px}
+    .history-page .career-cloud:is(.lead-cloud,.fde-details>.career-cloud,[data-figure="development"],[data-figure="games"]) .cloud-bar button {width:34px;height:32px}
   }
 }

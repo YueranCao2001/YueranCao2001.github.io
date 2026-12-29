@@ -1,5 +1,9 @@
-import {relatedStudy} from './archive.js?v=prism-79';
-import {plot,replay,dispose} from './ink.js?v=prism-49';
+import {relatedStudy} from './archive.js?v=prism-83';
+import {plot,replay,dispose} from './ink.js?v=prism-83';
+// Accuracy loss in basis points, computed before rounding displayed rates.
+// Both runs used the same 184,578 frames (see the linked result files).
+const int8Loss = [(95154 - 94182) * 10000 / 184578, (177535 - 176732) * 10000 / 184578];
+const lossPP = i => (int8Loss[i] / 100).toFixed(2);
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.
 function examples(t){
@@ -27,7 +31,7 @@ function examples(t){
     ]},
     vision: {compare:t(...["改看前五名","Show top-five results"]), steps:[
       t(...[["用时间戳对齐视频帧与阶段标注","相邻手术阶段可能使用同一器械。评估 SurgClip 时，先按时间戳为每帧匹配人工标注，再让模型仅根据画面为七条描述排序。图中选中帧对应阶段 D，用它检查模型能否从相似画面中找出正确阶段。"],["Align each frame with its reference label","Adjacent surgical phases can involve the same instruments. For evaluation, SurgClip matches each frame to a human annotation by timestamp. The model ranks seven descriptions from the image alone. The selected frame is labeled D, which serves as the reference for scoring."]]),
-      t(...[["比较领域适配前后的图文排序","保留 CLIP 的图像和文本编码器，训练轻量适配器调整特征表示。两版模型使用同一帧和同一组描述，对归一化向量计算余弦相似度。逐帧比较排名，可以定位哪些类别从适配中受益。"],["Compare rankings after domain adaptation","I kept the CLIP encoders and trained a lightweight adapter. Both versions rank the same descriptions for the same frame by cosine similarity between normalized embeddings. Comparing ranks frame by frame reveals which classes benefit from adaptation."]]),
+      t(...[["比较领域适配前后的图文排序","保留 CLIP 的图像和文本编码器，训练一个轻量适配器，分别调整图像和文本特征。两版模型使用同一帧和同一组描述，对归一化向量计算余弦相似度。逐帧比较排名，可以定位哪些类别从适配中受益。"],["Compare rankings after domain adaptation","I kept the CLIP encoders frozen and trained a lightweight adapter shared by both modalities. Both versions rank the same descriptions for the same frame by cosine similarity between normalized embeddings. Comparing ranks frame by frame reveals which classes benefit from adaptation."]]),
       t(...[["用候选数量衡量漏检与复核成本","模型将 B 排在首位，正确描述 D 排在第三。只取首项会误判，展示前五项时复核人能找到 D。调整候选数量，观察列表最短需要保留几项，以及为减少漏检要增加多少阅读量。"],["Balance shortlist coverage against review effort","B ranks first and the correct description D ranks third. A single prediction is wrong, but a reviewer with five candidates can find D. Vary the cutoff to see the shortest list that includes D and the extra reading needed to recover it."]]),
       t(...[["评估首选结果的准确率","在完整索引的 184,578 帧中，正确描述排在首位的比例从 17.77% 升至 51.55%。这 33.78 个百分点的提升反映领域适配在该索引上的效果。由于索引包含训练帧，新视频上的表现仍需独立评估。"],["Measure first-choice accuracy on the full index","Across 184,578 frames, adaptation raised Top-1 accuracy from 17.77% to 51.55%, a gain of 33.78 percentage points. This index includes training frames. Performance on unseen videos requires a separate evaluation."]]),
       t(...[["评估候选列表的覆盖率","固定保留七条描述中的前五条，适配前后的覆盖率分别为 83.96% 和 96.18%。适配后仍有 3.82% 的帧需要到列表外寻找答案。决定复核界面展示多少结果时，要同时权衡漏检率和人工阅读量。"],["Measure shortlist coverage","With the shortlist fixed at five of seven descriptions, adaptation raises coverage from 83.96% to 96.18%. For 3.82% of frames, reviewers still need to look beyond the shortlist. Its length determines both the miss rate and the review workload."]])
@@ -35,8 +39,8 @@ function examples(t){
     efficiency: {compare:t(...["并排比较部署代价","Compare the trade-offs"]), steps:[
       t(...[["隔离适配器量化的影响","固定 CLIP 主干、评估索引和候选描述，仅切换同一适配器的 FP32 与动态 INT8 版本。分别测量文件体积、检索质量和单次 CPU 调用耗时，判断量化改善了哪项部署指标，又在哪些方面付出了代价。"],["Isolate the effect of adapter quantization","Keep the CLIP backbone, evaluation index and candidate descriptions fixed. Switch only the adapter between FP32 and dynamic INT8. Measuring file size, retrieval quality and CPU latency per call separately shows where quantization saves resources and where it adds cost."]]),
       t(...[["估算适配器压缩对安装体积的影响","FP32 适配器文件为 2.006 MiB，INT8 为 0.507 MiB，每份节省约 1.5 MiB。未量化的主干大小不变。估算实际分发体积时，还要考虑随应用交付的适配器数量和其他组件所占空间。"],["Estimate how adapter compression affects package size","The adapter shrinks from 2.006 MiB to 0.507 MiB, saving about 1.5 MiB per copy. The backbone stays the same size. Overall savings depend on how many adapters ship with the application and how much space other components occupy."]]),
-      t(...[["按使用场景设置精度容差","在同一索引（含训练帧）上，Top-1 从 51.55% 降至 51.03%，下降 0.52 个百分点。Top-5 从 96.18% 降至 95.75%，下降 0.43 个百分点。调整容差，对比自动判定和人工复核两种场景能否达标。"],["Set an accuracy budget for the use case","On the same index, including training frames, Top-1 fell from 51.55% to 51.03% and Top-5 from 96.18% to 95.75%. The losses are 0.52 and 0.43 percentage points respectively. Vary the tolerance to test automated selection and five-item review lists."]]),
-      t(...[["测量适配器的单次调用延迟","在同一台 CPU 上，FP32 适配器单次调用耗时 0.0474 ms，INT8 为 0.1605 ms，约为前者的 3.39 倍。量化节省了存储空间，却增加了这一步的耗时。判断用户等待时间还需计入图像编码与检索。"],["Measure latency per adapter call","On this CPU, one adapter call took 0.0474 ms in FP32 and 0.1605 ms in INT8, about 3.39 times as long. Quantization reduced storage and increased latency here. User-facing timing also needs to include image encoding and search."]]),
+      t(...[["按使用场景设置精度容差","在包含训练帧的同一索引上，量化后 Top-1 少命中 972 帧，Top-5 少命中 803 帧。以全部 184,578 帧计算，准确率分别下降 "+lossPP(0)+" 和 "+lossPP(1)+" 个百分点。调整容差，比较只取首项与保留前五项时能否达标。"],["Set an accuracy budget for the use case","Quantization cost 972 Top-1 hits and 803 Top-5 hits across the same 184,578 frames, including training frames. The corresponding drops, calculated before rounding, are "+lossPP(0)+" and "+lossPP(1)+" percentage points. Vary the budget to compare a single prediction with a five-item shortlist."]]),
+      t(...[["测量适配器的单次调用延迟","在同一台 CPU 上，每版适配器预热 10 次后各计时 500 次。FP32 平均每次耗时 0.0474 ms，INT8 为 0.1605 ms，约为前者的 3.39 倍。量化节省了存储空间，却增加了这一步的耗时。判断用户等待时间还需计入图像编码与检索。"],["Measure latency per adapter call","After 10 warm-up calls per adapter on the same CPU, I timed 500 calls each. Mean latency was 0.0474 ms in FP32 and 0.1605 ms in INT8, about 3.39 times as long. Quantization reduced storage and increased latency here. User-facing timing also needs to include image encoding and search."]]),
       t(...[["按目标设备选择部署精度","存储预算紧张时，INT8 能减小安装体积。在这台 CPU 上，FP32 的调用耗时更短，首选准确率也更高。迁移到其他硬件时，需要在目标环境重新计时，再按检索质量要求取舍。"],["Choose precision for the target device","INT8 fits a tighter storage budget. On this CPU, FP32 delivers faster calls and higher first-choice accuracy. For another processor, repeat the benchmark on the target hardware and weigh the results against the required retrieval quality."]])
     ]},
     alignment: {compare:t(...["推进到 11:00","Advance to 11:00"]), steps:[
@@ -795,7 +799,7 @@ function experiment(id,n,alt,t){
   if(id==='vision'&&n===2)return [t('保留候选数','Shortlist size'),1,7,5];
 }
 function readout(id,k,t){
-  if(id==='efficiency')return k<43?t('两项都超出容差。保留 FP32，或重新评估压缩方案。','Both losses exceed the budget. Keep FP32 or revisit compression.'):k<52?t('Top-5 达标，Top-1 超出容差。是否可用，取决于系统只取首项还是展示候选。','Only Top-5 passes. The decision depends on whether the application uses the first match or shows a shortlist.'):t('两项都满足容差。部署前还需复测目标设备的延迟。','Both meet the budget. Check latency on the target hardware next.');
+  if(id==='efficiency')return k<int8Loss[1]?t('两项都超出容差。保留 FP32，或重新评估压缩方案。','Both losses exceed the budget. Keep FP32 or revisit compression.'):k<int8Loss[0]?t('Top-5 达标，Top-1 超出容差。是否可用，取决于系统只取首项还是展示候选。','Only Top-5 passes. The decision depends on whether the application uses the first match or shows a shortlist.'):t('两项都满足容差。部署前还需复测目标设备的延迟。','Both meet the budget. Check latency on the target hardware next.');
   if(id==='alignment'){
     const a=k+1,b=Math.floor(k/2)+1-(k>=6?1:0);
     return t('截至 '+timeMark(k)+'，仪表 A 有 '+a+' 个读数，B 有 '+b+' 个。'+(k>=6?'B 在 10:30 缺测。':'')+(k===8?'报告刚送达，可用于本次预测。':'化验报告还未送达。'),
@@ -1142,8 +1146,8 @@ function draw(id,n,alt,t,value){
           (n===2?
             pair(86,'51.55%','51.03%','Top-1',true)+pair(170,'96.18%','95.75%','Top-5',true)+
             seq(2,i=>{
-              const y=i?211:127,loss=i?43:52,span=loss/60*302,threshold=478-(value??50)*302/60,score=loss<=(value??50)?sea:hot;
-              return tx(24,y+5,t(i?'−0.43 个百分点':'−0.52 个百分点',i?'−0.43 pp':'−0.52 pp'),score,16)+
+              const y=i?211:127,loss=int8Loss[i],span=loss/60*302,threshold=478-(value??50)*302/60,score=loss<=(value??50)?sea:hot;
+              return tx(24,y+5,'−'+lossPP(i)+t(' 个百分点',' pp'),score,16)+
                 l(176,y,478,y,rule,1.1,'5 5')+
                 seq(7,j=>l(176+j*302/6,y-6,176+j*302/6,y+6,rule,1.15))+
                 (i?num(176,236,'−0.6',sub,14,'middle')+num(327,236,'−0.3',sub,14,'middle')+num(478,236,'0',sub,14,'middle'):'')+

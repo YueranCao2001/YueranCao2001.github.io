@@ -65,8 +65,8 @@ const studies=[
     "zh": "本地推理服务压力测试",
     "en": "Local inference load testing",
     "description": {
-      "zh": "固定平均请求速率，对比平稳与突发流量下的排队时间。分开记录首个词元返回和后续生成耗时，核对请求完成情况。",
-      "en": "Hold the mean request rate constant and compare queue times under steady and bursty traffic. Track time to first token, subsequent generation and request completion."
+      "zh": "保持平均请求速率不变，比较平稳与突发流量下的客户端排队时间，分别记录首段正文到达和请求完成的时间。",
+      "en": "Compare client queue times under steady and bursty traffic at the same average request rate. Record when the first text chunk arrives and when each request completes."
     }
   },
   {

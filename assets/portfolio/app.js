@@ -1,19 +1,19 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-77';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-79';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-83';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-83';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-81';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-83';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-79'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-83'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-79'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-83'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-79'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-83'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -270,8 +270,8 @@ const studyFindings={
     "An outage spanning two weeks contributes time to both weekly reports but counts as one event overall. I combined model-generated plans with fixed rules behind a read-only interface. In the sixth evaluation round, I tested both approaches on 40 questions about 37 new synthetic records. The constrained system answered 36 correctly, compared with 25 for SQL generated against a weekly view."
   ],
   "chart-vlm": [
-    "用 24 对合成图表测试模型读数和计算能力。固定回答格式后，LoRA 微调让 48 道题中的正确答案从 35 个增至 44 个，新增的 9 个都来自没有数值标签的图表。对同一绘图程序生成的图表再用规则校验刻度，两个版本都答对了 48 道，可据此区分微调与程序校验的贡献。",
-    "I tested the model on 24 pairs of synthetic charts. With a fixed answer format, LoRA raised the score from 35 to 44 correct answers out of 48. All nine gains came from charts without printed values. Adding a scale check specific to the chart renderer brought both models to 48, separating the effect of the check from the effect of tuning."
+    "用 24 对合成图表区分微调和程序校验的贡献。统一回答格式后，LoRA 微调使答对题数从 35/48 增至 44/48，净增的 9 道均来自无数值标签的图表。按像素位置校验读数后，两版模型在原题回放中均为 48/48，在同一绘图程序另行生成的 24 张新图上均为 24/24。",
+    "On 24 pairs of synthetic charts, LoRA raised the score from 35/48 to 44/48 with the answer format held constant. The entire gain came from charts without printed values. With a separate pixel-based check, both models scored 48/48 on a replay of those questions and 24/24 on new charts from the same renderer."
   ],
   "intent-routing": [
     "同时衡量分类质量和误接风险。QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 升至 98.34%，但在 200 条域外请求中，误接数也从 2 条增至 4 条。",
@@ -282,12 +282,12 @@ const studyFindings={
     "The evaluation checks complete records and missing information. The DPO model matched all three fields in 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59 and left all 28 unsupported fields blank."
   ],
   "industrial-maintenance": [
-    "在未参与训练的设备上测试工单解析。保持权重不变，剔除原文未提及的部件名或告警码后，64 条工单中五个字段全部正确的记录由 38 条增至 41 条。",
-    "On work orders from unseen equipment, source checks removed unsupported part names and alarm codes. With model weights unchanged, the number of records matching all five fields rose from 38 to 41 out of 64."
+    "留出一台设备的 64 条工单，检验模型在未参与训练的设备上的表现。保持模型权重不变，清除缺少原文依据的部件名或告警码后，五个字段全部匹配的工单从 38 条增至 41 条。",
+    "I tested 64 work orders from a machine held out of training. With model weights fixed, removing unsupported part names and alarm codes increased the number of records that matched all five reference fields from 38 to 41."
   ],
   "rag-baseline": [
-    "用 12 对同义问题测试政策问答的完整性和引文准确性。针对虚构的售后条款，模型盲评通过了 13/24 条自由回答和 24/24 条结构化回答，尚待独立人工复核。",
-    "Twelve pairs of paraphrases test answer coverage and citation accuracy under fictional return policies. A blind model judge accepted 13 of 24 free-form answers and all 24 structured answers. Independent human review is pending."
+    "围绕虚构的售后政策设计 12 对同义问题。评审模型在不知道回答来源的情况下核查内容完整性和引文依据。直接生成的回答有 13/24 通过，结构化流程有 24/24 通过，结果尚待独立人工复核。",
+    "A model judge checked answer completeness and citation support for 12 pairs of questions about fictional after-sales policies. Without knowing which pipeline produced each answer, it accepted 13 of 24 direct answers and all 24 from the structured pipeline. Independent human review is pending."
   ],
   "local-inference": [
     "两组测试各完成 80 次请求，平均每秒提交 1.25 次。将均匀提交改为每 3.2 秒集中提交 4 次，客户端排队时间的第 90 百分位数从 7.24 毫秒升至 1,482.70 毫秒。另做过载测试，分别统计完成、超时和队列已满时拒绝的请求，跟踪突发流量结束后的积压消退时间。",
@@ -599,7 +599,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-77').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-83').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();
