@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-73';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-74';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-74';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-75';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -56,8 +56,9 @@ const t=(zh,en)=>lang==='en'?en:zh;
 const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+({
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   moon:'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>',
-  work:'<rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12a27 27 0 0 0 20 0M12 13v2"/>',
-  university:'<path d="M2 8 12 3l10 5v1H2ZM5 12v5m5-5v5m4-5v5m5-5v5M3 20h18"/>',
+  office:'<path class="facade" d="M4 21V5l10-3v19ZM14 8l6 2v11h-6Z"/><path d="M2 21h20M4 21V5l10-3v19M14 8l6 2v11M7.5 8h.15m3.05-1h.15M7.5 11.5h.15m3.05-1h.15M7.5 15h.15m3.05-1h.15M17 12.5h.2m-.2 3.3h.2M8 21v-3h2v3"/>',
+  campus:'<path class="facade" d="m2 8 10-5.5L22 8v1H2Z"/><path d="m2 8 10-5.5L22 8v1H2ZM5 11.5v6m4.7-6v6m4.6-6v6m4.7-6v6M4 18.5h16M2 21h20"/><circle cx="12" cy="6.4" r=".85" fill="currentColor" stroke="none"/>',
+  pin:'<path class="facade" d="M19 9.25C19 13.5 12 20 12 20S5 13.5 5 9.25a7 7 0 0 1 14 0Z"/><path d="M19 9.25C19 13.5 12 20 12 20S5 13.5 5 9.25a7 7 0 0 1 14 0Z"/><circle cx="12" cy="9.25" r="2.55"/><path opacity=".7" d="M6.5 17.7C.2 19.4 5 22 12 22s11.8-2.6 5.5-4.3"/>',
   location:'<path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>'
 }[name]||'')+'</svg>';
 const routes=[['home','首页','Home'],['projects','作品','Projects'],['experience','经历','Experience'],['learning','笔记','Notes'],['contact','联系','Contact']];
@@ -193,9 +194,9 @@ function hero(){
         <img decoding="async" width="88" height="88" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
       </div>
       <ul class="identity">
-        <li>${icon('work')}<span>${t('金珵科技','Jincheng Technology')}</span></li>
-        <li>${icon('university')}<span>${labName()}</span></li>
-        <li>${icon('location')}<span>${t('上海 · 闵行','Minhang, Shanghai')}</span></li>
+        <li>${icon('office')}<span>${t('金珵科技','Jincheng Technology')}</span></li>
+        <li>${icon('campus')}<span>${labName()}</span></li>
+        <li>${icon('pin')}<span>${t('上海 · 闵行','Minhang, Shanghai')}</span></li>
       </ul>
       <div class="intro-links"><a href="#projects">${t('代表作品','Projects')} <span aria-hidden="true">↗</span></a><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#contact">${t('联系我','Contact')} <span aria-hidden="true">↗</span></a></div>
     </div>
