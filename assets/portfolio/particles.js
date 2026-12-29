@@ -46,6 +46,12 @@ function createViewer(viewport,onRest,ids,initial){
   let disposed=false,initialized=false,reported=false;
   const lowPower=innerWidth<600||(navigator.hardwareConcurrency||8)<=4||navigator.connection?.saveData;
   const dprLimit=lowPower?1.75:2;
+  // WebKit can stop compositing a preserved WebGL surface after reallocation.
+  // The artboard stays at 720:442. Keep a single backing surface there and
+  // update the logical viewport and point scale when the phone rotates.
+  const stableSurface=CSS.supports('-webkit-hyphens','auto');
+  const targetWidth=Math.min(screen.width,screen.height)<600?448:660;
+  let surfaceReady=false;
   let width=0,height=0,dpr=1,clock=reduceMotion.matches?10:0,lastFrame=0,frameId=0,paused=false,visible=false,finished=reduceMotion.matches,fallback=false;
   
   const pointer={x:0,y:0,targetX:0,targetY:0,amount:0,until:0};
@@ -525,7 +531,7 @@ function createViewer(viewport,onRest,ids,initial){
     if(!viewport||!initialized||fallback||!width||!height)return;
     report();
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
-    gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),dpr*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
+    gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442),(canvas.width/width)*Math.min(1.05,Math.max(.72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
     gl.uniform4fv(uniforms.current,motion(currents[selected],clock<10?clock*.148:morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
@@ -542,7 +548,16 @@ function createViewer(viewport,onRest,ids,initial){
     if(fallback||!viewport||!initialized)return;
     const r=viewport.getBoundingClientRect(),nextDpr=Math.min(Math.max(1.5,devicePixelRatio||1),dprLimit);
     if(width===r.width&&height===r.height&&dpr===nextDpr)return false;
-    width=r.width;height=r.height;dpr=nextDpr;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);gl.viewport(0,0,canvas.width,canvas.height);draw();return true;
+    if(!r.width||!r.height)return false;
+    width=r.width;height=r.height;dpr=nextDpr;
+    if(!stableSurface||!surfaceReady){
+      const w=stableSurface?Math.max(targetWidth,width):width;
+      canvas.width=Math.round(w*dpr);
+      canvas.height=Math.round((stableSurface?w*442/720:height)*dpr);
+      surfaceReady=true;
+    }
+    gl.viewport(0,0,canvas.width,canvas.height);
+    draw();return true;
   }
   function frame(now){
     frameId=0;if(paused||!visible||document.hidden||fallback)return;
