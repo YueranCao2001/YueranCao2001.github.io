@@ -75,8 +75,8 @@ const studies=[
     "en": "Industrial data analysis assistant",
     "overviewFile": "README.md",
     "description": {
-      "zh": "用跨周事件检验统计口径，将查询能否执行与结果是否正确分开评分。对比直接生成 SQL、周视图和带参数校验的只读工具。",
-      "en": "Use events spanning two weeks to test reporting boundaries. Score execution and numerical accuracy separately for generated SQL, weekly views and validated read-only tools."
+      "zh": "用跨周停机记录检验时长、次数和排序。六轮验收分别考察查询结果、条件不明时的追问、数据不足时的拒答和写入拦截。",
+      "en": "Check durations, counts and rankings for events that span two weeks. Six rounds test query accuracy, clarification, abstention when data is missing and protection against writes."
     }
   }
 ];
@@ -86,9 +86,32 @@ const topicPage=t=>{
   const pos=topics.indexOf(t);
   return pos<foundationChapters.length?'topics/foundations.md#'+foundationChapters[pos]:primary(t);
 };
-const validStudy=new Set(['practice/README.md',...studies.flatMap(p=>[p.overviewFile||'overview.md','engineering.md'].map(k=>'practice/'+p.id+'/'+k))]);
+const reportTitles={
+  "practice/industrial-data-analyst/trials.md": [
+    "工业数据分析助手 · 六轮验收",
+    "Industrial data analysis · Six evaluation rounds"
+  ],
+  "practice/industrial-data-analyst/acceptance.md": [
+    "工业数据分析助手 · 独立验收",
+    "Industrial data analysis · Holdout evaluation"
+  ],
+  "practice/industrial-data-analyst/dashboard.md": [
+    "工业数据分析助手 · 报表与回放",
+    "Industrial data analysis · Reports and replay"
+  ],
+  "practice/industrial-data-analyst/tools.md": [
+    "工业数据分析助手 · 工具调用",
+    "Industrial data analysis · Tool calls"
+  ],
+  "topics/reports.md": [
+    "工程报告与实验资料",
+    "Engineering reports and experiments"
+  ]
+};
+const validStudy=new Set(['practice/README.md',...Object.keys(reportTitles),...studies.flatMap(p=>[p.overviewFile||'overview.md','engineering.md'].map(k=>'practice/'+p.id+'/'+k))]);
 function guideTitle(file,lang){
   const names={'topics/README.md':['学习地图','Reading guide'],'topics/foundations.md':['基础与方法','Foundations and methods'],'practice/README.md':['项目总览','Project overview']};
+  if(Object.hasOwn(reportTitles,file))return reportTitles[file][lang==='en'?1:0];
   if(names[file])return names[file][lang==='en'?1:0];
   const item=studies.find(p=>file.startsWith('practice/'+p.id+'/'));
   if(item){
@@ -167,8 +190,22 @@ function guideSources(rows,answers){
   applyDirectory(rows,chapters);
 }
 
-const SEED_REVISION = 'dce044299dcc91208faa09bdd11356784bc1056f';
+const SEED_REVISION = 'ae94f75c699b77bf1ba2924257954a419dc6871e';
 const SEED = [
+  {
+    "path": "daily/2026/12/2026-12-29-industrial-sql-holdout.md",
+    "title": "工业数据分析助手的独立验收与发布边界",
+    "date": "2026-12-29",
+    "topic": "industrial-data-analyst",
+    "sha": "d0cbe07ae7d60bee89d848bac33f0bebfec402cf"
+  },
+  {
+    "path": "daily/2026/12/2026-12-28-industrial-sql-tools.md",
+    "title": "工业数据分析助手的工具调用与只读查询",
+    "date": "2026-12-28",
+    "topic": "industrial-data-analyst",
+    "sha": "bd47c4b54a9afcbf15e6e06df5116902b27a2d18"
+  },
   {
     "path": "daily/2026/12/2026-12-27-industrial-sql-baseline.md",
     "title": "工业数据分析助手的 Text-to-SQL 开发集基线",
@@ -1049,6 +1086,7 @@ async function request(url,json=false,signal,timeout=14000,allowApi=true) {
 }
 // Keep public reading copies separate from the index. Only live responses update the index.
 const BODY_STORE = 'evren-public-notes-v1';
+const copyKey=path=>RAW+enc(path)+(validStudy.has(path)||path.startsWith('topics/')?'?bundle='+SEED_REVISION:'');
 const MAX_NOTE_LENGTH = 700000;
 function readable(text) {
   return typeof text==='string' && text.length<=MAX_NOTE_LENGTH && text.trim().length>0 &&
@@ -1058,7 +1096,7 @@ async function saveReadingCopy(path,content) {
   if(!validPath(path)||!readable(content))return;
   try {
     const store=await caches.open(BODY_STORE);
-    const key=RAW+enc(path);
+    const key=copyKey(path);
     await store.put(key,new Response(readerText(content),{
       headers:{'Content-Type':'text/plain;charset=utf-8','X-Saved-On':new Date().toISOString().slice(0,10)}
     }));
@@ -1068,15 +1106,15 @@ async function saveReadingCopy(path,content) {
 }
 async function readingCopy(path,signal) {
   try {
-    const saved=await (await caches.open(BODY_STORE)).match(RAW+enc(path));
+    const saved=await (await caches.open(BODY_STORE)).match(copyKey(path));
     if(saved){
       const content=await saved.text(),savedOn=saved.headers.get('X-Saved-On');
       if(readable(content)&&savedOn)return {content,savedOn};
     }
   }catch{}
-  if(signal.aborted||!(path==='daily/2026/12/2026-12-27-industrial-sql-baseline.md'||validStudy.has(path)||path==='topics/README.md'||path==='topics/foundations.md'))return null;
+  if(signal.aborted||!(SEED.some(n=>n.path===path&&n.topic==='industrial-data-analyst')||validStudy.has(path)||path==='topics/README.md'||path==='topics/foundations.md'))return null;
   // Bundled public guides cover a first visit when both GitHub endpoints fail.
-  const bundle=await request('/assets/portfolio/reading-copies.json?v=prism-31',true,signal,4500);
+  const bundle=await request('/assets/portfolio/reading-copies.json?v=prism-72',true,signal,4500);
   const content=bundle.docs?.[path];
   if(bundle.revision===SEED_REVISION && readable(content))return {content,savedOn:bundle.date};
   return null;
@@ -1091,7 +1129,7 @@ async function readNote(path,revision,signal) {
   }catch(error){
     if(signal.aborted)throw error;
     if(error.status===404||error.status===410){
-      try{await (await caches.open(BODY_STORE)).delete(RAW+enc(path));}catch{}
+      try{await (await caches.open(BODY_STORE)).delete(copyKey(path));}catch{}
       throw error;
     }
     const copy=await readingCopy(path,signal);
@@ -1275,6 +1313,8 @@ function translate(lang,zh,en){return lang==='en'?en:zh;}
 function normalizedSearch(value){return value.normalize('NFKC').toLocaleLowerCase().trim();}
 // Indexed by source path so future syncs and reordering cannot mislabel new notes.
 const translatedSeed = [
+  "Holdout evaluation and release criteria for an industrial data assistant",
+  "Tool calls and read-only queries for industrial data analysis",
   "Text-to-SQL Dev-Set Baseline for an Industrial Data Analyst",
   "Testing a chart LoRA by moving one data point",
   "Repairing missing fields in Chinese notices with LoRA",
@@ -1389,7 +1429,6 @@ const translatedSeed = [
   "An introduction to attention"
 ];
 const englishTitles = new Map(SEED.map((note,i)=>[note.path,translatedSeed[i]]));
-englishTitles.set('daily/2026/12/2026-12-28-industrial-sql-tools.md','Tool calls and read-only queries for industrial data analysis');
 export function noteLabel(entry,lang){
   return lang==='en'?(englishTitles.get(entry.path)||entry.title):entry.title;
 }
@@ -1576,6 +1615,7 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
       const overview=overviewPage(p);
       if(overview)related.append(openGuide(t('项目概览','Overview')+' ↗',overview,''));
       if(p.indexed!==false)related.append(openGuide(t('实验索引','Experiment index')+' ↓',primary(p)+'#实验索引',''));
+      if(p.id==='industrial-data-analyst')related.append(openGuide(t('六轮验收','Test results')+' ↗','practice/industrial-data-analyst/trials.md',''));
       if(!related.childElementCount)related.append(openGuide(t('项目笔记','Project notes')+' ↗',primary(p),''));
       if(lang==='en')related.append(languageBadge());
       row.append(page);

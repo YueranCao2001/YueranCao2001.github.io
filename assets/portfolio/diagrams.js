@@ -1,4 +1,4 @@
-import {relatedStudy} from './archive.js?v=prism-59';
+import {relatedStudy} from './archive.js?v=prism-72';
 import {plot,replay,dispose} from './ink.js?v=prism-49';
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.

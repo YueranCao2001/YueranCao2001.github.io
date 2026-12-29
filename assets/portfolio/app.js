@@ -7,13 +7,13 @@ import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-66';
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-59'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-72'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-59'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-72'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-59'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-72'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -266,8 +266,8 @@ function projectSections(){
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
   "industrial-data-analyst":[
-    "同一批停机事件，按总时长和发生次数排序，处理优先级可能不同。用只读工具按周拆分时长、按事件去重，再回查明细。16 道合成开发题中，直接生成 SQL 答对 3 道，使用周视图答对 12 道，工具参数校验使答对数从 9 道增至 16 道。另有 60 道留出题待测。",
-    "Ranking downtime by duration or frequency can change which issue comes first. Read-only tools split time at week boundaries, count distinct events and trace totals to records. On 16 synthetic development questions, direct SQL scored 3, a weekly view scored 12 and tool input validation lifted the tool score from 9 to 16. A separate 60-question test is pending."
+    "同一次停机跨越两周，周报要分摊时长，汇总时又要避免重复计数。为此，将模型生成的查询计划与固定规则结合，统一通过只读接口执行。第六轮验收用 37 条新合成记录测试同一组 40 道查询。基于周视图生成的 SQL 答对 25 道，受限系统答对 36 道。",
+    "An outage spanning two weeks contributes time to both weekly reports but counts as one event overall. I combined model-generated plans with fixed rules behind a read-only interface. In the sixth evaluation round, I tested both approaches on 40 questions about 37 new synthetic records. The constrained system answered 36 correctly, compared with 25 for SQL generated against a weekly view."
   ],
   "chart-vlm": [
     "固定回答格式后，LoRA 微调使 48 道独立合成题的答对数从 35 增至 44，增益都来自按刻度读数的题目。对同一绘图程序生成的图表再用规则校验刻度，两个版本都答对了 48 道，可据此区分微调与程序校验的贡献。",
@@ -299,7 +299,7 @@ function studyLinks(){
     const result=Object.hasOwn(studyFindings,p.id)?t(...studyFindings[p.id]):p.description?.[lang];
     const link='#learning/'+encodeURIComponent(p.page);
     const overview=p.overviewPage?'<a href="#learning/'+encodeURIComponent(p.overviewPage)+'">'+t('项目概览','Overview')+' ↗</a>':'';
-    const links=overview+'<a href="'+link+'">'+t('实验记录','Study notes')+' ↗</a>';
+    const links=overview+'<a href="'+link+'">'+t('实验记录','Study notes')+' ↗</a>'+ (p.id==='industrial-data-analyst'?'<a href="#learning/practice%2Findustrial-data-analyst%2Ftrials.md">'+t('六轮验收','Test results')+' ↗</a>':'');
     const chart=resultTrace(p.id,t,null,links);
     return `<article class="reading-entry" data-study-key="${esc(p.id)}"><a class="entry-lead" href="${link}"><h3><small>${String(i+1).padStart(2,'0')}</small>${esc(p[lang])}</h3>${result?'<p>'+esc(result)+'</p>':''}</a>${chart||'<div class="reading-controls">'+links+'</div>'}</article>`;
   }).join('');

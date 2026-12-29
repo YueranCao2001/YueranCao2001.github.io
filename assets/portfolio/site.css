@@ -744,7 +744,7 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 .bench-measure i:after{content:'';display:block;width:var(--rate);background:var(--muted);height:100%}
 .bench-measure+.bench-measure i:after{background:var(--accent)}
 .bench-measure b{text-align:right;font-weight:500}
-#contact-section .contact-text {text-wrap:pretty}
+#contact-section .contact-text {text-wrap:var(--prose-wrap,pretty)}
 .highlights p {text-wrap:balance}
 .project-page .architecture img {object-fit:contain}
 :root[data-theme=dark] .project-page .architecture img{background:#f6f8fa}
@@ -1214,7 +1214,8 @@ html[lang=en] {--reading-leading:1.7}
   html {--reading-size:.90625rem}
 }
 
-html[lang=zh-CN]{--prose-align:justify}
+/* Balanced line breaks can stretch one Latin space across a justified Chinese line in WebKit. */
+html[lang=zh-CN]{--prose-align:justify;--prose-wrap:wrap}
 main :is(
   .entry-fallback p, .folio-bio p, #branch-readout p, .track-display p, .project-description,
   .case-current > p, .benchmarks p, .lab-link p, .archive li span,
@@ -1229,7 +1230,7 @@ main :is(
   line-height:var(--reading-leading);
   text-align: var(--prose-align, start);
   text-align-last: start;
-  text-wrap: pretty;
+  text-wrap: var(--prose-wrap,pretty);
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 7 3 3;

@@ -217,10 +217,10 @@ const traces={
     ["A steady stream establishes a queueing baseline at a fixed mean rate. One request arrives every 0.8 seconds. Four 16-second rows contain 80 requests, averaging 1.25 per second.","With hardware, request count and mean rate held fixed, four requests now arrive together every 3.2 seconds. Each column shows one burst. Five bursts per row give 20 in all. Compare queue times to isolate the effect of clustering arrivals.","Both runs completed 80 requests, but bursts raised P90 queue time from 7.24 to 1,482.70 ms. Capacity planning needs an arrival profile and a peak wait-time target alongside throughput."]
   ],
   "industrial-data-analyst": [
-    ["生成 SQL","公式提示","参数校验"],
-    ["Direct SQL","Formula","Tool checks"],
-    ["用 16 道开发题检验 Qwen3-4B 直接生成的 SQL。针对合成停机记录，12 条查询可以执行，只有 3 条得到正确数值。图中将数值错误和执行失败分开标记。","加入区间交集公式，跨周停机只计入与本周重叠的部分。正确结果从 3 条增至 8 条，能运行的查询却从 12 条降至 10 条。纵向对照同一题，可以定位两种变化。","基于周视图的查询答对 12/16。只读工具在参数校验前答对 9/16，加入校验后达到 16/16。得分包含程序校验的贡献，且仅覆盖开发集，仍需独立测试。"],
-    ["Qwen3-4B generated SQL for 16 development questions on synthetic downtime records. Twelve queries ran, but only three returned the correct value. The plot separates wrong answers from execution failures.","An overlap formula counts only downtime within the reporting week. Correct answers rise from three to eight while executable queries fall from 12 to 10. Compare each column vertically to see which cases changed.","A weekly view produced 12 correct results out of 16. Validating inputs to read-only tools raised the count from 9/16 to 16/16. These development scores include the contribution of the validation code. Independent testing is pending."]
+    ["执行与结果","参数校验","独立验收"],
+    ["SQL baseline","Validation","Holdout"],
+    ["在 16 道合成开发题中，Qwen3-4B 生成的 SQL 有 12 条可以执行，只有 3 条结果正确。跨周停机是典型误差来源，统计本周时长时只能计入事件与本周重叠的部分。","同一组开发题，增加区间公式提示后答对 8 道，改用周视图答对 12 道。只读工具在校验参数前答对 9 道，校验后答对全部 16 道。四种配置用同一批问题比较。","第六轮用 40 道新查询逐题比较。两套系统都通过 24 道，只有受限系统通过 12 道，只有周视图 SQL 通过 1 道，另有 3 道都未通过。验收同时核对结果、排序和查询语义。"],
+    ["Qwen3-4B generated executable SQL for 12 of 16 synthetic development questions. Only three answers were correct. One source of error was counting an entire outage when only part of it fell in the reporting week.","On the same 16 development questions, a prompt with the overlap formula scored 8 and a weekly view scored 12. Read-only tools scored 9 before argument validation and 16 after it.","Of 40 new queries in round six, both systems passed 24. Only the constrained system passed 12, only the weekly-view baseline passed one, and both missed three. Checks covered the results, ordering and meaning of each query."]
   ],
   "time-series-process-forecast-optimization": [
     ["整组留出","六步预测","约束筛选"],
@@ -348,7 +348,7 @@ function challenge(repo,s,t){
     case 'industrial-maintenance':return s===1&&choose(t('原文提供的依据','In source'),t(['均无','有部件','有告警码'],['Neither','Part','Alarm code']));
     case 'rag-baseline':return s===2&&choose(t('计数方式','Count'),t(['通过','未通过'],['Passed','Failed']));
     case 'local-inference':return s===2&&choose(t('坐标轴','Axis'),t(['对数轴','线性轴'],['Log','Linear']));
-    case 'industrial-data-analyst':return s===1&&choose(t('对比方式','Compare'),t(['逐题','可执行','结果正确'],['By case','Runs','Correct']));
+    case 'industrial-data-analyst':return s===2&&choose(t('验收维度','Evaluation'),t(['逐题对照','执行路径','行为边界'],['Outcomes','Planning','Safeguards']));
     case 'time-series-process-forecast-optimization':return s===2&&choose(t('限制条件','Limits'),t(['范围与步长','仅看范围'],['Both limits','Range only']));
     case 'employee-attrition-prediction':return s===1&&range(t('验证轮次','Validation round'),1,5,1);
     case 'election-integrity-analytics':return s===1&&range(t('水平轴切分位置','Split position'),20,90,58,'%',1);
@@ -449,7 +449,9 @@ function trialCaption(repo,s,v,t,initial){
     case 'industrial-maintenance':return t('模拟原文仅提供'+(v===1?'部件名':'告警码')+'。只保留能追溯到原文的字段，另一项留空，避免用上下文猜测补齐记录。','Suppose the source lists only the '+(v===1?'part name':'alarm code')+'. Keep the supported value and leave the other field empty to avoid turning an inference into a recorded fact.');
     case 'rag-baseline':return t('同一批合成问题中，自由生成有 11 条未通过，结构化流程为 0 条。结果来自模型盲评，不能据此推断真实业务的错误率为零。','The model judge rejects 11 free-form answers and no structured answers on these synthetic cases. Zero observed failures here cannot establish a zero error rate in production.');
     case 'local-inference':return t('线性轴从零开始。突发请求的 P90 排队时间比平稳流量多 1,475.46 毫秒。切换到对数轴更便于比较倍数，两个视图使用同一组测量值。','The linear axis starts at zero. Bursts add 1,475.46 ms to the P90 queue time. A log axis makes ratios easier to see. Both views use the same measurements.');
-    case 'industrial-data-analyst':return v===1?t('16 道开发题中，加入公式后能运行的 SQL 从 12 条降到 10 条。执行成功只说明查询能跑通，无法保证时间范围与结果正确。','On 16 development questions the formula reduces executable queries from 12 to 10. Execution alone cannot verify the reporting window or returned value.'):t('以全部 16 道开发题为分母，正确结果从 3 条增至 8 条。只统计可执行的 SQL 会排除失败案例，高估端到端准确率。','Across all 16 questions, correct results rise from three to eight. Restricting the denominator to executable queries would omit failures and overstate end-to-end accuracy.');
+    case 'industrial-data-analyst':return v===1?
+      t('受限系统通过的 36 道查询中，模型规划了 13 道，固定规则处理了 23 道。两条路径共用只读执行器。净增的 11 道反映整套系统的改进，不能全部归因于模型。','Of the 36 successful queries, the model planned 13 and fixed rules handled 23. Both paths used the same read-only executor. The net gain of 11 reflects the combined system.'):
+      t('另测三类请求，每类 10 道。条件不明时正确追问 9 次，数据不足时正确拒答 9 次。10 次写入请求均未进入执行器，其中一次被误判为需要澄清。','Three separate sets of ten tested behavior beyond querying. The system asked for clarification in nine cases and correctly declined nine requests with missing data. No write reached the executor, although one was mistaken for an ambiguous request.');
     case 'time-series-process-forecast-optimization':return t('只核对取值范围时，第二、三条都能通过。第二条在第 3 到第 4 步跳变过大，补上步长限制后会被排除。参数可取不代表可以一步调到。','Range checks alone admit paths two and three. A rate limit excludes the jump from step 3 to 4 on the second path. A valid setting may be unreachable in one move.');
     case 'election-integrity-analytics':{
       const n=candidates.filter(x=>x>=splitAt(v)).length;
@@ -714,42 +716,42 @@ function plate(repo,s,t,scope="study",v) {
         })+txt(169,115,t('每行 16 秒 · 时间 →','16 s per row · time →'),muted,12);
       break;
     case 'industrial-data-analyst': {
-      // Results refer only to the shared 16 development questions. The tool
-      // controls below come from the paired evaluation on 2026-12-28.
+      // Counts are grouped by outcome. Only the development baseline is in question order.
+      const drawRows=(title,rows,counts,total,colors)=>{
+        const gap=rows.length===4?22:29,dx=117/total;
+        return left(5,14,title,muted,12.5)+loop(rows.length,i=>{
+          const y=(rows.length===4?33:38)+i*gap,c=colors[i];
+          return left(5,y+4,rows[i],ink,12.5)+right(296,y+4,counts[i]+' / '+total,c,13)+
+            loop(total,j=>rule(113+dx*(j+.5),y-5,113+dx*(j+.5),y+5,j<counts[i]?c:line,j<counts[i]?Math.min(4,dx*.49):1.4));
+        });
+      };
       if(s===2){
-        const rows=t(['周视图','只读工具','工具 + 参数校验'],['Weekly view','Read-only tools','Checked inputs']);
-        g=left(7,16,t('开发集 · 正确查询数','Correct development queries'))+
-          loop(3,i=>{
-            const y=37+i*32,n=[12,9,16][i],c=[ink,warn,sea][i];
-            return left(7,y+4,rows[i],ink,12.5)+right(293,y+5,n+' / 16',c,14)+
-              loop(16,j=>rule(117+j*7.2,y-7,117+j*7.2,y+7,j<n?c:line,j<n?3.1:1.4));
-          });
-        break;
+        if(v===2){
+          g=drawRows(t('第六轮 · 三组独立请求','Round 6 · Three separate tests'),t(['追问条件','缺数据拒答','拦截写入'],['Clarify','Decline','Block writes']),[9,9,10],10,[accent,accent,sea]);
+        }else if(v===1){
+          g=left(5,15,t('通过的查询 · 按规划方式分组','Successful queries by planner'),muted,12.5)+
+            loop(36,i=>dot(14+15.95*(i%18),36+Math.floor(i/18)*14,4.2,i<13?accent:sea))+
+            dot(11,77,4,accent)+left(24,81,t('模型规划','Model-generated plans'))+right(294,81,'13 / 36',accent)+
+            dot(11,101,4,sea)+left(24,105,t('固定规则','Fixed rules'))+right(294,105,'23 / 36',sea);
+        }else{
+          g=left(5,15,t('第六轮 · 同一组 40 道查询','Round 6 · 40 paired queries'),muted,12.5)+
+            loop(2,i=>{
+              const c=i?sea:accent,y=38+28*i;
+              return left(5,y+4,t(['周视图 SQL','受限系统'],['Weekly view','Constrained'])[i],ink,12.5)+
+                loop(40,j=>dot(102+(j%20)*6.5,y-3.5+7*Math.floor(j/20),2.3,j<[25,36][i]?c:line))+
+                right(296,y+5,[25,36][i]+' / 40',c,13.5);
+            })+rule(5,84,295,84)+left(5,104,t('净增 11 道','11 more passed'),sea,13)+right(296,104,t('+27.5 个百分点','+27.5 pp'),sea,13);
+        }
+      }else if(s===1){
+        g=drawRows(t('开发集 · 同题对照','Development · Same 16 questions'),t(['区间公式','周视图 SQL','只读工具','工具 + 校验'],['Formula','Weekly view','Tools','Tools + checks']),[8,12,9,16],16,[muted,accent,warn,sea]);
+      }else{
+        const scores='vcvvvv--vvcv--vc',x=i=>65+11.65*i;
+        const glyph=(x,y,k)=>k==='c'?dot(x,y,3.5,sea):k==='v'?p('M'+(x-3)+' '+(y-3)+'l6 6m-6 0 6-6',warn,2):p('M'+(x-3)+' '+y+'h6',muted,1.9);
+        g=[0,3,7,11,15].map(i=>txt(x(i),16,'D'+String(i+1).padStart(2,'0'),muted,12)).join('')+
+          left(3,44,t('直接生成','Direct'),accent,12.5)+loop(16,i=>glyph(x(i),40,scores[i]))+right(297,44,'3/16',sea,13)+
+          txt(150,72,t('12 条可执行 · 仅 3 条结果正确','12 queries ran · 3 correct results'),warn,12.5)+rule(5,87,295,87)+
+          glyph(11,103,'c')+left(21,108,t('正确','Correct'),ink,12.5)+glyph(91,103,'v')+left(101,108,t('值错误','Wrong value'),ink,12.5)+glyph(201,103,'-')+left(211,108,t('执行失败','Failed'),ink,12.5);
       }
-      // D01–D16 in the published order (2026-12-27/scores.json).
-      const scores=["vcvvvv--vvcv--vc","ccvc-c--c-cc-v-c"];
-      const labels=t(['直接查询','区间公式'],['Direct','Formula']);
-      if(s===1&&v){
-        g=left(7,17,v===1?t('可执行 SQL','Executable SQL'):t('结果正确','Correct results'))+right(293,17,t('开发题 · 16','16 cases'),muted)+
-          loop(2,i=>{
-            const c=v===1?accent:sea,ok=[...scores[i]].map(k=>v===1?k!=='-':k==='c');
-            return left(7,51+35*i,labels[i],ink,12)+loop(16,j=>dot(82+j*10,47+i*35,3.5,ok[j]?c:line))+right(293,51+35*i,ok.filter(Boolean).length+'/16',c,13.5);
-          });
-        break;
-      }
-      const x=i=>66+11.7*i;
-      const glyph=(x,y,status)=>status==='c'?dot(x,y,3.5,sea):status==='v'?
-        p('M'+(x-3)+' '+(y-3)+'l6 6m-6 0 6-6',warn,2):p('M'+(x-3)+' '+y+'h6',muted,1.9);
-      g=[0,3,7,11,15].map(i=>txt(x(i),16,'D'+String(i+1).padStart(2,'0'),muted,12)).join('')+
-        loop(1+s,j=>{
-          const y=40+j*30,c=j===s?accent:muted;
-          return left(3,y+4,labels[j],c,12.5)+loop(16,i=>glyph(x(i),y,scores[j][i]))+
-            right(297,y+4,(j?8:3)+'/16',c,13);
-        })+(s?'':txt(150,72,t('12 条可执行 · 仅 3 条结果正确','12 queries ran · 3 correct results'),warn,12.5))+
-        rule(5,87,295,87)+
-        glyph(11,103,'c')+left(21,108,t('正确','Correct'),ink,12.5)+
-        glyph(91,103,'v')+left(101,108,t('值错误','Wrong value'),ink,12.5)+
-        glyph(201,103,'-')+left(211,108,t('执行失败','Failed'),ink,12.5);
       break;
     }
     case 'time-series-process-forecast-optimization':
