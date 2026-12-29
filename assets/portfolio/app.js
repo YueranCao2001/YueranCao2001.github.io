@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-76';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-77';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-76';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-76';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-77';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -504,8 +504,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
         Promise.all(images.map(img=>img.decode())).then(()=>tray.classList.remove('pending-marks')).catch(()=>tray.classList.add('marks-unavailable'));
       }
     }
-    const roles=main.querySelectorAll('.experience-list>.experience');
-    roles[2].id='teaching';
+    main.querySelector('.experience-list>[data-field="teaching"]').id='teaching';
     const affiliation=$('.org-pair .org-line:last-child > span:last-child');
     const location=affiliation.lastElementChild.textContent.replace(/^·\s*/, '');
     affiliation.innerHTML=labName();
@@ -598,7 +597,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-76').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-77').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();

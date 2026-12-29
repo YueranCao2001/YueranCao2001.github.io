@@ -1,13 +1,34 @@
 import {cloudViewer} from './particles.js?v=prism-76';
 import {cloud} from './workshop.js?v=prism-66';
 
-const keys=['aisle','survey','generation','retrieval','decisions','graphics','integration','development','product','research','teaching','practice','honors','education'];
+const keys=['aisle','survey','generation','retrieval','decisions','graphics','integration','development','games','product','research','teaching','practice','honors','education'];
 // A few reusable contexts are shared across the whole page, regardless of
 // how many chapters were opened or which language is selected.
 const renderers=[];
 // Short, subject-specific silhouettes between emission and convergence.
 function chapterBridge(group,u,v,r,angle){
   const tau=Math.PI*2;
+  if(group===8){
+    // Reticle and scan line: inspect the constraints before routing a decision.
+    if(u<.44){
+      const sx=r>.5?1:-1,sy=Math.floor(4*r)%2?1:-1;
+      return v<.5?[sx*(140-v*95),sy*98,0,0]:[sx*140,sy*(98-(v-.5)*112),0,0]
+    }
+    if(u<.78)return [(v-.5)*246,(r-.5)*4,0,72];
+    const radius=r<.6?56:39;
+    return [radius*Math.cos(angle),radius*Math.sin(angle),0,0]
+  }
+  if(group===9){
+    // A rising edge propagates through a series of input samples.
+    const x=v*364-182;
+    if(u<.67){
+      const row=Math.floor(3*r)-1,edge=(x+236-row*30)%104;
+      const y=edge<36?-19:edge<42?(edge-36)*38/6-19:edge<98?19:19-(edge-98)*38/6;
+      return [x,y+row*61,8,0]
+    }
+    const i=Math.floor(r*7)-3;
+    return [i*53,(v-.5)*192,0,0]
+  }
   if(group===4){
     // A speech bubble and three asynchronous typing indicators.
     if(u<.36){
@@ -35,7 +56,7 @@ function chapterBridge(group,u,v,r,angle){
   return [x,56*j+34*s,0,9*s]
 }
 const compact={pool:renderers,model:careerModel,bridge:chapterBridge,flows:{
-  aisle:1,survey:4,development:2,product:4,research:7,practice:7,honors:6,education:5,teaching:0
+  aisle:1,survey:8,development:2,games:9,product:4,research:7,practice:7,honors:6,education:5,teaching:0
 }};
 export function mountCareer(root,t){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,13 +90,17 @@ export function mountCareer(root,t){
     rec.art.visible(true);
   }
   const io=new IntersectionObserver(entries=>{
+    if(cleanup.signal.aborted)return;
     for(const e of entries)slots.get(e.target).inView=e.isIntersecting;
+    if(entries.some(e=>e.target===main&&e.isIntersecting))refresh();
     for(const rec of slots.values())if(!rec.inView)sync(rec);
     for(const rec of slots.values())if(rec.inView)sync(rec);
   },{rootMargin:'12px 0px'});
   for(const el of root.querySelectorAll('[data-figure]')){
     const board=el.querySelector('.cloud-surface'),btn=el.querySelector('button');
     const rec={el,board,id:el.dataset.figure,inView:false,art:null,ready:false};
+    const name=el.closest('details')?.querySelector('summary')||el.parentElement.querySelector('h2,h3');
+    if(name)btn.setAttribute('aria-label',btn.getAttribute('aria-label')+' · '+name.textContent.trim());
     slots.set(el,rec);io.observe(el);
     listen(board,'pointermove',e=>rec.art?.touch(e));
     listen(board,'pointerleave',e=>rec.art?.leave(e));
@@ -90,21 +115,54 @@ export function mountCareer(root,t){
     rec.id=keys[i];rec.ready=false;
     rec.art?.show(rec.id,false,reduce.matches);
   }
+  // A direct selection takes priority while that chapter remains in view.
+  // Restored detail states and scroll anchoring must not override that click.
+  let pinned=null,scrollFrame=0,lastScroll=scrollY;
   function current(){
+    if(narrow.matches)return 0;
+    const top=Math.max(0,root.ownerDocument.querySelector('header')?.getBoundingClientRect().bottom||0)+12;
+    const bottom=innerHeight-8,anchor=top+.33*(bottom-top);
     const open=headings.filter(el=>el.open);
-    if(!open.length)return 0;
-    const top=Math.min(270,innerHeight*.42);
-    const selected=open.find(el=>el.getBoundingClientRect().bottom>top)||open.at(-1);
-    return headings.indexOf(selected)+1;
+    if(!open.length){pinned=null;return 0}
+    const visible=open.map(el=>({el,box:el.getBoundingClientRect()}))
+      .filter(({box})=>box.bottom>top&&box.top<bottom);
+    if(pinned){
+      const manual=visible.find(row=>row.el===pinned);
+      if(manual)return headings.indexOf(pinned)+1;
+      pinned=null;
+    }
+    if(!visible.length)return 0;
+    let best=Infinity,selection=0;
+    for(const {el,box} of visible){
+      const distance=Math.max(0,box.top-anchor,anchor-box.bottom);
+      if(distance<best){best=distance;selection=headings.indexOf(el)+1}
+    }
+    return selection;
   }
-  let scrollFrame=0;
+  function refresh(){
+    cancelAnimationFrame(scrollFrame);scrollFrame=0;
+    select(current());
+  }
   function track(){
-    if(scrollFrame||narrow.matches||!slots.get(main).inView||headings.filter(el=>el.open).length<2)return;
-    scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;select(current())});
+    if(scrollFrame||narrow.matches||!slots.get(main)?.inView||!headings.some(el=>el.open))return;
+    scrollFrame=requestAnimationFrame(()=>{
+      scrollFrame=0;
+      // Ignore sub-pixel scroll corrections caused by accordion layout.
+      if(Math.abs(scrollY-lastScroll)<3)return;
+      lastScroll=scrollY;select(current());
+    });
   }
-  headings.forEach((el,i)=>listen(el,'toggle',()=>select(el.open?i+1:current())));
-  listen(window,'scroll',track);listen(narrow,'change',()=>select(current()));
-  listen(document,'visibilitychange',()=>slots.forEach(sync));
+  headings.forEach((el,i)=>listen(el,'toggle',()=>{
+    cancelAnimationFrame(scrollFrame);scrollFrame=0;lastScroll=scrollY;
+    if(el.open){
+      pinned=el;select(i+1);
+    }else if(el===pinned||!pinned){
+      pinned=null;select(current());
+    }
+  }));
+  listen(window,'scroll',track);listen(narrow,'change',refresh);
+  listen(window,'resize',refresh);
+  listen(document,'visibilitychange',()=>{if(!document.hidden)refresh();slots.forEach(sync)});
   listen(reduce,'change',()=>slots.forEach(r=>r.art?.show(r.id,true,reduce.matches)));
   // Only pin a column if its complete content fits below the navigation bar.
   const rails=[...root.querySelectorAll('.role-heading,.career-extra>.section-mark,#education-section>.section-mark')];
@@ -236,60 +294,155 @@ function careerModel(id){
     }
   }
   if(id==='survey'){
-    // Field requirements are checked against a process diagram.
-    path([[-203,-100,-1],[-211,-95,-14],[-211,106,-14],[-200,118,-14],[-58,118,-14],[-54,109,6]],1);
-    for(let i=-98;i<104;i+=6)line([-211,i,-14],[-203,i-4,6],0);
-    for(let i=-197;i<-56;i+=5)line([i,117,-10],[i+3,110,6],0);
-    rim(-203,-109,149,219,6,10);rim(-193,-99,129,197,7,6,3);
-    rim(-163,-119,69,31,15,6,2);loop(-129,-119,19,10,10);
-    for(let i=0;i<4;i++){
-      let y=i*42-56;line([-146,y+12,10],[-98+4*i,y+12,10],0);
-      rim(-178,y-10,20,20,9,3);if(i<3)check(-168,y,10);
-      line([-146,y-4,10],[-80,y-4,10],1);line([-146,y+6,10],[-100,y+6,10],0)
+    // A field checklist branches into acceptance and a separate review path.
+    // All connectors terminate at the exact front-plane anchors of the icons.
+    const z=12;
+    const stage=(p,c=1)=>path(p.map(([x,y])=>[x,y,z]),c);
+    const arrow=(x,y)=>stage([[x-10,y-7],[x,y],[x-10,y+7]],2);
+    // Rigid backplate, inset paper and a sprung clip.
+    rim(-211,-117,168,236,0,11,1);
+    path([[-211,-108,0],[-219,-99,-14],[-219,113,-14],[-207,127,-14],[-55,127,-14],[-46,117,0]],1);
+    for(let y=-96;y<113;y+=5)line([-218,y,-12],[-211,y-6,0],0);
+    for(let x=-205;x<-54;x+=5)line([x,127,-12],[x+5,119,0],0);
+    stage([[-163,-103],[-197,-103],[-197,103],[-57,103],[-57,-103],[-91,-103]]);
+    occlude((x,y)=>x>-166&&x<-88&&y<-92);
+    path([[-166,-95,16],[-166,-118,16],[-158,-126,16],[-141,-126,16],[-138,-134,16],[-130,-139,16],[-123,-139,16],[-116,-134,16],[-113,-126,16],[-96,-126,16],[-88,-118,16],[-88,-95,16],[-166,-95,16]],1);
+    loop(-127,-127,17,5,5,2);
+    for(let y=-112;y<-99;y+=4)line([-162,y,16],[-92,y,16],0);
+    line([-161,-100,17],[-93,-100,17],2);
+    for(let i=0;i<3;i++){
+      const y=i*55-53;
+      rim(-181,y-12,25,25,z,4,1);check(-168,y,z,9);
+      stage([[-142,y-8],[-74-i%2*17,y-8]]);
+      stage([[-142,y+3],[-73,y+3]],3);stage([[-142,y+12],[-94-i*5,y+12]],0);
+      if(i<2)stage([[-182,y+28],[-74,y+28]],0)
     }
-    path([[-55,0],[-12,0],[22,-40],[54,-40]],2);
-    path([[-12,0],[22,52],[54,52]],3);
-    for(let i=0;i<2;i++){
-      const y=i*92-40;
-      path([[56,y+26,18],[65,y+36,7],[122,y+36,7],[127,y+30,7],[127,y-18,7],[118,y-26,18]],3);
-      rim(54,y-30,66,60,20,8);loop(87,y,21,18,18,3);if(!i)check(87,y,24,11);else path([[87,y-11],[87,y+3]],2);
-      if(i)loop(87,y+10,0,2,2,2);
-      path([[120,y,20],[158,y,12],[158,6,10],[174,6,10]],1)
+    // The decision node is centered on the split. No line passes behind a node.
+    stage([[-43,0],[-7,0]],2);
+    stage([[-7,0],[23,-30],[53,0],[23,30],[-7,0]]);
+    loop(23,0,z,9,9,2);loop(23,0,z,4,4,1);
+    stage([[23,-30],[23,-60],[31,-68],[102,-68]],2);arrow(102,-68);
+    stage([[23,30],[23,60],[31,68],[102,68]],1);arrow(102,68);
+    // Approved.
+    loop(148,-68,z,46,46,1);loop(148,-68,z+1,39,39,3);
+    for(let i=0;i<36;i++){
+      const a=i*Math.PI/18;line([148+42*Math.cos(a),-68+42*Math.sin(a),z],[148+45*Math.cos(a),-68+45*Math.sin(a),z],0)
     }
-    loop(194,6,10,19,19,2);check(194,6,10,9);
+    check(148,-68,z+2,23);
+    // Needs review: a raised inspection lens over three evidence lines.
+    loop(141,68,z,39,39,1);loop(141,68,z+1,33,33,2);
+    for(let i=0;i<3;i++)stage([[123,57+i*11],[159-8*(i===2),57+i*11]],i===1?2:1);
+    stage([[171,92],[183,102],[177,109],[165,98]]);
+    stage([[185,99],[216,122],[218,130],[211,137],[204,136],[174,112],[185,99]]);
+    for(let k=1;k<7;k++)stage([[185+k*4,102+k*3],[178+k*4,111+k*3]],0);
   }
   if(id==='development'){
-    display(-170,-115,306,189);
-    path([[-91,-49,5],[-124,-25,5],[-91,-1,5]],2);
-    path([[-46,-49,5],[-13,-25,5],[-46,-1,5]],2);
-    line([-56,-56,6],[-82,7,6],1);
-    for(let i=0;i<5;i++)line([19,-54+i*14,6],[110-i%3*21,-54+i*14,6],i===2?2:3);
-    occlude((x,y)=>(x< -119&&y>23-13*Math.sqrt(Math.max(0,1-((x+169)/50)**2)))||
-      (y>11&&x>55&&x<162&&y<90)||(x>33+(105-y)*.34&&x<73&&y>=34&&y<133-x*.5));
-    // Data store next to the application, controller in the foreground.
-    for(let i=0;i<3;i++){
-      let y=24+i*29;
-      loop(-169,y,39,50,13,1);
-      for(let j=0;j<32;j++){
-        let a=j*Math.PI/31,x=-169+50*Math.cos(a),d=y+13*Math.sin(a);
-        line([x,d,42],[x,d+24,42],j%6?0:1);
-      }
-      loop(-169,y+24,39,50,13,3);loop(-136,y+21,44,3,3,2);
+    // Application and persistence are separate objects: an IDE, an access
+    // control shield and a two-way connection to the record store.
+    display(-235,-129,289,194);
+    line([-168,-95,5],[-168,58,5],3);
+    for(let i=0;i<6;i++){
+      const y=-76+i*21;
+      if(i===2)rim(-223,y-8,49,17,5,3,2);
+      line([-217,y,5],[-183-(i%2)*8,y,5],i===2?2:3);
     }
-    const curve=[[115,19],[144,16],[166,23],[181,43],[197,102],[191,117],[177,117],[145,87],[84,87],[54,117],[38,117],[32,102],[46,43],[63,23],[84,16],[115,19]];
-    const body=curve.map(([x,y])=>[x,y,78]);
-    for(let a=50;a<180;a+=5){
-      const d=Math.abs(115-a),y0=23+Math.max(0,d-37)*.7;
-      for(let y=y0;y<(d<34?83:88+(d-34)*.74);y+=5){
-        if(Math.hypot(a-72,y-51)>23&&Math.hypot(a-156,y-51)>21&&Math.hypot(a-114,y-69)>26)point(a,y,76,0)
-      }
+    path([[-74,-70,8],[-103,-48,8],[-74,-26,8]],2);
+    path([[-30,-70,8],[-1,-48,8],[-30,-26,8]],2);
+    line([-42,-77,9],[-62,-19,9],1);
+    for(let i=0;i<4;i++){
+      const y=-1+i*13;
+      line([-144,y,7],[-138,y,7],2);
+      const l=-123+(i===1||i===2?13:0);
+      line([l,y,7],[l+29+7*(i%2),y,7],i===2?2:1);
+      line([l+43,y,7],[i===3?-42:15-(i%2)*21,y,7],3)
     }
-    path(body);path(body.map(([x,y])=>[x+5,y-7,63]),3);
-    for(let i=1;i<15;i+=2)line(body[i],[body[i][0]+5,body[i][1]-7,63],0);
-    path([[66,36],[77,36],[77,46],[87,46],[87,57],[77,57],[77,67],[66,67],[66,57],[56,57],[56,46],[66,46],[66,36]].map(([x,y])=>[x,y,82]),2);
-    for(let i=0;i<4;i++)loop(156+14*Math.cos(i*1.571),51+14*Math.sin(i*1.571),84,5,5,2);
-    for(let x of [102,127]){loop(x,68,84,9,9);loop(x,68,86,5,5,3)}
-    line([107,40,84],[123,40,84],3);
+    const link=(x,X,y)=>{const d=X>x?1:-1;
+      line([x,y,3],[X,y,3],2);path([[X-d*9,y-7,3],[X,y,3],[X-d*9,y+7,3]],2)
+    };
+    link(54,120,-45);link(120,54,-10);
+    for(let j=0;j<3;j++){
+      const cy=-77+j*52;
+      for(let k=0;k<4;k++){
+        const curve=[];
+        for(let i=0;i<=40;i++){
+          const a=i*Math.PI/40;
+          const x=178+58*Math.cos(a),y=cy+17*Math.sin(a);
+          curve.push([x,y+[0,6,39,45][k],38*Math.sin(a)]);
+          if(!k&&i%2===0)line([x,y+6,38*Math.sin(a)],[x,y+39,38*Math.sin(a)],i%40?0:1);
+        }
+        path(curve,k===0||k===3?1:3)
+      }
+      for(const x of [120,236])line([x,cy,0],[x,cy+45,0]);
+      if(j!==2)for(const x of [123,233])line([x,cy+49,0],[x,cy+57,0],3);
+      loop(207,cy+23,35,4,4,2);loop(220,cy+20,28,3,3,1);
+    }
+    loop(178,-77,0,58,17);loop(178,-77,1,48,12,3);
+    for(let r=8;r<=40;r+=8)loop(178,-77,2,r,r*.24,0);
+    // An authorization check sits on the screen edge, masking the bezel behind it.
+    occlude((x,y)=>x>6&&x<91&&y>23+Math.abs(x-49)*.35);
+    for(const k of [1,.84]){
+      const edge=[[0,-44],[43,-29],[41,8],[34,21],[20,34],[0,46],[-20,34],[-34,21],[-41,8],[-43,-29],[0,-44]];
+      path(edge.map(([x,y])=>[49+k*x,67+k*y,54]),k===1?1:3)
+    }
+    check(49,65,58,19);
+  }
+  if(id==='games'){
+    // Continuous bezier grips and an offset rear shell. The sticks, triggers,
+    // thumb buttons and pad stay on distinct depth planes during formation.
+    function profile(s,z,dy=0){
+      let last=[0,-85];const a=[];
+      function arc(x1,y1,x2,y2,x3,y3){
+        const [x0,y0]=last;
+        for(let i=0;i<10;i++){
+          const t=i/10,b=1-t;
+          a.push([s*(b*b*b*x0+3*b*b*t*x1+3*b*t*t*x2+t*t*t*x3),dy+b*b*b*y0+3*b*b*t*y1+3*b*t*t*y2+t*t*t*y3,z])
+        }
+        last=[x3,y3]
+      }
+      arc(49,-85,77,-101,121,-97);arc(166,-94,179,-59,193,-12);
+      arc(211,51,223,101,195,113);arc(161,129,135,74,111,58);
+      arc(87,43,56,62,34,47);arc(20,39,13,40,0,40);
+      a.push([0,40+dy,z]);return a;
+    }
+    for(let s of [-1,1]){
+      const face=profile(s,21),back=profile(s,-17,-10);
+      path(face);path(back,3);
+      for(let i=1;i<30;i+=2)line(face[i],back[i],0);
+      path([[s*80,-106,-17],[s*89,-117,-19],[s*132,-118,-19],[s*149,-109,-17],[s*153,-96,-17]],1);
+      line([s*91,-112,-20],[s*130,-112,-20],2);
+      // Knurled grips and a seam following each handle.
+      path([[s*171,-5,22],[s*180,20,22],[s*186,57,22],[s*180,85,22],[s*149,51,22],[s*130,39,22]],3);
+      for(let j=0;j<13;j++)for(let i=0;i<9;i++){
+        let y=j*5+8,x=139+i*5+(j%2)*2;
+        if(x>140+y*.48&&x<173+y*.17)point(s*x,y,24,0)
+      }
+      // The cap is raised above a recessed gimbal.
+      const x=s*59;
+      for(const [y,z,r,c] of [[13,24,33,1],[13,25,28,3],[11,32,23,1],[6,47,23,2],[6,47,17,1]])loop(x,y,z,r,r,c);
+      for(let k=0;k<24;k++){
+        const a=k*Math.PI/12;
+        if(k<=12)line([x+23*Math.cos(a),11+23*Math.sin(a),32],[x+23*Math.cos(a),6+23*Math.sin(a),47],0)
+      }
+      for(let r=5;r<=14;r+=4)loop(x,6,48,r,r,0);
+      rim(s*64-11,-64,22,9,25,4,3);
+      for(let j=0;j<5;j++)for(let k=0;k<3;k++)point(s*(5+j*4),12+k*5,24,0)
+    }
+    // Direction pad and four face buttons.
+    loop(-124,-34,23,47,47,3);
+    const cross=[[-11,-33],[11,-33],[11,-11],[33,-11],[33,11],[11,11],[11,33],[-11,33],[-11,11],[-33,11],[-33,-11],[-11,-11],[-11,-33]];
+    path(cross.map(([x,y])=>[x-124,y-34,41]),2);
+    for(const s of [-1,1]){
+      line([-135,-34+s*22,41],[-113,-34+s*22,41],0);
+      line([-124+s*22,-45,41],[-124+s*22,-23,41],0);
+    }
+    for(let j=0;j<4;j++){
+      const a=j*Math.PI/2,x=124+31*Math.cos(a),y=-34+31*Math.sin(a);
+      loop(x,y,24,15,15,1);loop(x,y-3,38,12,12,2);loop(x,y-3,39,7,7,0)
+    }
+    // Short signal trace connects the two halves of the input device.
+    rim(-36,-72,72,35,25,7,3);
+    path([[-28,-54],[-16,-54],[-11,-62],[-4,-44],[3,-67],[11,-54],[28,-54]].map(([x,y])=>[x,y,26]),2);
+    loop(0,-14,27,11,11);loop(0,-14,27,5,5,2);
   }
   if(id==='product'){
     path([[-197,-111,-20],[-216,-104,-35],[-216,6,-35],[-200,20,-35],[-184,20,-35]],3);
@@ -496,3 +649,4 @@ function academicModels(id,g){
     });
   }
 }
+

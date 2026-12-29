@@ -2689,7 +2689,7 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   #experience-section .current .fde-details[open] .fde-responsibilities li+li {padding-top:16px;border-top:1px solid var(--rule)}
   #experience-section .current .fde-details summary {padding:13px 14px}
   .history-page .cloud-bar button{width:40px;height:40px}
-  .history-page .career-cloud .cloud-bar {right:-5px;bottom:-20px}
+  .history-page .career-cloud .cloud-bar {right:0;bottom:-20px}
   #experience-section .current .shared-location {font-size:.875rem}
   .history-page :is(#practice,#honors,#education-section)>.section-mark {grid-template-columns:minmax(0,1fr) auto}
   .history-page :is(#practice,#honors,#education-section)>.section-mark h2 {font-size:1.32rem}
@@ -2716,7 +2716,7 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   #experience-section .current .role-heading .lead-cloud {max-width:296px;margin-top:15px}
   #experience-section .current .org-pair {margin-top:12px}
 }
-@media screen and (min-width:961px) and (max-height:585px) {
+@media screen and (min-width:961px) and (max-height:620px) {
   #experience-section .current .role-heading {position:static}
 }
 /* Date ranges must fit beside the diagrams in split-screen panes. */
@@ -2737,3 +2737,15 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .history-page :is(#practice,#honors,#education-section)>.section-mark[data-unpinned] {position:static}
 }
 .history-page .career-cloud:has(.cloud-surface canvas[hidden]) .cloud-bar {display:none}
+
+/* Keep replay controls clear of point-cloud geometry at small sizes. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  .history-page .career-cloud:is(.lead-cloud,[data-figure="survey"],[data-figure="development"],[data-figure="games"]) .cloud-bar {
+    position:static;
+    justify-content:flex-end;
+    margin-top:1px;
+  }
+  @media (pointer:fine) {
+    .history-page .career-cloud:is(.lead-cloud,[data-figure="survey"],[data-figure="development"],[data-figure="games"]) .cloud-bar button {width:34px;height:32px}
+  }
+}
