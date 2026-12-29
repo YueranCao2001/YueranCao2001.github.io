@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-77';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-79';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-79';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-80';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;

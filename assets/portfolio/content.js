@@ -361,15 +361,15 @@ export const words = {
 
 export const bio = {
   "zh": [
-    "我负责工业 AI 系统与工程软件的架构设计、全栈开发和现场交付。项目初期，我会和客户工程师、一线操作人员一起梳理生产流程，找出影响质量和效率的关键决策，核对当时可用的数据与设备限制。在此基础上，双方评估技术可行性和实施风险，商定验收标准。",
-    "目前的工作集中在大模型应用、工程设计、三维建模与生产优化。以工程设计工作台为例，工程师可以查阅适用的规范，比较备选方案，从三维模型追溯参数来源和计算依据。设计要求改变时，系统沿部件间的依赖关系，标出需要重算的参数和待复核的图纸。",
-    "在生产现场，预测能否给操作人员留出调整时间，与预测精度同样重要。我用时序模型和仿真比较不同策略对效率、质量和成本的影响，再到现场验证。多回路联调时，从控制指令追踪到实际输出和过程响应，确认调节是否生效，也检验人工接管后系统能否平稳恢复。",
-    "工程师要能复核建议的依据，操作人员要能在异常时及时介入，维护团队也要能在升级后独立验证关键流程。这些需求从项目开始就影响着系统架构、技术选型和验收方式。"
+    "我为工程设计团队搭建了大模型工作台，也为生产现场开发了控制软件，完成了多回路闭环联调。作为前沿部署工程师，我负责工业 AI 系统与工程软件的架构设计、全栈开发和现场交付。",
+    "工程师可以从三维模型的关键尺寸反查规范条款和计算依据。大模型从技术文档和对话中提取设计约束，经工程师确认后，求解器计算建模参数。设计要求变更时，系统沿部件间的依赖关系标出需要重算的参数和待复核的图纸。",
+    "在生产优化中，预测能否给操作人员留出调整时间，与预测精度同样重要。我用每个决策时点已有的数据回测时序模型，按工况和预测步长分析误差，再通过仿真比较不同调节策略对质量、产量和成本的影响。",
+    "项目初期，我们与客户工程师和操作人员共同评估风险、制定验收标准。联调时，逐回路核对指令、实际输出和传感器读数，区分通信延迟与过程时滞。切回自动模式时，还要验证控制器能否从当前输出平稳接管。"
   ],
   "en": [
-    "I design and deliver industrial AI systems and engineering software, from architecture and full-stack development to commissioning on site. On the factory floor, engineers and operators walk me through the decisions that affect quality and throughput, the data available at each step and the limits of the equipment. Together we assess feasibility, identify risks and agree on acceptance tests.",
-    "My work spans LLM applications, engineering design, 3D modeling and process optimization. In the design workspace I built, engineers can look up specifications, compare alternatives and trace a dimension in a 3D model back to its calculation. When a requirement changes, the workspace follows dependencies between parts to identify what needs recalculating and which drawings need review.",
-    "In production, a forecast needs to give operators time to act. I use time-series models and simulations to compare the effects of different strategies on throughput, quality and cost, then test them on site. When commissioning multiple control loops, I trace commands through to actual outputs and process response, including the transition back to automatic control after an operator intervenes.",
-    "After handover, engineers need to verify the basis for a recommendation, operators need to intervene when conditions change, and maintainers need to retest critical workflows after an upgrade. Those needs shape the architecture, the choice of tools and the acceptance tests from the start."
+    "I built an LLM workspace for design engineers, developed industrial control software and commissioned multiple control loops on site. As a Forward Deployed Engineer, I’m responsible for system architecture, full-stack development and delivery across industrial AI and engineering software projects.",
+    "Engineers can trace a critical dimension in a 3D model back to the relevant specification and calculation. The LLM extracts constraints from documents and conversations. Once an engineer confirms them, a solver computes the model parameters. When a requirement changes, the workspace tracks dependencies between parts to identify which parameters need recalculation and which drawings need review.",
+    "In production, giving operators time to act matters as much as forecast accuracy. I backtest time-series models using only the data available at each decision point, analyze errors by operating condition and forecast horizon, then simulate how different control strategies affect quality, throughput and cost.",
+    "We work with site engineers and operators to assess risks and agree on acceptance criteria early in each project. During commissioning, we compare commands, controller outputs and sensor readings for each loop to distinguish communication delays from process lag. When an operator hands control back, we verify that automatic control resumes smoothly from the current output."
   ]
 };
