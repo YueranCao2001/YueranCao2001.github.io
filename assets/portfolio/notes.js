@@ -1202,12 +1202,15 @@ async function syncIndex(force=false) {
       }else{
         // The README can lag behind a manual refresh. Never remove an entry
         // automatically or overwrite a locally known overview with a stale link.
+        // A project can gain an overview or an engineering report after its last daily note.
+        // Compare the selected files so an unused README does not trigger a refresh every time.
+        const known=new Set(studies.flatMap(p=>[primary(p),overviewPage(p)]).filter(Boolean));
+        for(const path of known)pages.add(path);
         if(![...names].some(([path,title])=>previous.get(path)?.title!==title)&&
-           ![...pages].some(path=>!studies.some(p=>p.id===path.split('/')[1]))){
+           !catalog(pages,'').some(p=>!known.has(primary(p))||(overviewPage(p)&&!known.has(overviewPage(p))))){
           persistIndex();return;
         }
         files=[...new Set([...previous.keys(),...names.keys()])].map(path=>({path,sha:previous.get(path)?.sha}));
-        for(const p of studies){pages.add(primary(p));if(overviewPage(p))pages.add(overviewPage(p));}
       }
       const guide=await read('topics/README.md');
       void saveReadingCopy('topics/README.md',guide);

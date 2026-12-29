@@ -1,4 +1,4 @@
-import {relatedStudy} from './archive.js?v=prism-74';
+import {relatedStudy} from './archive.js?v=prism-79';
 import {plot,replay,dispose} from './ink.js?v=prism-49';
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.
@@ -102,12 +102,12 @@ function examples(t){
       t(...[["切换正式入口并完成现场交接","验收通过后，将用户入口切换到 V2。现场人员用自己的账号重新提问，通过日常使用的入口打开手册 A。交接清单包含生效版本、配置、验收结果和回退步骤，维护团队可独立复测与恢复服务。"],["Verify the cutover with site users","After acceptance, the regular user address switches to V2. A site user signs in, repeats the question and opens manual A. The handover records the active release, configuration, acceptance results and rollback procedure so the maintenance team can repeat the checks independently."]]),
       t(...[["回退后从用户端确认恢复","若切换后打开了错误的手册，将入口切回保留的 V1。用同一账号重新提问，确认手册 A 能正常打开，再通知用户恢复使用。保留 V2 的日志与版本清单，供定位问题、修复和重新验收。"],["Confirm recovery from the user’s account","If the regular address opens the wrong manual after cutover, route it back to V1. Repeat the query with the same account and verify that manual A opens before resuming use. Retain V2 logs and its version manifest for diagnosis and retesting."]])
     ]},
-    immersive: {compare:t(...["在区域外松手","Release outside"]), steps:[
+    immersive: {compare:t(...["在空中松手","Release above target"]), steps:[
       t(...[["核对射线命中与输入事件的接收对象","在 Unity VR 原型中，手柄射线命中方块，按下扳机后抓取状态绑定到方块，旁边的圆环保持原位。让两个可交互物体同时出现在场景中，可以检查选中对象是否与实际接收输入的对象一致。"],["Match the input event to the selected object","In the Unity VR prototype, the controller ray hits a block. Pressing the trigger binds the grab to that block while the ring stays on the bench. Two interactive objects reveal whether the input reaches the intended target."]]),
       t(...[["逐步核对抓取点的坐标变换","保持手柄朝向不变，向右平移。方块应随手柄移动相同距离，抓取点相对手柄的位置应保持不变。若方块滑移，依次核对手柄位姿、抓取点的局部偏移和物体的世界坐标，找到最早出现偏差的变换。"],["Trace the grip through coordinate transforms","Move the controller right without rotating it. The block should travel the same distance and preserve its grip offset. If it slips, compare the controller pose, local grip offset and object position in world space to locate the first transform that introduces drift."]]),
       t(...[["用侧视图验证三维落点","头显中，方块的投影与目标区域重合，侧视图却显示方块仍悬在台面上方。调整方块高度，再松开手柄。保持水平位置不变，可以单独验证高度如何影响合成判定。"],["Test placement in three dimensions","In the headset, the block appears aligned with the target. The side view reveals a gap above the bench. Adjust the height and release the block. Keeping its horizontal position fixed isolates the effect of height on whether crafting succeeds."]]),
-      t(...[["检验合成后的物体与交互状态","在目标区域内松手，方块和圆环合成为一个部件。再次抓取时，只有成品应当响应。通过这次操作，可以检查原材料消失后是否仍有碰撞体或输入绑定留在场景中。"],["Check interaction state after crafting","Releasing inside the target combines the block and ring into a single part. Only the new part should respond to the next grab. This second action exposes consumed objects that disappeared visually but retained an active collider or input binding."]]),
-      t(...[["验证失败操作能否安全重试","在目标区域外松手，两件材料都应保留，手柄同时解除抓取。重新选中方块、移入区域并释放，可以验证上一次操作是否误耗材料，或留下阻碍后续输入的选中状态。"],["Verify that an invalid action can be retried","Release outside the target. Both materials should remain available and the controller should let go. Select the block again and complete the placement to check for consumed materials or a stale selection that blocks further input."]])
+      t(...[["检验合成后的物体与交互状态","方块接触目标面后松手，方块和圆环合成为一个部件。再次抓取时，只有成品应当响应。通过这次操作，可以检查原材料消失后是否仍有碰撞体或输入绑定留在场景中。"],["Check interaction state after crafting","Releasing the block in contact with the target combines it with the ring. Only the new part should respond to the next grab. This second action exposes consumed objects that disappeared visually but retained an active collider or input binding."]]),
+      t(...[["验证失败操作能否安全重试","方块仍在目标面上方，松手时只解除抓取，两件材料都保留。再次抓取方块，降至目标面后松手，检查上次操作是否误耗材料或留下了阻碍下一次输入的选中状态。"],["Verify that an invalid action can be retried","Releasing the block above the target ends the grab and preserves both materials. Grab it again, lower it to the surface and release. This checks that the failed attempt neither consumed a part nor left a stale selection that blocks the next input."]])
     ]},
   };
 }
@@ -411,13 +411,22 @@ function engineeringArt(id,n,alt,t,value){
     const result=box(284,130,74,74,24,blue)+
       many(4,i=>dot(291+60*(i%2),137+60*(i>>1),2.45,blue))+
       ring(321,167,26,26,'none',sea,2)+ring(321,167,14,14,'none',sea,1.8);
-    return finish(title(alt?t('区域外释放','Release outside'):t('区域内释放','Release inside'),alt?t('保留两件材料','Both parts retained'):t('合成为一件','One new part'))+
-      bench+controller(20,79)+
-      (alt?zone+ringPart+part(134,128,hot)+signal('M181 100Q246 57 309 182',sea,1.6,dash)+
-         path('M299 177L309 182 310 170',sea,2)+label(342,94,t('重新放置','Try again'),sea):
-         result+signal('M119 124L284 167',sea,2)+dot(284,167,4.5,sea,white,1.35)+
-         leader('M321 118L347 83H372',321,118,sea)+label(384,89,t('成品','New part'),sea,'start'))+
-      foot(alt?t('解除抓取，可再次选中','Grip released, ready to retry'):t('仅成品响应下一次抓取','Only the new part accepts a grab'),alt?hot:sea));
+    if(alt){
+      // Freeze the instant of release. Keep the horizontal grip coordinates from step 2.
+      const gap=value||50,base=208-gap;
+      return finish(title(t('悬空释放','Released above target'),t('保留两件材料','Both parts retained'))+
+        bench+zone+ringPart+controller(20,79)+
+        line([278,base],[278,208],hair,1.25,dash)+line([340,base],[340,208],hair,1.25,dash)+
+        part(278,base-62,hot)+
+        line([253,base],[275,base],sub,1.3)+line([253,208],[275,208],sub,1.3)+
+        (gap>12?vdim(258,base,208,hot):signal('M258 '+base+'V208',hot,2))+
+        label(244,207-gap/2,gap+' mm',hot,'end',18)+
+        foot(t('未接触目标面，重新抓取后下移','Grab again and lower to the surface'),hot));
+    }
+    return finish(title(t('接触后释放','Released on target'),t('合成为一件','One new part'))+
+      bench+controller(20,79)+result+signal('M119 124L284 167',sea,2)+dot(284,167,4.5,sea,white,1.35)+
+      leader('M321 118L347 83H372',321,118,sea)+label(384,89,t('成品','New part'),sea,'start')+
+      foot(t('仅成品响应下一次抓取','Only the new part accepts a grab')));
   }
   return '';
 }
@@ -1415,8 +1424,8 @@ const alternateStep={
   "Rollback"
  ],
  "immersive": [
-  "区域外释放",
-  "Out of bounds"
+  "悬空释放",
+  "Above target"
  ]
 };
 // Values here determine both the narrative and the drawing. These cases use illustrative inputs.
@@ -1994,7 +2003,7 @@ export function mountDiagrams(root,t,stories){
     $('[data-advance]').classList.toggle('restart',stage===3);
     $('[data-compare]').hidden=stage!==3;
     $('[data-compare]').textContent=id==='workspace'?(alt?t('恢复设计 R1','Restore R1'):t('改为设计 R2','Switch to R2')):alt?t('返回原结果','Original result'):info.compare;
-    if(alt&&id==='immersive')$('[data-compare]').textContent=t('移入区域再释放','Release in target');
+    if(alt&&id==='immersive')$('[data-compare]').textContent=t('降至目标面再松手','Lower and release');
     if(alt&&id==='systems')$('[data-compare]').textContent=t('查看批准结果','Show approval');
     if(alt&&id==='deployment')$('[data-compare]').textContent=t('查看正常交接','Show handover');
     $('[data-compare]').setAttribute('aria-pressed',String(alt));
@@ -2005,7 +2014,9 @@ export function mountDiagrams(root,t,stories){
       slider.min=String(setting[1]);slider.max=String(setting[2]);
       adjust(saved??setting[3],false);
     }
-    const argument=setting?Number(slider.value):id==='integration'&&stage===3?scenarios.get('integration-2'):option;
+    const argument=setting?Number(slider.value):
+      id==='integration'&&stage===3?scenarios.get('integration-2'):
+      id==='immersive'&&stage===3?saved:option;
     plot($('.flow-art'),draw(id,stage,alt,t,argument),id,stage);
     $('.flow-plot').setAttribute('aria-label',steps[stage].lastElementChild.textContent+' · '+$('.flow-copy p').textContent);
     const note=id==='systems'?t('全栈系统示例 · 设备读数与签字记录','Full-stack example · Readings and signed records'):
@@ -2021,11 +2032,18 @@ export function mountDiagrams(root,t,stories){
   }
   const set=(i,state=false)=>{
     if(i===stage&&state===alt)return;
-    if(id==='immersive'&&i===3&&stage===2)state=Number(slider.value)>0;
-    // A comparison hides the slider. Keep its value until the visitor leaves this step.
-    const saved=i===3&&stage===3&&(id==='graphics'||id==='forecast')?progress.get(id)?.[2]:undefined;
+    // Retain the actual release height for the illustrated outcome and its comparison.
+    let saved;
+    if(id==='immersive'&&i===3){
+      if(stage===2)state=Number(slider.value)>0;
+      saved=state?(stage===2?Number(slider.value):progress.get(id)?.[2])||50:0;
+    }else if(id==='immersive'&&i===2&&stage===3){
+      saved=progress.get(id)?.[2];
+    }else if(i===3&&stage===3&&(id==='graphics'||id==='forecast')){
+      saved=progress.get(id)?.[2];
+    }
     if(i===3&&steps[3].getAttribute('aria-disabled')==='true'){
-      if(stage!==2){stage=2;alt=false;update()}
+      if(stage!==2)set(2);
       $('[data-advance]').focus({preventScroll:true});
       return;
     }

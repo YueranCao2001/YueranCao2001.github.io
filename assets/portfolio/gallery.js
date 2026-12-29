@@ -418,8 +418,8 @@ export const stories=[
    "Develop control software, integrate existing systems and verify each loop from command to controller output and process response."
   ],
   [
-   "多回路联调时，分别核实指令是否送达、控制器输出是否改变，以及现场过程何时响应。以图中的时序为例，控制器在第 1 秒应答，传感器到第 4 秒才记录到变化。要定位这段延迟，还需独立回读控制器的实际输出，区分执行延迟、过程时滞和采样间隔。通过本地模拟器复现异常和手动切换过程，再按原条件现场复测，将可复现的问题纳入回归测试。",
-   "Commissioning each control loop means verifying receipt of a command, the resulting output and the physical response. In the example, the controller replies at one second and the sensor first registers a change at four. An independent readback of the controller output helps separate execution delay from process lag and sampling intervals. I reproduce faults and manual-to-automatic transitions in a simulator, repeat the checks on site and turn reproducible failures into regression tests."
+   "多回路联调时，分别核实指令是否送达、控制器输出是否改变，以及现场过程何时响应。在默认回放中，应用在发出指令 1 秒后收到控制器应答，传感器在第 4 秒首次记录到变化。要定位这段延迟，还需独立回读控制器的实际输出，区分执行延迟、过程时滞和采样间隔。通过本地模拟器复现异常和手动切换过程，再按原条件现场复测，将可复现的问题纳入回归测试。",
+   "Commissioning each control loop means verifying receipt of a command, the resulting output and the physical response. In the default replay, the application receives the controller’s acknowledgment one second after sending the command. The sensor reading first changes four seconds after the command. An independent readback of the controller output helps separate execution delay from process lag and sampling intervals. I reproduce faults and manual-to-automatic transitions in a simulator, repeat the checks on site and turn reproducible failures into regression tests."
   ],
   [
    "信号对齐",

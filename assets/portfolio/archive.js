@@ -183,14 +183,14 @@ const traces={
   "chart-vlm": [
     ["图表读数","基线测试","错误分析"],
     ["Read values","Baseline","Error review"],
-    ["没有数值标签时，模型要先把柱顶位置映射到纵轴刻度。图中第三根柱子与 30 对齐。把这一步单独评分，才能区分读数偏差和后续计算错误。","固定输出格式，降低措辞差异对自动评分的影响。基础模型在 48 道独立合成题中答对 35 道。将 13 道错题按图中有无数值标签分组，便于追踪微调改善了哪些问题。","LoRA 微调后，有标签组仍答对 21/24，无标签组从 14/24 升至 23/24。剩余 4 道错题都涉及求差。其中 3 道若分开询问，模型能读对两个数值，却算错了差值。"],
-    ["Without a printed value, the model must map a bar’s height to the axis. The third bar reaches 30. Scoring this lookup separately distinguishes a reading error from an arithmetic error.","A fixed answer format limits the effect of phrasing on automated scoring. The base model gets 35 of 48 held-out synthetic questions right. Grouping the 13 errors by the presence of printed values helps identify where tuning makes a difference.","After LoRA tuning, labeled charts stay at 21/24 while unlabeled charts rise from 14/24 to 23/24. All four remaining errors involve subtraction. In three cases, the model reads both values correctly when asked separately but gets their difference wrong."]
+    ["没有数值标签时，模型要先把柱顶位置映射到纵轴刻度。图中第三根柱子与 30 对齐。把这一步单独评分，才能区分读数偏差和后续计算错误。","固定输出格式，降低措辞差异对自动评分的影响。测试集包含 24 对合成图表，基础模型答对了 48 道题中的 35 道。将 13 道错题按图中有无数值标签分组，便于追踪微调改善了哪些问题。","LoRA 微调后，有标签组仍答对 21/24，无标签组从 14/24 升至 23/24。剩余 4 道错题都涉及求差。其中 3 道若分开询问，模型能读对两个数值，却算错了差值。"],
+    ["Without a printed value, the model must map a bar’s height to the axis. The third bar reaches 30. Scoring this lookup separately distinguishes a reading error from an arithmetic error.","A fixed answer format limits the effect of phrasing on automated scoring. The base model answered 35 of 48 questions correctly across 24 pairs of synthetic charts. Grouping the 13 errors by the presence of printed values helps identify where tuning makes a difference.","After LoRA tuning, labeled charts stay at 21/24 while unlabeled charts rise from 14/24 to 23/24. All four remaining errors involve subtraction. In three cases, the model reads both values correctly when asked separately but gets their difference wrong."]
   ],
   "intent-routing": [
     ["请求路由","域内分类","误接与误拒"],
     ["Routing","Intent F1","Trade-off"],
-    ["路由要同时判断请求能否受理、该交给哪项服务。330 条域内请求覆盖 11 类意图，另用 200 条域外请求检查系统能否拒绝超出范围的任务。","宏平均 F1 给 11 类意图相同的权重，避免高频请求主导总体结果。QLoRA 微调后，域内得分从 95.60% 升至 98.34%，提高 2.74 个百分点。","微调后，域内误拒从 6 条降到 1 条，域外误接从 2 条增到 4 条。前者让用户无法获得服务，后者把请求送入错误流程，选型取决于两类错误各自的代价。"],
-    ["A router must decide whether to accept a request and where to send it. The test includes 330 supported queries across 11 intents and 200 unsupported queries that should be declined.","Macro F1 weights all 11 intents equally so frequent requests cannot dominate the score. QLoRA raises in-scope F1 from 95.60% to 98.34%, a gain of 2.74 percentage points.","False rejections fall from six to one while false acceptances rise from two to four. One denies service and the other sends a request into an unsupported workflow. Their relative costs matter when selecting a model."]
+    ["主评测组包含 330 条域内请求和 200 条域外请求，分别检验 11 类意图的分流效果和系统拒绝超范围请求的能力。另用 40 条同领域但不在服务范围内的请求，单独检验容易混淆的边界。","宏平均 F1 给 11 类意图相同的权重，避免高频请求主导总体结果。QLoRA 微调后，域内得分从 95.60% 升至 98.34%，提高 2.74 个百分点。","微调后，域内误拒从 6 条降到 1 条，域外误接从 2 条增到 4 条。前者让用户无法获得服务，后者把请求送入错误流程，选型取决于两类错误各自的代价。"],
+    ["The main test covers 330 supported requests across 11 intents and 200 out-of-scope requests. A separate set of 40 unsupported requests from the same domain tests how the router handles close calls.","Macro F1 weights all 11 intents equally so frequent requests cannot dominate the score. QLoRA raises in-scope F1 from 95.60% to 98.34%, a gain of 2.74 percentage points.","False rejections fall from six to one while false acceptances rise from two to four. One denies service and the other sends a request into an unsupported workflow. Their relative costs matter when selecting a model."]
   ],
   "sft-extraction": [
     ["评分标准","完全匹配","空值检查"],
@@ -211,16 +211,16 @@ const traces={
     ["Hold the order details and purchase date fixed and vary the wording. Both questions should lead to the same return policy. Twelve synthetic pairs test whether paraphrasing changes the selected rule or citation.","Answers need both relevant coverage and citations supporting the conclusion. They should flag missing evidence. A blind model judge accepted 13 of 24 free-form answers on both criteria.","The model and retrieved passages stay fixed. The model extracts the rule and purchase date, then code checks dates and citations. All 24 responses passed blind model review, including 10 correct refusals. Independent human review is pending."]
   ],
   "local-inference": [
-    ["均匀到达","突发到达","排队时延"],
-    ["Steady","Bursts","P90 wait"],
-    ["先固定平均请求率，建立平稳流量下的排队基准。每隔 0.8 秒发出一次请求，每行代表 16 秒。四行合计 80 次请求，平均每秒 1.25 次。","保持硬件、请求总量和平均速率不变，每隔 3.2 秒同时发出 4 条请求。图中每列 4 个点表示一次突发，每行 5 批，共 20 批。比较两组排队时间可以看出请求集中到达的影响。","两组均完成 80 次请求，突发流量下的 P90 排队时延却从 7.24 升至 1,482.70 毫秒。评估服务容量时，需要同时考虑平均吞吐量、请求到达分布和高峰期可接受的等待时间。"],
-    ["A steady stream establishes a queueing baseline at a fixed mean rate. One request arrives every 0.8 seconds. Four 16-second rows contain 80 requests, averaging 1.25 per second.","With hardware, request count and mean rate held fixed, four requests now arrive together every 3.2 seconds. Each column shows one burst. Five bursts per row give 20 in all. Compare queue times to isolate the effect of clustering arrivals.","Both runs completed 80 requests, but bursts raised P90 queue time from 7.24 to 1,482.70 ms. Capacity planning needs an arrival profile and a peak wait-time target alongside throughput."]
+    ["均匀到达","突发到达","客户端排队"],
+    ["Steady","Bursts","Client wait"],
+    ["先固定平均请求率，建立平稳流量下的排队基准。每隔 0.8 秒向客户端队列提交一次请求，每行代表 16 秒。四行合计 80 次请求，平均每秒 1.25 次。","在同一台机器上，每隔 3.2 秒向客户端队列集中提交 4 个请求，同时在途的 HTTP 请求最多 2 个。图中每列代表一批，每行 5 批，共 20 批。两组的平均提交速率相同。","两组均完成 80 次请求，突发流量下的客户端 P90 排队时延却从 7.24 升至 1,482.70 毫秒。评估服务容量时，需要同时考虑平均吞吐量、请求到达分布和高峰期可接受的等待时间。"],
+    ["A steady stream establishes a queueing baseline at a fixed mean rate. One request arrives every 0.8 seconds. Four 16-second rows contain 80 requests, averaging 1.25 per second.","On the same machine, four requests enter the client queue every 3.2 seconds, with at most two HTTP requests in flight. Each column shows one burst. Five bursts per row give 20 in all, at the same average rate as before.","Both runs completed 80 requests, but bursts raised the p90 wait in the client queue from 7.24 to 1,482.70 ms. Capacity planning needs an arrival profile and a peak wait-time target alongside throughput."]
   ],
   "industrial-data-analyst": [
     ["执行与结果","参数校验","独立验收"],
     ["SQL baseline","Validation","Holdout"],
-    ["在 16 道合成开发题中，Qwen3-4B 生成的 SQL 有 12 条可以执行，只有 3 条结果正确。跨周停机是典型误差来源，统计本周时长时只能计入事件与本周重叠的部分。","同一组开发题，增加区间公式提示后答对 8 道，改用周视图答对 12 道。只读工具在校验参数前答对 9 道，校验后答对全部 16 道。四种配置用同一批问题比较。","第六轮用 40 道新查询逐题比较。两套系统都通过 24 道，只有受限系统通过 12 道，只有周视图 SQL 通过 1 道，另有 3 道都未通过。验收同时核对结果、排序和查询语义。"],
-    ["Qwen3-4B generated executable SQL for 12 of 16 synthetic development questions. Only three answers were correct. One source of error was counting an entire outage when only part of it fell in the reporting week.","On the same 16 development questions, a prompt with the overlap formula scored 8 and a weekly view scored 12. Read-only tools scored 9 before argument validation and 16 after it.","Of 40 new queries in round six, both systems passed 24. Only the constrained system passed 12, only the weekly-view baseline passed one, and both missed three. Checks covered the results, ordering and meaning of each query."]
+    ["在 16 道合成开发题中，Qwen3-4B 生成的 SQL 有 12 条可以执行，只有 3 条结果正确。跨周停机是典型误差来源，统计本周时长时只能计入事件与本周重叠的部分。","同一组开发题，增加区间公式提示后答对 8 道，改用周视图答对 12 道。只读工具在校验参数前答对 9 道，校验后答对全部 16 道。四种配置用同一批问题比较。","每个点代表一道新查询。周视图 SQL 答对 25 道，受限系统答对 36 道。逐题核对结果、排序和查询语义后发现，受限系统纠正了 12 道题，也在 1 道原本正确的题上出错，净增 11 道。"],
+    ["Qwen3-4B generated executable SQL for 12 of 16 synthetic development questions. Only three answers were correct. One source of error was counting an entire outage when only part of it fell in the reporting week.","On the same 16 development questions, a prompt with the overlap formula scored 8 and a weekly view scored 12. Read-only tools scored 9 before argument validation and 16 after it.","Each dot represents one new query. The weekly-view baseline passed 25 of 40 and the constrained system passed 36. Checking results, ordering and query semantics revealed 12 gains and one regression, a net gain of 11."]
   ],
   "time-series-process-forecast-optimization": [
     ["整组留出","六步预测","约束筛选"],
@@ -448,7 +448,7 @@ function trialCaption(repo,s,v,t,initial){
     case 'sft-extraction':return t('如果模型提取的'+(v===1?'时间':'地点')+'有误，三个字段中仍有两个正确，但整条记录不能直接使用，必须复核。这就是字段正确率与整条匹配率的差别。','In this example the '+(v===1?'time':'location')+' is wrong. Two of three fields still match, yet the whole record needs review. Field accuracy and complete-record accuracy answer different questions.');
     case 'industrial-maintenance':return t('模拟原文仅提供'+(v===1?'部件名':'告警码')+'。只保留能追溯到原文的字段，另一项留空，避免用上下文猜测补齐记录。','Suppose the source lists only the '+(v===1?'part name':'alarm code')+'. Keep the supported value and leave the other field empty to avoid turning an inference into a recorded fact.');
     case 'rag-baseline':return t('同一批合成问题中，自由生成有 11 条未通过，结构化流程为 0 条。结果来自模型盲评，不能据此推断真实业务的错误率为零。','The model judge rejects 11 free-form answers and no structured answers on these synthetic cases. Zero observed failures here cannot establish a zero error rate in production.');
-    case 'local-inference':return t('线性轴从零开始。突发请求的 P90 排队时间比平稳流量多 1,475.46 毫秒。切换到对数轴更便于比较倍数，两个视图使用同一组测量值。','The linear axis starts at zero. Bursts add 1,475.46 ms to the P90 queue time. A log axis makes ratios easier to see. Both views use the same measurements.');
+    case 'local-inference':return t('线性轴从零开始。突发请求的客户端 P90 排队时间比平稳流量多 1,475.46 毫秒。切换到对数轴更便于比较倍数，两个视图使用同一组测量值。','The linear axis starts at zero. Bursts add 1,475.46 ms to the p90 wait in the client queue. A log axis makes ratios easier to see. Both views use the same measurements.');
     case 'industrial-data-analyst':return v===1?
       t('受限系统通过的 36 道查询中，模型规划了 13 道，固定规则处理了 23 道。两条路径共用只读执行器。净增的 11 道反映整套系统的改进，不能全部归因于模型。','Of the 36 successful queries, the model planned 13 and fixed rules handled 23. Both paths used the same read-only executor. The net gain of 11 reflects the combined system.'):
       t('另测三类请求，每类 10 道。条件不明时正确追问 9 次，数据不足时正确拒答 9 次。10 次写入请求均未进入执行器，其中一次被误判为需要澄清。','Three separate sets of ten tested behavior beyond querying. The system asked for clarification in nine cases and correctly declined nine requests with missing data. No write reached the executor, although one was mistaken for an ambiguous request.');
@@ -646,7 +646,7 @@ function plate(repo,s,t,scope="study",v) {
         })+rule(7,84,293,84)+txt(150,107,t('剩余 4 道错题均涉及求差','4 errors left · all involve subtraction'),warn,12.5);
       break;
     case 'intent-routing':
-      if(!s)g=left(7,19,t('请求','Queries'))+txt(38,56,'530',ink,19,'middle',660)+
+      if(!s)g=left(7,19,t('主评测组','Main set'))+txt(38,56,'530',ink,19,'middle',660)+
         p('M7 32H69V66H44L34 76V66H7ZM69 49H88V26H116M88 49V89H116',accent,1.5)+dot(88,49,3)+
         loop(2,i=>{
           const y=i?89:26,c=i?sea:accent;
@@ -706,8 +706,8 @@ function plate(repo,s,t,scope="study",v) {
         s===1?t('11 条未通过','11 failures'):t('12 对全部通过','All 12 pairs pass'));
       break;
     case 'local-inference':
-      if(s===2)g=v?pair(t('P90 毫秒 · 线性轴','P90 ms · linear scale'),'204.8×',[t('均匀发送','Steady'),t('成批发送','Bursts')],[7.24,1482.7],['7.24','1,482.70'],[0,750,1500],String,warn):
-        pair(t('P90 毫秒 · 对数轴','P90 ms · log scale'),'204.8×',[t('均匀发送','Steady'),t('成批发送','Bursts')],[7.24,1482.70].map(Math.log10),['7.24','1,482.70'],[0,1,2,3,4],v=>['1','10','100','1k','10k'][v],warn);
+      if(s===2)g=v?pair(t('P90 毫秒 · 线性轴','P90 ms · linear scale'),'204.8×',[t('均匀提交','Steady'),t('成批提交','Bursts')],[7.24,1482.7],['7.24','1,482.70'],[0,750,1500],String,warn):
+        pair(t('P90 毫秒 · 对数轴','P90 ms · log scale'),'204.8×',[t('均匀提交','Steady'),t('成批提交','Bursts')],[7.24,1482.70].map(Math.log10),['7.24','1,482.70'],[0,1,2,3,4],v=>['1','10','100','1k','10k'][v],warn);
       else g=left(9,17,t('80 次请求','80 requests'))+right(291,17,s?t('每 3.2 秒 4 次','4 every 3.2 s'):t('每 0.8 秒 1 次','1 every 0.8 s'),s?sea:accent)+
         loop(4,i=>{
           const y=39+i*20;
@@ -734,13 +734,15 @@ function plate(repo,s,t,scope="study",v) {
             dot(11,77,4,accent)+left(24,81,t('模型规划','Model-generated plans'))+right(294,81,'13 / 36',accent)+
             dot(11,101,4,sea)+left(24,105,t('固定规则','Fixed rules'))+right(294,105,'23 / 36',sea);
         }else{
-          g=left(5,15,t('第六轮 · 同一组 40 道查询','Round 6 · 40 paired queries'),muted,12.5)+
-            loop(2,i=>{
-              const c=i?sea:accent,y=38+28*i;
-              return left(5,y+4,t(['周视图 SQL','受限系统'],['Weekly view','Constrained'])[i],ink,12.5)+
-                loop(40,j=>dot(102+(j%20)*6.5,y-3.5+7*Math.floor(j/20),2.3,j<[25,36][i]?c:line))+
-                right(296,y+5,[25,36][i]+' / 40',c,13.5);
-            })+rule(5,84,295,84)+left(5,104,t('净增 11 道','11 more passed'),sea,13)+right(296,104,t('+27.5 个百分点','+27.5 pp'),sea,13);
+          // One dot per query, grouped by the joint result of the two evaluations.
+          const outcomes=t(['两组都对','仅周视图正确','仅受限系统正确','两组都错'],['Both passed','Weekly only','Constrained only','Both missed']);
+          g=left(5,15,t('第六轮 · 40 道查询','Round 6 · 40 queries'),muted,12.5)+
+            right(296,15,t('+27.5 个百分点','+27.5 pp'),sea,13)+rule(5,23,295,23)+
+            loop(4,i=>{
+              const n=[24,1,12,3][i],c=[accent,warn,sea,muted][i],y=37+23*i;
+              return left(5,y+4,outcomes[i],ink,12.5)+
+                loop(n,j=>dot(121+6.22*j,y,2.35,c))+right(296,y+4,n,c,13.5);
+            });
         }
       }else if(s===1){
         g=drawRows(t('开发集 · 同题对照','Development · Same 16 questions'),t(['区间公式','周视图 SQL','只读工具','工具 + 校验'],['Formula','Weekly view','Tools','Tools + checks']),[8,12,9,16],16,[muted,accent,warn,sea]);

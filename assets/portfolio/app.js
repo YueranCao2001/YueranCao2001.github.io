@@ -1,19 +1,19 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-77';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-76';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-79';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-77';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-79';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-72'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-79'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-74'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-79'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-74'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-79'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -270,8 +270,8 @@ const studyFindings={
     "An outage spanning two weeks contributes time to both weekly reports but counts as one event overall. I combined model-generated plans with fixed rules behind a read-only interface. In the sixth evaluation round, I tested both approaches on 40 questions about 37 new synthetic records. The constrained system answered 36 correctly, compared with 25 for SQL generated against a weekly view."
   ],
   "chart-vlm": [
-    "固定回答格式后，LoRA 微调使 48 道独立合成题的答对数从 35 增至 44，增益都来自按刻度读数的题目。对同一绘图程序生成的图表再用规则校验刻度，两个版本都答对了 48 道，可据此区分微调与程序校验的贡献。",
-    "With a fixed answer format, LoRA raised correct answers from 35 to 44 on 48 held-out synthetic questions. All gains came from reading axis scales. Adding a scale check specific to the chart renderer brought both models to 48, separating the effect of the check from the effect of tuning."
+    "用 24 对合成图表测试模型读数和计算能力。固定回答格式后，LoRA 微调让 48 道题中的正确答案从 35 个增至 44 个，新增的 9 个都来自没有数值标签的图表。对同一绘图程序生成的图表再用规则校验刻度，两个版本都答对了 48 道，可据此区分微调与程序校验的贡献。",
+    "I tested the model on 24 pairs of synthetic charts. With a fixed answer format, LoRA raised the score from 35 to 44 correct answers out of 48. All nine gains came from charts without printed values. Adding a scale check specific to the chart renderer brought both models to 48, separating the effect of the check from the effect of tuning."
   ],
   "intent-routing": [
     "同时衡量分类质量和误接风险。QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 升至 98.34%，但在 200 条域外请求中，误接数也从 2 条增至 4 条。",
@@ -290,8 +290,8 @@ const studyFindings={
     "Twelve pairs of paraphrases test answer coverage and citation accuracy under fictional return policies. A blind model judge accepted 13 of 24 free-form answers and all 24 structured answers. Independent human review is pending."
   ],
   "local-inference": [
-    "两组各完成 80 次请求，平均每秒到达 1.25 次。改为每批集中发送 4 条后，P90 排队时延从 7.24 毫秒升至 1,482.70 毫秒。另做过载测试，分别统计完成、超时和队列已满时拒绝的请求，跟踪突发流量结束后的积压消退时间。",
-    "Two runs each completed 80 requests at a mean arrival rate of 1.25 per second. Grouping requests in bursts of four raised p90 queue time from 7.24 ms to 1,482.70 ms. Separate overload tests tracked completions, timeouts, rejections when the queue filled and how quickly it drained after each burst."
+    "两组测试各完成 80 次请求，平均每秒提交 1.25 次。将均匀提交改为每 3.2 秒集中提交 4 次，客户端排队时间的第 90 百分位数从 7.24 毫秒升至 1,482.70 毫秒。另做过载测试，分别统计完成、超时和队列已满时拒绝的请求，跟踪突发流量结束后的积压消退时间。",
+    "Two runs each completed 80 requests at an average of 1.25 per second. Submitting four requests every 3.2 seconds instead of spacing them evenly raised p90 wait time in the client queue from 7.24 ms to 1,482.70 ms. Separate overload tests tracked completions, timeouts, rejections when the queue filled and how quickly it drained after each burst."
   ]
 };
 function studyLinks(){
@@ -335,7 +335,7 @@ function meta(){
 }
 // These blocks have the same DOM order in both languages, including collapsed items.
 const readingBlocks={
-  experience:'.experience .item-top, .experience-body > h3, .experience-body > p, .research-role > p, .org-pair, .fde-details > summary, .fde-responsibilities > li, #timeline, .career-extra .section-body > *, .education-item',
+  experience:'.experience .item-top, .past .role-heading h3, .role-records > p, .research-role > p, .org-pair, .fde-details > summary, .fde-responsibilities > li, #timeline, .career-extra .section-body > *, .education-item',
   home:'.folio-bio p, .highlights > a, .net-drawing, .net-list > div, #branch-readout, .track-nav, .track-display, .home-section:not(.atlas)',
   surgclip:'.intro, .result-card, .project-meta, .section-body > p, .mini-grid > *, .method-list > *, .architecture, .table-scroll, .metric, .research-note, .insight, .publication',
   projects:'.case-current, .flow-plot, .flow-copy > *, #llm-studies > [data-study-key]'
@@ -348,6 +348,8 @@ function blockPosition(view,cutoff){
   // Follow the visual order while retaining DOM indexes for the translated view.
   if(view==='projects')rows.sort(([,a],[,b])=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
   for(const [index,node] of rows){
+    // The sticky rail stays in view while the reader moves through the right column.
+    if(view==='experience'&&node.closest('.role-heading')&&matchMedia('(min-width:961px)').matches)continue;
     const box=node.getBoundingClientRect();
     // Mobile controls can sit above the title and wrap differently after translation.
     const threshold=node.id==='step-heading'?edge+1:cutoff;
