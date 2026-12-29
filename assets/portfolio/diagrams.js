@@ -1,4 +1,4 @@
-import {relatedStudy} from './archive.js?v=prism-72';
+import {relatedStudy} from './archive.js?v=prism-74';
 import {plot,replay,dispose} from './ink.js?v=prism-49';
 // Each entry pairs the current drawing with a title and interpretation.
 // The fifth state explores an alternative outcome or comparison.
@@ -798,7 +798,7 @@ function readout(id,k,t){
   if(id==='decisions'){
     const best=plans.stressed.findIndex(r=>r<=k),count=plans.stressed.filter(r=>r<=k).length;
     if(best<0)return t('当前没有可行方案。最低风险指数为 18。','No feasible plan. The lowest risk index is 18.');
-    return t(count+' 个方案达标。'+('ABCDEF'[best])+' 的成本最低，风险余量为 '+(k-plans.stressed[best])+'。',count+(count===1?' feasible plan. ':' feasible plans. ')+('ABCDEF'[best])+' has the lowest cost, with '+(k-plans.stressed[best])+' points of risk headroom.');
+    return t(count+' 个方案达标。'+('ABCDEF'[best])+' 的成本最低，风险余量为 '+(k-plans.stressed[best])+'。',count+(count===1?' feasible plan. ':' feasible plans. ')+('ABCDEF'[best])+' has the lowest cost, with '+(k-plans.stressed[best])+(k-plans.stressed[best]===1?' point':' points')+' of risk headroom.');
   }
   if(id==='forecast'){
     const {truth,pred}=sequence,model=Math.abs(pred[k]-truth[k]),base=Math.abs(truth[0]-truth[k]);

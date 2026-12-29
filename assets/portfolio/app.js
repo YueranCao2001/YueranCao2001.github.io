@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-73';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-73';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-74';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-66';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-74';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-72'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-72'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-74'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-72'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-74'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;

@@ -343,7 +343,7 @@ function challenge(repo,s,t){
     case 'legalbert-kd-ner':return s===2&&choose(t('评估方式','Measure'),['F1',t('与教师的差距','Gap to teacher')]);
     case 'Kaggle-EV-Purchase-Prediction':return s<2&&range(t('留作验证的折','Held-out fold'),1,5,5);
     case 'chart-vlm':return s===0&&range(t('选择柱子','Bar number'),1,4,3);
-    case 'intent-routing':return s===2&&range(t('误接相对误拒的代价','Cost of accepting vs. rejecting'),1,6,1,'×');
+    case 'intent-routing':return s===2&&range(t('误接相对误拒的代价','Cost ratio · false accept / false reject'),1,6,1,'×');
     case 'sft-extraction':return s===0&&choose(t('字段核对','Example fields'),t(['全匹配','时间错','地点错'],['All match','Wrong time','Wrong place']));
     case 'industrial-maintenance':return s===1&&choose(t('原文提供的依据','In source'),t(['均无','有部件','有告警码'],['Neither','Part','Alarm code']));
     case 'rag-baseline':return s===2&&choose(t('计数方式','Count'),t(['通过','未通过'],['Passed','Failed']));
@@ -666,9 +666,9 @@ function plate(repo,s,t,scope="study",v) {
         txt(158,109,6+2*v,6+2*v<1+4*v?sea:ink,14,'middle',650)+txt(262,109,1+4*v,6+2*v>1+4*v?sea:ink,14,'middle',650);
       break;
     case 'sft-extraction':
-      if(!s)g=left(8,16,t('原文标注','Labels'))+left(205,16,t('整条匹配','Record'))+
+      if(!s)g=left(8,16,t('原文标注','Labels'))+txt(247,16,t('整条判定','Record check'))+
         loop(3,i=>tag(9,23+31*i,85,t(['活动名称','时间','地点'],['Event','Time','Location'])[i])+(v&&v===i?cross(111,36+i*31):check(105,37+31*i))+rule(124,36+31*i,143,36+31*i,v&&v===i?warn:sea))+
-        p('M143 36V98M143 67H203',v?warn:sea,1.6)+dot(143,67,3,v?warn:sea)+txt(174,59,'AND',v?warn:sea)+tag(206,54,83,v?'2 / 3':'3 / 3',!v);
+        p('M143 36V98M143 67H203',v?warn:sea,1.6)+dot(143,67,3,v?warn:sea)+txt(174,59,'AND',v?warn:sea)+tag(206,54,83,v?t('需复核','Review'):t('通过','Pass'),!v)+txt(247,101,v?t('2/3 项正确','2/3 correct'):t('3/3 项正确','3/3 correct'),v?warn:sea,12);
       if(s===1)g=counts(64,40,59,t('三个字段全部匹配','All three fields correct'),t('净增 19 条','+19 matches'));
       if(s===2)g=left(9,17,t('原文未说明','Missing in source'))+right(291,17,t('抽取结果','Extracted field'),sea,12.5)+
         page(16,24)+arrow(99,62,43)+tag(161,33,120,'null',true)+

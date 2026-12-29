@@ -592,7 +592,7 @@ const descriptions=[
 ];
 const captions=[
  [
-  "三维设计与任务管理",
+  "设计文件、三维预览与任务校验",
   "Design files, 3D preview and task checks"
  ],
  [
@@ -637,7 +637,7 @@ const captions=[
  ],
  [
   "控制指令、应答与过程反馈",
-  "Control signals and device response"
+  "Command, acknowledgment and process response"
  ],
  [
   "文件分块与断点续传",
@@ -752,7 +752,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
       link.href='#projects/'+id;
     }
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)));
-    area.setAttribute('aria-label',t(...descriptions[chapter])+t('，概念示意',', conceptual illustration'));
+    area.setAttribute('aria-label',t('概念示意图。','Conceptual illustration. ')+t(...descriptions[chapter]));
     field.show(id,false,stopped||(init&&restoreFrame));
     restoreFrame=false;
   }
