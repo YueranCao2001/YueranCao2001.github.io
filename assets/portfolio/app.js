@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-77';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-79';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-80';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-81';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -200,8 +200,8 @@ function hero(){
       <div class="intro-links"><a href="#projects">${t('代表作品','Projects')} <span aria-hidden="true">↗</span></a><a href="#experience">${t('工作经历','Experience')} <span aria-hidden="true">↗</span></a><a href="#contact">${t('联系我','Contact')} <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="home-showcase">${gallery(t)}</div>
-    <div class="folio-bio">${bio[lang].slice(0,2).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
-    <div class="folio-bio bio-continuation">${bio[lang].slice(2).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
+    <div class="folio-bio">${bio[lang].slice(0,3).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
+    <div class="folio-bio bio-continuation">${bio[lang].slice(3).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div>
   </section>`;
 }
 

@@ -361,15 +361,19 @@ export const words = {
 
 export const bio = {
   "zh": [
-    "我为工程设计团队搭建了大模型工作台，也为生产现场开发了控制软件，完成了多回路闭环联调。作为前沿部署工程师，我负责工业 AI 系统与工程软件的架构设计、全栈开发和现场交付。",
-    "工程师可以从三维模型的关键尺寸反查规范条款和计算依据。大模型从技术文档和对话中提取设计约束，经工程师确认后，求解器计算建模参数。设计要求变更时，系统沿部件间的依赖关系标出需要重算的参数和待复核的图纸。",
-    "在生产优化中，预测能否给操作人员留出调整时间，与预测精度同样重要。我用每个决策时点已有的数据回测时序模型，按工况和预测步长分析误差，再通过仿真比较不同调节策略对质量、产量和成本的影响。",
-    "项目初期，我们与客户工程师和操作人员共同评估风险、制定验收标准。联调时，逐回路核对指令、实际输出和传感器读数，区分通信延迟与过程时滞。切回自动模式时，还要验证控制器能否从当前输出平稳接管。"
+    "我为工程设计团队搭建了大模型工作台，也为生产现场开发了控制软件，完成了多回路闭环联调。作为前沿部署工程师，我负责工业人工智能系统与工程软件的架构设计、全栈开发和现场交付。",
+    "在工作台上，大模型从对话和技术文档中提取设计约束，检索适用的规范条款，再调用求解器计算参数。工程师可以比较各方案的约束余量，选定方案后生成三维模型，并从关键尺寸反查计算依据和规范原文。",
+    "设计变更时，系统沿部件间的依赖关系标出需重算的参数和待复核的图纸。为防止旧结果覆盖新设计，服务端在保存结果前核对版本。系统还会复测导出模型的关键尺寸，与计算书和图纸交叉核对。",
+    "在生产现场，预测要足够准确，也要给操作人员留出调整时间。我用决策时已有的数据回测时序模型，按预测步长分析平均误差和关键工况下的最大偏差，再用仿真比较不同调节策略对质量、产量和成本的影响。",
+    "新策略先以只读方式接入现场。我们对照操作记录，检查建议的调节方向、幅度和时机。闭环联调时，逐一核对控制指令、控制器回读和过程响应，区分通信延迟、过程时滞与其他回路的影响。",
+    "我与客户工程师和一线操作人员共同界定自动控制与人工决策的边界，再将这些约定写成可重复的验收测试。例如，人工干预结束后，控制器需要从当前实际输出平稳恢复调节，避免沿用旧指令造成突变。"
   ],
   "en": [
-    "I built an LLM workspace for design engineers, developed industrial control software and commissioned multiple control loops on site. As a Forward Deployed Engineer, I’m responsible for system architecture, full-stack development and delivery across industrial AI and engineering software projects.",
-    "Engineers can trace a critical dimension in a 3D model back to the relevant specification and calculation. The LLM extracts constraints from documents and conversations. Once an engineer confirms them, a solver computes the model parameters. When a requirement changes, the workspace tracks dependencies between parts to identify which parameters need recalculation and which drawings need review.",
-    "In production, giving operators time to act matters as much as forecast accuracy. I backtest time-series models using only the data available at each decision point, analyze errors by operating condition and forecast horizon, then simulate how different control strategies affect quality, throughput and cost.",
-    "We work with site engineers and operators to assess risks and agree on acceptance criteria early in each project. During commissioning, we compare commands, controller outputs and sensor readings for each loop to distinguish communication delays from process lag. When an operator hands control back, we verify that automatic control resumes smoothly from the current output."
+    "I built an LLM workspace for design engineers, developed industrial control software and commissioned multiple control loops on site. As a Forward Deployed Engineer, I’m responsible for the architecture, full-stack development and on-site delivery of industrial AI systems and engineering software.",
+    "The LLM extracts design constraints from conversations and technical documents, retrieves the relevant specifications and calls a solver to calculate parameters. Engineers can compare how close each design comes to its limits before generating a 3D model, then trace critical dimensions back to the calculations and original clauses.",
+    "When a requirement changes, the workspace follows dependencies between parts to flag parameters for recalculation and drawings for review. The server checks the revision before saving a background job’s results so they cannot overwrite a newer design. It then measures critical dimensions in the exported model independently and checks them against the calculations and drawings.",
+    "On the production floor, giving operators time to act matters as much as forecast accuracy. I backtest time-series models using only data available at each decision point. For each forecast horizon, I compare average error with the worst deviations under critical operating conditions, then simulate the effects of different strategies on quality, throughput and cost.",
+    "New strategies start in read-only mode. We compare the direction, size and timing of each recommendation with what operators actually did. During closed-loop commissioning, I trace each command through controller readbacks and process measurements to distinguish communication delays from process lag and interactions between loops.",
+    "I work with site engineers and operators to decide which actions the system can take on its own and which need human approval. We turn those decisions into repeatable acceptance tests. After manual intervention, for example, the controller must resume smoothly from the current output without jumping back to an earlier setting."
   ]
 };
