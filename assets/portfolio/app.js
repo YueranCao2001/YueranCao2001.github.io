@@ -178,13 +178,16 @@ function recoverPortrait(photo){
 }
 function hero(){
   const name=t('曹越然','Evren Cao');
-  const alternate=t('Yueran (Evren) Cao','Yueran Cao · <span lang="zh-CN">曹越然</span>');
+  const alternate=t(
+    'Yueran <span class="signature-script">Evren</span> Cao',
+    'Yueran Cao <span lang="zh-CN">· 曹越然</span>'
+  );
   return `<section class="folio-intro" aria-labelledby="home-title" translate="no">
     <div class="folio-words">
       <div class="intro-name">
         <div>
           <h1 id="home-title">${name}</h1>
-          <p class="alternate-name">${alternate}</p>
+          <p class="alternate-name" lang="en">${alternate}</p>
           <strong class="intro-role">${t('前沿部署工程师（FDE）','Forward Deployed Engineer')}</strong>
         </div>
         <img decoding="async" width="88" height="88" alt="" loading="eager" fetchpriority="high" src="/assets/portfolio/avatar.jpg">
