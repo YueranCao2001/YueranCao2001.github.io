@@ -2761,3 +2761,45 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
     .history-page .career-cloud:is(.lead-cloud,.fde-details>.career-cloud,[data-figure="development"],[data-figure="games"]) .cloud-bar button {width:34px;height:32px}
   }
 }
+
+/* Compact split views and high browser zoom. Allow long paper links to wrap. */
+@media screen and (max-width:360px) {
+  .project-page .paper-nav a {max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-block:7px}
+  .project-page .paper-nav a::after {flex:none}
+  .track-display .sequence li {overflow-wrap:anywhere;hyphens:auto}
+}
+@media screen and (max-width:319px) {
+  :root {--inset:max(clamp(8px,calc(10vw - 16px),16px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+  .site-header .primary-nav {min-width:0;gap:2px}
+  .site-header .primary-nav a {padding-inline:0;font-size:clamp(11px,4.15vw,12px)}
+  .page-heading h1,.section-heading h2,.highlights a,.work-plate .piece-title {min-width:0;overflow-wrap:anywhere;hyphens:auto}
+  .project-page .hero h1,.project-page .score {font-size:clamp(32px,15.5vw,44px)}
+  .home-page .net-node span {min-width:0;overflow-wrap:anywhere;hyphens:auto}
+  .home-page .work-plate .work-control {gap:3px}
+  .home-page .folio-intro .intro-links a {font-size:12px;gap:2px}
+  .home-page .folio-intro .intro-links a span {display:none}
+  html[lang=en] .home-page .intro-name h1 {font-size:clamp(27px,10.7vw,34px)}
+  .home-page .net-node strong {font-size:11.4px}
+  .home-page .net-node {gap:0}
+  .home-page .net-node span {text-wrap:balance}
+  .home-page .folio-intro .intro-name {min-width:0}
+  .career-chart .career-heading {gap:4px}
+  .career-chart .career-ticks {font-size:10px}
+  .career-chart .career-ink {inset-inline:-8px;width:calc(100% + 16px)}
+  #experience-section .current .role-heading .shared-location {line-height:1.4}
+  #experience-section .current .role-heading h3 {overflow-wrap:anywhere}
+  .work-catalog .section-heading h2,main .page-heading:not(.reader-header) h1 {font-size:clamp(22px,9.6vw,30px)}
+}
+@media screen and (max-width:275px) {
+  html:lang(zh) .topic-strip .topic-choices {grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 6px}
+  html:lang(zh) .topic-strip .topic-choices button:not([hidden]) {grid-column:span 2;padding:6px 0;min-height:40px}
+  html:lang(zh) .topic-strip .topic-choices button:nth-child(5n+4):not([hidden]) {grid-column:2/span 2}
+  .career-chart .career-ticks {font-size:9px}
+  .career-chart .career-heading svg {width:15px;height:15px}
+  .history-page #experience-section .current .org-line {grid-template-columns:1fr;row-gap:5px}
+  .history-page #experience-section .current .org-line>span:last-child {grid-column:1}
+  .history-page #experience-section .current .org-marks {width:98px}
+  .home-page .home-showcase .work-plate figcaption .piece-title {font-size:14px}
+  .home-page .highlights a {padding-inline:8px}
+  .home-page .topic-strip .topic-groups button, .work-catalog .topic-strip .topic-groups button {font-size:11.5px}
+}

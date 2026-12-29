@@ -197,7 +197,7 @@ function timeline(main,t){
   function spy(){
     frame=0;
     if(pinned)return;
-    const top=document.querySelector('.site-header').getBoundingClientRect().bottom;
+    const top=Math.max(0,document.querySelector('.site-header').getBoundingClientRect().bottom);
     chart.toggleAttribute('data-below',chart.getBoundingClientRect().top<top+(innerWidth<420?50:30));
     const line=top+(innerHeight-top)*.29;
     let node=entries[0].node;

@@ -1,4 +1,4 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-83';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-85';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-83';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-83';
@@ -343,7 +343,7 @@ const readingBlocks={
 function blockPosition(view,cutoff){
   const list=readingBlocks[view];
   if(!list)return null;
-  const edge=header.getBoundingClientRect().bottom;
+  const edge=visibleHeaderBottom();
   const rows=Array.from(main.querySelectorAll(list).entries());
   // Follow the visual order while retaining DOM indexes for the translated view.
   if(view==='projects')rows.sort(([,a],[,b])=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
@@ -362,7 +362,7 @@ function blockPosition(view,cutoff){
 // Preserve the visible block when the toolbar or surrounding copy changes height.
 function readingPosition(){
   if(!scrollY)return null;
-  const cutoff=header.getBoundingClientRect().bottom+36;
+  const cutoff=visibleHeaderBottom()+36;
   if(current?.view==='learning'&&current.path){
     const article=$('.markdown-body',main);
     if(!article||article.getBoundingClientRect().top>cutoff)return null;
@@ -399,7 +399,7 @@ function positionView(revision,focus,scroll,restore,smooth=false,reference=null)
       :main.querySelector(reference.selector));
     if(target&&target.getBoundingClientRect().height){
       const box=target.getBoundingClientRect();
-      const top=reference.list?header.getBoundingClientRect().bottom+reference.gap-reference.fraction*box.height:reference.top;
+      const top=reference.list?visibleHeaderBottom()+reference.gap-reference.fraction*box.height:reference.top;
       scrollBy({top:box.top-top,behavior:'instant'});
     }else if(current.anchor&&!restore&&(focus||!scroll)){
       const anchor=document.getElementById(current.anchor);
@@ -644,3 +644,58 @@ addEventListener('popstate',event=>{
 addEventListener('hashchange',()=>{if(location.href!==renderedURL)render({focus:true,scroll:0});});try{history.scrollRestoration='manual'}catch{}
 applyTheme();render({animate:false});
 requestAnimationFrame(()=>setTimeout(warmRoutes,0));
+
+function visibleHeaderBottom(){return Math.max(0,header.getBoundingClientRect().bottom)}
+// Keep a reading landmark across column changes. Never fight height-only
+// changes (browser chrome, keyboards), navigation or the next user gesture.
+function followReadingOnResize(){
+  let width=innerWidth, mark=null, timer, frame;
+  const blocks='.net-drawing,.net-list>div,#branch-readout,.artboard,.flow-plot,.flow-copy p,.career-chart,.trace-plate,.index-work,.role-heading,.fde-responsibilities>li,.markdown-body>*,.contact-orbit,.topic-section>*,.track-display,.track-nav,.work-control,.intro-links,.table-scroll';
+  // On short landscape screens the header scrolls off the top.
+  function remember(){
+    if(innerWidth!==width)return;
+    mark=null;
+    if(scrollY<48)return;
+    const edge=visibleHeaderBottom();
+    const y=edge+(innerHeight-edge)*.36;
+    for(const x of [.5,.7,.3]){
+      const el=document.elementFromPoint(innerWidth*x,y);
+      if(!el||!main.contains(el))continue;
+      const target=el.closest(blocks)||el.closest('p,summary,li,h2,h3,figure,article');
+      if(!target||!main.contains(target)||getComputedStyle(target).position==='sticky')continue;
+      const r=target.getBoundingClientRect();
+      if(r.height>0 && r.top<=y && r.bottom>=y){
+        mark={target,part:(y-r.top)/r.height,url:location.href};
+        return;
+      }
+    }
+  }
+  function settle(){
+    clearTimeout(timer);
+    timer=setTimeout(remember,120);
+  }
+  function cancel(){
+    cancelAnimationFrame(frame);
+    mark=null;
+    settle();
+  }
+  function resize(){
+    if(innerWidth===width)return;
+    width=innerWidth;
+    cancelAnimationFrame(frame);
+    settle();
+    if(!mark)return;
+    frame=requestAnimationFrame(()=>{
+      if(!mark||mark.url!==location.href||!mark.target.isConnected)return;
+      const box=mark.target.getBoundingClientRect(),edge=visibleHeaderBottom();
+      const delta=box.top+box.height*mark.part-edge-(innerHeight-edge)*.36;
+      if(box.height && Math.abs(delta)>1)scrollTo({top:scrollY+delta,behavior:'instant'});
+    });
+  }
+  addEventListener('resize',resize,{passive:true});
+  addEventListener('scroll',settle,{passive:true});
+  for(const event of ['pointerdown','wheel','keydown','popstate','hashchange']){
+    addEventListener(event,cancel,{passive:true});
+  }
+}
+followReadingOnResize();
