@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
- <rect x="0" y="0" width="40" height="40" rx="9" fill="#122843"/>
- <g transform="translate(3 2) scale(.9)" fill="#f0f6fa">
- <path d="m4 11 9-6h20l-7 6H4ZM3 23l8-6h15l-7 6H3ZM1 35l8-6h22l-8 6H1Z"/>
- <path d="M4 11 13 5 9 30 1 35Z" fill="#92baff"/>
- <circle cx="31" cy="16" r="2.3" fill="#9cd7ff"/><circle cx="36" cy="11" r="1.5" fill="#9cd7ff"/>
- </g>
-</svg>
+<svg viewBox="-3 -3 70 70" fill="#172840" xmlns="http://www.w3.org/2000/svg">
+<style>@media (prefers-color-scheme:dark){svg{fill:#e8f2ff}#star{fill:#dcc18c}rect{fill:#0b1923}}</style>
+<rect x="-3" y="-3" width="70" height="70" rx="15" fill="#f7f5ee"/>
+<path d="M40 3.4C25.9 5.2 19.2 20.9 28.3 31.7C35.5 40.1 48.5 40.2 55.6 30.9C53.9 36.2 50.7 40.2 46.1 43H18.3C6.7 34 6.4 17.1 18.8 7.9C25.4 3 32.3 1.8 40 3.4Z"/>
+<path id="star" fill="#aa803f" d="M43.2 10L45.8 17.3L52.6 20L45.8 22.3L43.2 30L40.8 22.3L34.2 20L40.8 17.3Z"/>
+<path d="M1 46H63Q52 50 32 50T1 46ZM12 52H52Q44 56 32 56T12 52ZM22 58H42Q32 64 22 58Z"/></svg>

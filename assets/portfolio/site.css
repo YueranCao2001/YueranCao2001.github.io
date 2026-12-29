@@ -763,12 +763,10 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 .missing-figure {display:block;line-height:1.75;overflow-wrap:anywhere;font-size:14px;padding:16px;border:1px solid var(--line)}
 .markdown-body .table-scroll {overscroll-behavior-inline:contain;scrollbar-width:thin}
 
-/* Evren mark. The folded strokes settle before the name. */
+/* Water Moon */
 .brand .evren-sign{display:block;width:34px;height:34px;flex:none}
-.brand .evren-sign .sign-top{fill:#4e83d3}
-.brand .evren-sign .sign-middle{fill:#2c63af}
-:root[data-theme=dark] .brand .evren-sign .sign-top{fill:#71b8fb}
-:root[data-theme=dark] .brand .evren-sign .sign-middle{fill:#9acdfc}
+:root[data-theme=dark] .brand .evren-sign{fill:#e8f2ff}
+:root[data-theme=dark] .brand .water-star{fill:#dcc18c}
 .brand .wordmark {
   font:400 clamp(31px,3vw,36px)/1 "Italianno","Snell Roundhand",cursive;
   font-synthesis:none;
@@ -777,12 +775,8 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 }
 .header-inner .brand{gap:8px}
 @media(prefers-reduced-motion:no-preference){
- .evren-sign g circle,.evren-sign path {transition:transform .55s var(--settle);transform-box:fill-box;transform-origin:center}
- .brand:is(:hover,:focus-visible) .sign-top{transform:translate(2px,-1px)}
- .brand:is(:hover,:focus-visible) .sign-middle{transform:translateX(3px)}
- .brand:is(:hover,:focus-visible) .evren-sign circle{animation:sign-return .75s var(--settle) both}
- .brand:is(:hover,:focus-visible) .evren-sign circle:nth-child(even){animation-delay:.08s}
- @keyframes sign-return{0%{opacity:.1;transform:translate(6px,-5px) scale(.45)}100%{opacity:1;transform:none}}
+ .brand .water-star{transition:transform .4s var(--settle);transform-box:fill-box;transform-origin:center}
+ .brand:is(:hover,:focus-visible) .water-star{transform:translateY(-1px) scale(1.12)}
 }
 @media(max-width:760px){.brand .evren-sign{width:29px;height:29px}}
 /* Direction selector */
