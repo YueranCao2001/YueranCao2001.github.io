@@ -1070,7 +1070,6 @@ html[lang=zh-CN] .intro-name h1 {
 .school-name {display:block;text-wrap:balance}
 .folio-bio {color:var(--muted)}
 .folio-bio p {margin:0}
-.folio-bio p:first-child { color:var(--text); }
 .folio-bio p+p { margin-top:.78em; }
 .intro-links { display:flex; flex-wrap:wrap; align-items:center; gap:clamp(16px,2vw,28px); margin-top:24px; }
 .home-showcase {position:relative;isolation:isolate}
@@ -1859,7 +1858,6 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
     content:'';position:absolute;bottom:calc(100% + clamp(12px,1.25vw,20px));left:0;
     width:calc(200% + clamp(38px,4.4vw,66px));height:1px;background:var(--line);
   }
-  .home-page .folio-intro>.folio-bio p {color:var(--muted)}
   .home-page .folio-intro>.folio-bio p+p {margin-top:.82em}
 }
 .contact-phone-list {margin-bottom:24px}
