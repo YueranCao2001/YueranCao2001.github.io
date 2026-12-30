@@ -928,7 +928,7 @@ body:not(:has(.work-catalog,.folio-intro)){background:radial-gradient(ellipse 44
 .career-extra .section-body>a:first-child{padding-top:0}
 .career-extra .section-body>a:last-child{border-bottom:0;padding-bottom:0}
 .career-extra a span{font:12px/1.5 var(--mono);color:var(--sea)}
-.career-extra a h3{font-size:18px;margin:7px 0 10px}
+.career-extra a h3{font-size:18px;margin:7px 0 10px;text-wrap:balance}
 .career-extra a p{font-size:15px;color:var(--muted);line-height:1.82;text-wrap:pretty}
 .career-extra a i{font:16px var(--sans);color:var(--sea)}
 .career-extra a:hover h3{color:var(--accent)}
