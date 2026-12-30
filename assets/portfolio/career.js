@@ -170,8 +170,15 @@ export function mountCareer(root,t){
   function fitRails(){
     const h=window.visualViewport?.height||innerHeight;
     for(const el of rails)el.toggleAttribute('data-unpinned',el.offsetHeight+114>h);
-    // Short desktop windows release the sticky rail. Keep each illustration
-    // with its chapter there, just as on a phone, instead of animating offscreen.
+    // When the whole heading cannot fit, let the identity block scroll out
+    // of view and keep just the illustration below the navigation bar.
+    const navBottom=Math.ceil(root.ownerDocument.querySelector('header')?.getBoundingClientRect().bottom||0)+14;
+    const graphicOnly=!narrow.matches && rail.hasAttribute('data-unpinned') && main.offsetHeight>0 && main.offsetHeight+navBottom+12<=h;
+    rail.toggleAttribute('data-graphic-only',graphicOnly);
+    if(graphicOnly){
+      const offset=main.getBoundingClientRect().top-rail.getBoundingClientRect().top;
+      rail.style.setProperty('--graphic-top',Math.round(navBottom-offset)+'px');
+    }else rail.style.removeProperty('--graphic-top');
     const short=!narrow.matches&&getComputedStyle(rail).position!=='sticky';
     role.toggleAttribute('data-inline-scenes',short);
     inlineScenes=short||narrow.matches;
@@ -509,7 +516,8 @@ function careerModel(id){
   academicModels(id,{point,line,path});
   const axes=[0,1,2].map(i=>pts.map(p=>p[i]));
   const lo=axes.map(v=>Math.min(...v)),hi=axes.map(v=>Math.max(...v));
-  const k=Math.min(646/(hi[0]-lo[0]),372/(hi[1]-lo[1]));
+  // The open paper arcs outward in the last part of the practice sequence.
+  const k=(id==='practice' ? .95 : 1)*Math.min(646/(hi[0]-lo[0]),372/(hi[1]-lo[1]));
   for(const p of pts)for(let i=0;i<3;i++)p[i]=(p[i]-(lo[i]+hi[i])*.5)*k;
   const model={pts,edges};models.set(id,model);return model;
 }

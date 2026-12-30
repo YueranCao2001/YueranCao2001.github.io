@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-94';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-94';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-94';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-94';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-95';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -625,7 +625,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-94').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-95').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();
