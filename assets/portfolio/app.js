@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-94';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-94';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-97';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-94';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-96';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-97';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-83'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-91'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-97'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-94'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-97'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -169,7 +169,7 @@ function projectCard(){
   return `<a class="project-feature" href="#surgclip" translate="no"><div class="project-feature-copy">
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
-    <p class="project-description">${t("同一件器械可能出现在相邻的手术阶段。SurgClip 根据单帧画面对七条阶段描述排序。我冻结 CLIP 主干，仅训练轻量适配器，在同一批画面上逐帧比较排名，并实测量化对文件大小与 CPU 延迟的影响。","Adjacent surgical phases can share the same instruments. SurgClip ranks seven phase descriptions for each frame. I trained a lightweight adapter with the CLIP backbone frozen, compared rankings on identical frames and measured how quantization affected file size and CPU latency.")}</p>
+    <p class="project-description">${t("同一件器械可能出现在相邻的手术阶段。SurgClip 根据单帧画面对七条阶段描述排序。我冻结 CLIP 主干，仅训练轻量适配器，逐帧比较适配前后正确描述的排名，并在量化前后分别测量适配器的文件大小和 CPU 单次调用耗时。","The same instrument can appear in adjacent surgical phases. SurgClip ranks seven phase descriptions per frame. I froze the CLIP backbone, trained a lightweight adapter and compared the correct phase’s rank before and after adaptation. I measured how quantization affected the adapter’s file size and CPU latency per call.")}</p>
     <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
@@ -289,28 +289,28 @@ function projectSections(){
 // Short findings from the published offline studies. New topics use their live descriptions.
 const studyFindings={
   "industrial-data-analyst":[
-    "同一次停机跨越两周，周报要分摊时长，汇总时又要避免重复计数。为此，将模型生成的查询计划与固定规则结合，统一通过只读接口执行。第六轮验收用 37 条新合成记录测试同一组 40 道查询。基于周视图生成的 SQL 答对 25 道，受限系统答对 36 道。",
-    "An outage spanning two weeks contributes time to both weekly reports but counts as one event overall. I combined model-generated plans with fixed rules behind a read-only interface. In the sixth evaluation round, I tested both approaches on 40 questions about 37 new synthetic records. The constrained system answered 36 correctly, compared with 25 for SQL generated against a weekly view."
+    "一次停机跨越两周，停机时长按周分摊，事件总数只计一次。模型生成查询计划，受限系统按固定规则校验计划，再通过只读接口执行。第六轮验收使用 37 条新合成记录和同一组 40 道查询。基于周视图生成 SQL 的方案答对 25 道，受限系统答对 36 道。",
+    "An outage spanning two weeks contributes time to both weekly reports but counts as one event overall. The system checks model-generated query plans against fixed rules and runs them through a read-only interface. In round six, I tested 40 questions on 37 new synthetic records. SQL generated against a weekly view answered 25 correctly. The constrained system answered 36."
   ],
   "chart-vlm": [
-    "冻结语言侧适配器，仅在 Qwen3-VL-2B-Instruct 的视觉特征合并模块中微调输出投影，共训练 196,608 个 LoRA 参数。统一答案格式后，48 道图表题中答对的题数从 35 道增至 44 道，增益全部来自未标数值的图表。另用同一程序生成 24 张新图，加入像素校验后，两版模型都答对了全部 24 道题。",
-    "I froze the language adapter and trained 196,608 LoRA parameters in the output projections of Qwen3-VL-2B-Instruct’s visual feature mergers. With answer formats held constant, correct answers rose from 35 to 44 out of 48. All nine gains came from charts without printed values. On new charts from the same renderer, both models scored 24/24 with a pixel check."
+    "冻结 Qwen3-VL-2B-Instruct 的语言侧适配器，仅微调视觉特征合并模块的输出投影，共训练 196,608 个 LoRA 参数。固定答案格式后，两版模型在同一组 48 道题上分别答对 35 道和 44 道，提升全部来自未标数值的图表。在同一程序生成的另外 24 张新图上，加入像素校验后，两版模型均答对 24 题。",
+    "I froze the language adapter and trained 196,608 LoRA parameters in the output projections of Qwen3-VL-2B-Instruct’s visual feature mergers. With the answer format fixed, the model answered 44 of 48 questions correctly, up from 35. All nine additional correct answers came from charts without printed values. On new charts from the same renderer, both models scored 24/24 with a pixel check."
   ],
   "intent-routing": [
     "用 4 位 QLoRA 微调 Qwen3-4B，在训练集中加入与已支持意图相似的域外请求。330 条域内请求的宏平均 F1 从 95.60% 升至 98.34%，误拒从 6 条降至 1 条。另测 200 条域外请求，误接从 2 条增至 4 条。",
     "I fine-tuned Qwen3-4B with 4-bit QLoRA, including unsupported requests that resembled valid intents. On 330 in-scope queries, macro F1 rose from 95.60% to 98.34% and false rejections fell from six to one. On 200 out-of-scope queries, false accepts rose from two to four."
   ],
   "sft-extraction": [
-    "用 LoRA 对 Qwen3-0.6B 做两轮监督微调。只对目标 JSON 和结束符计算损失，第二轮混入字段缺失、地点易混淆的样本。测试 64 条合成通知，三个字段均正确的记录从 DPO 基线的 40 条增至 59 条，28 个缺失字段全部正确留空。",
-    "I ran two rounds of supervised LoRA fine-tuning on Qwen3-0.6B, computing loss only on the target JSON and end token. The second round added missing fields and distracting locations. On 64 synthetic notices, all three fields matched in 59 cases, up from 40 for the DPO baseline. The model left all 28 missing fields blank."
+    "用 LoRA 对 Qwen3-0.6B 进行两轮监督微调，只对目标 JSON 和结束符计算损失。第二轮加入缺少字段或含干扰地点的通知。在同一批 64 条合成通知上，活动名称、时间和地点三项均正确的记录从 DPO 基线的 40 条增至 59 条。原文未提供的 28 个字段全部留空。",
+    "I ran two rounds of supervised LoRA fine-tuning on Qwen3-0.6B, computing loss only on the target JSON and end token. In the second round, I added notices with missing information or misleading place names. On 64 synthetic notices, the model extracted the event name, time and location correctly in 59 cases, up from 40 for the DPO baseline. It left all 28 missing fields blank."
   ],
   "industrial-maintenance": [
     "留出一台设备的 64 条工单，检验模型在未参与训练的设备上的表现。保持模型权重不变，清除缺少原文依据的部件名或告警码后，五个字段全部匹配的工单从 38 条增至 41 条。",
     "I tested 64 work orders from a machine held out of training. With model weights fixed, removing unsupported part names and alarm codes increased the number of records that matched all five reference fields from 38 to 41."
   ],
   "rag-baseline": [
-    "用多版本模拟售后政策搭建本地知识库，通过 BM25 检索条款，比较直接生成与先提取证据再作答的效果。针对 12 对同义问题，评审模型盲评答案完整性和引文依据。两种方法分别通过 13/24 和 24/24，尚未做独立人工复核。",
-    "I built a local knowledge base of fictional policy revisions and used BM25 to retrieve clauses. On 12 pairs of paraphrased questions, a blind model judge checked completeness and citation support. It accepted 13 of 24 direct answers and all 24 answers from the evidence-first pipeline. The results await independent human review."
+    "用多版本模拟售后政策搭建本地知识库，以 BM25 检索条款。固定模型和检索结果，对比直接作答与先提取证据、校验条款再作答两种流程。评审模型对 12 对同义问题的答案进行盲评，核查内容完整性和引文依据。直接作答通过 13/24，结构化流程通过 24/24。结果尚未经独立人工复核。",
+    "I built a local knowledge base of simulated policy revisions and used BM25 for retrieval. Both workflows used the same model and passages. A model judge assessed completeness and citation support without knowing the method. Across 12 pairs of paraphrased questions, it accepted 13 of 24 direct answers and all 24 after evidence extraction and rule checks. The results still need independent human review."
   ],
   "local-inference": [
     "两组测试各完成 80 次请求，平均每秒提交 1.25 次。将均匀提交改为每 3.2 秒集中提交 4 次，客户端排队时间的第 90 百分位数从 7.24 毫秒升至 1,482.70 毫秒。另做过载测试，分别统计完成、超时和队列已满时拒绝的请求，跟踪突发流量结束后的积压消退时间。",

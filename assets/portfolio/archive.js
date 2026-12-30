@@ -68,8 +68,8 @@ const groups=[
         "hybrid-3d-human-reconstruction",
         "动态人体重建 · 研究方案",
         "Dynamic human reconstruction · Research proposal",
-        "针对单台 RGB-D 相机在遮挡时缺失的关节位置，用图神经网络刻画关节间的空间约束，结合前后帧估计被遮挡的姿态，为非刚性表面融合提供依据。",
-        "Proposed combining joint constraints learned by a graph neural network with observations from adjacent frames to infer occluded poses and guide nonrigid fusion from a single RGB-D camera."
+        "针对单台 RGB-D 相机看不到的关节，提出结合空间约束与时序信息的姿态估计方案。用图神经网络刻画关节间的空间关系，结合前后帧推断被遮挡关节的位置，为非刚性表面融合提供姿态信息。",
+        "Proposed a way to estimate occluded joint positions from a single RGB-D camera. The method combines spatial constraints learned by a graph neural network with observations from adjacent frames to guide nonrigid surface fusion."
       ]
     ]
   ],
@@ -207,8 +207,8 @@ const traces={
   "rag-baseline": [
     ["成对问句","自由生成","规则校验"],
     ["Prompt pairs","Free form","Rule checks"],
-    ["固定订单条件和购买日，只改变提问方式。图中两种问法应指向同一退货条款。用 12 对合成问题检查措辞变化是否影响条款选择和引文。","回答要同时覆盖相关条款，并用引文支撑结论。依据不足时要指出缺口。模型盲评中，24 条自由回答有 13 条同时通过两项检查。","在相同模型和检索结果下，由模型提取条款和购买日，程序计算有效期并核对引文。24 条结构化回答均通过模型盲评，其中 10 条在证据不足时正确拒答。结果仍需独立人工复核。"],
-    ["Hold the order details and purchase date fixed and vary the wording. Both questions should lead to the same return policy. Twelve synthetic pairs test whether paraphrasing changes the selected rule or citation.","Answers need both relevant coverage and citations supporting the conclusion. They should flag missing evidence. A blind model judge accepted 13 of 24 free-form answers on both criteria.","The model and retrieved passages stay fixed. The model extracts the rule and purchase date, then code checks dates and citations. All 24 responses passed blind model review, including 10 correct refusals. Independent human review is pending."]
+    ["固定订单条件和购买日，只改变提问方式。图中两种问法应指向同一退货条款。用 12 对合成问题检查措辞变化是否影响条款选择和引文。","回答要同时覆盖相关条款，并用引文支撑结论。依据不足时要指出缺口。模型盲评中，24 条自由回答有 13 条同时通过两项检查。","保持模型和检索结果不变。模型提取条款类型与购买日期，程序据此选择当时生效的版本并核对引文。24 条结构化回答均通过模型盲评，其中 10 条在证据不足时正确拒答。结果仍需独立人工复核。"],
+    ["Hold the order details and purchase date fixed and vary the wording. Both questions should lead to the same return policy. Twelve synthetic pairs test whether paraphrasing changes the selected rule or citation.","Answers need both relevant coverage and citations supporting the conclusion. They should flag missing evidence. A blind model judge accepted 13 of 24 free-form answers on both criteria.","Both workflows use the same model and passages. The model extracts the clause type and purchase date. Code selects the revision in force on that date and checks citations. All 24 answers passed blind model review, including 10 correct refusals. Human review is still needed."]
   ],
   "local-inference": [
     ["均匀到达","突发到达","客户端排队"],
@@ -219,7 +219,7 @@ const traces={
   "industrial-data-analyst": [
     ["执行与结果","参数校验","独立验收"],
     ["SQL baseline","Validation","Holdout"],
-    ["在 16 道合成开发题中，Qwen3-4B 生成的 SQL 有 12 条可以执行，只有 3 条结果正确。跨周停机是典型误差来源，统计本周时长时只能计入事件与本周重叠的部分。","同一组开发题，增加区间公式提示后答对 8 道，改用周视图答对 12 道。只读工具在校验参数前答对 9 道，校验后答对全部 16 道。四种配置用同一批问题比较。","每个点代表一道新查询。周视图 SQL 答对 25 道，受限系统答对 36 道。逐题核对结果、排序和查询语义后发现，受限系统纠正了 12 道题，也在 1 道原本正确的题上出错，净增 11 道。"],
+    ["在 16 道合成开发题中，Qwen3-4B 生成的 SQL 有 12 条可以执行，只有 3 条结果正确。跨周停机是典型误差来源，统计本周时长时只能计入事件与本周重叠的部分。","同一组开发题，增加区间公式提示后答对 8 道，改用周视图答对 12 道。只读工具在校验参数前答对 9 道，校验后答对全部 16 道。四种配置用同一批问题比较。","每个点代表一道新查询。40 道题中，周视图 SQL 答对 25 道，受限系统答对 36 道。逐题核对结果、排序和查询语义后，发现受限系统纠正了基线的 12 处错误，也答错了基线做对的 1 道题，净增 11 道。"],
     ["Qwen3-4B generated executable SQL for 12 of 16 synthetic development questions. Only three answers were correct. One source of error was counting an entire outage when only part of it fell in the reporting week.","On the same 16 development questions, a prompt with the overlap formula scored 8 and a weekly view scored 12. Read-only tools scored 9 before argument validation and 16 after it.","Each dot represents one new query. The weekly-view baseline passed 25 of 40 and the constrained system passed 36. Checking results, ordering and query semantics revealed 12 gains and one regression, a net gain of 11."]
   ],
   "time-series-process-forecast-optimization": [

@@ -77,8 +77,8 @@ export const stories=[
    "Propose a design change in plain language, calculate dimensions and review affected parts, drawings and materials."
   ],
   [
-   "我为工程设计团队开发了 Web 与桌面端大模型工作台。工程师在对话里提出改动，工作台以当前表单为准，列出需要修改的参数和必须保持的约束。试算后可叠加对比两版几何，查看受影响的零件、图纸与物料。工程师确认后才提交建模。断线重连可恢复进度，后台写入时再次校验任务归属与设计版本。",
-   "I built a web and desktop LLM workspace for engineering design. A proposed edit starts from the current form and separates requested changes from constraints to preserve. Engineers compare geometry overlays, inspect affected parts, drawings and materials, then decide whether to start a CAD job. Clients can reconnect without resubmitting. Before saving results, the service rechecks job ownership and the design revision."
+   "我为工程设计团队开发了 Web 和桌面版大模型工作台。工程师用自然语言提出变更，工作台对照当前表单，区分待改参数和必须保留的约束。试算后，工程师可叠加对比两版模型，核对受影响的零件、图纸与物料。确认变更后才提交建模任务。浏览器重连后可继续跟踪原任务。服务端写入结果前，重新核对设计版本和任务归属。",
+   "I built an LLM workspace for engineering design, available on the web and desktop. It checks each request against the current form to distinguish requested changes from fixed constraints. Engineers can overlay the two designs and review affected parts, drawings and materials before approving a CAD job. They can reconnect without resubmitting. Before saving results, the service rechecks job ownership and the design revision."
   ],
   [
    "识别变更",
@@ -108,8 +108,8 @@ export const stories=[
    "Translate a request into tool calls and check the result against source records or independent measurements."
   ],
   [
-   "把自然语言要求转成带单位的参数与约束，先澄清有歧义的指令，再并行执行互不依赖的规范查询与试算。工程数值由求解器给出，模型负责解释依据。图中的支座展示了从试算到标注的尺寸传递。下方以轴孔配合为例，逐步验证输入、工具依赖、审批条件和导出几何，检查实际间隙是否满足设计要求。",
-   "The agent resolves units, identifies fixed constraints and asks for clarification before dispatching independent lookups and calculations in parallel. Solvers supply the numbers. The model explains their basis. The bracket above shows a computed dimension carried into a drawing. The walkthrough uses a shaft and bore to test inputs, tool dependencies, approval and the clearance measured on exported geometry."
+   "智能体把自然语言要求转成带单位的参数与约束。如有歧义，先向工程师确认。互不依赖的规范查询和试算可并行执行，求解器负责计算，模型解释依据。上图展示支座尺寸如何从试算结果传递到图纸标注。下方以轴孔配合为例，逐步核对输入、工具依赖和变更授权，最后在导出模型上量取孔径，复核间隙是否符合设计要求。",
+   "The agent translates a request into a set of constraints and parameters with explicit units. It asks the engineer to resolve ambiguities before running independent queries and calculations in parallel. The solver computes the dimensions and the model explains which constraints determined them. The bracket above shows how a calculated dimension reaches a drawing. The shaft-and-bore example below checks inputs, tool dependencies and approval before verifying the clearance in the exported model."
   ],
   [
    "解析需求",
@@ -139,8 +139,8 @@ export const stories=[
    "Build a knowledge base from technical documents, retrieve authorized revisions and verify each citation."
   ],
   [
-   "我为设计团队和离线工作站搭建了工程知识库。检索规范时，既要找到适用版本，也要保留表头、单位和限制条件。系统先核对访问权限和生效版本，再合并关键词与向量检索结果，重排后将回答中的每项结论链接到原页。下方图解从一条例外规定出发，沿引文找到基础条款，再按发生日期确定适用的版本。",
-   "I built an engineering knowledge base for design teams and offline workstations. A clause may be in the right revision but still be unusable without its table header, units or conditions. The service filters by access and revision, reranks keyword and vector matches and links claims to source pages. The walkthrough follows an exception back to its source clause, then uses the event date to select the applicable revision."
+   "我为设计团队搭建了工程知识库，支持内网检索和工作站离线查询。即使找对了规范版本，遗漏表头、单位或适用条件也可能改变条款含义。系统先按权限和版本筛选文档，再合并关键词与向量检索结果，按相关性重排，并将每项结论链接到原页。下方从例外规定追溯到基础条款，再按事件发生日期确定适用版本。",
+   "I built an engineering knowledge base that design teams can search on the internal network or offline at a workstation. Even in the right revision, a value can be misleading without its table header, units or conditions. The service filters by access rights and revision, merges keyword and vector matches, reranks them and links each claim to its source page. The example traces an exception to the underlying rule and checks which revision applied on the event date."
   ],
   [
    "原文定位",
@@ -201,8 +201,8 @@ export const stories=[
    "Compare file size and CPU latency before and after quantization, then measure how queuing affects response time."
   ],
   [
-   "在同一台 CPU 上比较适配器的文件体积与单次推理耗时。SurgClip 的 INT8 适配器比 FP32 版本小 74.7%，单次调用耗时却是原来的 3.39 倍。评估压缩方案时同步复测检索精度，估算向量存储时计入乘积量化的共享码本。对本地大模型服务，固定平均请求速率，分开测量排队与推理时间，判断突发流量下的延迟来自哪里。",
-   "On the same CPU, SurgClip’s INT8 adapter took 3.39 times as long per call as the FP32 version despite a 74.7% smaller file. The comparison also checked retrieval accuracy. Storage estimates for compressed embeddings include the shared product quantization codebook. In a separate local LLM benchmark, holding the average arrival rate constant and timing queueing and inference separately isolated the cost of traffic bursts."
+   "SurgClip 的 INT8 适配器文件比 FP32 版本小 74.7%，但在同一台 CPU 上，单次调用耗时是原来的 3.39 倍。评估压缩方案时同步复测检索精度，估算向量存储开销时计入乘积量化的共享码本。另一次本地大模型压测固定平均请求速率，分别测量排队与推理时间，定位突发流量下的延迟来源。",
+   "SurgClip’s INT8 adapter was 74.7% smaller than the FP32 version but took 3.39 times as long per call on the same CPU. I also retested retrieval accuracy. In a separate storage estimate for compressed embeddings, I included the shared product quantization codebook. To diagnose latency spikes in a local LLM service, I held the average request rate constant and measured queueing and inference time separately."
   ],
   [
    "基线设置",
@@ -356,8 +356,8 @@ export const stories=[
    "Inspect equipment layouts, maintenance access and process connections in a shared 3D view."
   ],
   [
-   "在车间布局评审中，通过逐层剖切和净空测量核实安装、通行与检修空间。大型装配的几何解析和网格合并在 Web Worker 中执行，保留三角形与零件的对应关系。选取时先用包围盒缩小范围，再计算精确交点，工程师可以从总览直接定位到需要复核的零件。",
-   "I use section cuts and clearance measurements to review access for installation, operation and maintenance. In the assembly viewer a Web Worker parses geometry and batches meshes while preserving the link between triangles and parts. Picking first narrows the candidates by bounding box and then tests intersections, so engineers can select a specific component from the full assembly."
+   "评审车间布局时，我用逐层剖切和净空测量核对设备安装、通行与检修空间。为支持大型装配中的单件选取，Web Worker 在解析几何、合并网格时保留每个三角面与原零件的映射。点选时先用包围盒筛选候选零件，再精确计算交点，工程师可从总图定位到待复核的零件。",
+   "In workshop layout reviews, I use section views and clearance measurements to check space for installation, access and maintenance. Engineers need to select individual parts even after mesh merging. A Web Worker parses the geometry and merges meshes while preserving the mapping from each triangle to its part. When an engineer clicks, the viewer filters candidates by bounding box, then computes the exact intersection to identify the part."
   ],
   [
    "整厂视图",
@@ -450,7 +450,7 @@ export const stories=[
   ],
   [
    "断线时，发送端的进度可能领先于接收端实际写入的位置。开发多线程 TCP 文件服务时，我以接收端连续写入的字节数为准，重连后协商续传位置，重点检查断点前后有无重复或遗漏。测试覆盖两台 Linux 虚拟机之间的大文件与多文件目录传输。恢复后逐个核对文件长度和内容，验证整批数据的完整性。",
-   "At disconnect, the sender may have transmitted more bytes than the receiver has written. The multithreaded TCP service resumes at the last contiguous offset confirmed by the receiver. Tests between two Linux VMs covered large files and multi-file directories. Tests checked for gaps and duplicate bytes at the resume boundary, then compared each file’s length and contents with the source."
+   "When a connection drops, the sender may have transmitted more bytes than the receiver has written. I designed the multithreaded TCP service to resume from the first byte the receiver still needs. The two sides agree on that offset using the length of the contiguous data already written. I interrupted large file and directory transfers between two Linux VMs, checked for gaps and duplicates at the boundary, then verified each file’s length and contents."
   ],
   [
    "传输中断",
@@ -481,7 +481,7 @@ export const stories=[
   ],
   [
    "为工程设计与生产监控软件准备离线安装、诊断和恢复流程。桌面端分别检查模型、资料索引与后台任务的就绪状态。升级时按清单校验变更文件，保留旧版并记录进度。通过写入中断、文件不完整和重启测试，核对能否恢复可用版本，并保留用户自行修改的资料。",
-   "I built offline installation, diagnostics and recovery workflows for engineering and monitoring software. The desktop application checks models, indexes and background jobs independently. An upgrade verifies files against a manifest, stages the previous version and records progress. Tests interrupt writes, introduce incomplete files and restart the application to verify recovery without overwriting user edits."
+   "I built offline installation, diagnostic and recovery workflows for engineering design and production monitoring software. The desktop application checks models, indexes and background jobs independently. The updater verifies changed files against a manifest, retains the prior release and records progress. I tested recovery after interrupted writes, incomplete files and restarts, checking that the application returned to a working version without overwriting user edits."
   ],
   [
    "确认基线",
