@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-93';
+import {cloudViewer} from './particles.js?v=prism-94';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -73,8 +73,8 @@ export const stories=[
    "Workspace"
   ],
   [
-   "从自然语言改参到三维复核，让每个尺寸都能追溯到计算过程和规范条款。",
-   "Preview a design change in 3D and trace each dimension to its calculation and source clause."
+   "用自然语言提出设计变更，试算尺寸，核对受影响的零件、图纸和物料。",
+   "Propose a design change in plain language, calculate dimensions and review affected parts, drawings and materials."
   ],
   [
    "我为工程设计团队开发了 Web 与桌面端大模型工作台。工程师在对话里提出改动，工作台以当前表单为准，列出需要修改的参数和必须保持的约束。试算后可叠加对比两版几何，查看受影响的零件、图纸与物料。工程师确认后才提交建模。断线重连可恢复进度，后台写入时再次校验任务归属与设计版本。",
@@ -139,8 +139,8 @@ export const stories=[
    "Build a knowledge base from technical documents, retrieve authorized revisions and verify each citation."
   ],
   [
-   "从规范正文、跨页表格和修订记录搭建工程知识库。每个片段保留适用对象、版本与原页位置。按权限筛选后，合并关键词与向量检索结果，重排并逐项绑定引文。评测时分开检查版本、页码和证据完整性。即使找对了页面，缺少表头、单位或限制条件时也需要回到原文核对。",
-   "I built a knowledge base from specifications, split tables and amendments. Each passage retains its scope, revision and page coordinates. After access filtering, the system merges and reranks keyword and vector matches, then links claims to passages. I evaluate edition, location and evidence completeness separately. A hit on the right page can still omit a header, unit or condition needed to answer."
+   "我为设计团队和离线工作站搭建了工程知识库。检索规范时，既要找到适用版本，也要保留表头、单位和限制条件。系统先核对访问权限和生效版本，再合并关键词与向量检索结果，重排后将回答中的每项结论链接到原页。下方图解从一条例外规定出发，沿引文找到基础条款，再按发生日期确定适用的版本。",
+   "I built an engineering knowledge base for design teams and offline workstations. A clause may be in the right revision but still be unusable without its table header, units or conditions. The service filters by access and revision, reranks keyword and vector matches and links claims to source pages. The walkthrough follows an exception back to its source clause, then uses the event date to select the applicable revision."
   ],
   [
    "原文定位",
@@ -259,12 +259,12 @@ export const stories=[
    "Forecasting"
   ],
   [
-   "建立过程响应与趋势预测模型，按工况、预测步长和误差类型检验模型表现。",
-   "Model process dynamics and compare forecast errors across operating conditions and horizons."
+   "对照实测与预测曲线，分别检查峰值大小和出现时间，判断预警能否留出调整时间。",
+   "Compare observed and predicted peaks in both value and timing to check how much warning an operator gets."
   ],
   [
-   "除了预测数值，还要判断预警能否赶在操作窗口关闭前到达。在生产监测和公用工程项目中，分别比较最近读数、趋势模型和机理模型的估计误差，按步长分析峰值偏移。对缺少连续化验数据的系统，用水量、热量与组分平衡推算两次化验之间的变化，再用后续实测检验校正是否有效。",
-   "A forecast can be close in value and still arrive too late to act. In process monitoring and utilities work, I compare persistence, trend and physical models and measure peak timing by forecast horizon. Where lab samples are sparse, I estimate conditions between samples using water, heat and solute balances, then check whether corrections improve estimates on later measurements."
+   "预测曲线即使贴近实测值，峰值出现得太晚也会错过调整时机。图中两条曲线共用一条时间轴，便于区分数值误差和时间偏差。在生产监测和公用工程项目中，我按工况和预测步长比较趋势模型、机理模型与直接沿用最新读数的基线。化验间隔较长时，通过水量、热量和组分平衡估计中间状态，再用后续实测值验证。",
+   "A forecast can be close in value yet place a peak too late for operators to respond. A common time axis makes the timing error visible alongside the difference in magnitude. In manufacturing and utilities, I compare trend and physical models with a last-reading baseline by operating condition and forecast horizon. Between lab samples, I estimate process state from water, heat and component balances and check it against later measurements."
   ],
   [
    "时序划分",
@@ -294,8 +294,8 @@ export const stories=[
    "Search for plans that meet quality, equipment and resource limits, then test cost and risk under changing conditions."
   ],
   [
-   "在制造仿真中按完整批次验证质量模型，对候选参数施加扰动，再按最差工况下的质量风险和调节成本筛选方案。设备调度采用滚动优化，每轮根据新数据更新计划。用相同负荷回放不同策略时，有些方案耗电更少，关键指标超限却更久。下方可调整风险上限和采样间隔，观察哪些方案仍然可行。",
-   "I validate quality models on held-out batches and stress-test candidate settings before comparing worst-case quality risk with adjustment cost. For equipment scheduling, I replan as new readings arrive. Simulating the same loads under different policies revealed cases where energy use fell but violations lasted longer. Adjust the risk limit and sampling interval below to see which plans remain feasible."
+   "在制造仿真中，我按完整批次验证质量模型，再改变负荷，检查候选方案能否同时满足质量和产量要求。图中横轴是成本，纵轴是风险。每对上下相连的点表示同一方案在负荷变化前后的风险。虚线标出风险上限，圆环标出扰动后仍符合要求且成本最低的方案。设备调度也要做同样的权衡。按相同负荷回放各项策略，有的调度方案降低了耗电量，却延长了指标超限的时间。",
+   "I validate manufacturing quality models on held-out batches, then vary the load to test quality and throughput constraints. The chart plots cost horizontally and risk vertically. Each pair of points shows one plan before and after the load changes. The dashed line marks the risk limit. The ring identifies the cheapest plan that still meets it. I apply the same reasoning to equipment schedules. Replaying identical loads revealed cases where saving energy meant spending longer outside operating limits."
   ],
   [
    "候选方案",
@@ -841,7 +841,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
         const link=document.createElement('a');
         link.href=repo?'https://github.com/YueranCao2001/'+repo:'#surgclip';
         if(repo){link.target='_blank';link.rel='noopener noreferrer'}
-        link.textContent=({retrieval:t('引文核验实验','Citation tests'),decisions:t('独立优化实验','Optimization study'),immersive:t('VR 原型','VR prototype'),graphics:t('图形学项目','Graphics project'),vision:t('论文与评估','Paper & evaluation'),efficiency:t('实验与计时','Study & timings'),forecast:t('预测实验','Forecast study'),transfer:t('文件传输项目','Transfer project')})[id]+' ↗';
+        link.textContent=({retrieval:t('引文核验实验','Citation tests'),decisions:t('约束优化','Constrained optimization'),immersive:t('VR 原型','VR prototype'),graphics:t('图形学项目','Graphics project'),vision:t('论文与评估','Paper & evaluation'),efficiency:t('实验与计时','Study & timings'),forecast:t('预测实验','Forecast study'),transfer:t('文件传输项目','Transfer project')})[id]+' ↗';
         source.append(link);
       }
       showStudy?.(entry,chapter);

@@ -25,7 +25,7 @@ function examples(t){
     retrieval: {compare:t(...["查看 11 题的差异","Review the 11 cases"]), steps:[
       t(...[["保留每条引文的原页位置","扫描件中的正文、表格和脚注可能共同限定一条规则。解析时保留文字所在页和坐标，对识别不确定的区域用视觉模型复核。检索结果按访问权限筛选，读者可沿引文返回原页，核对例外条款引用了哪条基础规则。"],["Keep citations linked to the original page","A rule may span a paragraph, a table and a footnote. The parser preserves page numbers and coordinates, and a vision model rechecks uncertain regions. Search filters results by access rights. Readers can follow a citation to the page and check which rule the exception refers to."]]),
       t(...[["按适用条件和生效时间补齐证据","查到例外条款后，还要找到它引用的基础规则，确认事发时哪一版有效。检索可以改写问句、补充关联条款，最终回答则需保留每项判断所依据的原文、版本和位置。"],["Retrieve the rule, its exceptions and the applicable revision","An exception refers to a base rule that may have changed over time. Retrieve both passages and check which revision was in force on the relevant date. Query expansion can improve coverage while citations preserve the wording, revision and location of each source."]]),
-      t(...[["分离证据提取与规则计算","在独立的合成文档实验中，两套流程使用相同的问题、原文和模型。一套直接生成答案和引用，另一套让模型提取有依据的日期与来源类型，再由程序判定版本、计算期限并核验引文。关键日期缺失时须说明原因。"],["Separate evidence extraction from rule evaluation","A synthetic study held the model, questions and passages fixed. One pipeline generated answers and citations directly. The other extracted supported dates and source types, then used code to select revisions, compute deadlines and verify citations. Missing dates required an explanation."]]),
+      t(...[["分离证据提取与规则计算","用合成文档比较两套问答流程，保持问题、原文和模型一致。一套直接生成答案和引用，另一套让模型提取有依据的日期与来源类型，再由程序判定版本、计算期限并核验引文。关键日期缺失时须说明原因。"],["Separate evidence extraction from rule evaluation","A synthetic study held the model, questions and passages fixed. One pipeline generated answers and citations directly. The other extracted supported dates and source types, then used code to select revisions, compute deadlines and verify citations. Missing dates required an explanation."]]),
       t(...[["用成对问句评估回答与引文","在合成文档实验中，12 个问题各有两种问法。评审模型在不知道答案来源的情况下检查完整性、引文和拒答依据。直接生成通过 13 例，结构化流程通过 24 例。两套流程的提示词和后处理均有差异，结果只能用于比较两套完整流程。"],["Evaluate answers and citations across paraphrases","A blinded model judge assessed completeness, citations and grounds for abstention across two phrasings of 12 synthetic questions. Direct generation passed 13 of 24 cases and the structured pipeline passed all 24. Both prompting and postprocessing changed, so the gain cannot be attributed to one step."]]),
       t(...[["按误差来源组织回归测试","在评审结果不同的 11 题中，8 题涉及日期和版本，2 题需要同时引用规则与例外，1 题缺少有效日期。按原因保留样例，后续调整检索、提示词或模型时，就能逐类检查哪些判断受到影响。"],["Build regression tests around failure modes","Of the 11 cases with different outcomes, eight involved dates and revisions, two required both the rule and its exception, and one lacked a valid date. Grouping them by cause reveals which decisions change after a retrieval, prompt or model update."]])
     ]},
@@ -1637,12 +1637,12 @@ const implications={
   ],
   "retrieval": [
     [
-      "分别评估检索排名与回答质量",
-      "另一组 7 题检索实验中，加入同义词后，目标文档排名第一的题数从 4 题增至 5 题，前两名覆盖全部 7 题。上图的 24 例检验回答和引用，由评审模型盲评，尚未经过独立人工复核。两组实验衡量的是不同环节。"
+      "核验回答是否有原文依据",
+      "对合成文档中的 12 个问题各换一种问法，共测试 24 次。直接生成的答案有 13 例通过模型盲评，先提取证据、再执行规则并核验引文的流程有 24 例通过。两套流程的提示词和后处理均有变化，结果反映整体差异，尚未经人工复核。"
     ],
     [
-      "Measure document retrieval and answer quality separately",
-      "In a separate seven-query test, adding synonyms raised first-place hits from four to five. All seven target documents ranked in the top two. The 24 cases above measure answer and citation quality. A model judged them blind to the source pipeline. Independent human review is still pending."
+      "Check whether the source supports the answer",
+      "Each of 12 questions about synthetic documents was asked two ways. A blinded model judge accepted 13 of 24 direct answers and all 24 after evidence extraction, rule checks and citation verification. Both prompts and postprocessing changed. These results compare the complete workflows and have not been reviewed by a human."
     ]
   ],
   "vision": [
@@ -1773,8 +1773,8 @@ const extensions={
   "intent-routing",
   "意图路由与域外请求识别",
   "Intent routing and out-of-scope detection",
-  "启动任务前，系统需要确定请求应交给哪个服务，以及哪些请求应当拒绝。独立的客服路由实验比较 QLoRA 微调前后的意图分类、误拒与误接情况。",
-  "A system must choose the right service and recognize requests it cannot handle. A separate customer support study compares intent classification, false rejections and false acceptances before and after QLoRA fine-tuning."
+  "启动任务前，系统需要确定请求应交给哪个服务，以及哪些请求应当拒绝。在客服请求分流中，比较 QLoRA 微调前后的意图分类、误拒与误接情况。",
+  "A system must choose the right service and recognize requests it cannot handle. The routing benchmark compares intent classification, false rejections and false acceptances before and after QLoRA fine-tuning."
  ],
  "generation": [
   "大模型工具编排与设计成果校核",
@@ -1782,8 +1782,8 @@ const extensions={
   "sft-extraction",
   "结构化信息抽取与缺失值校验",
   "Structured extraction and missing-value checks",
-  "从设计参数到活动通知，自动抽取都需要区分已知信息和缺失字段。另一组微调实验同时检查单个字段、整条记录，以及模型是否会补入原文未提供的值。",
-  "Extraction must distinguish supplied facts from missing information. In a separate study of event notices, I checked field accuracy, complete records and whether fine-tuned models filled in details absent from the source."
+  "把自然语言请求转成参数时，系统需要区分已知值和缺失项。下方以中文通知为测试材料，分别检查单个字段和整条记录，并核对模型是否填入原文没有的值。",
+  "Extraction must distinguish supplied facts from missing information. Using event notices as test inputs, I checked field accuracy, complete records and whether fine-tuned models filled in details absent from the source."
  ],
  "retrieval": [
   "文档检索、证据核验与问答评估",
@@ -1791,8 +1791,8 @@ const extensions={
   "chart-vlm",
   "多模态图表理解与数值推理",
   "Chart understanding and numerical reasoning",
-  "文档问答有时需要从图表中提取数值再计算。这个独立实验比较视觉语言模型微调前后的表现，分别检查坐标读数和算术推理。",
-  "Some questions require both reading a chart and calculating from it. A separate study compares a vision–language model before and after fine-tuning, examining visual readings and arithmetic separately."
+  "当答案来自没有标出数值的图表时，读错刻度和算错结果需要不同的改进方法。分别评估微调前后的读数和计算，定位模型在哪一步出错。",
+  "When a chart has no printed values, an error can start at the axis or in the arithmetic. Scoring the two steps separately shows which one improved after fine-tuning."
  ],
  "vision": [
   "视觉语言检索与候选排序评估",
@@ -1818,7 +1818,7 @@ const extensions={
   "industrial-data-analyst",
   "跨周期统计与 SQL 结果校验",
   "Reporting windows and SQL result validation",
-  "预测需要明确读数何时可用，生产统计则要划清事件归属的时间窗口。另一组实验用跨周停机记录检验生成的 SQL 能否正确计算本周时长。",
+  "预测需要明确读数何时可用，生产统计则要划清事件归属的时间窗口。用跨周停机记录检验生成的 SQL 能否正确计算本周时长。",
   "Forecasting depends on when a reading becomes available. Reporting depends on which part of an event belongs to a period. This study tests generated SQL against downtime events spanning two weeks."
  ],
  "forecast": [
@@ -1836,8 +1836,8 @@ const extensions={
   "time-series-process-forecast-optimization",
   "多步预测与动态约束优化",
   "Multi-step forecasting with dynamic constraints",
-  "目标设定值即使落在允许范围内，也未必能从当前状态一步调到位。另一项研究分别建模六步基础趋势和调节后的响应，搜索时同时限制参数范围与相邻两步的变化量。",
-  "A feasible target may be unreachable in one move. This separate study models a six-step baseline and the response to adjustments. It constrains both absolute values and changes between successive steps."
+  "目标设定值即使落在允许范围内，也未必能从当前状态一步调到位。分别预测未来六步的自然变化和调节后的响应，搜索时同时限制参数范围与相邻两步的变化量。",
+  "A feasible target may be unreachable in one move. The optimizer models a six-step baseline and the response to adjustments. It constrains both absolute values and changes between successive steps."
  ],
  "assembly": [
   "参数化装配与公差分析",
@@ -1845,8 +1845,8 @@ const extensions={
   "computer_graphics",
   "场景层级、纹理映射与视点变换",
   "Scene hierarchies, texture mapping and camera transforms",
-  "尺寸关系决定零件能否配合，坐标变换决定关联部件如何移动。另一个图形学项目从层级变换、纹理坐标与视点切换检查三维场景的一致性。",
-  "Dimensions govern fit and transforms govern how parts move together. A separate graphics project checks scene consistency through parent and child transforms, texture coordinates and camera movement."
+  "尺寸关系决定零件能否配合，坐标变换决定关联部件如何移动。切换观察视角，检查部件的相对位置和表面纹理是否随模型正确移动。",
+  "Dimensions govern fit and transforms govern how parts move together. Switch viewpoints to check whether components and their textures move together."
  ],
  "graphics": [
   "三维布局与检修空间分析",
@@ -1854,7 +1854,7 @@ const extensions={
   "hybrid-3d-human-reconstruction",
   "单视角点云与遮挡下的姿态估计",
   "Single-view point clouds and pose estimation under occlusion",
-  "数字模型可以分层查看。真实相机采集的点云则缺少被遮挡表面。另一个 RGB-D 研究方案利用相邻帧和关节关系估计缺失位置，明确区分直接观测和推断。",
+  "数字模型可以分层查看。真实相机采集的点云则缺少被遮挡表面。RGB-D 方案利用相邻帧和关节关系估计缺失位置，明确区分直接观测和推断。",
   "A model can expose hidden layers. A camera captures only visible surfaces. A separate RGB-D research proposal uses neighboring frames and joint relationships to estimate missing positions, distinguishing measurements from inference."
  ],
  "systems": [
@@ -1864,7 +1864,7 @@ const extensions={
   "维修工单的字段抽取与原文核验",
   "Field extraction and verification for maintenance records",
   "生产记录可与设备读数比对，维修记录则可与原始工单核对。这项公开数据实验逐项检查抽取结果，区分计划操作、已完成操作与缺失信息。",
-  "Production records can be checked against device readings. A separate study of public maintenance logs verifies extracted fields against their source and distinguishes planned work, completed actions and missing information."
+  "Production records can be checked against device readings. The evaluation uses public maintenance logs to verify extracted fields against their source and distinguish planned work, completed actions and missing information."
  ],
  "integration": [
   "工业软件联调与响应时序分析",
@@ -1890,8 +1890,8 @@ const extensions={
   "rag-baseline",
   "问句改写对答案与引文的影响",
   "Answer and citation quality across paraphrases",
-  "确认服务恢复后，还要检查不同问法能否得到一致、可核验的结论。独立的合成文档实验用成对问题评估回答完整性、引文依据和证据不足时的拒答表现。",
-  "Once the service recovers, different phrasings should still produce verifiable answers. A separate study uses paired questions and synthetic documents to check completeness, citations and abstention when evidence is insufficient."
+  "确认服务恢复后，还要检查不同问法能否得到一致、可核验的结论。用合成文档和成对问题评估回答完整性、引文依据和证据不足时的拒答表现。",
+  "Once the service recovers, different phrasings should still produce verifiable answers. The test uses paired questions and synthetic documents to check completeness, citations and abstention when evidence is insufficient."
  ],
  "immersive": [
   "VR 空间交互与物体状态管理",
@@ -2143,7 +2143,7 @@ export function mountDiagrams(root,t,stories){
       id==='efficiency'?t('SurgClip · 压缩实验','SurgClip · Compression study'):
       id==='decisions'||id==='forecast'?t('离线仿真示例','Illustrative simulation'):
       id==='workspace'||id==='generation'?t('工程设计 · 示例参数','Illustrative design inputs'):
-      id==='retrieval'?(stage<2?t('文档解析示意','Document example'):t('独立实验 · 合成语料','Synthetic evaluation')):
+      id==='retrieval'?(stage<2?t('文档解析示意','Document example'):t('问答评测 · 合成语料','Synthetic evaluation')):
       id==='vision'?t('检索示意 · 非真实手术画面','Retrieval example · Illustrated frame'):t('示意数据','Illustrative example');
     $('.flow-note').textContent=note;
   }

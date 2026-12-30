@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-93';
+import {stack,mountStack} from './stack.js?v=prism-94';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -11,7 +11,7 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "设计智能体的工具权限和审批流程，将自然语言请求转为可复核的查询与试算。独立调用并行执行，工程数字由工具给出。以任务租约和设计版本约束结果写入，防止重试和并发修改覆盖当前方案。",
+      "设计智能体的工具权限和审批流程，将自然语言请求转为可复核的查询与试算。互不依赖的查询并行执行，工程参数由求解器计算。以任务租约和设计版本约束结果写入，防止重试和并发修改覆盖当前方案。",
       "I define agent permissions and approval rules, run independent tool calls in parallel and ground engineering values in solver output. Job leases and revision checks keep retries and concurrent edits from overwriting the current design."
     ],
     [
@@ -44,8 +44,8 @@ const tracks = [
       "Model training"
     ],
     [
-      "独立训练项目覆盖监督微调与偏好优化。对信息抽取任务，只在目标答案上计算生成损失。意图识别同时评估域内误拒与域外误接。固定输入、评测集和输出格式，逐条比对不同模型版本的预测。",
-      "My independent training projects cover supervised fine-tuning and preference optimization. For extraction I compute loss only on the target response. For intent routing I track false rejections and false accepts separately. I compare checkpoints on fixed inputs with consistent scoring and answer formats."
+      "用 LoRA 和 QLoRA 微调模型，比较监督微调与偏好优化。信息抽取只对目标答案计算损失，并检查模型是否补写了原文没有的值。意图识别分别统计应当受理却被拒绝的请求，以及超出能力范围却被接收的请求。",
+      "I fine-tune models with LoRA and QLoRA and compare supervised fine-tuning with preference optimization. For extraction, I compute loss only on the target answer and check for invented values. Routing tests separate false rejections of valid requests from acceptance of unsupported ones."
     ],
     [
       "构造样本",
@@ -238,8 +238,8 @@ const tracks = [
       "Vision–language model efficiency"
     ],
     [
-      "研究与个人实验",
-      "Research & experiments"
+      "性能评测",
+      "Performance evaluation"
     ],
     [
       "图文检索比较正确描述的排名，图表问答分别统计读数和计算错误。评估模型优化方案时，在目标硬件上比较精度、存储和延迟。服务压测进一步区分排队时间与模型执行时间。",

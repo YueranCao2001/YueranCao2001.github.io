@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-93';
+import {cloud} from './workshop.js?v=prism-94';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive","fleet","sectionBase","sectionTrial"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
@@ -359,7 +359,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     const source=forms[selected],initialAlpha=document.documentElement.dataset.theme==='dark'?.58:.66;
     // Retain the current line envelope across interruptions. A partly
     // released frame still refers to the *previous* index buffer.
-    if(morph>=.687&&clock>6.8){
+    if(morph>=.702&&clock>6.8){
       outgoing=source;lineStart=morph;lineAge=0;
       lineGain=ease((clock-6.8)/1.9)*ease((clock-5.56)/2.94);
     }else if(outgoing&&lineAge+morph<.221){
@@ -435,6 +435,10 @@ function createViewer(viewport,onRest,ids,initial,edition){
     if(!forms[selected].vertexBuffer)upload(forms[selected]);
     gl.bindBuffer(gl.ARRAY_BUFFER,forms[selected].vertexBuffer);
     for(const[name,size,offset]of[['a_target',3,0],['a_scatter',3,12],['a_seed',4,24],['a_meta',4,40],['a_bridge',4,56]])gl.vertexAttribPointer(attributes[name],size,gl.FLOAT,false,72,offset);
+    // A rapid second click can interrupt a partial assembly. Reuse the
+    // outgoing vertex buffer's order so unreached edges stay invisible.
+    gl.bindBuffer(gl.ARRAY_BUFFER,(outgoing||forms[selected]).vertexBuffer);
+    gl.vertexAttribPointer(attributes.a_previousOrder,1,gl.FLOAT,false,72,48);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,forms[selected].indexBuffer);
   }
   try{
@@ -446,6 +450,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
       attribute vec3 a_scatter;
       attribute vec4 a_seed;
       attribute vec4 a_meta;
+      attribute float a_previousOrder;
       attribute vec4 a_bridge;
       attribute vec4 a_from;
       attribute vec4 a_style;
@@ -492,7 +497,6 @@ function createViewer(viewport,onRest,ids,initial,edition){
         // A travelling release, then a brief shared motif before the next assembly.
         float morph=1.0,loose=0.0,wake=0.0;
         float exitX=clamp(.5+a_from.x/640.0,0.0,1.0);
-        float enterX=clamp(.5+a_target.x/640.0,0.0,1.0);
         if(u_morph<1.0){
           float lift=ease((u_morph-.025-.14*exitX-.05*delay)/.246);
           float land=ease((u_morph-.42-.232*order-.05*delay)/.29);
@@ -547,12 +551,14 @@ function createViewer(viewport,onRest,ids,initial,edition){
         ink=mix(ink,mix(night,vec3(.94,.99,1.),pulse),u_night);
         // Reveal connections only when their particles have arrived; avoid flying diagonal wires.
         if(u_lines>.5){
-          float reveal=ease((u_morph-.687-.202*enterX)/.111);
+          // Follow the same arrival order as the points. A left-to-right
+          // wipe drew floating strokes ahead of late controls and labels.
+          float reveal=ease((u_morph-.702-.226*order)/.072);
           if(u_lines>1.5){
-            float previous=ease((u_previous.x-.687-.202*exitX)/.111)*a_from.w;
+            float previous=ease((u_previous.x-.702-.226*a_previousOrder)/.072)*a_from.w;
             reveal=previous*u_previous.z*(1.0-ease((u_morph+u_previous.y-.116*exitX)/.105));
           }
-          alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.86)/.14)*settle*reveal;
+          alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.95)/.05)*settle*reveal;
         }
         alpha=min(1.0,alpha*(1.0+pulse*.65)*(1.0+.22*u_night));
         // Match opacity through the shared motif even for sparse diagrams.
@@ -582,7 +588,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     gl.useProgram(program);
     if(pointCount>10000)throw new Error('Geometry exceeds particle budget');
     attributes={};
-    for(const name of['a_target','a_scatter','a_seed','a_meta','a_from','a_style','a_bridge']){attributes[name]=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(attributes[name]);}
+    for(const name of['a_target','a_scatter','a_seed','a_meta','a_from','a_style','a_bridge','a_previousOrder']){attributes[name]=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(attributes[name]);}
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
@@ -615,7 +621,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
       gl.uniform1f(uniforms.lines,2);gl.drawElements(gl.LINES,outgoing.lines.length*2,gl.UNSIGNED_SHORT,0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,forms[selected].indexBuffer);
     }
-    if(clock>6.8&&morph>.687){gl.uniform1f(uniforms.lines,1);gl.drawElements(gl.LINES,lines.length*2,gl.UNSIGNED_SHORT,0);}
+    if(clock>6.8&&morph>.702){gl.uniform1f(uniforms.lines,1);gl.drawElements(gl.LINES,lines.length*2,gl.UNSIGNED_SHORT,0);}
   }
   function resize(){
     if(fallback||!viewport||!initialized)return;

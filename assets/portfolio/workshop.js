@@ -102,23 +102,30 @@ function lab(topic,g){
     function preview({line,path,box,tank,circle}){
     const ring=(x,y,z,r,c)=>circle(x,y,z,r,c,'xy');
     const joint=(x,y,z,r)=>{
-      for(const d of [-15,15])ring(x,y,z+d,r,1);
-      ring(x,y,z+16,r*.7,2);ring(x,y,z+16,r*.47,1);
-      for(let i=0;i<28;i++){
-        const a=i*Math.PI/14,b=x+r*Math.cos(a),d=y+r*Math.sin(a);
+      ring(x,y,z+15,r,1);
+      ring(x,y,z+16,r*.54,2);
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8,b=x+r*Math.cos(a),d=y+r*Math.sin(a);
         line([b,d,z-15],[b,d,z+15],i%4===0?3:0);
       }
     };
     const link=(x,y,X,Y,r,R)=>{
       const a=Math.atan2(Y-y,X-x),u=Math.cos(a),v=Math.sin(a);
+      // Stop the infill at the pivot bores. Showing the hidden rear face
+      // through the front otherwise makes each joint opaque at phone scale.
       for(const d of [-12,12]){
-        for(let j=-1;j<=1.01;j+=.25){
-          line([x-v*r*j,y+u*r*j,15+d],[X-v*R*j,Y+u*R*j,15+d],Math.abs(j)===1?1:0);
+        for(let k=0;k<=5;k++){
+          const j=k*.4-1;
+          const front=Math.sqrt(Math.max(0,1-j*j)),A=r*front,B=R*front;
+          const edge=k===0||k===5;
+          if(d<0&&!edge)continue;
+          line([x+u*A-v*r*j,y+v*A+u*r*j,15+d],[X-u*B-v*R*j,Y-v*B+u*R*j,15+d],edge?1:0);
         }
       }
-      for(let i=0;i<1;i+=.065){
+      for(let k=0;k<=10;k++){
+        const i=k/10;
         const t=r+(R-r)*i,b=x+(X-x)*i-v*t,f=y+(Y-y)*i+u*t;
-        line([b,f,3],[b,f,27],3);
+        line([b,f,3],[b,f,27],0);
       }
     };
     box(-118,0,15,106,9,98);tank(-118,9,15,42,16,3);tank(-118,25,15,34,12);
@@ -554,6 +561,7 @@ function plant(topic,g){
       line([x,39,z],[x,39,z+r-4],2);
       box(x,54,z,15,7,12,2);
     }
+    g.sweep(.01,.30);
     // Use the same trace as the eight-step replay. Keep the chart upright
     // on the isometric backdrop, then mark actual and estimated peaks.
     const history=[16,21,17,23,35,33,27,39,42,53];
@@ -567,25 +575,33 @@ function plant(topic,g){
       line([x,63,z],end,0);
       circle(...end,3.6,2,'xy');
     }
+    g.sweep(.30,.42);
     line(plot(9,0),plot(9,98),3);
     path(history.map((v,i)=>plot(i,v)));
     history.forEach((v,i)=>{
       line(plot(i,v),plot(i,0),0);
       circle(...plot(i,v),2.8,1,'xy');
     });
+    g.sweep(.42,.57);
     path(observed.map((v,i)=>plot(i+9,v)),1);
+    for(let i=1;i<=8;i++)circle(...plot(i+9,observed[i]),i===3?6:2.7,1,'xy');
+    g.sweep(.57,.70);
     for(let i=1;i<=8;i++){
       const a=predicted[i-1],b=predicted[i];
       for(const f of [0,.5])line(plot(i+8+f,a+(b-a)*f),plot(i+8+f+.32,a+(b-a)*(f+.32)),2);
       line(plot(i+9,b),plot(i+9,observed[i]),0);
       circle(...plot(i+9,b),i===5?6:2.7,2,'xy');
-      circle(...plot(i+9,observed[i]),i===3?6:2.7,1,'xy');
     }
-    const roof=plot(12,106);
-    path([plot(12,95),roof,plot(14,106),plot(14,98)],2);
+    g.sweep(.70,.89);
+    const roof=plot(12,109);
+    path([plot(12,95),roof,plot(14,109),plot(14,99)],2);
+    g.sweep(.89,.98);
   }
   if(topic==='decisions'){
-    for(const [x,z,r,h] of [[-128,-36,41,157],[-24,-31,35,116],[82,-56,42,176]]){
+    // One physical circuit feeds the comparison. Keep the pipes distinct
+    // from the plot, including at the narrowest mobile scale.
+    const vessels=[[-169,-36,39,157],[-55,-31,35,116],[49,-56,38,169]];
+    for(const [x,z,r,h] of vessels){
       tank(x,12,z,r,h-12,1);
       for(const dy of [0,6,12,17])circle(x,h+dy,z,r*Math.sqrt(1-(dy/18)**2),3);
       tank(x,h+17,z,7,10,1);
@@ -593,33 +609,51 @@ function plant(topic,g){
       for(const s of [-1,1])box(x+s*r*.6,0,z,9,12,14,1);
       path([[x,36,z+r],[x,36,66],[x,16,66]],3);
     }
-    path([[-128,184,-36],[-128,205,-36],[-24,205,-31],[-24,176,-31],[-24,143,-31]],1);
-    path([[-24,176,-31],[40,176,-31],[40,217,-56],[82,217,-56],[82,203,-56]],3);
-    for(const z of [66,76])line([-174,16,z],[211,16,z],1);
-    for(const x of [-77,35]){
+    g.sweep(.01,.24);
+    path([[-169,184,-36],[-169,204,-36],[-55,204,-31],[-55,176,-31],[-55,143,-31]],1);
+    path([[-55,176,-31],[5,176,-31],[5,212,-56],[49,212,-56],[49,196,-56]],3);
+    for(const z of [66,76])line([-184,16,z],[82,16,z],1);
+    for(const x of [-114,-2]){
       path([[x-12,7,76],[x+12,25,76],[x+12,7,76],[x-12,25,76],[x-12,7,76]],2);
-      line([x,16,76],[x,48,76],2); circle(x,48,76,12,2);
+      line([x,16,76],[x,48,76],2);circle(x,48,76,12,2);
     }
-    // The frontier and the selected operating point are illustrative.
-    box(292,0,64,158,156,20,1,false);
-    const plot=(x,y)=>[x+30,y,76];
-    path([plot(198,144),plot(198,54),plot(328,54)],1);
-    // Same six candidates as the interactive simulation. Show the
-    // nominal frontier, disturbed values and lowest-cost feasible choice.
-    const costs=[12,18,24,30,36,42],points=[82,67,48,35,22,10],after=[93,76,61,45,33,18];
-    const mark=(i,r)=>plot(207+(costs[i]-12)*110/30,56+.89*r);
-    path(points.map((r,i)=>mark(i,r)),3);
+    path([[82,16,66],[82,16,76],[102,16,76],[102,63,76],[170,63,76]],3);
+    g.sweep(.24,.37);
+    // Cost on the horizontal axis, risk on the vertical. A wider monitor
+    // leaves the two rows of candidates legible without decorative sliders.
+    box(278,42,69,216,177,14,1,false);
+    box(278,7,69,28,35,12,3);
+    box(278,0,69,102,7,32,1);
+    const plot=(x,y)=>[x,y,77];
+    path([plot(192,202),plot(192,65),plot(368,65)],1);
+    path([plot(186,194),plot(192,202),plot(198,194)],1);
+    path([plot(360,71),plot(368,65),plot(360,59)],1);
+    g.sweep(.37,.48);
+    // Same six candidates and default risk limit as the walkthrough.
+    const costs=[12,18,24,30,36,42],nominal=[82,67,48,35,22,10],after=[93,76,61,45,33,18],limit=55;
+    const mark=(i,r)=>plot(206+(costs[i]-12)*5,65+1.32*r);
+    const choice=after.findIndex(r=>r<=limit);
     for(let i=0;i<6;i++){
-      const a=mark(i,points[i]),b=mark(i,after[i]);
-      circle(...a,2.1,3,'xy');line(a,b,3);circle(...b,3.5,i===3?2:1,'xy');
-      if(i===3){circle(...b,8,2,'xy');line(b,plot(273,54),0)}
+      const a=mark(i,nominal[i]);
+      circle(...a,3,3,'xy');
+      if(i>0)line(mark(i-1,nominal[i-1]),a,0);
     }
-    const ceiling=56+55*.89;
-    for(let x=198;x<324;x+=10)line(plot(x,ceiling),plot(x+6,ceiling),2);
-    for(const [y,x] of [[36,231],[17,292]]){
-      line(plot(200,y),plot(x-7,y),2);line(plot(x+7,y),plot(323,y),1);
-      circle(...plot(x,y),6,2,'xy');
+    g.sweep(.48,.60);
+    for(let i=0;i<6;i++){
+      const a=mark(i,nominal[i]),b=mark(i,after[i]);
+      line(a,b,0);
+      if(i>0)line(mark(i-1,after[i-1]),b,1);
+      circle(...b,4,1,'xy');
     }
+    g.sweep(.60,.76);
+    const ceiling=mark(0,limit)[1];
+    for(let x=192;x<368;x+=13)line(plot(x,ceiling),plot(x+7,ceiling),2);
+    g.sweep(.76,.89);
+    const result=mark(choice,after[choice]);
+    circle(...result,10,2,'xy');circle(...result,3,2,'xy');
+    line(result,mark(choice,0),0);
+    path([plot(result[0]-5,59),mark(choice,0),plot(result[0]+5,59)],2);
+    g.sweep(.89,.98);
   }
   if(topic==='graphics'){
     box(0,-5,0,365,5,196,0);

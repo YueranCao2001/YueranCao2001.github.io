@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-93';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-93';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-93';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-93';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-94';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-94';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-94';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-94';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -13,7 +13,7 @@ async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-91'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-91'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-94'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -334,7 +334,7 @@ function studyLinks(){
 function historyExtras(t){
  const pieces=[
   ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','将手术阶段识别转化为图文检索任务。冻结 CLIP 主干，仅训练轻量适配器，按每帧画面与七条阶段描述的相似度排序。在全部 184,578 帧（含训练帧）上，Top-1 准确率从 17.77% 提升至 51.55%。INT8 量化使适配器文件缩小 74.7%，但在同一台 CPU 上，适配器的单次推理耗时反而增加。另行估算乘积量化后的向量存储开销。','Framed surgical phase recognition as a retrieval task, ranking seven descriptions per frame. With the CLIP backbone frozen, training a lightweight adapter raised Top-1 accuracy from 17.77% to 51.55% across 184,578 frames, including training frames. INT8 quantization shrank the adapter file by 74.7% but increased latency per adapter call on the same CPU. Also estimated storage requirements for product-quantized embeddings.','#surgclip'],
-  ['大模型微调与评测','LLM fine-tuning and evaluation',t('独立实验','Independent experiments'),'训练文本和视觉语言模型的 LoRA 适配器，设计信息抽取、图表问答、跨域迁移与检索问答的对照实验。评估意图识别时，将分类效果和误接风险分开衡量。QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 提升至 98.34%，但 200 条域外请求中的误接数也从 2 条增至 4 条。另在本地推理服务上固定平均请求速率，测量突发流量对排队延迟的影响。','Trained LoRA adapters for language and vision–language models and compared extraction, chart reading, domain transfer and retrieval-augmented question answering against fixed baselines. In intent routing, QLoRA raised macro F1 from 95.60% to 98.34% on 330 supported requests. False accepts rose from two to four on 200 unsupported requests. A separate load test held the average request rate constant to isolate how traffic bursts affected queuing delays on a local inference server.','#projects/experiments'],
+  ['大模型训练与评测','LLM training and evaluation',t('语言与视觉语言模型','Language and vision–language models'),'用 LoRA 与 QLoRA 微调语言和视觉语言模型，比较监督微调与偏好优化。评测覆盖文档抽取、意图路由、图表理解和检索问答。以请求分流为例，微调后已支持类别的识别更准确，但系统也更容易接收超出服务范围的请求。将两类错误分开统计，才能按业务允许的风险选择拒绝阈值。','Fine-tuned language and vision–language models with LoRA and QLoRA and compared supervised fine-tuning with preference optimization. Tests cover extraction, intent routing, chart reading and retrieval. In routing, the model identified supported intents more accurately but accepted more out-of-scope requests. Measuring both outcomes informs the choice of a rejection threshold.','#projects/experiments'],
   ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'在法律文本实体识别中，固定学生模型参数量为 6,640 万，比较两种蒸馏策略。仅蒸馏教师输出时，测试集 F1 为 0.5122。采用结合中间层表征和标签监督的两阶段蒸馏后，F1 达到 0.6361。另行评估剪枝与量化对准确率、模型体积和 CPU 延迟的影响。在电动汽车购买预测的分层五折验证中，仅用每折的训练数据计算频率特征，避免信息泄漏。集成模型的公开榜 ROC-AUC 达到 0.94439。','Compared distillation strategies for named entity recognition in legal texts using the same 66.4M-parameter student model. Two-stage training with intermediate representations and entity labels raised test F1 from 0.5122 for logits-only distillation to 0.6361. Separately benchmarked accuracy, model size and CPU latency after pruning and quantization. For EV purchase prediction, computed frequency features within each training fold to avoid data leakage during stratified five-fold cross-validation. The ensemble achieved a public leaderboard ROC-AUC of 0.94439.','#projects/evaluation'],
   ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'开发多线程 TCP 文件传输服务，以接收端的实际写入进度确定断点续传位置，传输完成后校验文件完整性。在两台 Linux 虚拟机间分别测试 500 MB 单文件与含 50 个文件的目录传输。用 OpenGL 实现场景层级、纹理映射与相机控制。在 Quest 2 上开发 Unity 原型，对照手柄输入、物体状态与头显反馈，排查抓取、合成和导航中的交互偏差。','Built a multithreaded TCP service that resumes from the offset recorded by the receiver and verifies file integrity after transfer. Tested a 500 MB file and a 50-file directory between two Linux VMs. Implemented scene hierarchies, texture mapping and independent camera controls in OpenGL. In a Unity prototype for Quest 2, traced controller input through object state and headset feedback to diagnose issues with grabbing, crafting and navigation.','#projects/archive/software']
  ];
@@ -625,7 +625,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-93').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-94').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();

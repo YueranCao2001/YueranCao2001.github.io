@@ -37,8 +37,8 @@ const areas=[
     "Knowledge bases",
     "RAG · BM25",
     "OCR · Tantivy · BM25 · Embeddings · pgvector · Reranking · RAG",
-    "从规范、手册与扫描件构建知识库。按条款保留公式、表头和出处，增量更新时校验文档版本。检索前过滤权限，合并 BM25 和向量检索的结果并重排，分别检查召回、引用和拒答。",
-    "I build knowledge bases from specifications, manuals and scans. Indexed passages retain formulas, table headers and page references. I verify revisions on updates, filter by access rights, rerank BM25 and vector hits, and score retrieval, citations and abstention separately.",
+    "为团队服务器和离线工作站搭建工程知识库。将规范中的公式、表头和适用条件与条款一起索引。按访问权限和版本筛选后，合并 BM25 与向量检索结果并重排，再核对引文是否足以支持回答。",
+    "I build engineering knowledge bases for shared servers and offline workstations. The index keeps formulas, headers and conditions with each clause. After filtering by permission and revision, I rerank BM25 and vector matches and check whether the citations support the answer.",
     "retrieval",
     "知识检索与评测",
     "Retrieval & evaluation"
