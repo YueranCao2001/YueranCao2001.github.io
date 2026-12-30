@@ -2821,3 +2821,64 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
  background:var(--surface);border-color:var(--line);color:var(--accent);font-weight:600
 }
 .case-viewer .work-plate:has(.unit-views:not([hidden])) .scene-title{min-height:2.8em;display:grid;align-items:center}
+
+/* Keep the hall large enough to read the individual bays. */
+.case-viewer .work-plate:has(.unit-views:not([hidden])){max-width:720px}
+.hall-expand{
+ position:absolute;right:0;bottom:0;display:grid;place-items:center;
+ width:44px;height:44px;padding:0;background:transparent;
+ color:var(--muted);border:0;border-radius:50%;cursor:zoom-in
+}
+.hall-expand:hover,.hall-tools button:hover{color:var(--accent);background:var(--surface-soft)}
+html:has(.hall-view[open]){overflow:hidden}
+.hall-view{
+ position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+ max-width:none;max-height:none;padding:0;margin:0;border:0;
+ background:var(--bg);color:var(--text);overflow:hidden;
+ padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom);
+ padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)
+}
+.hall-view[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.hall-view .work-plate{
+ display:grid;grid-template-rows:minmax(0,1fr) auto;
+ width:100%;max-width:none;min-height:0;align-self:stretch
+}
+.hall-view .work-drawing{
+ display:flex;overflow:auto;min-height:0;min-width:0;padding:0;
+ overscroll-behavior:contain;scrollbar-width:thin
+}
+.hall-view .artboard{
+ flex:none;max-width:none;margin:auto;touch-action:pan-x pan-y pinch-zoom;
+ align-self:flex-start;cursor:move
+}
+.hall-view .plate-heading,.hall-view .hall-expand,.hall-view .work-control button{display:none}
+.hall-tools{
+ display:flex;align-items:center;justify-content:flex-end;
+ min-height:48px;padding:0 clamp(4px,2vw,30px);border-bottom:1px solid var(--line)
+}
+.hall-tools strong{margin-right:auto;font-size:clamp(13px,2vw,18px);font-weight:600}
+.hall-tools button{
+ position:static;display:grid;place-items:center;height:44px;min-width:42px;
+ font:500 14px/1 var(--sans);padding:0 8px;border:0;background:none;
+ color:var(--accent);border-radius:6px;cursor:pointer
+}
+.hall-tools button[hidden]{display:none}
+.hall-tools .hall-close{font-size:26px;color:var(--text)}
+.hall-view:has(.static-scene) .hall-tools :is(.reform,.work-motion){display:none}
+.hall-view .work-plate figcaption{padding:4px 10px 14px;border-top:1px solid var(--line)}
+.hall-view .work-plate .work-control{display:block;min-height:0;margin:0 auto;max-width:none}
+.hall-view .scene-title{display:block;line-height:1.4;padding-top:4px}
+@media(max-height:540px) and (orientation:landscape){
+ .hall-view .work-plate figcaption{display:flex;gap:10px;align-items:center;padding:2px 10px}
+ .hall-view .unit-views:not([hidden]){width:52%;margin:0}
+ .hall-view .work-control{flex:1}
+ .hall-view .scene-title{font-size:12px;padding:0}
+}
+@media(max-width:480px){.hall-tools strong{max-width:30%}.hall-view .scene-title{font-size:13px;min-height:3em;display:grid;place-items:center}}
+
+.hall-view .artboard::before,.hall-view .artboard::after{display:none}
+.hall-view .work-drawing{scrollbar-gutter:stable both-edges}
+.hall-view .hall-tools .work-motion svg,.hall-view .hall-tools .reform svg{display:block}
+@media(max-width:370px){.hall-tools strong{font-size:12px}.hall-tools button{padding-inline:5px}}
+.hall-alarm{stroke:#ba450f}
+:root[data-theme="dark"] .hall-alarm{stroke:#ffb354}

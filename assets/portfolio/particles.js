@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-86';
+import {cloud} from './workshop.js?v=prism-87';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive","fleet"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
@@ -115,6 +115,12 @@ function createViewer(viewport,onRest,ids,initial,edition){
       const index=point(x,y,z,c===2,u< -94?1:u>94?2:0),p=points[index];
       p.size*=c===0?.64:c===2?1.13:.9;
       p.channel=channel;
+      // The hall has a per-particle foundation instead of a generic motif.
+      if(model.floorPlan){
+        p.foot=model.floorPlan[index];
+        // Keep the dense steelwork fine on small screens and accents readable.
+        p.size*=c===2 ? 1.06 : .88;
+      }
       const order=phase??sequence(id,(u-left)/width,(.475*d-.88*v-floor)/height,clamp01(.5+v/349));
       p.order=.8*order+(c===0?.2:c===3?.09:c===2?.055:0);
       if(c===2||c===3)p.signal=order;
@@ -179,17 +185,6 @@ function createViewer(viewport,onRest,ids,initial,edition){
         if(r<.14&&row<2){x=offset+(r<.07?0:32);y=(row-1)*77+14-v*37}
         if(r>.93){x=offset;y=(row-1)*77-5+v*55}
         a=10;
-      }else if(group===10){
-        // Parallel telemetry rails collect at separate ports before the plant assembles.
-        const lane=u<.5?-1:1,y0=lane*58;
-        if(r<.22){
-          x=(v<.5?-1:1)*224+14*Math.cos(angle);y=y0+14*Math.sin(angle);
-        }else{
-          x=420*v-210;
-          const f=v*4%1;
-          y=y0+((r<.36)?0:lane*Math.max(0,1-Math.abs(2*f-1)*2.8)*42);
-          a=19*Math.sin(v*Math.PI);
-        }
       }else if(group===0){
         // Forward pass: nodes and pulses moving along the links between layers.
         if(u<.48){
@@ -281,9 +276,9 @@ function createViewer(viewport,onRest,ids,initial,edition){
     }
     const current=[.98558477*sx+.03875*sy,.99435*sy,.16918235*sx-.22576*sy];
     const chaotic=[p.sx*.8+Math.sin(t*.4+p.phase)*19,p.sy*.78+Math.cos(t*.32+p.phase)*16,p.sz*.78+Math.sin(t*.28+p.phase)*28];
-    const wave=4*(flow*(1-flow)+converge*(1-converge));
+    const wave=4*(flow*(1-flow)+(p.foot ? .08:1)*converge*(1-converge));
     const shift=[wave*25*Math.cos(p.phase),wave*21*Math.sin(p.phase),wave*.24*p.sz];
-    const turn=(1-settle)*turnAngle,ct=Math.cos(turn),st=Math.sin(turn),scale=1-(1-settle)*pullback;
+    const release=(1-settle)*(p.foot ? .23:1),turn=release*turnAngle,ct=Math.cos(turn),st=Math.sin(turn),scale=1-release*pullback;
     const contour=[(p.x*ct-p.z*st)*scale,p.y*scale,(p.x*st+p.z*ct)*scale];
     return contour.map((v,i)=>mix(mix(chaotic[i],current[i],flow),v,converge)+shift[i]);
   }
@@ -317,7 +312,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     }
     const sz=.16918235*sx-.22576*sy;
     sx=.98558477*sx+.03875*sy;sy*=.99435;
-    const wake=4*lift*(1-lift)+4*land*(1-land);
+    const wake=4*lift*(1-lift)+(p.foot ? .32:4)*land*(1-land);
     fromData[k]=mix(mix(fromData[k],sx,lift),x,land)+wake*22*Math.cos(p.phase);
     fromData[k+1]=mix(mix(fromData[k+1],sy,lift),y,land)+wake*27*Math.sin(p.phase);
     fromData[k+2]=mix(mix(fromData[k+2],sz,lift),z,land)+wake*.31*p.sz;
@@ -407,16 +402,24 @@ function createViewer(viewport,onRest,ids,initial,edition){
     const dots=document.createElementNS(ns,'path');
     dots.setAttribute('d',xy.filter((_,i)=>shown(i)).map(coord=>'M'+coord+'h.1').join(''));
     dots.setAttribute('stroke','var(--sea)');dots.setAttribute('stroke-width','1.8');dots.setAttribute('stroke-linecap','round');
-    svg.append(dots);viewport.prepend(svg);report();
+    svg.append(dots);
+    if(fault){
+      const alarm=document.createElementNS(ns,'path');
+      alarm.setAttribute('d',lines.filter(([i])=>a[i][5]<0).map(([i,j])=>'M'+xy[i]+'L'+xy[j]).join(''));
+      alarm.setAttribute('fill','none');alarm.setAttribute('stroke-width','2.4');
+      alarm.setAttribute('class','hall-alarm');svg.append(alarm);
+    }
+    viewport.prepend(svg);report();
   }
   let gl,program,sourceBuffer,uniforms,attributes;
   // Upload a scene only on first display. The transition source keeps the shared point count.
   function upload(form){
     mapSlots(form);
     const data=new Float32Array(pointCount*18);
-    form.bridge=motif(currents[selected]);
+    form.bridge=form.model.floorPlan?new Float32Array(pointCount*4):motif(currents[selected]);
       for(let i=0;i<pointCount;i++){
         const present=form.mask[i],p=form.samples[i];
+        if(p.foot)form.bridge.set(p.foot,i*4);
         data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,p.channel,Number(p.accent),p.tank,p.order,p.signal],i*18);
         for(let j=0;j<4;j++)data[i*18+14+j]=form.bridge[i*4+j];
       }
@@ -451,6 +454,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
       uniform vec4 u_current;
       uniform float u_signal;
       uniform float u_fault;
+      uniform float u_hall;
       uniform mediump float u_lines;
       varying vec4 v_color;
       // Zero velocity and acceleration at each boundary keep the overlapping stages soft.
@@ -474,9 +478,9 @@ function createViewer(viewport,onRest,ids,initial,edition){
         }
         vec3 current=vec3(.98558477*q.x+.03875*q.y,.99435*q.y,.16918235*q.x-.22576*q.y);
         vec3 chaotic=a_scatter*vec3(.8,.78,.78)+vec3(sin(t*.4+phase)*19.0,cos(t*.32+phase)*16.0,sin(t*.28+phase)*28.0);
-        float wave=4.0*(flow*(1.0-flow)+converge*(1.0-converge));
+        float wave=4.0*(flow*(1.0-flow)+(1.0-.92*u_hall)*converge*(1.0-converge));
         // Capture follows a curved, slowly unwinding path around each model, not a straight snap.
-        float release=1.0-settle,turn=release*${turnAngle};
+        float release=(1.0-settle)*(1.0-.77*u_hall),turn=release*${turnAngle};
         float ct=cos(turn),st=sin(turn),scale=1.0-release*${pullback};
         vec3 contour=vec3(a_target.x*ct-a_target.z*st,a_target.y,a_target.x*st+a_target.z*ct)*scale;
         p=mix(mix(chaotic,current,flow),contour,converge)+wave*vec3(25.0*cos(phase),21.0*sin(phase),.24*a_scatter.z);
@@ -490,7 +494,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
           float land=ease((u_morph-.42-.232*order-.05*delay)/.29);
           morph=.5*(lift+land);
           loose=lift*(1.0-land);
-          wake=4.0*lift*(1.0-lift)+4.0*land*(1.0-land);
+          wake=4.0*lift*(1.0-lift)+4.0*(1.0-.92*u_hall)*land*(1.0-land);
           if(u_lines<.5){
             vec2 q=a_bridge.xy+a_bridge.zw*u_current.x;
             if(abs(a_bridge.z)>70.0){
@@ -571,7 +575,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
-    uniforms={fault:gl.getUniformLocation(program,'u_fault'),previous:gl.getUniformLocation(program,'u_previous'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
+    uniforms={hall:gl.getUniformLocation(program,'u_hall'),fault:gl.getUniformLocation(program,'u_fault'),previous:gl.getUniformLocation(program,'u_previous'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
   }catch{staticFallback();}
@@ -579,8 +583,13 @@ function createViewer(viewport,onRest,ids,initial,edition){
     if(!viewport||!initialized||fallback||!width||!height)return;
     report();
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
-    gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442)*(edition?1.032:1),(canvas.width/width)*Math.min(1.05,Math.max(edition ? .63 : .72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const sizeCap=width>720&&forms[selected].model.floorPlan?Math.min(1.49,1.05+(width-720)/1200):1.05;
+    const dots=(canvas.width/width)*Math.min(sizeCap,Math.max(edition ? .63 : .72,width/660));
+    gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442)*(edition?1.032:1),dots);
+    gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
+    gl.uniform1f(uniforms.hall,forms[selected].model.floorPlan?1:0);
     gl.uniform1f(uniforms.fault,isolatePhase());
     gl.uniform4fv(uniforms.current,motion(currents[selected],clock<10?clock*.148:morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
@@ -599,7 +608,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     if(width===r.width&&height===r.height&&dpr===nextDpr)return false;
     if(!r.width||!r.height)return false;
     width=r.width;height=r.height;dpr=nextDpr;
-    if(!stableSurface||!surfaceReady){
+    if(!stableSurface||!surfaceReady||width*dpr>canvas.width*1.2){
       const w=stableSurface?Math.max(targetWidth,width):width;
       canvas.width=Math.round(w*dpr);
       canvas.height=Math.round((stableSurface?w*442/720:height)*dpr);

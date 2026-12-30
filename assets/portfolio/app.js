@@ -1,5 +1,5 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-86';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-86';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-87';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-87';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-86';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-86';
 
@@ -599,7 +599,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-86').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-87').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();

@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-86';
+import {cloudViewer} from './particles.js?v=prism-87';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -659,6 +659,7 @@ export function gallery(t,detail=false,copy=''){
   const figure=`<figure id="showcase" class="work-plate" translate="no" aria-label="${t('按技术方向浏览作品','Browse work by topic')}" aria-roledescription="${t('轮播图','carousel')}">
     <div class="work-drawing">
       <div class="artboard" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight"></div>
+      ${detail?`<button class="hall-expand" type="button" hidden aria-haspopup="dialog" aria-label="${t('放大查看车间示意图','Expand control system illustration')}" title="${t('查看大图','Expand view')}"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M4 4l6 6m10 10-6-6"/></svg></button>`:''}
       <div class="plate-heading"><span class="work-number"></span></div>
       <button class="work-motion" type="button"></button>
       <button class="reform" type="button" title="${t('重播粒子成形','Replay formation')}" aria-label="${t('重播粒子成形','Replay formation')}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 .3 6"/></svg></button>
@@ -708,17 +709,64 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
   const field=cloudViewer(area,()=>{ready=true;controls();schedule()});
   let mode=0;
   const panel=$('.unit-views'),options=Array.from(panel?.querySelectorAll('button')||[]);
+  const enlarge=$('.hall-expand');
+  const drawing=$('.work-drawing');
+  let viewer=null;
+  // Move the live canvas rather than creating another WebGL context. The
+  // chart, focus, animation progress and fault state survive enlargement.
+  function openHall(){
+    if(viewer)return;
+    const modal=document.createElement('dialog'),slot=document.createElement('div');
+    modal.className='hall-view';modal.setAttribute('aria-label',t(...stories[chapter][1]));
+    modal.innerHTML='<div class="hall-tools"><strong></strong><button type="button" class="hall-zoom" aria-pressed="false"></button><button type="button" autofocus class="hall-close" aria-label="'+t('关闭大图','Close expanded view')+'">×</button></div>';
+    modal.querySelector('strong').textContent=t('车间中控','Centralized control');
+    const tools=modal.firstElementChild,zoom=tools.querySelector('.hall-zoom'),close=tools.querySelector('.hall-close');
+    const fit=()=>zoom.getAttribute('aria-pressed')==='false';
+    function layout(){
+      const w=drawing.clientWidth,h=drawing.clientHeight;
+      if(!w||!h)return;
+      const natural=Math.min(w,h*720/442);
+      const closeup=w<610&&h>w?Math.min(980,w*2.15,h*720/442):Math.min(1690,Math.max(820,natural*1.65));
+      const target=fit()?natural:Math.max(natural,closeup);
+      area.style.width=Math.floor(target)+'px';
+      drawing.scrollLeft=(drawing.scrollWidth-w)/2;
+      drawing.scrollTop=(drawing.scrollHeight-h)/2;
+      zoom.textContent=fit()?t('放大','Zoom in'):t('全景','Fit');
+    }
+    const resize=new ResizeObserver(layout);
+    area.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown');
+    slot.style.height=root.offsetHeight+'px';
+    root.before(slot);modal.append(root);document.body.append(modal);
+    tools.insertBefore(replay,zoom);tools.insertBefore(motion,zoom);
+    // The inline diagram already fits the phone. Open on a pannable detail.
+    if(innerWidth<610&&innerHeight>innerWidth)zoom.setAttribute('aria-pressed','true');
+    viewer=modal;
+    modal.onclose=()=>{
+      if(viewer!==modal)return;
+      resize.disconnect();start=null;viewer=null;
+      area.style.removeProperty('width');
+      area.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
+      drawing.append(motion,replay);
+      slot.replaceWith(root);modal.remove();
+      if(enlarge.isConnected)enlarge.focus({preventScroll:true});
+    };
+    close.onclick=()=>modal.close();
+    zoom.onclick=()=>{zoom.setAttribute('aria-pressed',String(fit()));layout()};
+    modal.showModal();resize.observe(drawing);layout();
+  }
+  if(enlarge)enlarge.onclick=openHall;
   const loopIndex=stories.findIndex(([id])=>id==='integration');
   const scenes=[
-    [t('两路现场信号独立接入中控','Two units report to one console'),
-      t('两组装置分别接入中控，屏幕上两条趋势线对应两路独立的现场信号。','Two process units feed independent signals to the upper and lower plots on the control screen.')],
-    [t('上方装置失联，下方回路保持自动控制','Upper link lost. Only the affected loop pauses.'),
-      t('上方装置失联，趋势线停在最后一次有效读数，锁形标志表示暂停依赖该读数的调节。下方通路仍然工作。','The upper trace stops at its last valid sample. A lock marks suspended adjustments. The lower signal remains live.')],
+    [t('多组装置接入车间中控平台','Multiple equipment groups, one control system'),
+      t('车间剖视示意。成组的工艺设备、控制柜和输送线分布在主通道两侧，信号沿独立支路接入中控台，屏幕显示三路趋势。','A schematic cutaway shows banks of process equipment, control cabinets and a conveyor on opposite sides of the central aisle. Independent signal paths feed three traces on the control console.')],
+    [t('左后方设备组失联，独立回路继续运行','Rear-left link lost. Independent loops stay active.'),
+      t('左后方设备组出现告警，通往中控的信号中断。第一条趋势线停在最后一次有效读数，暂停依赖该读数的调节，另外两条趋势线继续更新。','A warning marks the affected bank at the rear left. The first trace ends at its last valid sample and dependent adjustments pause. The other two traces continue.')],
     [t(...captions[loopIndex]),t(...descriptions[loopIndex])]
   ];
   function renderScene(replay=false,snap=false){
     const id=stories[chapter][0],plant=id==='integration';
     if(panel)panel.hidden=!plant;
+    if(enlarge)enlarge.hidden=!plant;
     options.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===mode)));
     const [caption,description]=plant?scenes[mode]:[t(...captions[chapter]),t(...descriptions[chapter])];
     if(detail)$('.scene-title').textContent=caption;
@@ -836,22 +884,38 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     renderScene(true);
   };
   root.onkeydown=e=>{
+    if(viewer){
+      const shift={ArrowLeft:[-76,0],ArrowRight:[76,0],ArrowUp:[0,-76],ArrowDown:[0,76]}[e.key];
+      if(e.target===area&&shift){e.preventDefault();drawing.scrollBy(...shift)}
+      return;
+    }
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();choose(chapter+(e.key==='ArrowRight'?1:-1));
   };
   area.onpointerdown=e=>{
+    if(viewer){
+      if(e.pointerType==='mouse'&&e.button===0){
+        start={id:e.pointerId,x:e.clientX+drawing.scrollLeft,y:e.clientY+drawing.scrollTop};
+        area.setPointerCapture(e.pointerId);
+      }
+      return;
+    }
     if(!e.isPrimary||e.button!==0){start=null;return}
     start={id:e.pointerId,x:e.clientX,y:e.clientY};
     area.setPointerCapture(e.pointerId);field.touch(e);
   };
   area.onpointerup=e=>{
+    if(viewer){start=null;return}
     if(start?.id===e.pointerId){
       const x=e.clientX-start.x,y=e.clientY-start.y;
       if(Math.abs(x)>35&&Math.abs(x)>Math.abs(y)*1.3)choose(chapter+(x<0?1:-1));
     }start=null;
   };
   area.onpointercancel=()=>{start=null;field.leave()};
-  area.onpointermove=field.touch;area.onpointerleave=field.leave;
+  area.onpointermove=e=>{
+    if(viewer&&start?.id===e.pointerId){drawing.scrollTo(start.x-e.clientX,start.y-e.clientY);return}
+    field.touch(e);
+  };area.onpointerleave=field.leave;
   const change=()=>{
     const still=reduce.matches||Boolean(halted);
     pause(still);choose(chapter,false,true);
@@ -860,5 +924,5 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
   const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;visibility()});
   io.observe(area);document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',change);
   pause(stopped);choose(chapter,false,true);
-  return ()=>{clearTimeout(timer);field.destroy();io.disconnect();document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',change)};
+  return ()=>{if(viewer){viewer.close();viewer.onclose()}clearTimeout(timer);field.destroy();io.disconnect();document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',change)};
 }

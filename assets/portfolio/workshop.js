@@ -1,5 +1,5 @@
 // Parametric point sets in arbitrary units. All illustrations are schematic.
-import {fleetModel} from './fleet.js?v=prism-86';
+import {fleetModel} from './fleet.js?v=prism-87';
 const fields=new Map();
 export function cloud(topic){
   if(fields.has(topic))return fields.get(topic);

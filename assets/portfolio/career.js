@@ -1,5 +1,5 @@
-import {cloudViewer} from './particles.js?v=prism-86';
-import {cloud} from './workshop.js?v=prism-86';
+import {cloudViewer} from './particles.js?v=prism-87';
+import {cloud} from './workshop.js?v=prism-87';
 
 const keys=['aisle','survey','generation','retrieval','decisions','graphics','fleet','development','games','product','research','teaching','practice','honors','education'];
 // A few reusable contexts are shared across the whole page, regardless of
