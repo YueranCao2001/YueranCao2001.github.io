@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-87';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-87';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-86';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-86';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-89';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-89';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-89';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-89';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -13,7 +13,7 @@ async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-83'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-86'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-89'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -246,7 +246,7 @@ function projectSections(){
       <button class="fold-section" type="button" aria-expanded="true" aria-controls="model-comparisons"></button></div>
       <div class="reading-grid pair-grid" id="model-comparisons">
         ${resultTrace('legalbert-kd-ner',t,[t('法律文本命名实体识别的知识蒸馏','Knowledge distillation for legal named entity recognition'),t('在 6,640 万参数的同一学生模型上比较蒸馏方法。只学习教师输出时，测试集 F1 为 0.5122。两阶段训练加入中间层表征与标签监督后，F1 达到 0.6361。','With the same 66.4M-parameter student, distillation from teacher logits alone yielded a test F1 of 0.5122. Two-stage training with intermediate representations and labeled examples raised it to 0.6361.')])}
-        ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('在分层五折交叉验证中，仅用每折的训练样本计算收入频率，避免特征编码泄漏验证信息。改进特征并融合多个模型的预测概率后，公开榜 ROC-AUC 从 CatBoost 基线的 0.94111 升至 0.94439。','In stratified five-fold cross-validation, only training rows contributed to income frequencies. This kept validation data out of the encoding. Feature changes and probability blending raised public leaderboard ROC-AUC from the CatBoost baseline of 0.94111 to 0.94439.')])}
+        ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('在合成数据中发现收入数位与标签之间的关联。通过分层五折验证，逐折计算训练集内的收入频率，并分别评估数位特征、频率编码和概率融合。公开榜 ROC-AUC 从 0.94111 升至 0.94439。这类规律可能来自数据生成过程，无法据此推断真实购买行为。','I found a signal in individual income digits in the synthetic data. I evaluated digit features, fold-local frequency encoding and probability blending separately using stratified five-fold validation. Public leaderboard ROC-AUC rose from 0.94111 to 0.94439. The pattern may reflect the data generator and does not establish a link to real purchasing behavior.')])}
       </div>
     </section>
     <section id="public-experiments" class="home-section lab-link" translate="no"><div class="section-heading"><h2>${t('大模型实验','LLM experiments')}</h2>
@@ -599,7 +599,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-87').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-89').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();

@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "将工程设计和数据分析中的资料、会话与工具调用绑定到具体任务。请求重试时先去重，执行进程失联时允许其他进程接管，设计改版后重新核对结果对应的输入版本。",
-      "Tie references, conversations and tool calls to each design or analytics job. Deduplicate retries, allow a new worker to take over a stalled job and check the input revision before saving results."
+      "为工程设计与数据分析划分模型、工具和审批权限。模型组织查询与试算，工程程序提供数值和依据。客户端重连后恢复任务进度，写入前再次核对执行权限和修订号。",
+      "I separate model planning, tool execution and approval. Models plan queries and previews. Engineering tools supply the results and evidence. Clients recover job progress after a disconnect, and writes require a current job lease and revision."
     ],
     [
       "组织上下文",
@@ -26,7 +26,7 @@ const tracks = [
       "Track",
       "Review"
     ],
-    "LLM orchestration · Session state · Task queues · SSE · Tool calling · Human review",
+    "LLM orchestration · Read-only tools · Session state · Task queues · SSE · Human review",
     [
       24,
       9,
@@ -77,8 +77,8 @@ const tracks = [
       "Language model engineering"
     ],
     [
-      "从扫描页、表格与正文中提取证据并保留位置。固定参考段落，检验模型能否准确引用或在依据不足时拒答。再加入检索与重排，评估权限、版本和召回遗漏对答案的影响。",
-      "Preserve source locations when extracting evidence from scans, tables and text. With passages fixed, test citation accuracy and abstention. Restore retrieval and reranking to measure the impact of access rules, document versions and missed passages."
+      "在跨页表格和历次修订间追溯数值与出处。按权限筛选资料，结合编号、BM25 和向量检索定位证据。分开测试召回、引文准确性、证据不足时的拒答和本地服务降级。",
+      "I trace values across split tables and revisions, filter by permission and combine identifier matching, BM25 and vector search. I test recall, citation accuracy, abstention and fallback behavior independently."
     ],
     [
       "文档解析",
@@ -143,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "用差分进化搜索制造工艺参数，通过帕累托前沿比较质量风险和调节成本。离线调度用更细的时间步长复核运行约束。现场从只读对照逐步进入闭环联调，核对实际输出，验证人工接管与恢复。",
-      "Use differential evolution and Pareto analysis to weigh quality risk against adjustment cost. Check offline schedules at finer time steps. On site, progress from read-only comparisons to closed-loop tests, verifying actual outputs, manual takeover and recovery."
+      "结合机理建模、线性规划和多目标搜索，比较调参、用水与设备调度方案。按工况复核极值，用更小的时间步长找出短时越限。现场控制则先做只读对照，再逐回路验证。",
+      "I combine process models, linear programming and multi-objective search to evaluate settings, water use and equipment schedules. Finer time steps expose brief violations. For on-site control, I compare recommendations with actual actions before commissioning individual loops."
     ],
     [
       "定义约束",
@@ -158,7 +158,7 @@ const tracks = [
       "Replay",
       "Recover"
     ],
-    "Differential evolution · Pareto analysis · Rolling-horizon scheduling · Closed-loop control",
+    "Process modeling · Linear programming · Pareto analysis · Rolling-horizon scheduling · SCADA · PI control",
     [
       27,
       33,
@@ -209,8 +209,8 @@ const tracks = [
       "Simulation & data generation"
     ],
     [
-      "用参数和装配约束描述部件关系，沿依赖关系评估变更范围。通过分解图、剖面与净空测量评审方案，独立复测导出的几何。对现场样本有限的工况，可用仿真与合成数据补充测试。",
-      "Represent part relationships with parameters and assembly constraints. Trace dependencies, review sections and clearances, and independently measure exported geometry. Simulation and synthetic data can extend test coverage where field data are sparse."
+      "用参数化模型追踪装配依赖，独立测量导出件。几何解析和网格合并在后台执行，保留零件级定位。对现场试验成本高的场景，用相同输入回放策略，检查控制边界与恢复行为。",
+      "I track dependencies in parametric assemblies and independently measure exported parts. Background mesh processing preserves part-level selection. When field trials are costly, I replay strategies against identical inputs to test operating limits and recovery."
     ],
     [
       "参数化建模",
@@ -224,7 +224,7 @@ const tracks = [
       "Simulate",
       "Assess"
     ],
-    "Digital twins · Parametric 3D · Generative modeling · Synthetic data · Three.js · WebGL · OpenGL · Unity · VR",
+    "Digital twins · Parametric CAD · Mesh batching · Web Workers · Three.js · WebGL · OpenGL · Unity · VR",
     [
       30,
       18,
@@ -275,8 +275,8 @@ const tracks = [
       "Software delivery"
     ],
     [
-      "为 Web 与桌面应用设计服务接口和数据模型。服务端核验操作权限，通过幂等写入避免重试产生重复记录。发布前将接口测试与浏览器回归测试配对，验证断线恢复、离线安装与回滚。",
-      "Design APIs and data models for web and desktop applications. Services enforce permissions and use idempotent writes to prevent duplicates on retry. Pair API tests with browser regression tests and verify reconnects, offline installation and rollback before release."
+      "为 Web 与桌面端设计服务接口和数据模型，合并并发读取，对写入实施版本与权限校验。离线升级支持中断恢复，发布前复测接口、浏览器交互与故障回退。",
+      "I design APIs and data models for web and desktop software, coalesce concurrent reads and enforce revision and permission checks on writes. I test API behavior, browser interactions and recovery from interrupted offline upgrades."
     ],
     [
       "界面与服务",

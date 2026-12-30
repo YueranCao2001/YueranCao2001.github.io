@@ -46,7 +46,8 @@ export function cloud(topic){
     }
   }
   const g={point,line,path,box,tank,circle};
-  lab(topic,g);plant(topic,g);modules(topic,g);engineering(topic,g);
+  if(topic==='sectionBase'||topic==='sectionTrial')sectionPreview(g,topic==='sectionTrial');
+  else {lab(topic,g);plant(topic,g);modules(topic,g);engineering(topic,g);}
   if(topic==='contact'){
     for(let y=-72;y<=72;y+=12)circle(-60,y,0,Math.sqrt(84*84-y*y),y===0?3:0);
     for(let k=0;k<12;k++){
@@ -775,5 +776,102 @@ function engineering(topic,g){
       line([cx+i*22,-21,cz+j*22],[cx+i*22,-42,cz+j*22],0);
     }
     circle(cx,-42,cz,37,3);
+  }
+}
+// The two workbench states share a camera, datum and section thickness.
+// Only the flange tips move. Dimensions refer to this illustrative part.
+function sectionPreview(g,trial){
+  const {line,path,circle,point}=g;
+  const edge=(x,y,X,Y,c=1,z=0)=>line([x,y,z],[X,Y,z],c);
+  const rect=(x,y,w,h,c=1,z=0)=>path([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],[x,y,z]],c);
+  const ring=(x,y,r,c=1,z=0)=>circle(x,y,z,r,c,'xy');
+  function arrow(x,y,dx,c,z){
+    path([[x+dx*6,y+3,z],[x,y,z],[x+dx*6,y-3,z]],c);
+  }
+  function dimension(x,y,w,z){
+    const ends=[x-w/2,x+w/2],c=trial?2:1;
+    for(const [i,e] of ends.entries()){
+      const sign=i?-1:1;
+      edge(e,y+4,e,y+25,3,z);
+      edge(e,y+20,x-sign*22,y+20,c,z);
+      arrow(e,y+20,sign,c,z);
+    }
+    // Monoline numerals drawn from points at the same scale as the edges.
+    for(const [i,d] of [...String(w)].entries()){
+      const left=x-18+13*i,bt=y+13;
+      const strokes=d==='1'?[[1,10],[5,14],[5,0]]:d==='2'?
+        [[0,12],[2,14],[7,14],[9,12],[9,9],[0,0],[9,0]]:
+        [[0,2],[0,12],[2,14],[7,14],[9,12],[9,2],[7,0],[2,0],[0,2]];
+      path(strokes.map(([u,v])=>[left+u,bt+v,z]),c);
+    }
+  }
+  // Window chrome, drawing index, selected clause and command input.
+  rect(-236,0,472,260);rect(-236,0,472,260,3,-8);
+  for(const x of [-236,236])for(const y of [0,260])line([x,y,0],[x,y,-8]);
+  for(let j=0;j<3;j++)ring(-221+12*j,247,3.2,j?1:2);
+  edge(-236,234,236,234);edge(-139,0,-139,234);
+  edge(-52,247,57,247,3);
+  for(let j=0;j<5;j++){
+    const y=207-29*j,ink=j===1?2:1;
+    if(j===1)rect(-227,y-11,80,22,2,1);
+    path([[-219,y+5,1],[-214,y,1],[-219,y-5,1]],ink);
+    edge(-206,y+3,-158-j%3*10,y+3,ink,1);
+    edge(-206,y-4,-176-j%2*9,y-4,3,1);
+  }
+  ring(-215,24,8,3);edge(-198,24,-162,24);
+  rect(-120,12,329,33,3);
+  edge(-104,21,-104,36,2);for(const [a,b] of [[-93,-54],[-47,20],[29,46],[54,112]])edge(a,28,b,28);
+  ring(190,28,10,2);path([[185,29,0],[190,34,0],[195,29,0]],2);edge(190,34,190,23,2);
+  // Solid I section. Draw only the faces visible from above and from the right.
+  // The front face is hatched, the two proposed extensions use the accent.
+  const w=trial?120:100,a=w/2,x=-29,y=75,z=19,back=-38,h=104,t=14,b=8;
+  const profile=[[-a,h],[a,h],[a,h-t],[b,h-t],[b,t],[a,t],[a,0],[-a,0],[-a,t],[-b,t],[-b,h-t],[-a,h-t]];
+  const xyz=(u,v,d)=>[x+u,y+v,d];
+  const front=profile.map(([u,v])=>xyz(u,v,z));
+  path([...front,front[0]],1);
+  // Clip the web below the top flange and the far half of the bottom flange
+  // behind the web, in the same oblique projection as point().
+  const shearX=.436/.9,shearY=.475*(.9+.436*shearX)/.88;
+  const partial=(u,v,c)=>line(xyz(u,v,z),xyz(u,v,z-Math.min(z-back,c)),0);
+  for(let v=t+4;v<h-t;v+=4)partial(b,v,(h-t-v)/shearY);
+  line(xyz(b,t,back),xyz(b,h-t-(z-back)*shearY,back),1);
+  for(let u=-a+4;u< -b;u+=4)partial(u,t,(-b-u)/shearX);
+  path([xyz(-a,t,z),xyz(-a,t,back),xyz(-b-(z-back)*shearX,t,back)],1);
+  for(const i of [0,1,4,5]){
+    const [u,v]=profile[i],[U,V]=profile[i+1];
+    const far=xyz(u,v,back),end=xyz(U,V,back);
+    path([front[i],far,end,front[i+1]],i===0&&trial?2:1);
+    const n=Math.ceil(Math.hypot(U-u,V-v)/5);
+    for(let j=1;j<n;j++){
+      const s=u+(U-u)*j/n,q=v+(V-v)*j/n;
+      line(xyz(s,q,z),xyz(s,q,back),0);
+    }
+  }
+  for(let q=t+4;q<h-t;q+=5)edge(x-b,y+q-4,x+b,y+q+1,0,z);
+  for(const v of [0,h-t]){
+    for(let u=-a+3;u<a-8;u+=6)edge(x+u,y+v+2,x+u+7,y+v+t-2,0,z);
+    if(trial)for(const s of [-1,1]){
+      rect(x+(s===1?50:-60),y+v,10,t,2,z);
+      for(const d of [2,6,10])edge(x+s*50,y+v+d,x+s*60,y+v+d,2,z);
+    }
+  }
+  dimension(x,y+h,w,back);
+  // The sheet and its orthographic section always follow the chosen width.
+  const X=107,Y=72,Z=11;
+  rect(X,Y,124,149,3,Z-7);rect(X,Y,124,149,1,Z);
+  edge(X,197,X+124,197,1,Z);edge(X+13,209,X+66,209,2,Z);
+  for(let i=0;i<3;i++)ring(X+92+i*10,209,2,1,Z);
+  // Join the selected geometry to its drawing, leaving a gap at each end.
+  const join=trial?2:3;
+  edge(42,152,82,152,join,0);
+  arrow(82,152,-1,join,0);
+  const ref=profile.map(([u,v])=>[X+35+.37*u,139+.37*v,Z]);
+  path([...ref,ref[0]],trial?2:1);
+  for(let k=0;k<4;k++)edge(X+70,179-k*12,X+111-(k%2)*12,179-k*12,k===1&&trial?2:1,Z);
+  for(let k=0;k<2;k++){
+    const v=115-23*k;ring(X+18,v,7,trial?2:1,Z);
+    if(trial){edge(X+18,v+4,X+18,v,2,Z);edge(X+18,v-3,X+18,v-4,2,Z)}
+    else path([[X+14,v,Z],[X+17,v-3,Z],[X+22,v+4,Z]],2);
+    edge(X+32,v+2,X+107-k*12,v+2,1,Z);edge(X+32,v-5,X+78,v-5,3,Z);
   }
 }

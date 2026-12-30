@@ -9,8 +9,8 @@ const lossPP = i => (int8Loss[i] / 100).toFixed(2);
 function examples(t){
   return {
     workspace: {compare:t(...["模拟计算期间改版","Change the design mid-run"]), steps:[
-      t(...[["界定设计变更范围","工程师要求按规范 A 调整型材宽度。大模型从规范中提取 120 mm 的要求，并在草图上标出对应尺寸。提交前，工程师可以对照原文确认宽度，同时检查截面高度和厚度是否保持原值。"],["Define the scope of a design change","An engineer asks the workspace to adjust a section width to specification A. The LLM locates the 120 mm requirement and marks the dimension on the sketch. The engineer can verify the width against the source and check that height and thickness stay fixed."]]),
-      t(...[["换算计量单位，识别规范冲突","第二份规范要求宽度为 0.14 m，换算成 140 mm 后，与规范 A 仍相差 20 mm。工作台在同一张草图上标出差异，暂停建模。工程师核实适用范围，选定规范 A，任务记录保留这次选择，便于后续复查。"],["Resolve conflicting specifications","A second source specifies 0.14 m. Converting to millimeters reveals a 20 mm discrepancy. The workspace shows both widths on one sketch and pauses modeling. The engineer checks which specification applies, and the job records the decision to use A."]]),
+      t(...[["从规范定位待改尺寸","工字型材的翼缘宽度原为 100\u00a0mm。大模型从规范 A 中提取 120\u00a0mm 的宽度要求，在截面图上标出对应尺寸。切换到只读预演，核对变更范围。"],["Locate the dimension in the specification","The original flange is 100\u00a0mm wide. The LLM finds the 120\u00a0mm requirement in specification A and links it to the flange on the I-section. Switch to the read-only preview to check which dimensions would change and which must stay fixed."]]),
+      t(...[["核对规范冲突，暂停建模","规范 B 要求宽度为 0.14\u00a0m，换算为 140\u00a0mm，比规范 A 的要求多 20\u00a0mm。工作台标出两个轮廓，暂停建模。工程师核实两份规范的适用范围，确认采用 A 后，系统将 120\u00a0mm 和选用依据一并记入任务。"],["Pause modeling when specifications conflict","Specification B calls for 0.14\u00a0m, or 140\u00a0mm. That is 20\u00a0mm wider than A requires. The workspace overlays both profiles and pauses modeling. After the engineer checks which specification applies and selects A, the job records the 120\u00a0mm width and its source."]]),
       t(...[["断线后续接任务进度","后台进程按设计版本 R1 和已确认的参数持续计算。浏览器收到第 1 条进度更新后断线，重连时提交最后收到的事件编号。服务端据此补发第 2、3 条更新，浏览器便能继续跟踪原任务，无需重复提交。"],["Resume progress updates after a disconnect","The worker keeps computing with the approved inputs for revision R1. The browser disconnects after update 1. On reconnect it supplies the last event ID, so the server replays updates 2 and 3. The browser catches up without submitting the computation again."]]),
       t(...[["写入结果前核验设计版本和任务归属","进程 A 提交的模型基于当前版本 R1，且任务仍由 A 执行，因此允许写入。分别切换设计版本和任务归属，检查其中任一条件失效时，系统能否拦截这次提交。"],["Check the revision and job owner at commit time","Worker A submits a model based on the active revision R1 and still owns the job. Both checks pass, so the service accepts the result. Change the revision and job owner independently to test whether either mismatch blocks the write."]]),
       t(...[["阻止旧计算结果覆盖新设计","计算期间，工程师将宽度改为 150 mm，保存为 R2。即使进程 A 仍有提交权限，它按 R1 生成的 120 mm 模型也已过期。服务端拒绝写入，下一次计算以 R2 的参数为准。"],["Protect a newer design from stale results","While the job runs, the engineer saves a width of 150 mm as R2. Worker A still owns the job, but its 120 mm model is based on R1. The service rejects the write and preserves the R2 inputs for the next calculation."]])
@@ -847,22 +847,39 @@ function draw(id,n,alt,t,value){
   let art='';
   switch(id){
     case 'workspace':{
-      const beam=(x,y,z)=>at(x,y,
-        line('M0 0L78 -39H194L116 0ZM0 105L78 66H194L116 105Z','#6386a6',1,'',metal)+
-        line('M116 0L194 -39V-21L116 18ZM116 105L194 66V84L116 123ZM67 18L145 -21V66L67 105Z','#3d5f86',1,'',side)+
-        line('M0 0H116V18H67V105H116V123H0V105H49V18H0Z',blue,1.7,'',pale)+
-        line('M0 0H116V18H67V105H116V123H0V105H49V18H0Z',blue,1,'',hatch)+
-        l(58,-9,58,133,sub,1,'6 3 1 3'),z);
+      // Keep the web and extrusion fixed. The two flange tips move equally about the centerline.
+      const face=w=>{
+        const left=58-w/2,right=58+w/2;
+        return 'M'+left+' 0H'+right+'V18H67V105H'+right+'V123H'+left+'V105H49V18H'+left+'Z';
+      };
+      const beam=(x,y,z,w=116)=>{
+        const a=58-w/2,b=58+w/2;
+        const top=h=>'M'+a+' '+h+'l78 -39h'+w+'l-78 39Z';
+        const sideFace=h=>'M'+b+' '+h+'l78 -39v18l-78 39Z';
+        return at(x,y,
+          line(top(0)+top(105),'#6386a6',1,'',metal)+
+          line(sideFace(0)+sideFace(105)+'M67 18L145 -21V66L67 105Z','#3d5f86',1,'',side)+
+          line(face(w),blue,1.7,'',pale)+line(face(w),blue,1,'',hatch)+
+          l(58,-9,58,133,sub,1,'6 3 1 3'),z);
+      };
       if(n<2){
+        const preview=!n&&value===1,showA=n||preview,w=showA?120:100;
+        const cx=344,a=cx-w/2,b=cx+w/2;
         const doc=(y,k,v,c)=>at(23,y,rect(0,0,173,64,card,5,c,1.4)+tx(13,23,t('规范 ','Spec ')+k,c,16)+seq(3,j=>l(91,11+j*7,156-j*8,11+j*7,rule,1.65))+num(13,50,v,ink,20));
-        art=columns(n?t('设计依据','Specifications'):t('对话中的引用','Cited source'),n?t('比较宽度','Compare widths'):t('定位草图尺寸','Linked dimension'))+
-          doc(61,'A','120 mm',blue)+(n?doc(156,'B','0.14 m',hot):tx(24,166,t('保留原值','Unchanged'),sub,16)+tx(24,198,t('截面高度与厚度','Height and thickness'),ink,17))+
-          run('M196 94C254 94 222 134 279 134',blue,2)+
-          (n?run('M196 189C249 189 226 152 269 152',hot,2):'')+
-          beam(294,117,.85)+l(294,90,294,115,blue,1,'3 3')+l(393,90,393,115,blue,1,'3 3')+
-          dim(294,393,87,'120 mm',blue)+
-          (n?line('M286 116V223H401V116Z',hot,1.6,'4 4')+l(285,164,293,164,hot,3)+l(394,164,402,164,hot,3)+end(496,221,'140 mm',hot,16,650):sign(289,124,blue))+
-          summary(n?t('宽度差','Difference'):t('变更范围','Edit scope'),n?'140 − 120 = 20 mm':t('仅调整宽度','Width only'),n?hot:sea);
+        const strip=(x,y)=>rect(x,y,10,18,sea,0,sea,1.6);
+        art=columns(n?t('设计依据','Specifications'):t('引用条款','Cited requirement'),
+          n?t('建模已暂停','Modeling paused'):preview?t('只读预演','Read-only preview'):t('原设计','Original design'))+
+          doc(61,'A','120 mm',blue)+(n?doc(156,'B','0.14 m',hot):
+          tx(24,166,t('保持不变','Unchanged'),sub,16)+tx(24,198,t('截面高度与板厚','Height and thickness'),ink,17))+
+          beam(cx-58,113,1,w)+
+          run('M196 94C242 94 222 122 '+a+' 122',blue,2)+
+          l(a,89,a,111,blue,1,'3 3')+l(b,89,b,111,blue,1,'3 3')+dim(a,b,86,w+' mm',blue)+
+          (n?run('M196 189C235 189 238 227 274 227',hot,2)+
+            at(cx-58,113,line(face(140),hot,1.8,'4 4'))+end(496,234,'140 mm',hot,16,650):
+            preview?strip(a,113)+strip(b-10,113)+strip(a,218)+strip(b-10,218):sign(a,122,blue))+
+          (n?summary(t('宽度差','Difference'),'140 − 120 = 20 mm',hot):
+            preview?summary(t('尚未写入','Not saved'),t('两侧各增加 10 mm','+10 mm per side')):
+              summary(t('原设计','Original width'),'100 mm',blue));
       }else if(n===2){
         const cut=value===1,positions=[145,222,298,461],delivery=cut?[145,365,405,461]:positions;
         art=columns(t('建模任务','Modeling job'),t('R1 · 计算进程 A','R1 · worker A'))+
@@ -1292,6 +1309,28 @@ function draw(id,n,alt,t,value){
       }
       break;
     }
+    case 'schedule':{
+      // Independent, normalized offline example. Both runs are half-open intervals.
+      const {runs,samples,limit,peak}=scheduleFrame(n);
+      const X=m=>69+6.93*m,Y=v=>182-1.09*v;
+      const start=samples[0],timeline='M'+X(0)+' '+Y(start.load)+samples.slice(1).map(p=>'H'+X(p.minute)+'V'+Y(p.load)).join('');
+      const lane=(i,y,c)=>{
+        const [begin,stop]=runs[i],x=X(begin),width=X(stop)-x;
+        return tx(25,y+6,i?'B':'A',c,18,'start',650)+l(X(0),y,X(60),y,rule,1)+
+          rect(x,y-13,width,26,'none',3,c,1.8)+
+          run('M'+x+' '+(y-13)+'h'+width,c,2.3)+mid(x+width/2,y+6,begin+'–'+stop,c,17,600);
+      };
+      art=columns(t('负荷指数','Load index'),t('采样峰值 ','Sampled peak ')+peak)+
+        seq(5,j=>{const x=X(j*15);return l(x,54,x,182,rule,1,'3 4')+mid(x,204,String(j*15),sub,16)})+
+        [0,45,limit].map(v=>l(X(0),Y(v),X(60),Y(v),v===limit?hot:rule,v===limit?1.6:1,v===limit?'6 4':'')+
+          end(56,Y(v)+5,String(v),v===limit?hot:sub,16,610)).join('')+
+        run(timeline,blue,2.1)+
+        samples.map(({minute,load})=>load>limit?
+          run('M'+X(minute)+' '+Y(load)+'H'+X(minute+5),hot,3)+sign(X(minute),Y(load),hot):
+          dot(X(minute),Y(load),4,blue,card,1.3)).join('')+
+        tx(22,204,t('分','min'),sub,15)+lane(0,233,blue)+lane(1,273,sea);
+      break;
+    }
     case 'decisions':{
       // Both axes use illustrative index values, not actual plant costs or risk probabilities.
       const {baseline:baseRisk,stressed:trial,cost}=plans,limit=value??(alt?25:55);
@@ -1368,7 +1407,7 @@ function draw(id,n,alt,t,value){
     case 'systems':case 'transfer':case 'deployment':art=systemsArt(id,n,alt,t,value);break;
     default:art=engineeringArt(id,n,alt,t,value);
   }
-  return `<svg viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${base}${art}</svg>`;
+  return `<svg viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${id==='schedule'?'':base}${art}</svg>`;
 }
 const alternateStep={
  "workspace": [
@@ -1473,6 +1512,13 @@ function scenario(id,n,alt,t){
       ['Check the maximum permitted play','A 26.2 mm bore around a 23.9 mm shaft leaves 1.15 mm per side. The larger gap reduces the chance of interference and allows more radial movement. A fit must meet both the minimum clearance and the upper limit on play.'])
   };
 
+  if(id==='workspace'&&n===0)return {
+    label:t('截面变更预演','Section width preview'),
+    options:t(['原设计','只读预演'],['Original design','Read-only preview']),
+    explain:i=>!i?null:t(
+      ['预演变更，保留原模型','以截面中心线为基准，翼缘左右两侧各加宽 10\u00a0mm，总宽度从 100\u00a0mm 增至 120\u00a0mm。高亮区域显示新增的截面。高度和板厚保持不变，原模型与图纸仍按 100\u00a0mm 保存。'],
+      ['Preview the change without updating the model','Each flange extends 10\u00a0mm farther on both sides of the centerline, increasing its width from 100 to 120\u00a0mm. The highlights show the added area. Height and thickness stay fixed. The saved model and drawings still show 100\u00a0mm.'])
+  };
   if(id==='workspace'&&n===2)return {
     label:t('浏览器连接','Client connection'),
     options:t(['持续在线','断线后重连'],['Connected','Disconnect & resume']),initial:1,
@@ -1542,6 +1588,20 @@ export function diagrams(t,stories){
       <figure class="flow-plot"><div class="flow-art"></div><figcaption><span class="flow-note"></span><span class="flow-source"></span><button type="button" data-form-replay><span aria-hidden="true">↻</span>${t('重播','Replay')}</button></figcaption></figure>
     </div>
     <aside class="flow-result" hidden><h4></h4><p></p></aside>
+    <section class="schedule-review" aria-labelledby="schedule-title" hidden>
+      <div>
+        <span>${t('离线调度复核 · 独立示例','Offline scheduling · Separate example')}</span>
+        <h4 id="schedule-title">${t('采样间隔会掩盖短时越限吗？','Can a sampling interval hide an overload?')}</h4>
+        <p>${t('模拟两台机组在一小时内的启停。基础负荷指数为 20，机组 A、B 运行时分别增加 45 和 40，上限为 90。切换采样间隔，再比较错峰启动的效果。','Simulate two units over one hour. The base load index is 20. Units A and B add 45 and 40 respectively while running. The limit is 90. Compare sampling intervals, then stagger the starts.')}</p>
+      </div>
+      <figure class="index-viz">
+        <div class="trace-options" role="group" aria-label="${t('采样与启停方案','Sampling and start times')}">
+          ${t(['每 15 分钟','每 5 分钟','错峰复核'],['15 min','5 min','Stagger starts']).map((s,i)=>'<button type="button" data-schedule="'+i+'">'+s+'</button>').join('')}
+        </div>
+        <div class="trace-plate"><div data-schedule-plot></div></div>
+        <figcaption aria-live="polite" aria-atomic="true"></figcaption>
+      </figure>
+    </section>
     <div class="flow-extension" hidden>
       <details>
         <summary><span>${t('延伸案例','Related work')}</span><strong></strong></summary>
@@ -1843,6 +1903,58 @@ const extensions={
   "A pickup changes object state, inventory and crafting outcomes. The VR prototype tracks material consumption and output counts, then tests navigation through the walkable areas of the scene."
  ]
 };
+function scheduleFrame(i){
+  const interval=i===0?15:5,delay=i===2?5:0;
+  const runs=[[0,25,45],[20+delay,45+delay,40]];
+  const samples=Array.from({length:60/interval+1},(_,j)=>{
+    const minute=j*interval;
+    const load=runs.reduce((sum,[start,end,amount])=>sum+(minute>=start&&minute<end?amount:0),20);
+    return {minute,load};
+  });
+  return {runs,samples,limit:90,peak:Math.max(...samples.map(s=>s.load))};
+}
+function mountSchedule(root,t){
+  const section=root.querySelector('.schedule-review');
+  // A 520-unit chart uses the full-size particle format; .trace-plate itself is for 300-unit compact scenes.
+  const plate=section.querySelector('[data-schedule-plot]'),caption=section.querySelector('figcaption');
+  const buttons=Array.from(section.querySelectorAll('[data-schedule]'));
+  const notes=t([
+    '原计划中 A 在第 25 分钟停机，B 在第 20 分钟启动。每 15 分钟取一次值，最高只读到 65，漏掉了两台机组同时运行的 5 分钟。',
+    '保持启停计划不变。每 5 分钟取一次值，第 20 分钟的负荷指数达到 105，比上限高 15。两台机组的运行时段在第 20 至 25 分钟重叠。',
+    '将 B 的启动和停机时间各推迟 5 分钟，保持运行时长不变。仍按 5 分钟复核，两台机组不再同时运行，采样峰值降至 65。'
+  ],[
+    'A stops at minute 25 and B starts at minute 20. Sampling every 15 minutes gives a peak of 65 and misses the five minutes when both units run.',
+    'With the same schedule, five-minute sampling catches a load of 105 at minute 20. The two units overlap from minute 20 to 25, exceeding the limit by 15.',
+    'Moving both the start and stop of B five minutes later preserves its run time. The units no longer overlap. At the same five-minute interval, the sampled peak falls to 65.'
+  ]);
+  let frame=-1;
+  function paint(i){
+    if(i===frame)return;
+    frame=i;
+    buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+    caption.textContent=notes[i];
+    plot(plate,draw('schedule',i,false,t),'decisions',i);
+  }
+  buttons.forEach((button,i)=>{
+    button.onclick=()=>paint(i);
+    button.onkeydown=e=>{
+      const j={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
+      if(j===undefined)return;
+      e.preventDefault();buttons[j].focus();paint(j);
+    };
+  });
+  function destroy(){
+    dispose(plate);plate.replaceChildren();frame=-1;
+  }
+  return {
+    show(visible){
+      if(section.hidden===!visible)return;
+      section.hidden=!visible;
+      if(visible)paint(0);else destroy();
+    },
+    destroy
+  };
+}
 function mountExtension(root,t){
   const section=root.querySelector('.flow-extension');
   const detail=section.querySelector('details'),intro=section.querySelector('p');
@@ -1883,7 +1995,7 @@ function mountExtension(root,t){
 }
 
 export function mountDiagrams(root,t,stories){
-  const extension=mountExtension(root,t);
+  const extension=mountExtension(root,t),schedule=mountSchedule(root,t);
   const entries=examples(t),$=s=>root.querySelector(s),opts=$('select');
   const steps=Array.from(root.querySelectorAll('[data-step]'));
   let id,stage=0,alt=false;
@@ -1976,6 +2088,7 @@ export function mountDiagrams(root,t,stories){
   $('[data-form-replay]').onclick=()=>replay($('.flow-art'));
   function update(saved){
     extension.show(id,stage===3);
+    schedule.show(id==='decisions'&&stage===3);
     const info=entries[id];
     const summary=$('.flow-result');
     summary.hidden=stage!==3;
@@ -2129,6 +2242,6 @@ export function mountDiagrams(root,t,stories){
     steps.forEach((el,i)=>el.lastElementChild.textContent=labels[i]);
     update(prior[2]);
   };
-  show.destroy=()=>{extension.destroy();dispose($('.flow-art'))};
+  show.destroy=()=>{extension.destroy();schedule.destroy();dispose($('.flow-art'))};
   return show;
 }

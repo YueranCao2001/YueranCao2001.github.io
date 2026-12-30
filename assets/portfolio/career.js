@@ -1,5 +1,5 @@
-import {cloudViewer} from './particles.js?v=prism-87';
-import {cloud} from './workshop.js?v=prism-87';
+import {cloudViewer} from './particles.js?v=prism-89';
+import {cloud} from './workshop.js?v=prism-89';
 
 const keys=['aisle','survey','generation','retrieval','decisions','graphics','fleet','development','games','product','research','teaching','practice','honors','education'];
 // A few reusable contexts are shared across the whole page, regardless of
@@ -649,4 +649,3 @@ function academicModels(id,g){
     });
   }
 }
-

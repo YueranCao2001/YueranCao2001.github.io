@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-87';
+import {cloudViewer} from './particles.js?v=prism-89';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -77,8 +77,8 @@ export const stories=[
    "Review requirements, compare designs and trace each revision across models, calculations and drawings."
   ],
   [
-   "负责工程设计大模型工作台的架构与全栈开发，支持 Web、桌面端和本地部署。工程师能在同一项目中比较方案，从三维模型上的尺寸追溯到适用的规范条款和计算依据。设计要求改变时，工作台沿部件依赖关系标出需要重算的参数和待复核的图纸。长时间运行的建模任务独立于会话，断线后可以恢复进度。结果写入前，服务端核对执行权限与设计修订号，防止旧任务覆盖新方案。",
-   "I designed and built an LLM workspace for web, desktop and on-site use. Engineers can compare alternatives and trace a dimension in a 3D model to its specification and calculation. When requirements change, the workspace follows part dependencies to flag calculations and drawings for review. Long-running modeling jobs survive a disconnect. Before accepting a result, the service checks job ownership and the design revision so an earlier run cannot overwrite a later design."
+   "负责 Web 与桌面端工程设计工作台的架构和全栈开发。工程师可以先让助手试算一次尺寸变更，查看约束余量，再决定是否更新模型。每次试算从当前表单取值，未采纳的建议不会覆盖手动修改。后台建模在断线后继续运行，提交结果时同时核对任务归属与设计版本。下方图解从一项尺寸变更开始，演示规范冲突和计算中途改版时的处理。",
+   "I designed and built a web and desktop engineering workspace. Engineers can preview a dimensional change and check the resulting margins before updating the model. Each preview uses the current form, so earlier suggestions cannot override manual edits. CAD jobs survive a disconnect. The service checks job ownership and the design revision before accepting a result. The walkthrough follows a single edit through conflicting specifications and a revision made while a job is running."
   ],
   [
    "识别变更",
@@ -108,8 +108,8 @@ export const stories=[
    "Translate a request into tool calls and check the result against source records or independent measurements."
   ],
   [
-   "在工程设计与数据分析中，把模型判断和可独立验证的计算分开。大模型从自然语言要求中提取约束，识别部件依赖并选择工具。工程师确认后，求解器按依赖关系重算参数，建模工具生成几何。系统记录每次调用的输入与结果，再独立测量导出的零件，核对计算书和图纸。数据分析原型采用只读查询，统计结果可追溯至原始记录。",
-   "The language model interprets a request, identifies dependencies and selects tools. Once an engineer confirms the constraints, a solver recalculates dimensions in dependency order and a CAD tool generates the part. Each call records its inputs and outputs. A separate check measures the exported geometry against the calculations and drawing. In an analytics prototype, read-only queries let users trace reported figures back to the source records."
+   "在工程软件中，大模型把自然语言要求拆成查询与试算步骤，专用工具返回参数、单位和计算依据。工程师确认后，系统按依赖顺序更新模型与图纸，再独立测量导出件，检查配合间隙。数据分析原型沿用同一原则，模型提出查询计划，程序核对字段、权限和统计口径，计算结果可追溯到原始记录。",
+   "In engineering software, the model turns a request into lookups and proposed calculations. Tools return values, units and supporting evidence. After approval, the system updates the model and drawings in dependency order, then measures the exported part to verify fit. In a separate analytics prototype, the model proposes a query plan. Code checks fields, permissions and aggregation rules so each result can be traced to source records."
   ],
   [
    "解析需求",
@@ -139,8 +139,8 @@ export const stories=[
    "Find evidence in scans, tables and document revisions, then test whether it supports the answer."
   ],
   [
-   "技术要求常常分散在正文、表格和附注中，单独引用一段原文容易遗漏例外条件。系统通过 OCR 和版面分析保留证据在原页的位置，对难辨区域再用视觉模型复核。检索先限定访问权限和适用版本，再结合关键词与语义匹配定位条款。评测时分开检查解析、召回与回答，另用冲突和缺失样本检验模型能否指出分歧、暂缓作答。",
-   "A specification may state a rule in a paragraph, its limits in a table and its exceptions in a footnote. OCR and layout analysis preserve each passage’s location, with a vision model checking ambiguous regions. Access rights and document versions narrow the search before keyword and semantic matching. Separate tests check parsing, retrieval and citation support, including whether the model flags conflicting evidence or withholds an unsupported answer."
+   "技术要求可能分散在正文、跨页表格和多次修订中。审单时按设备与生效日期关联条款，保留每个参数的来源页和位置。查找依据时，先按权限和版本筛选，再结合编号、关键词与语义检索。遇到相互矛盾或依据不足的记录，列出待核项，避免把同一份文件中另一台设备的参数当成答案。",
+   "Requirements often span paragraphs, split tables and several amendments. I link each clause to the relevant equipment and effective date, retaining page coordinates for each parameter. Search checks permissions and versions before matching identifiers, terms and meaning. Conflicting or incomplete evidence goes to review so a value for one item cannot silently carry over to another."
   ],
   [
    "原文定位",
@@ -263,8 +263,8 @@ export const stories=[
    "Model process dynamics and compare forecast errors across operating conditions and horizons."
   ],
   [
-   "预测峰值的大小和到达时间，关系到操作人员可以提前多久干预。针对设备响应、过程趋势与质量预测，以最近一次读数为基准，比较岭回归、趋势模型和树模型。验证时留出连续时段或完整试验，按工况与预测步长检查平均误差和最大偏差。对关键时段逐段回放，区分输入延迟、幅度偏差和转折滞后，判断模型在哪些工况下有实际预警价值。",
-   "A forecast can get the size of a peak right and still arrive too late to act. For process trends, equipment response and quality forecasts, I compare ridge regression, trend models and tree ensembles against the latest reading. I hold out consecutive periods or entire trials, then inspect average and worst-case errors by operating condition and horizon. Replaying critical intervals separates late inputs, errors in magnitude and missed turning points, revealing where a forecast gives operators useful warning."
+   "除了预测数值，还要判断预警能否赶在操作窗口关闭前到达。在生产监测和公用工程项目中，分别比较最近读数、趋势模型和机理模型的估计误差，按步长分析峰值偏移。对缺少连续化验数据的系统，用水量、热量与组分平衡推算两次化验之间的变化，再用后续实测检验校正是否有效。",
+   "A forecast can be close in value and still arrive too late to act. In process monitoring and utilities work, I compare persistence, trend and physical models and measure peak timing by forecast horizon. Where lab samples are sparse, I estimate conditions between samples using water, heat and solute balances, then check whether corrections improve estimates on later measurements."
   ],
   [
    "时序划分",
@@ -294,8 +294,8 @@ export const stories=[
    "Search for plans that meet quality, equipment and resource limits, then test cost and risk under changing conditions."
   ],
   [
-   "在制造质量研究中，先用完整留出的批次验证预测模型，再通过差分进化搜索候选参数。沿帕累托前沿比较降低质量风险所需的调节成本，并在扰动下复核方案能否守住约束。在水处理与公用工程的离线调度中，按滚动预测分配负荷、安排启停。将模拟时间步长细分后，一些原本看似可行的方案出现越限。通过这轮复核的方案才进入能耗和调节频率比较。",
-   "In manufacturing studies, I validated quality models on held-out batches and used differential evolution to search for process settings. A Pareto frontier showed the cost of reducing risk, and simulated disturbances tested whether each plan remained feasible. In offline water treatment and utility scheduling, I allocated loads and planned equipment starts using updated forecasts. Finer simulation steps exposed violations in apparently feasible plans. Only the remaining schedules entered the comparison of energy use and switching frequency."
+   "在制造仿真中，先按完整批次验证质量估计，再对候选参数施加扰动。剔除质量或产量不达标的组合后，比较最不利工况下的风险和调整代价。在水处理与公用工程的离线调度中，用相同负荷回放不同策略，细化时间步长查找短时越限。下方可分别调整风险上限、检查采样间隔对调度判断的影响。",
+   "In manufacturing simulations I validated quality estimates on held-out batches, stressed candidate settings and rejected those that violated quality or throughput limits. I then compared worst-case risk against adjustment cost. For utility scheduling, I replayed competing strategies under the same loads and checked for short excursions at finer time steps. The two examples below let you change the risk limit and inspect how sampling affects a scheduling decision."
   ],
   [
    "候选方案",
@@ -356,8 +356,8 @@ export const stories=[
    "Inspect equipment layouts, maintenance access and process connections in a shared 3D view."
   ],
   [
-   "车间布局既要满足设备安装要求，也要为检修和拆卸留出空间。为布局评审开发三维视图，支持从厂房总览切换到局部剖面，按图层隐藏遮挡物并测量通道净空。巡检时，现场人员可沿管线追踪流向，选中设备核对关联测点。渲染端批量绘制静态几何体，减少绘制调用，同时保留单台设备的选取与查询。",
-   "Layout reviews need to account for removal and servicing as well as installation. I built 3D views that let engineers move from a plant overview to a section cut, hide obstructions and measure access clearances. Operators can trace flow through piping and inspect the signals linked to a selected unit. Batching static geometry reduces draw calls while preserving selection of individual assets."
+   "在车间布局评审中，通过逐层剖切和净空测量核实安装、通行与检修空间。大型装配的几何解析和网格合并在 Web Worker 中执行，保留三角形与零件的对应关系。选取时先用包围盒缩小范围，再计算精确交点，工程师可以从总览直接定位到需要复核的零件。",
+   "I use section cuts and clearance measurements to review access for installation, operation and maintenance. In the assembly viewer a Web Worker parses geometry and batches meshes while preserving the link between triangles and parts. Picking first narrows the candidates by bounding box and then tests intersections, so engineers can select a specific component from the full assembly."
   ],
   [
    "整厂视图",
@@ -387,8 +387,8 @@ export const stories=[
    "Design dashboards, APIs and data models for live monitoring, shift handovers and traceable records."
   ],
   [
-   "开发生产监控与电子批记录系统，通过适配层把不同控制程序的信号接入同一界面。值班人员能从异常趋势查到设备应答、取样结果和签核记录。界面区分实时读数、签核快照和待审更正，服务端合并并发的相同查询，写入前核对权限和版本。跨班更正时保留原值、理由和审批结果，受影响的交接明细需要重新签收。",
-   "I built production monitoring and electronic batch record systems. Adapters bring signals from different control programs into one view. Operators can trace a trend to equipment replies, sample results and signed records. The interface distinguishes live readings, signed snapshots and pending corrections. The service shares concurrent identical queries and checks permissions and versions before writes. Corrections retain the original value, reason and review decision, and affected handover entries require renewed sign-off."
+   "开发生产监控与电子批记录系统，关联设备读数、人工录入、化验与交接记录。建批时固定表单版本，后续改版不改变已签数据。服务端阻止过期写入，审批前检查附件完整性。发生更正时，保留原值、原因与复核结论，并按依赖关系找出需要重新签收的交接明细。",
+   "I built monitoring and batch record software that connects instrument readings, operator entries, lab reviews and handoffs. Each batch keeps the form version it started with. The server rejects stale writes and checks attachment integrity before approval. Corrections preserve the original value, reason and review decision. Only affected handoff entries require new signatures."
   ],
   [
    "看板查询",
@@ -480,8 +480,8 @@ export const stories=[
    "Prepare offline installation, upgrades, recovery and handover for sites with limited connectivity."
   ],
   [
-   "现场交付要验证系统能否安装、能否恢复，以及维护团队能否独立复测。针对工程设计、生产监控与本地 AI 服务，核对算力、驱动和网络限制，按需打包依赖、模型和索引，准备离线安装与版本回退方案。现场用户执行关键流程，我核对接口返回、并发响应与重启恢复。实际安装版本、验收用例和恢复步骤随系统一并交接。",
-   "Site acceptance covers installation, recovery and the maintenance team’s ability to repeat the checks. For design tools, monitoring systems and local AI services, I verify hardware, drivers and network constraints before packaging dependencies, models and indexes for offline installation. Users run critical workflows while I check API results, concurrent requests and restart behavior. Handover includes installed versions, repeatable tests and rollback instructions."
+   "为工程设计与生产监控软件准备离线安装、诊断和恢复流程。桌面端分别检查模型、资料索引与后台任务的就绪状态。升级时按清单校验变更文件，保留旧版并记录进度。通过写入中断、文件不完整和重启测试，核对能否恢复可用版本，并保留用户自行修改的资料。",
+   "I built offline installation, diagnostics and recovery workflows for engineering and monitoring software. The desktop application checks models, indexes and background jobs independently. An upgrade verifies files against a manifest, stages the previous version and records progress. Tests interrupt writes, introduce incomplete files and restart the application to verify recovery without overwriting user edits."
   ],
   [
    "确认基线",
@@ -755,6 +755,15 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     modal.showModal();resize.observe(drawing);layout();
   }
   if(enlarge)enlarge.onclick=openHall;
+  const controlOptions=options.map(button=>button.textContent);
+  const designOptions=[t('原始截面','Original'),t('只读预演','Preview'),t('装配模型','Assembly')];
+  const designs=[
+    ['sectionBase',t('原设计 · 翼缘宽度 100 mm','Original · 100 mm flange'),
+      t('工作台中显示工字型材，标注翼缘宽度 100 毫米。右侧是原图的截面和已核对的两项记录。','The workspace shows an I section with a 100 mm flange. The drawing on the right shows the original cross section and two completed checks.')],
+    ['sectionTrial',t('预演 · 翼缘加宽至 120 mm','Preview · 120 mm flange'),
+      t('上下翼缘各向两侧加宽 10 毫米，腹板厚度与截面高度不变。右侧图纸标出两项待复核记录。试算不改动已保存的设计。','Each flange extends 10 mm on either side. Web thickness and section height stay fixed. The drawing flags two checks for review. The saved design is unchanged.')],
+    ['workspace',t('装配示例 · 模型与校验项','Assembly example · Model checks'),t(...descriptions[0])]
+  ];
   const loopIndex=stories.findIndex(([id])=>id==='integration');
   const scenes=[
     [t('多组装置接入车间中控平台','Multiple equipment groups, one control system'),
@@ -765,13 +774,21 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
   ];
   function renderScene(replay=false,snap=false){
     const id=stories[chapter][0],plant=id==='integration';
-    if(panel)panel.hidden=!plant;
+    const design=detail&&id==='workspace';
+    if(panel){
+      panel.hidden=!(plant||design);
+      if(!panel.hidden){
+        panel.setAttribute('aria-label',design?t('工程设计工作台视图','Engineering workspace views'):t('中控示意图视角','Control system views'));
+        const labels=design?designOptions:controlOptions;
+        options.forEach((b,i)=>{if(b.textContent!==labels[i])b.textContent=labels[i]});
+      }
+    }
     if(enlarge)enlarge.hidden=!plant;
     options.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===mode)));
-    const [caption,description]=plant?scenes[mode]:[t(...captions[chapter]),t(...descriptions[chapter])];
+    const [caption,description]=plant?scenes[mode]:design?designs[mode].slice(1):[t(...captions[chapter]),t(...descriptions[chapter])];
     if(detail)$('.scene-title').textContent=caption;
     area.setAttribute('aria-label',t('概念示意图。','Conceptual illustration. ')+description);
-    field.show(plant&&mode<2?'fleet':id,replay,snap,plant&&mode===1);
+    field.show(design?designs[mode][0]:plant&&mode<2?'fleet':id,replay,snap,plant&&mode===1);
   }
   options.forEach((button,i)=>{
     button.onclick=()=>{

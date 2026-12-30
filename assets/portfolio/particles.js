@@ -1,7 +1,7 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-87';
-const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive","fleet"];
+import {cloud} from './workshop.js?v=prism-89';
+const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive","fleet","sectionBase","sectionTrial"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
 const parked = new Map();
@@ -75,6 +75,9 @@ function createViewer(viewport,onRest,ids,initial,edition){
       case 'education': case 'honors': case 'teaching': return .76*(1-y)+.24*x;
       case 'research': return y>.72?.72+.28*x:.65*x+.08*y;
       case 'survey': case 'product': case 'practice': return .77*x+.23*y;
+      case 'sectionBase': case 'sectionTrial':
+        // Outline the section first, resolve its dimension, then draw the review sheet.
+        return x<.22?.16*x+.09*y:x<.71?.18+.34*h+.14*x:.68+.25*y;
       case 'workspace': return .8*x+.2*y;
       case 'generation': return x<.3?.1+.45*x:x>.7?.68+.28*h:x;
       // First identify the sources, then search the index and place both citations.
@@ -244,7 +247,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     }
     motifs.set(group,data);return data;
   }
-  const currents=ids.map(id=>id==='fleet'?10:id==='integration'?11:id==='contact'?3:edition?.flows[id]??Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
+  const currents=ids.map(id=>id.startsWith('section')?0:id==='fleet'?10:id==='integration'?11:id==='contact'?3:edition?.flows[id]??Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
   const currentPhase=new Float32Array(4);
   function motion(group,t){
     const u=(t-.47)*1.85;

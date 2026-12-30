@@ -2882,3 +2882,14 @@ html:has(.hall-view[open]){overflow:hidden}
 @media(max-width:370px){.hall-tools strong{font-size:12px}.hall-tools button{padding-inline:5px}}
 .hall-alarm{stroke:#ba450f}
 :root[data-theme="dark"] .hall-alarm{stroke:#ffb354}
+
+/* Keep the sampling example separate from the risk slider and the related study. */
+.schedule-review:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);align-items:center;gap:clamp(18px,4vw,62px);border-top:1px solid var(--line);margin-top:24px;padding-top:24px}
+.schedule-review>div>span{font:550 13px/1.4 var(--sans);color:var(--accent)}
+.schedule-review h4{font:560 clamp(18px,1.65vw,23px)/1.36 var(--display);letter-spacing:-.014em;color:var(--text);text-wrap:balance;margin:8px 0 12px}
+.schedule-review p{font:400 var(--reading-size)/var(--reading-leading) var(--sans);color:var(--muted);text-wrap:pretty;margin:0}
+.schedule-review .trace-plate .instrument{max-width:475px}
+.schedule-review .trace-plate svg{font-family:var(--sans);max-width:100%}
+.schedule-review .index-viz{width:100%;max-width:550px;justify-self:center}
+.schedule-review .trace-options button{min-height:44px}
+@media(max-width:850px){.schedule-review:not([hidden]){grid-template-columns:minmax(0,1fr);gap:15px}}
