@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-91';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-92';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-92';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-92';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-93';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-93';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-93';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-93';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -232,8 +232,8 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
-    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("从设计变更追溯规范与计算依据","Trace design changes to specs and calculations")}</p></a>
-    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("追踪尺寸变更对零件配合的影响","Trace how a dimension change affects fit")}</p></a>
+    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("用自然语言试算方案，核对约束与设计依据","Preview edits and verify design constraints")}</p></a>
+    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("独立测量导出几何，复核零件配合","Measure the exported parts to verify fit")}</p></a>
     <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
     <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('车间中控与联调','Centralized control')}</strong><p>${t("多套装置接入统一中控，逐回路验证现场响应","Integrate process units and verify each control loop")}</p></a>
     </section>
@@ -625,7 +625,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-91').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-93').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();

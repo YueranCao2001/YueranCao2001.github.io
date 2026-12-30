@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-92';
+import {stack,mountStack} from './stack.js?v=prism-93';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -11,8 +11,8 @@ const tracks = [
       "Platform engineering"
     ],
     [
-      "为工程设计与数据分析划分模型、工具和审批权限。模型组织查询与试算，工程程序提供数值和依据。客户端重连后恢复任务进度，写入前再次核对执行权限和修订号。",
-      "I separate model planning, tool execution and approval. Models plan queries and previews. Engineering tools supply the results and evidence. Clients recover job progress after a disconnect, and writes require a current job lease and revision."
+      "设计智能体的工具权限和审批流程，将自然语言请求转为可复核的查询与试算。独立调用并行执行，工程数字由工具给出。以任务租约和设计版本约束结果写入，防止重试和并发修改覆盖当前方案。",
+      "I define agent permissions and approval rules, run independent tool calls in parallel and ground engineering values in solver output. Job leases and revision checks keep retries and concurrent edits from overwriting the current design."
     ],
     [
       "组织上下文",
@@ -44,8 +44,8 @@ const tracks = [
       "Model training"
     ],
     [
-      "在独立项目中，按错误类型构造难例，用 LoRA 做监督微调，用 DPO 优化偏好。抽取任务逐项检查缺失字段是否留空，意图识别同时检查误拒与误接。用同一批样本比较训练前后的输出，定位收益和退化。",
-      "In independent projects I build examples around recurring errors, train LoRA adapters with supervised fine-tuning and use DPO for preference alignment. I compare checkpoints on the same cases, checking missing fields in extraction and false rejections and acceptances in routing."
+      "独立训练项目覆盖监督微调与偏好优化。对信息抽取任务，只在目标答案上计算生成损失。意图识别同时评估域内误拒与域外误接。固定输入、评测集和输出格式，逐条比对不同模型版本的预测。",
+      "My independent training projects cover supervised fine-tuning and preference optimization. For extraction I compute loss only on the target response. For intent routing I track false rejections and false accepts separately. I compare checkpoints on fixed inputs with consistent scoring and answer formats."
     ],
     [
       "构造样本",
@@ -92,7 +92,7 @@ const tracks = [
       "Cite",
       "Evaluate"
     ],
-    "RAG · BM25 · Vector search · OCR · Reranking · LoRA / QLoRA",
+    "RAG · OCR · Tantivy · BM25 · pgvector · Reranking · Citation checks",
     [
       8,
       25,
@@ -158,7 +158,7 @@ const tracks = [
       "Replay",
       "Recover"
     ],
-    "Process modeling · Linear programming · Pareto analysis · Rolling-horizon scheduling · SCADA · PI control",
+    "ARX · Process modeling · Linear programming · Pareto analysis · Rolling-horizon scheduling · SCADA · PI control",
     [
       27,
       33,

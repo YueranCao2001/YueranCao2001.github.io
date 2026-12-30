@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-89';
+import {cloud} from './workshop.js?v=prism-93';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive","fleet","sectionBase","sectionTrial"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
@@ -75,13 +75,6 @@ function createViewer(viewport,onRest,ids,initial,edition){
       case 'education': case 'honors': case 'teaching': return .76*(1-y)+.24*x;
       case 'research': return y>.72?.72+.28*x:.65*x+.08*y;
       case 'survey': case 'product': case 'practice': return .77*x+.23*y;
-      case 'sectionBase': case 'sectionTrial':
-        // Outline the section first, resolve its dimension, then draw the review sheet.
-        return x<.22?.16*x+.09*y:x<.71?.18+.34*h+.14*x:.68+.25*y;
-      case 'workspace': return .8*x+.2*y;
-      case 'generation': return x<.3?.1+.45*x:x>.7?.68+.28*h:x;
-      // First identify the sources, then search the index and place both citations.
-      case 'retrieval': return x<.32?.62*x+.11*y:x<.665?.34+.68*(x-.32)+.07*(1-y):.67+.36*(x-.665)+.21*y;
       case 'vision': return x<.56?.67*x:.56+.39*y;
       case 'efficiency': return x<.59?.58*h+.12*x:.58+.5*(x-.59)+(y>.5?.18:0);
       case 'alignment': return .9*x+.1*y;
@@ -125,8 +118,16 @@ function createViewer(viewport,onRest,ids,initial,edition){
         p.size*=c===2 ? 1.06 : .88;
       }
       const order=phase??sequence(id,(u-left)/width,(.475*d-.88*v-floor)/height,clamp01(.5+v/349));
-      p.order=.8*order+(c===0?.2:c===3?.09:c===2?.055:0);
-      if(c===2||c===3)p.signal=order;
+      if(model.sequenced){
+        // Keep each tool, its connectors and its result together as the
+        // shape resolves. A value above 2 identifies a timed trace in
+        // the existing signal attribute; no extra GPU buffer is needed.
+        p.order=.94*order+(c===0?.05:0);
+        if(c!==0)p.signal=2+order;
+      }else{
+        p.order=.8*order+(c===0?.2:c===3?.09:c===2?.055:0);
+        if(c===2||c===3)p.signal=order;
+      }
     }
     forms[i]={points,lines:model.edges,id,model};
     points=oldPoints;
@@ -524,8 +525,15 @@ function createViewer(viewport,onRest,ids,initial,edition){
         float touch=field*field*u_pointer.z*responsive;
         pixel+=delta/distance*7.0*touch;
         gl_Position=vec4(pixel.x/u_layout.x*2.0-1.0,1.0-pixel.y/u_layout.y*2.0,0.0,1.0);
-        float pulse=(1.0-smoothstep(.025,.16,abs(signal-(t-8.7)/1.08)))*step(0.0,signal)*ease((t-8.7)/.15)*(1.0-ease((t-9.7)/.3));
+        // On a staged drawing the first inputs are already settled before
+        // the last result. Trace them during assembly, then come to rest.
+        float staged=step(2.,signal);
+        signal-=2.*staged;
+        float traceStart=mix(8.7,6.9,staged);
+        float trace=(t-traceStart)/mix(1.08,2.92,staged);
+        float pulse=(1.0-smoothstep(.025,mix(.16,.11,staged),abs(signal-trace)))*step(0.0,signal)*ease((t-traceStart)/.15)*(1.0-ease((t-9.7)/.3));
         pulse=max(pulse,(1.0-smoothstep(.02,.14,abs(signal-u_signal/1.5)))*step(0.0,signal)*ease(u_signal/.18)*(1.0-ease((u_signal-1.5)/.3)));
+        pulse*=mix(1.,.38+.62*accent,staged);
         float size=mix(a_style.x,abs(pointSize),morph);
         gl_PointSize=max(1.25,size*3.1*u_layout.w*perspective*mix(.96,1.0,converge)*(1.0+touch*.045+pulse*.16+loose*.09+wake*.065));
         float surface=mix(a_style.w,mix(.64,1.0,ease((65.0-local.z)/130.0)),morph);

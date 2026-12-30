@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-91';
+import {cloudViewer} from './particles.js?v=prism-93';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -73,12 +73,12 @@ export const stories=[
    "Workspace"
   ],
   [
-   "在同一项目中评审设计要求、比较方案，追溯模型、计算书与图纸之间的关系。",
-   "Review requirements, compare designs and trace each revision across models, calculations and drawings."
+   "从自然语言改参到三维复核，让每个尺寸都能追溯到计算过程和规范条款。",
+   "Preview a design change in 3D and trace each dimension to its calculation and source clause."
   ],
   [
-   "负责 Web 与桌面端工程设计工作台的架构和全栈开发。工程师可以先让助手试算一次尺寸变更，查看约束余量，再决定是否更新模型。每次试算从当前表单取值，未采纳的建议不会覆盖手动修改。后台建模在断线后继续运行，提交结果时同时核对任务归属与设计版本。下方图解从一项尺寸变更开始，演示规范冲突和计算中途改版时的处理。",
-   "I designed and built a web and desktop engineering workspace. Engineers can preview a dimensional change and check the resulting margins before updating the model. Each preview uses the current form, so earlier suggestions cannot override manual edits. CAD jobs survive a disconnect. The service checks job ownership and the design revision before accepting a result. The walkthrough follows a single edit through conflicting specifications and a revision made while a job is running."
+   "我为工程设计团队开发了 Web 与桌面端大模型工作台。工程师在对话里提出改动，工作台以当前表单为准，列出需要修改的参数和必须保持的约束。试算后可叠加对比两版几何，查看受影响的零件、图纸与物料。工程师确认后才提交建模。断线重连可恢复进度，后台写入时再次校验任务归属与设计版本。",
+   "I built a web and desktop LLM workspace for engineering design. A proposed edit starts from the current form and separates requested changes from constraints to preserve. Engineers compare geometry overlays, inspect affected parts, drawings and materials, then decide whether to start a CAD job. Clients can reconnect without resubmitting. Before saving results, the service rechecks job ownership and the design revision."
   ],
   [
    "识别变更",
@@ -96,8 +96,8 @@ export const stories=[
  [
   "generation",
   [
-   "大模型生成与工具编排",
-   "LLM generation and tool orchestration"
+   "工程智能体与工具编排",
+   "Engineering agents and tool orchestration"
   ],
   [
    "工具编排",
@@ -108,8 +108,8 @@ export const stories=[
    "Translate a request into tool calls and check the result against source records or independent measurements."
   ],
   [
-   "在工程软件中，大模型把自然语言要求拆成查询与试算步骤，专用工具返回参数、单位和计算依据。工程师确认后，系统按依赖顺序更新模型与图纸，再独立测量导出件，检查配合间隙。数据分析原型沿用同一原则，模型提出查询计划，程序核对字段、权限和统计口径，计算结果可追溯到原始记录。",
-   "In engineering software, the model turns a request into lookups and proposed calculations. Tools return values, units and supporting evidence. After approval, the system updates the model and drawings in dependency order, then measures the exported part to verify fit. In a separate analytics prototype, the model proposes a query plan. Code checks fields, permissions and aggregation rules so each result can be traced to source records."
+   "把自然语言要求转成带单位的参数与约束，先澄清有歧义的指令，再并行执行互不依赖的规范查询与试算。工程数值由求解器给出，模型负责解释依据。图中的支座展示了从试算到标注的尺寸传递。下方以轴孔配合为例，逐步验证输入、工具依赖、审批条件和导出几何，检查实际间隙是否满足设计要求。",
+   "The agent resolves units, identifies fixed constraints and asks for clarification before dispatching independent lookups and calculations in parallel. Solvers supply the numbers. The model explains their basis. The bracket above shows a computed dimension carried into a drawing. The walkthrough uses a shaft and bore to test inputs, tool dependencies, approval and the clearance measured on exported geometry."
   ],
   [
    "解析需求",
@@ -139,8 +139,8 @@ export const stories=[
    "Build a knowledge base from technical documents, retrieve authorized revisions and verify each citation."
   ],
   [
-   "工程知识库按条款索引扫描件、跨页表格和修订记录，为每个参数保留原页位置、适用设备与生效日期。查询时先限定权限与版本，再合并编号、关键词和向量检索的结果，重排后逐项核对引文。若两份资料的适用条件不同，系统会标明分歧，供工程师查阅原页后判断。",
-   "I indexed clauses from scans, split tables and amendments, linking each parameter to its source page, applicable equipment and effective date. Search filters by access and revision before combining identifier, keyword and vector matches. The system reranks passages and checks each citation. When sources apply under different conditions, engineers can review the discrepancy against the original pages."
+   "从规范正文、跨页表格和修订记录搭建工程知识库。每个片段保留适用对象、版本与原页位置。按权限筛选后，合并关键词与向量检索结果，重排并逐项绑定引文。评测时分开检查版本、页码和证据完整性。即使找对了页面，缺少表头、单位或限制条件时也需要回到原文核对。",
+   "I built a knowledge base from specifications, split tables and amendments. Each passage retains its scope, revision and page coordinates. After access filtering, the system merges and reranks keyword and vector matches, then links claims to passages. I evaluate edition, location and evidence completeness separately. A hit on the right page can still omit a header, unit or condition needed to answer."
   ],
   [
    "原文定位",
@@ -294,8 +294,8 @@ export const stories=[
    "Search for plans that meet quality, equipment and resource limits, then test cost and risk under changing conditions."
   ],
   [
-   "在制造仿真中，先按完整批次验证质量估计，再对候选参数施加扰动。剔除质量或产量不达标的组合后，比较最不利工况下的风险和调整代价。在水处理与公用工程的离线调度中，用相同负荷回放不同策略，细化时间步长查找短时越限。下方可分别调整风险上限、检查采样间隔对调度判断的影响。",
-   "In manufacturing simulations I validated quality estimates on held-out batches, stressed candidate settings and rejected those that violated quality or throughput limits. I then compared worst-case risk against adjustment cost. For utility scheduling, I replayed competing strategies under the same loads and checked for short excursions at finer time steps. The two examples below let you change the risk limit and inspect how sampling affects a scheduling decision."
+   "在制造仿真中按完整批次验证质量模型，对候选参数施加扰动，再按最差工况下的质量风险和调节成本筛选方案。设备调度采用滚动优化，每轮根据新数据更新计划。用相同负荷回放不同策略时，有些方案耗电更少，关键指标超限却更久。下方可调整风险上限和采样间隔，观察哪些方案仍然可行。",
+   "I validate quality models on held-out batches and stress-test candidate settings before comparing worst-case quality risk with adjustment cost. For equipment scheduling, I replan as new readings arrive. Simulating the same loads under different policies revealed cases where energy use fell but violations lasted longer. Adjust the risk limit and sampling interval below to see which plans remain feasible."
   ],
   [
    "候选方案",
@@ -387,8 +387,8 @@ export const stories=[
    "Design dashboards, APIs and data models for live monitoring, shift handovers and traceable records."
   ],
   [
-   "开发生产监控与电子批记录系统，关联设备读数、人工录入、化验与交接记录。建批时固定表单版本，后续改版不改变已签数据。服务端阻止过期写入，审批前检查附件完整性。发生更正时，保留原值、原因与复核结论，并按依赖关系找出需要重新签收的交接明细。",
-   "I built monitoring and batch record software that connects instrument readings, operator entries, lab reviews and handoffs. Each batch keeps the form version it started with. The server rejects stale writes and checks attachment integrity before approval. Corrections preserve the original value, reason and review decision. Only affected handoff entries require new signatures."
+   "开发生产监控与电子批记录系统，将设备读数、人工录入和化验结果关联到工序交接。批次创建时锁定表单版本，历史读数和签名随原记录保留。更正一条读数时，系统追踪哪些交接项引用了它，只要求受影响的明细重新签收。审批前校验记录版本和附件，防止并发修改或替换附件后沿用原签核。",
+   "I built a production monitoring and batch record system linking instrument readings, operator entries and lab results to process handoffs. Each batch keeps its original form revision, readings and signatures. When a value changes, the system traces dependent handoffs and reopens only those items for sign-off. Revision and attachment checks prevent stale approvals after concurrent edits or file replacements."
   ],
   [
    "看板查询",
@@ -530,16 +530,16 @@ export const stories=[
 ];
 const descriptions=[
  [
-  "工程工作台左侧列出设计文件，中间预览机械臂模型，右侧显示校验项和任务进度",
-  "A design workspace with files on the left, a 3D robot arm in the center and validation checks and progress on the right"
+  "工作台以机械臂装配为例，左侧列出设计文件，中间标注模型尺寸，右侧同步显示校核结果与建模进度。",
+  "A workspace shows design files, a dimensioned robot-arm assembly and a linked panel for validation and modeling progress."
  ],
  [
-  "左侧的设计要求经大模型解析，建模工具按约束生成右侧带尺寸标注的零件",
-  "A language model interprets design requirements on the left and calls a CAD tool to generate the dimensioned part on the right"
+  "自然语言要求和规范汇入求解器，三项约束校核通过后，试算尺寸 96 与支座底板的标注相互核对。",
+  "A request and a specification feed a solver. After three constraint checks, the computed value of 96 is matched to the bracket base dimension."
  ],
  [
-  "检索结果标出原文段落 1 和表格行 2，回答中的两条引用分别指向对应证据",
-  "A highlighted paragraph and table row are numbered 1 and 2 to match the two citations in the answer"
+  "段落和表格分块入库，关键词与向量检索汇合后重排，回答中的两条引文分别指向原文段落和表格行。",
+  "A passage and a table enter the index. Keyword and vector matches merge and are reranked. Two citations trace the answer back to the source paragraph and table row."
  ],
  [
   "模型按与视频帧的匹配程度排列七条描述，正确描述位列第三",
@@ -592,16 +592,16 @@ const descriptions=[
 ];
 const captions=[
  [
-  "设计文件、三维预览与任务校验",
-  "Design files, 3D preview and task checks"
+  "装配预览与尺寸校核",
+  "Assembly preview and dimensional checks"
  ],
  [
-  "设计约束与三维模型生成",
-  "Design constraints and 3D model generation"
+  "约束求解与尺寸复核",
+  "Constraint solving and dimension checks"
  ],
  [
-  "文档检索与引文溯源",
-  "Evidence retrieval and citation tracing"
+  "混合检索与引文溯源",
+  "Hybrid search and citation tracing"
  ],
  [
   "图文匹配与候选排序",

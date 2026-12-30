@@ -45,7 +45,15 @@ export function cloud(topic){
       for(let Z=b+5;Z<f-2;Z+=5)point(r,Y,Z,0);
     }
   }
-  const g={point,line,path,box,tank,circle};
+  // Mark construction phases in drawing order. The renderer can then trace
+  // dependencies across panels without sorting the projected points by x.
+  let cursor=0;
+  function sweep(start,end){
+    const n=pts.length-cursor;
+    for(let i=0;i<n;i++)pts[cursor+i][4]=start+(end-start)*i/Math.max(n-1,1);
+    cursor=pts.length;
+  }
+  const g={point,line,path,box,tank,circle,sweep};
   if(topic==='sectionBase'||topic==='sectionTrial')sectionPreview(g,topic==='sectionTrial');
   else {lab(topic,g);plant(topic,g);modules(topic,g);engineering(topic,g);}
   if(topic==='contact'){
@@ -81,7 +89,7 @@ export function cloud(topic){
   }
   const scale=Math.min(619/(high[0]-low[0]),349/(high[1]-low[1]));
   for(const v of pts)for(let j=0;j<3;j++)v[j]=(v[j]-(high[j]+low[j])/2)*scale;
-  const model={pts,edges};
+  const model={pts,edges,sequenced:cursor>0};
   fields.set(topic,model);return model;
 }
 
@@ -135,8 +143,14 @@ function lab(topic,g){
       tank:(x,y,z,r,h,c)=>tank(...viewport([x,y,z]),r*.54,h*.54,c),
       box:(x,y,z,w,h,d,c)=>box(...viewport([x,y,z]),w*.54,h*.54,d*.23,c)
     });
+    g.sweep(.21,.54);
     // Workspace frame, navigator, prompt and pinned review panel.
-    rect(-199,0,0,400,252);rect(-199,0,-8,400,252,3);
+    // Clip the rear window against the overhanging review sheet in
+    // projected space. Its frame must not cut the progress indicator.
+    for(const z of [0,-8]){
+      const rise=(28-z)*.475*(.9+.436*.436/.9)/.88;
+      path([[201,80-rise,z],[201,0,z],[-199,0,z],[-199,252,z],[201,252,z],[201,217-rise,z]],z?3:1);
+    }
     for(const x of [-199,201])for(const y of [0,252])line([x,y,0],[x,y,-8],1);
     line([-199,229,0],[201,229,0]);line([-101,229,0],[-101,0,0],1);
     for(let j=0;j<3;j++)ring(-184+11*j,240,0,3.1,j?1:2);
@@ -152,7 +166,20 @@ function lab(topic,g){
     for(const [x,w] of [[-57,13],[-40,39],[5,27],[37,45]])line([x,35,1],[x+w,35,1],1);
     ring(159,35,1,11,2);path([[154,35,1],[159,40,1],[164,35,1]],2);line([159,39,1],[159,29,1],2);
     rect(-81,73,1,150,140,3);
-    rect(94,80,28,151,137);rect(94,80,22,151,137,3);
+    g.sweep(.01,.21);
+    // The arm pivots define the span, with witness lines anchored
+    // on their centre axes. The right rail inspects the highlighted span.
+    const y=220,z=27,axis=[-177,-41].map(x=>viewport([x,0,15])[0]);
+    for(const [j,x] of axis.entries()){
+      const sign=j?-1:1;
+      line([x,j?212:193,z],[x,y+5,z],3);
+      path([[x+6*sign,y-3,z],[x,y,z],[x+6*sign,y+3,z]],2);
+    }
+    line([axis[0],y,z],[axis[1],y,z],2);
+    path([[axis[1],y,z],[54,y,z],[80,176,z],[101,176,28]],2);
+    g.sweep(.54,.70);
+    rect(94,80,28,151,137);
+    path([[94,217,28],[94,217,22],[245,217,22],[245,80,22],[245,80,28]],3);
     line([94,194,28],[245,194,28],1);
     for(let j=0;j<3;j++){
       const y=176-j*26;
@@ -163,57 +190,102 @@ function lab(topic,g){
     }
     rect(107,94,28,124,9,1);
     for(let j=0;j<=8;j+=2)line([108,94+j,28],[193,94+j,28],2);
+    g.sweep(.70,.97);
   }
   if(topic==='generation'){
-    // Design specification, tool selection, then a dimensioned bearing support.
-    for(let k=0;k<3;k++)rect(-226+k*7,32+k*9,-k*10,87,127,k?0:1);
-    for(const [i,n] of [31,61,51,64,40,55,64,39].entries()){
-      const y=143-i*13;
-      line([-214,y,1],[-214+n,y,1],i===2?2:1);
+    // Read the request and the selected clause, calculate, check the
+    // constraints, then dimension the exported geometry independently.
+    const frame=(x,y,w,h,c=1)=>rect(x,y,0,w,h,c);
+    const pen=(q,c=1,z=0)=>path(q.map(([x,y,d=z])=>[x,y,d]),c);
+    const wire=(q,c=2)=>{pen(q,c);const [x,y]=q.at(-1),[u,v]=q.at(-2);
+      const a=Math.atan2(y-v,x-u),i=7*Math.cos(a),j=7*Math.sin(a);
+      pen([[x-i+j*.64,y-j-i*.64],[x,y],[x-i-j*.64,y-j+i*.64]],c);
+    };
+    // One nominal width appears in both the solver display and the
+    // measured export. Both annotations and the plate use the same value.
+    const span=96;
+    const widthTag=(x,y,z)=>{
+      const digits={
+        9:[[0,0],[8,0],[10,2],[10,15],[8,17],[2,17],[0,15],[0,10],[2,8],[10,8]],
+        6:[[10,17],[2,17],[0,15],[0,2],[2,0],[8,0],[10,2],[10,7],[8,9],[0,9]]
+      };
+      [...String(span)].forEach((d,i)=>pen(digits[d].map(([u,v])=>[x-13+16*i+u,y-8.5+v]),2,z));
+    };
+    // Prompt and source sheet.
+    pen([[-238,210],[-131,210],[-131,154],[-198,154],[-217,139],[-217,154],[-238,154],[-238,210]],1);
+    pen([[-218,196],[-214,186],[-203,182],[-214,178],[-218,168],[-222,178],[-232,182],[-222,186],[-218,196]],2);
+    for(const [i,n] of [50,42,31].entries())pen([[-195,193-11*i],[-195+n,193-11*i]],1);
+    wire([[-177,154],[-177,119]]);
+    pen([[-222,107],[-222,7],[-139,7],[-139,87],[-159,107],[-222,107]],1);
+    pen([[-159,107],[-159,87],[-139,87]],1);
+    for(let i=0;i<2;i++)pen([[-215,3-i*4],[-134+i*4,3-i*4],[-134+i*4,78-i*3]],3);
+    for(const [i,n] of [38,61,48,57,53,44].entries()){
+      const y=90-i*14;
+      pen([[-211,y],[-211+n,y]],i===3?2:1);
     }
-    // Keep the activation path legible at phone widths.
-    const layers=[[48,85,122,159],[30,67,104,141,178],[30,67,104,141,178],[48,85,122,159]];
-    const active=[1,2,3,2],X=i=>-77+i*48;
-    function connect(x,y,u,v,c){
-      const d=Math.hypot(u-x,v-y),dx=8*(u-x)/d,dy=8*(v-y)/d;
-      line([x+dx,y+dy,0],[u-dx,v-dy,0],c);
+    frame(-216,41,71,14,2);
+    g.sweep(.03,.22);
+    // A single request can depend on both inputs. The calculation is
+    // a separate tool, represented by its display, keys and operator pad.
+    pen([[-131,182],[-105,182],[-105,151]],2);
+    pen([[-139,48],[-105,48],[-105,151]],2);
+    ring(-105,151,0,4,2);
+    wire([[-101,151],[-70,151]]);
+    frame(-62,108,85,99,1);
+    pen([[-62,207],[-62,207,-7],[23,207,-7],[23,108,-7],[23,108]],3);
+    for(const y of [207,108])line([23,y,0],[23,y,-7],1);
+    frame(-53,172,67,28,1);
+    widthTag(-8,186,0);
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++)frame(-52+i*17,118+j*17,11,10,1);
+    frame(0,118,14,44,2);
+    pen([[3,138],[11,138]],2);pen([[3,143],[11,143]],2);
+    g.sweep(.22,.42);
+    // A pass through three explicit bounded ranges precedes model output.
+    wire([[-20,108],[-20,85]]);
+    frame(-74,0,118,76);
+    for(let i=0;i<3;i++){
+      const y=61-23*i,x=[-22,-36,-10][i];
+      pen([[-61,y],[6,y]],3);
+      for(const t of [-47,-1])pen([[t,y-5],[t,y+5]],1);
+      for(let t=-3;t<=3;t+=3)pen([[-47,y+t],[-1,y+t]],0);
+      ring(x,y,0,5,2);
+      ring(26,y,0,8,1);
+      pen([[22,y],[25,y-3],[31,y+4]],2);
     }
-    layers.forEach((ys,i)=>ys.forEach((y,j)=>{
-      const x=X(i),on=j===active[i];
-      ring(x,y,0,8,on?2:1);
-      if(on)ring(x,y,0,4,2);
-      point(x,y,0,on?2:1);
-      if(i<3)layers[i+1].forEach((v,k)=>{
-        if(Math.abs(y-v)<=38)connect(x,y,X(i+1),v,on&&active[i+1]===k?2:y===v?1:3);
-      });
-      if(!i)connect(-147,108,x,y,on?2:3);
-      if(i===3)connect(x,y,127,105,on?2:3);
-    }));
-    rect(119,28,0,118,154);line([119,164,0],[237,164,0],3);
-    for(let k=0;k<3;k++)ring(129+8*k,173,0,1.8,k===0?2:3);
-    // A part the solver can measure. Its front and rear contours share a bore.
-    const bracket=(x,y,z)=>[178+x,y,z];
+    wire([[44,38],[69,38],[69,111],[98,111]]);
+    g.sweep(.42,.63);
+    frame(105,2,142,205);line([105,184,0],[247,184,0],3);
+    for(let k=0;k<3;k++)ring(119+10*k,195,0,2.5,k===0?2:3);
+    pen([[192,195],[232,195]],1);
+    // The front and rear bearing faces share a bore. The horizontal
+    // dimension is bound to the base plate, not the floating control panel.
+    const bracket=(x,y,z)=>[175+x,y,z];
     for(const z of [-13,13]){
       const rim=[];
-      for(let j=0;j<=18;j++){
-        const a=Math.PI*j/18;
-        rim.push(bracket(28*Math.cos(a),111+28*Math.sin(a),z));
+      for(let j=0;j<=24;j++){
+        const a=Math.PI*j/24;
+        rim.push(bracket(36*Math.cos(a),119+36*Math.sin(a),z));
       }
-      path([bracket(34,75,z),...rim,bracket(-34,75,z)],z>0?1:3);
-      ring(178,111,z,14,2);
-      for(const dx of [-27,27])line(bracket(dx,76,z),bracket(dx,109,z),0);
+      path([bracket(42,74,z),...rim,bracket(-42,74,z)],z>0?1:3);
+      ring(175,119,z,18,2);
+      for(let dx=-32;dx<=32;dx+=6)line(bracket(dx,75,z),bracket(dx,95,z),0);
     }
-    for(let i=0;i<=10;i++){
-      const a=Math.PI*i/10;
-      for(const r of [14,28])line(bracket(r*Math.cos(a),111+r*Math.sin(a),-13),bracket(r*Math.cos(a),111+r*Math.sin(a),13),i%5?0:1);
+    for(let i=0;i<=16;i++){
+      const a=Math.PI*i/16;
+      for(const r of [18,36])line(bracket(r*Math.cos(a),119+r*Math.sin(a),-13),bracket(r*Math.cos(a),119+r*Math.sin(a),13),i%8?0:1);
     }
-    box(178,63,0,78,12,40,1);
-    for(const x of [139,217]){
-      line([x,61,20],[x,42,20],3);
-      const dx=x<178?8:-8;
-      path([[x+dx,47,20],[x,51,20],[x+dx,55,20]],2);
+    const left=175-span/2,right=175+span/2;
+    box(175,58,0,right-left,16,40,1);
+    g.sweep(.63,.82);
+    for(const x of [left,right]){
+      line([x,56,20],[x,32,20],3);
+      const dx=x===left?9:-9;
+      path([[x+dx,36,20],[x,41,20],[x+dx,46,20]],2);
     }
-    line([139,51,20],[217,51,20],2);
+    line([left,41,20],[157,41,20],2);
+    widthTag(175,41,20);
+    line([193,41,20],[right,41,20],2);
+    g.sweep(.82,.97);
   }
   if(topic==='vision'){
     for(let i=0;i<3;i++){
@@ -300,9 +372,13 @@ function modules(topic,g){
         rect(9,52,120,22,2);
       }
       tag(147,a?65:63,n);
-      path([p(162,a?65:63,4),at(-97,a?-68:89),at(-72,a?-74:17,12),at(-54,a?-74:-1,15)],2);
+      // The two cited fragments enter distinct rows of the same index.
+      const row=a?84:134;
+      path([p(163,a?65:63,5),at(-101,a?-68:89),at(-101,row-19),at(-88,row),at(-74,row,-26)],2);
+      stroke([[-82,row-5,-22],[-74,row,-26],[-82,row+5,-22]],2);
     }
 
+    g.sweep(.03,.24);
     // A three-tier search index below the lens, with ports and a dotted top.
     const rim=(y,r,a,b,c)=>{
       const count=Math.ceil((b-a)*r/4);
@@ -321,7 +397,15 @@ function modules(topic,g){
       rim(y+8,54,.31,1.29,2);
     }
     for(let r=7;r<63;r+=6)rim(76,r,0,tau,0);
-    for(let i=-2;i<=2;i++)stroke([[-9+i*8,74,0],[-9+i*5,40,5]],i===0?2:0);
+    g.sweep(.24,.36);
+    // Keyword and vector candidates travel up separate feeds. All hits
+    // share one reranking lens and keep their source anchors on output.
+    for(const x of [-26,20]){
+      stroke([[x,75,7],[x,40,12]],2);
+      stroke([[x-5,48,12],[x,40,12],[x+5,48,12]],2);
+      for(const d of [0,5])stroke([[x-5,76+d,7],[x+5,76+d,7]],2);
+    }
+    g.sweep(.36,.47);
     // Bevelled search lens. Two selected matches rise out of a field of candidates.
     const lens=(r,d,c,start=0,end=tau)=>{
       const count=Math.ceil((end-start)*r/4);
@@ -344,8 +428,9 @@ function modules(topic,g){
     for(const [i,[x,y]] of hits.entries()){
       path(Array.from({length:21},(_,j)=>at(x+10*Math.cos(tau*j/20),y+10*Math.sin(tau*j/20),17)),2);
       for(const t of [-2,0,2])stroke([[x-3,y+t,18],[x+3,y+t,18]],2);
-      stroke([[-54,i?-1:-74,15],[x-10,y,17]],2);
+      stroke([[x,40,12],[x,y+10,17]],2);
     }
+    g.sweep(.47,.72);
     // Keep the two routes separate through the answer and its references.
     const {pen,rect,rule,tag,p}=panel(122,-118,4,.13);
     for(let i=1;i<=2;i++)pen([[164,26,-6*i],[164+i*5,33,-6*i],[164+i*5,226+4*i,-6*i],[6,226+4*i,-6*i],[0,226,-6*i]],i===1?0:1);
@@ -363,6 +448,7 @@ function modules(topic,g){
       pen([[21,v+30],[25,v+34],[34,v+24]],2);
     }
     rule(14,206,137,0);
+    g.sweep(.72,.97);
   }
   if(topic==='efficiency'){
     box(0,0,0,204,10,204,1);box(0,50,0,169,8,169,3);
@@ -822,6 +908,7 @@ function sectionPreview(g,trial){
   rect(-120,12,329,33,3);
   edge(-104,21,-104,36,2);for(const [a,b] of [[-93,-54],[-47,20],[29,46],[54,112]])edge(a,28,b,28);
   ring(190,28,10,2);path([[185,29,0],[190,34,0],[195,29,0]],2);edge(190,34,190,23,2);
+  g.sweep(.01,.20);
   // Solid I section. Draw only the faces visible from above and from the right.
   // The front face is hatched, the two proposed extensions use the accent.
   const w=trial?120:100,a=w/2,x=-29,y=75,z=19,back=-38,h=104,t=14,b=8;
@@ -855,7 +942,9 @@ function sectionPreview(g,trial){
       for(const d of [2,6,10])edge(x+s*50,y+v+d,x+s*60,y+v+d,2,z);
     }
   }
+  g.sweep(.20,.50);
   dimension(x,y+h,w,back);
+  g.sweep(.50,.62);
   // The sheet and its orthographic section always follow the chosen width.
   const X=107,Y=72,Z=11;
   rect(X,Y,124,149,3,Z-7);rect(X,Y,124,149,1,Z);
@@ -865,6 +954,7 @@ function sectionPreview(g,trial){
   const join=trial?2:3;
   edge(42,152,82,152,join,0);
   arrow(82,152,-1,join,0);
+  g.sweep(.62,.72);
   const ref=profile.map(([u,v])=>[X+35+.37*u,139+.37*v,Z]);
   path([...ref,ref[0]],trial?2:1);
   for(let k=0;k<4;k++)edge(X+70,179-k*12,X+111-(k%2)*12,179-k*12,k===1&&trial?2:1,Z);
@@ -874,4 +964,5 @@ function sectionPreview(g,trial){
     else path([[X+14,v,Z],[X+17,v-3,Z],[X+22,v+4,Z]],2);
     edge(X+32,v+2,X+107-k*12,v+2,1,Z);edge(X+32,v-5,X+78,v-5,3,Z);
   }
+  g.sweep(.72,.97);
 }
