@@ -460,7 +460,8 @@ function create(host){
     if(elapsed<duration)queue();
   }
   function view(entries){
-    active=entries[0].isIntersecting;
+    // A fast scroll can deliver both exit and re-entry for this host at once.
+    active=entries[entries.length-1].isIntersecting;
     if(active){began=0;queue()}
     else {cancelAnimationFrame(request);request=0}
   }
@@ -477,7 +478,10 @@ function create(host){
       const run=pendingBuild;pendingBuild=null;run?.();
     });
   }
-  const proximity=new IntersectionObserver(([e])=>{near=e.isIntersecting;scheduleBuild()},{rootMargin:'180px 0px'});
+  const proximity=new IntersectionObserver(entries=>{
+    near=entries[entries.length-1].isIntersecting;
+    scheduleBuild();
+  },{rootMargin:'180px 0px'});
   proximity.observe(host);
   const io=new IntersectionObserver(view,{threshold:0});
   const ro=new ResizeObserver(resize);

@@ -1,5 +1,5 @@
-import {relatedStudy} from './archive.js?v=prism-83';
-import {plot,replay,dispose} from './ink.js?v=prism-83';
+import {relatedStudy} from './archive.js?v=prism-91';
+import {plot,replay,dispose} from './ink.js?v=prism-91';
 // Accuracy loss in basis points, computed before rounding displayed rates.
 // Both runs used the same 184,578 frames (see the linked result files).
 const int8Loss = [(95154 - 94182) * 10000 / 184578, (177535 - 176732) * 10000 / 184578];

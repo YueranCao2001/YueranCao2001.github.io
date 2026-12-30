@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-89';
+import {cloudViewer} from './particles.js?v=prism-91';
 import {cloud} from './workshop.js?v=prism-89';
 
 const keys=['aisle','survey','generation','retrieval','decisions','graphics','fleet','development','games','product','research','teaching','practice','honors','education'];
@@ -73,6 +73,8 @@ export function mountCareer(root,t){
   const headings=[...root.querySelectorAll('.current .fde-details')];
   const slots=new Map();
   const main=root.querySelector('[data-figure="aisle"]');
+  const rail=main.closest('.role-heading'),role=main.closest('.current');
+  let inlineScenes=narrow.matches;
   const cleanup=new AbortController(),listen=(el,type,cb)=>el.addEventListener(type,cb,{passive:true,signal:cleanup.signal});
   function sync(rec){
     const active=rec.inView&&!document.hidden;
@@ -109,7 +111,7 @@ export function mountCareer(root,t){
   }
   function select(i){
     const rec=slots.get(main);
-    if(narrow.matches)i=0;
+    if(inlineScenes)i=0;
     main.setAttribute('aria-label',labels[i]);
     if(rec.id===keys[i])return;
     rec.id=keys[i];rec.ready=false;
@@ -119,7 +121,7 @@ export function mountCareer(root,t){
   // Restored detail states and scroll anchoring must not override that click.
   let pinned=null,scrollFrame=0,lastScroll=scrollY;
   function current(){
-    if(narrow.matches)return 0;
+    if(inlineScenes)return 0;
     const top=Math.max(0,root.ownerDocument.querySelector('header')?.getBoundingClientRect().bottom||0)+12;
     const bottom=innerHeight-8,anchor=top+.33*(bottom-top);
     const open=headings.filter(el=>el.open);
@@ -144,7 +146,7 @@ export function mountCareer(root,t){
     select(current());
   }
   function track(){
-    if(scrollFrame||narrow.matches||!slots.get(main)?.inView||!headings.some(el=>el.open))return;
+    if(scrollFrame||inlineScenes||!slots.get(main)?.inView||!headings.some(el=>el.open))return;
     scrollFrame=requestAnimationFrame(()=>{
       scrollFrame=0;
       // Ignore sub-pixel scroll corrections caused by accordion layout.
@@ -160,8 +162,7 @@ export function mountCareer(root,t){
       pinned=null;select(current());
     }
   }));
-  listen(window,'scroll',track);listen(narrow,'change',refresh);
-  listen(window,'resize',refresh);
+  listen(window,'scroll',track);
   listen(document,'visibilitychange',()=>{if(!document.hidden)refresh();slots.forEach(sync)});
   listen(reduce,'change',()=>slots.forEach(r=>r.art?.show(r.id,true,reduce.matches)));
   // Only pin a column if its complete content fits below the navigation bar.
@@ -169,13 +170,18 @@ export function mountCareer(root,t){
   function fitRails(){
     const h=window.visualViewport?.height||innerHeight;
     for(const el of rails)el.toggleAttribute('data-unpinned',el.offsetHeight+114>h);
+    // Short desktop windows release the sticky rail. Keep each illustration
+    // with its chapter there, just as on a phone, instead of animating offscreen.
+    const short=!narrow.matches&&getComputedStyle(rail).position!=='sticky';
+    role.toggleAttribute('data-inline-scenes',short);
+    inlineScenes=short||narrow.matches;
+    refresh();
   }
   const ro=new ResizeObserver(fitRails);
   rails.forEach(el=>ro.observe(el));
   listen(window,'resize',fitRails);
   if(window.visualViewport)listen(window.visualViewport,'resize',fitRails);
   fitRails();
-  select(current());
   return ()=>{ro.disconnect();io.disconnect();cleanup.abort();cancelAnimationFrame(scrollFrame);slots.forEach(r=>r.art?.destroy());slots.clear()};
 }
 

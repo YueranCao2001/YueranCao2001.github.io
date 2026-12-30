@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-89';
+import {cloudViewer} from './particles.js?v=prism-91';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -178,8 +178,8 @@ function timeline(main,t){
   }
   reduce.addEventListener('change',endReveal);
   if(!reduce.matches&&'IntersectionObserver' in window){
-    reveal=new IntersectionObserver(([event])=>{
-      if(!event.isIntersecting)return;
+    reveal=new IntersectionObserver(events=>{
+      if(!events[events.length-1].isIntersecting)return;
       reveal.disconnect();
       if(!reduce.matches&&!chart.querySelector('button:focus')){
         chart.classList.add('timeline-in');
@@ -396,8 +396,8 @@ function timelineInk(chart,entries){
     }else active=null;
     queue();
   }
-  const viewport=new IntersectionObserver(([event])=>{
-    visible=event.isIntersecting;
+  const viewport=new IntersectionObserver(events=>{
+    visible=events[events.length-1].isIntersecting;
     syncPlayback();
   },{rootMargin:'0px 0px -6% 0px'});
   const resize=new ResizeObserver(measure);
@@ -467,7 +467,7 @@ function correspondence(main,t){
   board.onpointermove=board.onpointerdown=field.touch;board.onpointerleave=field.leave;board.onpointercancel=()=>field.leave();
   let inView=false;
   const visibility=()=>field.visible(inView&&!document.hidden);
-  const io=new IntersectionObserver(([e])=>{inView=e.isIntersecting;visibility()});
+  const io=new IntersectionObserver(events=>{inView=events[events.length-1].isIntersecting;visibility()});
   io.observe(board);
   document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',load);
   load();

@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-86';
+import {stack,mountStack} from './stack.js?v=prism-91';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -45,7 +45,7 @@ const tracks = [
     ],
     [
       "按输出用途划分模型和程序的职责。模型提取有来源的约束，求解器负责计算，导出的几何另行测量。对代码生成、信息抽取和多模态问答，分别采用执行测试、逐字段核验和分项评测。",
-      "Assign each output an independent check. Models extract constraints from source material, solvers compute dimensions and a separate measurement verifies the exported geometry. Test generated code by running it, check extracted fields against their sources and score multimodal tasks by step."
+      "Each output has its own check. Solvers calculate dimensions from documented constraints, and a separate measurement verifies the exported geometry. I test generated code by execution, check extracted fields against the source and score chart reading separately from calculation."
     ],
     [
       "上下文设计",
@@ -111,7 +111,7 @@ const tracks = [
     ],
     [
       "按预测时刻重建特征窗口，将最新可用读数作为比较基线。在完整留出试验或连续时段上，分工况、分步长测量幅度误差和转折滞后，判断预测是否留出足够的操作时间。",
-      "Reconstruct features at the forecast cutoff and use the last available reading as a baseline. Hold out trials or continuous periods and measure magnitude error and turning-point delays by operating condition and horizon."
+      "I reconstruct features at each forecast cutoff, using the latest reading as a baseline. On held-out trials or time periods, I compare forecast errors and peak timing by operating condition and forecast horizon."
     ],
     [
       "多源对齐",
@@ -177,7 +177,7 @@ const tracks = [
     ],
     [
       "对视频、点云和设备信号，先检验标定、坐标映射与时间同步，再分析检测和跟踪误差。评审方案时考虑遮挡、丢帧、低置信度与边缘推理延迟，明确哪些事件需要人工复核。",
-      "Check calibration, coordinates and timing across video, point clouds and equipment signals before assessing detection and tracking errors. Account for occlusion, dropped frames, low confidence and edge latency when deciding which events need human review."
+      "I verify calibration, coordinate mapping and timing across video, point clouds and equipment signals. Occlusion, dropped frames, low confidence and inference latency all affect which events need human review."
     ],
     [
       "感知跟踪",
@@ -242,8 +242,8 @@ const tracks = [
       "Research & experiments"
     ],
     [
-      "图文检索追踪候选排名，图表问答分别统计读数和计算错误。对量化、剪枝与蒸馏方案，分别比较精度、存储和推理延迟。服务压测进一步分离排队时间与模型执行时间。",
-      "Track ranks in image–text retrieval and separate reading errors from arithmetic errors in chart QA. Benchmark accuracy, storage and latency for quantization, pruning and distillation. Under load, measure queue time separately from model execution."
+      "图文检索比较正确描述的排名，图表问答分别统计读数和计算错误。评估模型优化方案时，在目标硬件上比较精度、存储和延迟。服务压测进一步区分排队时间与模型执行时间。",
+      "I compare retrieval ranks and separate chart-reading errors from arithmetic errors. For model optimization, I measure accuracy, storage and latency on the target hardware. Load tests distinguish queue time from model execution."
     ],
     [
       "表征对齐",

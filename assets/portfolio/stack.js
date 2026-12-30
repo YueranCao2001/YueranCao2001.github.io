@@ -5,7 +5,7 @@ const areas=[
     "SCADA · I/O",
     "SCADA · Closed-loop control · Interlocks · Simulation",
     "将多套装置接入统一中控平台，检查信号是否过期、控制指令是否来自获授权的回路。独立回读实际输出，用模拟器复现通信中断、互锁触发和手动接管，再到现场逐项复测。",
-    "Integrate multiple units into one control platform. Check signal freshness and command authority, verify outputs through independent readback, and reproduce link failures, interlocks and manual takeover in simulation before field tests.",
+    "I connect process units to a common control platform, check signal freshness and verify outputs independently. Before commissioning, I simulate lost connections, interlock activation and operator takeover.",
     "integration",
     "车间中控与联调",
     "Centralized control"
@@ -16,7 +16,7 @@ const areas=[
     "LLM · Agents",
     "LLM · Tool calling · Structured outputs · LangGraph",
     "把工程设计要求转成可检查的参数和约束。大模型检索规范、提出工具调用，求解器完成计算。执行前校验单位和权限，保存前核对设计版本，避免过期结果覆盖新方案。",
-    "Translate design requirements into verifiable constraints. The model retrieves specifications and proposes tool calls. A solver handles calculations. Unit and access checks precede execution, and a revision check prevents stale writes.",
+    "The model retrieves specifications and proposes tool calls. The solver checks design constraints. The service verifies units and permissions before execution and checks the design revision again before saving.",
     "generation",
     "工具编排与约束校验",
     "Tool orchestration"
@@ -49,7 +49,7 @@ const areas=[
     "SciPy · XGBoost",
     "NumPy · pandas · SciPy · scikit-learn · Ridge · ExtraTrees · XGBoost · LightGBM · CatBoost",
     "结合机理模型、回归与树模型预测过程变化，分析多个输入对同一指标的影响。用历史回放与仿真检验预测偏差如何改变可行方案、资源消耗和调节成本。",
-    "Combine physics-based models, regression and tree ensembles to estimate process changes and assess how several inputs affect one outcome. Replay and simulation show how forecast errors affect feasibility, resource use and adjustment costs.",
+    "I combine process models, regression and tree ensembles to assess how inputs affect a measured variable. Replay and simulation show how forecast errors change feasibility, resource use and adjustment costs.",
     "forecast",
     "时序预测",
     "Time-series forecasting"
@@ -60,7 +60,7 @@ const areas=[
     "SQL · PostgreSQL",
     "SQL · PostgreSQL · MySQL · SQLite · Redis",
     "用关系数据库管理设计版本、生产批次和时序记录，以缓存减轻重复查询负载。分别保存采样时间和结果可用时间，既能按批次追溯历史，也能还原预测当时的输入。",
-    "Store design revisions, production batches and time-series records in relational databases. Cache repeated queries. Keeping collection and availability times distinct supports both batch history and backtests using only data available at the time.",
+    "The database tracks design revisions, production batches and time series. Caching reduces repeat queries. Recording both collection and reporting times makes it possible to reconstruct the inputs available at each forecast.",
     "alignment",
     "多源数据对齐",
     "Data alignment"
@@ -82,7 +82,7 @@ const areas=[
     "Docker · Linux",
     "Docker · Linux · pytest · Playwright · GitHub Actions",
     "按现场条件打包模型、服务和依赖，验证离线安装与回退。将接口测试与浏览器操作对照，检查关键流程、异常输入与重启恢复，交接时提供可复测的验收步骤。",
-    "Package models, services and dependencies for the target environment. Verify offline installation and rollback. Pair API tests with browser workflows to check invalid inputs and restart recovery, then hand over repeatable acceptance tests.",
+    "I package models, services and dependencies for offline installation. API and browser tests cover invalid inputs, restart recovery and rollback. The handover includes repeatable acceptance tests for the target environment.",
     "deployment",
     "部署与交付",
     "Offline deployment"
@@ -93,7 +93,7 @@ const areas=[
     "Three.js · Unity",
     "Three.js · WebGL · OpenGL · Unity · VR · C# · CAD · STEP",
     "参数化建模保留部件依赖，三维剖切与测量用于核对配合间隙、干涉和检修空间。在 VR 场景中，对照手柄输入、物体状态与头显画面，定位选取与放置误差。",
-    "Parametric models preserve part dependencies. Section views and measurements reveal interference and access constraints. In VR, trace controller inputs through object state to the displayed frame to diagnose selection and placement errors.",
+    "Parametric models preserve part dependencies. Section views and measurements reveal interference and access constraints. In VR, I trace controller inputs through scene updates to the rendered frame to diagnose selection and placement errors.",
     "assembly",
     "参数化装配",
     "Parametric assembly"
@@ -347,7 +347,7 @@ export function mountStack(root,t){
  stage.onpointerleave=()=>{tx=0;ty=0;hover=-1;invalidate()};
  layouts.forEach((b,i)=>b.onclick=()=>layout(i));
  pause.onclick=()=>{stopped=!stopped;updateButton()};
- const ro=new ResizeObserver(refresh),io=new IntersectionObserver(([e])=>{active=e.isIntersecting;prev=0;invalidate()}),
+ const ro=new ResizeObserver(refresh),io=new IntersectionObserver(entries=>{active=entries[entries.length-1].isIntersecting;prev=0;invalidate()}),
  mo=new MutationObserver(palette);
  ro.observe(stage);io.observe(stage);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  motion.addEventListener('change',updateButton);document.addEventListener('visibilitychange',updateButton);

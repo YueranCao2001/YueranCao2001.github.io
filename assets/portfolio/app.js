@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-89';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-89';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-89';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-90';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-91';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-91';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-91';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-91';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -10,10 +10,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-83'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-83'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-91'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-89'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-91'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -61,7 +61,30 @@ const icon=(name)=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(
   pin:'<path class="facade" d="M19 9.25C19 13.5 12 20 12 20S5 13.5 5 9.25a7 7 0 0 1 14 0Z"/><path d="M19 9.25C19 13.5 12 20 12 20S5 13.5 5 9.25a7 7 0 0 1 14 0Z"/><circle cx="12" cy="9.25" r="2.55"/><path opacity=".7" d="M6.5 17.7C.2 19.4 5 22 12 22s11.8-2.6 5.5-4.3"/>',
 }[name]||'')+'</svg>';
 const routes=[['home','首页','Home'],['projects','作品','Projects'],['experience','经历','Experience'],['learning','笔记','Notes'],['contact','联系','Contact']];
-function translate(scope){if(lang!=='en')return;const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement?.closest('script,style,pre,[translate="no"]'))continue;const raw=node.nodeValue,key=raw.trim();if(words[key])node.nodeValue=raw.replace(key,words[key]);}for(const el of scope.querySelectorAll('*'))for(const attr of ['aria-label','title','alt','placeholder']){const value=el.getAttribute(attr);if(words[value])el.setAttribute(attr,words[value]);else if(attr==='aria-label'&&value?.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));}}
+function translate(scope){
+  if(lang!=='en')return;
+  // Skip subtrees that are already rendered in the requested language.
+  const walker=document.createTreeWalker(scope,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
+    acceptNode(node){
+      if(node.nodeType===Node.TEXT_NODE)return NodeFilter.FILTER_ACCEPT;
+      if(node.matches('script,style,pre,[translate="no"]'))return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_SKIP;
+    }
+  });
+  while(walker.nextNode()){
+    const node=walker.currentNode,raw=node.nodeValue,key=raw.trim();
+    if(key&&Object.prototype.hasOwnProperty.call(words,key))node.nodeValue=raw.replace(key,()=>words[key]);
+  }
+  const attrs=['aria-label','title','alt','placeholder'];
+  for(const el of scope.querySelectorAll('[aria-label],[title],[alt],[placeholder]')){
+    for(const attr of attrs){
+      const value=el.getAttribute(attr);
+      if(!value)continue;
+      if(Object.prototype.hasOwnProperty.call(words,value))el.setAttribute(attr,words[value]);
+      else if(attr==='aria-label'&&value.startsWith('复制邮箱：'))el.setAttribute(attr,'Copy email: '+value.slice(5));
+    }
+  }
+}
 function parseRoute(hash=location.hash){let raw='';try{raw=decodeURIComponent(hash.replace(/^#/,''))}catch{}const aliases={universe:'home',about:'home',top:'home',main:'home',work:'projects'};if(!raw){raw=document.body.dataset.initialView||'home';}if(['overview','method','results','evaluation-note','publication'].includes(raw))return{view:'surgclip',path:'',anchor:raw};if(raw.startsWith('showcase/')&&stories.some(s=>s[0]===raw.slice(9)))return{view:'home',path:raw.slice(9),anchor:'showcase'};if(raw==='skills')return{view:'home',path:'',anchor:'skills'};if(raw==='experience/timeline'||raw==='experience/practice'||raw==='experience/honors')return{view:'experience',path:'',anchor:raw.slice(11)};if(raw==='education')return{view:'experience',path:'',anchor:'education-section'};const slash=raw.indexOf('/'),first=slash<0?raw:raw.slice(0,slash),view=aliases[first]||first;if(raw==='experience/teaching')return {view:'experience',path:'',anchor:'teaching'};
 if(raw==='projects/archive')return {view:'projects',path:'',anchor:'project-archive'};
 if(raw==='projects/archive/software')return {view:'projects',path:'',anchor:'archive-software'};
@@ -581,8 +604,8 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     const stopStack=mountAtlas($('#skills'),t);
     const holder=$('#latest-notes');
     let unsubscribe;
-    const nearNotes=new IntersectionObserver(async ([entry])=>{
-      if(!entry.isIntersecting)return;
+    const nearNotes=new IntersectionObserver(async entries=>{
+      if(!entries[entries.length-1].isIntersecting)return;
       nearNotes.disconnect();
       try{
         await loadNotes();
@@ -599,7 +622,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-89').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-91').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();
@@ -661,7 +684,8 @@ function followReadingOnResize(){
     for(const x of [.5,.7,.3]){
       const el=document.elementFromPoint(innerWidth*x,y);
       if(!el||!main.contains(el))continue;
-      const target=el.closest(blocks)||el.closest('p,summary,li,h2,h3,figure,article');
+      // Inline artwork becomes a shared side view on wide screens. Anchor to its chapter.
+      const target=el.closest('.fde-details>.career-cloud')?.closest('details')||el.closest(blocks)||el.closest('p,summary,li,h2,h3,figure,article');
       if(!target||!main.contains(target)||getComputedStyle(target).position==='sticky')continue;
       const r=target.getBoundingClientRect();
       if(r.height>0 && r.top<=y && r.bottom>=y){

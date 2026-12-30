@@ -581,7 +581,11 @@ function createViewer(viewport,onRest,ids,initial,edition){
     uniforms={hall:gl.getUniformLocation(program,'u_hall'),fault:gl.getUniformLocation(program,'u_fault'),previous:gl.getUniformLocation(program,'u_previous'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
-  }catch{staticFallback();}
+  }catch{
+    // mount() calls show() immediately with the requested link state. Build
+    // the SVG there once, instead of first drawing the default connected view.
+    fallback=true;
+  }
   function draw(){
     if(!viewport||!initialized||fallback||!width||!height)return;
     report();
@@ -626,6 +630,9 @@ function createViewer(viewport,onRest,ids,initial,edition){
     if(!finished){
       elapsed+=delta;
       clock=formationTime(elapsed);
+      // A link change during assembly starts its own signal pulse. Let the
+      // shared resting check finish both clocks before releasing this frame.
+      if(clock>=10)finished=true;
     }
     lastFrame=now;
     if(morphing)morph=Math.min(1,morph+delta/transitionMs);
@@ -636,7 +643,6 @@ function createViewer(viewport,onRest,ids,initial,edition){
     if(!target&&pointer.amount<.004)pointer.amount=0;
     const resting=finished&&!morphing&&signalClock>=1.8&&!pointer.amount&&now>=pointer.until;
     draw();
-    if(!finished&&clock>=10){finished=true;stop();report();scheduleAuto();return;}
     if(morphing&&morph>=1){morphing=false;signalClock=0;report();}
     if(resting){stop();report();scheduleAuto();return;}
     frameId=requestAnimationFrame(frame);

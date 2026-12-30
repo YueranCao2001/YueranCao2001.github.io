@@ -2747,6 +2747,7 @@ html[lang=zh-CN] :is(.page-heading h1,.case-current h2,.intro-name h1,.flow-head
   .history-page .role-heading[data-unpinned],
   .history-page #experience-section .experience .role-heading[data-unpinned],
   .history-page :is(#practice,#honors,#education-section)>.section-mark[data-unpinned] {position:static}
+  .history-page:not(.no-scenes) .current[data-inline-scenes] .fde-details[open]>.career-cloud {display:block;margin:0 auto 14px;width:min(87%,310px)}
 }
 .history-page .career-cloud:has(.cloud-surface canvas[hidden]) .cloud-bar {display:none}
 

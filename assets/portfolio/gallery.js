@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-89';
+import {cloudViewer} from './particles.js?v=prism-91';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -938,7 +938,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     pause(still);choose(chapter,false,true);
   };
   const visibility=()=>{field.visible(visible&&!document.hidden);schedule()};
-  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;visibility()});
+  const io=new IntersectionObserver(entries=>{visible=entries[entries.length-1].isIntersecting;visibility()});
   io.observe(area);document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',change);
   pause(stopped);choose(chapter,false,true);
   return ()=>{if(viewer){viewer.close();viewer.onclose()}clearTimeout(timer);field.destroy();io.disconnect();document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',change)};
