@@ -1,4 +1,4 @@
-import {cloudViewer} from './particles.js?v=prism-83';
+import {cloudViewer} from './particles.js?v=prism-86';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -406,20 +406,20 @@ export const stories=[
  [
   "integration",
   [
-   "工业控制与系统联调",
-   "Industrial controls and commissioning"
+   "车间中控与多回路联调",
+   "Centralized control and loop commissioning"
   ],
   [
-   "系统联调",
-   "Integration"
+   "车间中控",
+   "Controls"
   ],
   [
-   "开发控制程序，接入既有系统，逐回路核对指令、控制器输出和现场响应。",
-   "Develop control software, integrate existing systems and verify each loop from command to controller output and process response."
+   "分批接入新旧控制程序，验证故障隔离、闭环响应与人工接管。",
+   "Integrate new and existing controllers in stages. Verify fault isolation, loop response and manual takeover."
   ],
   [
-   "多回路联调时，分别核实指令是否送达、控制器输出是否改变，以及现场过程何时响应。在默认回放中，应用在发出指令 1 秒后收到控制器应答，传感器在第 4 秒首次记录到变化。要定位这段延迟，还需独立回读控制器的实际输出，区分执行延迟、过程时滞和采样间隔。通过本地模拟器复现异常和手动切换过程，再按原条件现场复测，将可复现的问题纳入回归测试。",
-   "Commissioning each control loop means verifying receipt of a command, the resulting output and the physical response. In the default replay, the application receives the controller’s acknowledgment one second after sending the command. The sensor reading first changes four seconds after the command. An independent readback of the controller output helps separate execution delay from process lag and sampling intervals. I reproduce faults and manual-to-automatic transitions in a simulator, repeat the checks on site and turn reproducible failures into regression tests."
+   "车间内十余套装置的控制程序和采样周期各不相同。我负责开发新程序、适配既有系统，将各套装置分批接入统一中控平台。接入时统一信号定义，按采样周期设定读数有效期。装置失联时，暂停依赖该装置反馈的调节，保留其他独立回路的自动控制。对共用执行机构设置互锁，防止多个回路同时发出冲突指令。现场联调时，分别核对控制器应答、实际输出和过程响应，并验证人工接管后能否平稳切回自动控制。",
+   "More than a dozen process units use different control programs and sampling intervals. I develop control software, adapt existing programs and connect the units to a shared console in stages. Each signal has a consistent definition and a validity window based on its sampling interval. If one unit loses communication, only adjustments that depend on its feedback pause. Interlocks prevent conflicting commands to shared actuators. During commissioning, I verify acknowledgments, actual outputs and process responses separately, then test the return to automatic control after manual takeover."
   ],
   [
    "信号对齐",
@@ -668,6 +668,11 @@ export function gallery(t,detail=false,copy=''){
       <button class="previous-work" type="button" aria-label="${t('上一组','Previous topic')}">←</button>
       ${detail?'<span class="scene-title"></span>':'<a class="piece-title" href="#projects"></a>'}
       <button class="next-work" type="button" aria-label="${t('下一组','Next topic')}">→</button></div>
+      ${detail?`<div class="unit-views" role="group" aria-label="${t('中控示意图视角','Control system views')}" hidden>
+        <button type="button" data-mode="0">${t('车间总览','Overview')}</button>
+        <button type="button" data-mode="1">${t('模拟失联','Link loss')}</button>
+        <button type="button" data-mode="2">${t('单回路联调','Loop test')}</button>
+      </div>`:''}
     </figcaption>
   </figure>`;
   const strip=`<div class="topic-strip" role="group" aria-label="${t('切换场景','Change scene')}"><div class="topic-groups" role="group" aria-label="${t('方向','Field')}">${sections}</div><div class="topic-choices">${tabs}</div></div>`;
@@ -701,6 +706,39 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     }
   }
   const field=cloudViewer(area,()=>{ready=true;controls();schedule()});
+  let mode=0;
+  const panel=$('.unit-views'),options=Array.from(panel?.querySelectorAll('button')||[]);
+  const loopIndex=stories.findIndex(([id])=>id==='integration');
+  const scenes=[
+    [t('两路现场信号独立接入中控','Two units report to one console'),
+      t('两组装置分别接入中控，屏幕上两条趋势线对应两路独立的现场信号。','Two process units feed independent signals to the upper and lower plots on the control screen.')],
+    [t('上方装置失联，下方回路保持自动控制','Upper link lost. Only the affected loop pauses.'),
+      t('上方装置失联，趋势线停在最后一次有效读数，锁形标志表示暂停依赖该读数的调节。下方通路仍然工作。','The upper trace stops at its last valid sample. A lock marks suspended adjustments. The lower signal remains live.')],
+    [t(...captions[loopIndex]),t(...descriptions[loopIndex])]
+  ];
+  function renderScene(replay=false,snap=false){
+    const id=stories[chapter][0],plant=id==='integration';
+    if(panel)panel.hidden=!plant;
+    options.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===mode)));
+    const [caption,description]=plant?scenes[mode]:[t(...captions[chapter]),t(...descriptions[chapter])];
+    if(detail)$('.scene-title').textContent=caption;
+    area.setAttribute('aria-label',t('概念示意图。','Conceptual illustration. ')+description);
+    field.show(plant&&mode<2?'fleet':id,replay,snap,plant&&mode===1);
+  }
+  options.forEach((button,i)=>{
+    button.onclick=()=>{
+      if(mode===i)return;
+      mode=i;ready=false;pausedSelection=stopped;controls();
+      renderScene(false,stopped);
+    };
+    button.onkeydown=e=>{
+      const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:options.length-1}[e.key];
+      if(next===undefined)return;
+      e.preventDefault();e.stopPropagation();
+      const other=options[(next+options.length)%options.length];
+      other.focus();other.click();
+    };
+  });
   function choose(n,manual=true,init=false){
     const next=(n+stories.length)%stories.length;
     if(!init&&manual&&next===chapter){
@@ -708,6 +746,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
       return;
     }
     $('figcaption').setAttribute('aria-live',manual?'polite':'off');
+    if(next!==chapter)mode=0;
     chapter=next;
     if(!detail)homeChapter=chapter;
     const group=Math.floor(chapter/5);
@@ -745,15 +784,13 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
       for(const button of parent.closest('.work-catalog').querySelectorAll('[data-case]')){
         button.setAttribute('aria-pressed',String(button.dataset.case===id));
       }
-      $('.scene-title').textContent=t(...captions[chapter]);
     }else{
       const link=$('.piece-title');
       link.textContent=t(...entry[1])+' ↗';
       link.href='#projects/'+id;
     }
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)));
-    area.setAttribute('aria-label',t('概念示意图。','Conceptual illustration. ')+t(...descriptions[chapter]));
-    field.show(id,false,stopped||(init&&restoreFrame));
+    renderScene(false,stopped||(init&&restoreFrame));
     restoreFrame=false;
   }
   function pause(value){
@@ -796,7 +833,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     // Releasing a paused, snapped frame may synchronously signal its rest.
     // Reset the new playback state after that callback, before starting it.
     pause(false);ready=false;controls();
-    field.show(stories[chapter][0],true);
+    renderScene(true);
   };
   root.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;

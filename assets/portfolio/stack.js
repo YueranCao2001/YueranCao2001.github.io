@@ -1,5 +1,27 @@
 const areas=[
   [
+    "工业控制",
+    "Controls",
+    "SCADA · I/O",
+    "SCADA · Closed-loop control · Interlocks · Simulation",
+    "将多套装置接入统一中控平台，检查信号是否过期、控制指令是否来自获授权的回路。独立回读实际输出，用模拟器复现通信中断、互锁触发和手动接管，再到现场逐项复测。",
+    "Integrate multiple units into one control platform. Check signal freshness and command authority, verify outputs through independent readback, and reproduce link failures, interlocks and manual takeover in simulation before field tests.",
+    "integration",
+    "车间中控与联调",
+    "Centralized control"
+  ],
+  [
+    "大模型应用",
+    "LLM systems",
+    "LLM · Agents",
+    "LLM · Tool calling · Structured outputs · LangGraph",
+    "把工程设计要求转成可检查的参数和约束。大模型检索规范、提出工具调用，求解器完成计算。执行前校验单位和权限，保存前核对设计版本，避免过期结果覆盖新方案。",
+    "Translate design requirements into verifiable constraints. The model retrieves specifications and proposes tool calls. A solver handles calculations. Unit and access checks precede execution, and a revision check prevents stale writes.",
+    "generation",
+    "工具编排与约束校验",
+    "Tool orchestration"
+  ],
+  [
     "视觉语言模型",
     "Vision and text",
     "PyTorch · OpenCLIP",
@@ -124,7 +146,7 @@ export function mountStack(root,t){
  let seed=73921;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const dust=Array.from({length:165},()=>[rnd(),rnd(),rnd(),rnd()]);
- const filaments=Array.from({length:8},()=>Array.from({length:11},()=>[rnd()*2-1,rnd()*2-1,rnd(),rnd()]));
+ const filaments=Array.from({length:nodes.length},()=>Array.from({length:11},()=>[rnd()*2-1,rnd()*2-1,rnd(),rnd()]));
  const sphere=(count)=>Array.from({length:count},(_,i)=>{
    const v=2*(i+.5)/count-1,b=Math.sqrt(1-v*v),a=2.39996323*i;
    return [Math.cos(a)*b,v,Math.sin(a)*b,rnd()];
@@ -179,7 +201,7 @@ export function mountStack(root,t){
      const x=(u-.5)*w*(mobile?.5:.77),y=(v-.5)*h*.88;
      dot(ox+x,oy+y+3*Math.sin(clock*.55+u*50),.36+b*.82,soft,.12+s*.36)
    }
-   for(let i=0;i<8;i++){
+   for(let i=0;i<nodes.length;i++){
      const [x,y]=positions[i],dx=x-ox,dy=y-oy,len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
      const bend=(i%2?-1:1)*Math.min(len*.22,64)*scale,hot=strength[i];
      const [c,pulseColor,core]=shades[Math.round(hot*64)];
@@ -266,10 +288,12 @@ export function mountStack(root,t){
    const resized=ctx&&(canvas.width!==width||canvas.height!==height);
    if(resized){canvas.width=width;canvas.height=height;ctx.setTransform(dpr,0,0,dpr,0,0)}
    cx=w*.5;cy=h*.5;r=mobile?Math.min(w*.123,56):Math.min(w*.073,75);
-   const layout=mobile?[[.405,.105],[.595,.105],[.67,.341],[.67,.659],[.595,.895],[.405,.895],[.33,.659],[.33,.341]]:[[.299,.225],[.5,.192],[.701,.225],[.771,.5],[.701,.775],[.5,.808],[.299,.775],[.229,.5]];
+   const layout=mobile?
+     [[.405,.085],[.595,.085],[.645,.284],[.68,.5],[.645,.716],[.595,.915],[.405,.915],[.355,.716],[.32,.5],[.355,.284]]:
+     [[.303,.165],[.5,.192],[.697,.165],[.768,.38],[.768,.62],[.697,.835],[.5,.808],[.303,.835],[.232,.62],[.232,.38]];
    positions=layout.map(([a,b],i)=>{
      const x=w*a,y=h*b,node=nodes[i];
-     node.dataset.side=!mobile&&(i===1||i===5)?(i===1?'north':'south'):x>cx?'right':'left';
+     node.dataset.side=!mobile&&(i===1||i===6)?(i===1?'north':'south'):x>cx?'right':'left';
      node.style.left=x+'px';node.style.top=y+'px';
      node.style.setProperty('--space',Math.min(x,w-x)+'px');
      return [x,y]

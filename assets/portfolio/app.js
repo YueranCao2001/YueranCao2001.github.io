@@ -1,7 +1,7 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-85';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-83';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-66';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-83';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-86';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-86';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-86';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-86';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -13,7 +13,7 @@ async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-83'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-83'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-86'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -212,7 +212,7 @@ function home(){
     <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("从设计变更追溯规范与计算依据","Trace design changes to specs and calculations")}</p></a>
     <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("追踪尺寸变更对零件配合的影响","Trace how a dimension change affects fit")}</p></a>
     <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('监控与联调','Monitoring & integration')}</strong><p>${t("从控制指令追到现场响应，逐回路验证调节效果","Trace each control loop from command to physical response")}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('车间中控与联调','Centralized control')}</strong><p>${t("多套装置接入统一中控，逐回路验证现场响应","Integrate process units and verify each control loop")}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型实验','LLM experiments')}</span> →</a></div>${projectCard()}</section>
@@ -227,7 +227,7 @@ function projects(){
       <button type="button" data-case="workspace"><strong>${t('大模型工作台','LLM workspace')}</strong><span>${t('从设计规范到三维模型','From specifications to geometry')}</span></button>
       <button type="button" data-case="assembly"><strong>${t('参数化装配','Parametric assemblies')}</strong><span>${t('尺寸变更与装配间隙','Dimensions and fit')}</span></button>
       <button type="button" data-case="decisions"><strong>${t('生产优化与仿真','Process optimization')}</strong><span>${t('工艺约束下的方案比较','Comparison of feasible plans')}</span></button>
-      <button type="button" data-case="integration"><strong>${t('设备与系统联调','System integration')}</strong><span>${t('设备应答与实际响应','Acknowledgment and response')}</span></button>
+      <button type="button" data-case="integration"><strong>${t('车间中控与联调','Centralized control')}</strong><span>${t('多装置接入与故障隔离','Unit integration and fault isolation')}</span></button>
     </div>
     <section class="case-viewer" translate="no">
       ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}
@@ -524,7 +524,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
       return fig;
     };
     addCloud($('.current .role-heading',main),'aisle',true);
-    const modes=['survey','generation','retrieval','decisions','graphics','integration'];
+    const modes=['survey','generation','retrieval','decisions','graphics','fleet'];
     main.querySelectorAll('.current .fde-details').forEach((detail,i)=>{
       const fig=addCloud(detail,modes[i]);
       detail.querySelector('summary').after(fig);
@@ -599,7 +599,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
   if(current.view==='experience'){
     const root=main.querySelector('.history-page');
     let close;
-    import('/assets/portfolio/career.js?v=prism-83').then(({mountCareer})=>{
+    import('/assets/portfolio/career.js?v=prism-86').then(({mountCareer})=>{
       if(root.isConnected)close=mountCareer(root,t);
     }).catch(()=>root.classList.add('no-scenes'));
     cleanup=()=>close?.();

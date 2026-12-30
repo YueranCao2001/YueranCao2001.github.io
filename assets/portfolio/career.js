@@ -1,7 +1,7 @@
-import {cloudViewer} from './particles.js?v=prism-83';
-import {cloud} from './workshop.js?v=prism-83';
+import {cloudViewer} from './particles.js?v=prism-86';
+import {cloud} from './workshop.js?v=prism-86';
 
-const keys=['aisle','survey','generation','retrieval','decisions','graphics','integration','development','games','product','research','teaching','practice','honors','education'];
+const keys=['aisle','survey','generation','retrieval','decisions','graphics','fleet','development','games','product','research','teaching','practice','honors','education'];
 // A few reusable contexts are shared across the whole page, regardless of
 // how many chapters were opened or which language is selected.
 const renderers=[];
@@ -68,7 +68,7 @@ export function mountCareer(root,t){
     t('检索证据与引用核验','Retrieval and citation checks'),
     t('多回路控制与工况优化','Process control and optimization'),
     t('三维场景与空间布局','3D layout review'),
-    t('现场集成与信号回读','Integration and readback')
+    t('多套装置接入统一中控','Independent units on one console')
   ];
   const headings=[...root.querySelectorAll('.current .fde-details')];
   const slots=new Map();
@@ -184,7 +184,7 @@ export function mountCareer(root,t){
 const models = new Map();
 function careerModel(id){
   if(models.has(id))return models.get(id);
-  if(['generation','retrieval','decisions','graphics','integration'].includes(id))return cloud(id);
+  if(['generation','retrieval','decisions','graphics','fleet'].includes(id))return cloud(id);
   const pts=[],edges=[];
   const point=(x,y,z=0,c=1)=>pts.push([x,y,z,c]);
   function line(a,b,c=1){

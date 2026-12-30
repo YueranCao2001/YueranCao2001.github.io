@@ -1,7 +1,7 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-83';
-const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive"];
+import {cloud} from './workshop.js?v=prism-86';
+const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive","fleet"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
 const parked = new Map();
@@ -107,14 +107,15 @@ function createViewer(viewport,onRest,ids,initial,edition){
       left=Math.min(left,u);right=Math.max(right,u);
     }
     const width=right-left||1,height=roof-floor||1;
-    for(const [u,v,d,c] of model.pts){
+    for(const [u,v,d,c,phase,channel=0] of model.pts){
       // Undo camera foreshortening so technical drawings keep their measured proportions.
       const depth=-.51*d,zoom=1+depth/900,rx=u*zoom,ry=v*zoom;
       const rz=(depth*.955-ry*.22)/.960425,y=(ry*.955+depth*.22)/.960425;
       const x=rx*.98558477-rz*.16918235,z=rx*.16918235+rz*.98558477;
       const index=point(x,y,z,c===2,u< -94?1:u>94?2:0),p=points[index];
       p.size*=c===0?.64:c===2?1.13:.9;
-      const order=sequence(id,(u-left)/width,(.475*d-.88*v-floor)/height,clamp01(.5+v/349));
+      p.channel=channel;
+      const order=phase??sequence(id,(u-left)/width,(.475*d-.88*v-floor)/height,clamp01(.5+v/349));
       p.order=.8*order+(c===0?.2:c===3?.09:c===2?.055:0);
       if(c===2||c===3)p.signal=order;
     }
@@ -122,8 +123,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     points=oldPoints;
     return forms[i];
   }
-  // The largest scene uses 9497 points. A shared slot budget preserves the
-  // morph correspondence without generating all 15 models to compute the max.
+  // A shared slot budget keeps morphs consistent without eager model generation.
   let selected=Math.max(0,ids.indexOf(initial));
   const pointCount=ids.length===1?prepare(selected).points.length:10000;
   ({points,lines}=prepare(selected));
@@ -170,7 +170,27 @@ function createViewer(viewport,onRest,ids,initial,edition){
     for(let i=0;i<pointCount;i++){
       let x=0,y=0,a=0,b=0;
       const u=rand(),v=rand(),r=rand(),angle=tau*rand();
-      if(group===0){
+      if(group===11){
+        // A command and an acknowledgement lead the measured process response.
+        const row=Math.floor(3*u),offset=56*row-120;
+        x=444*v-222;
+        const elapsed=Math.max(0,x-offset);
+        y=(row-1)*77+14-(row<2?(elapsed>0&&elapsed<32?37:0):39*(1-Math.exp(-elapsed/60)*Math.cos(elapsed/42)));
+        if(r<.14&&row<2){x=offset+(r<.07?0:32);y=(row-1)*77+14-v*37}
+        if(r>.93){x=offset;y=(row-1)*77-5+v*55}
+        a=10;
+      }else if(group===10){
+        // Parallel telemetry rails collect at separate ports before the plant assembles.
+        const lane=u<.5?-1:1,y0=lane*58;
+        if(r<.22){
+          x=(v<.5?-1:1)*224+14*Math.cos(angle);y=y0+14*Math.sin(angle);
+        }else{
+          x=420*v-210;
+          const f=v*4%1;
+          y=y0+((r<.36)?0:lane*Math.max(0,1-Math.abs(2*f-1)*2.8)*42);
+          a=19*Math.sin(v*Math.PI);
+        }
+      }else if(group===0){
         // Forward pass: nodes and pulses moving along the links between layers.
         if(u<.48){
           const j=Math.floor(rand()*4),k=Math.floor(v*levels[j]);
@@ -229,7 +249,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     }
     motifs.set(group,data);return data;
   }
-  const currents=ids.map(id=>id==='contact'?3:edition?.flows[id]??Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
+  const currents=ids.map(id=>id==='fleet'?10:id==='integration'?11:id==='contact'?3:edition?.flows[id]??Math.floor(Math.max(0,galleryIds.indexOf(id))/5));
   const currentPhase=new Float32Array(4);
   function motion(group,t){
     const u=(t-.47)*1.85;
@@ -309,10 +329,19 @@ function createViewer(viewport,onRest,ids,initial,edition){
     return .5*(lift+land);
   }
 
+
+  // Switching the upper unit on/off retains the camera and both skids.
+  // Fade the route at its source, then update the corresponding trace.
+  let fault=0,previousFault=0;
+  const isolatePhase=()=>mix(previousFault,fault,ease(signalClock/1.08));
   function report(){
     const ready=finished&&!morphing;
     const state=canvas.dataset,scene=ids[selected],phase=ready?'ready':morphing?'morph':clock<1.8?'scatter':clock<6.3?'flow':'assembly';
     const interaction=pointer.amount>0?'active':'idle';
+    if(scene==='fleet'){
+      const link=fault?'isolated':'connected';
+      if(state.link!==link)state.link=link;
+    }else if(state.link)delete state.link;
     if(state.scene!==scene)state.scene=scene;
     if(state.phase!==phase)state.phase=phase;
     if(state.interaction!==interaction)state.interaction=interaction;
@@ -342,6 +371,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
       const p=source.samples[i],k=i*8;
       const progress=snapshot(p,k,initialAlpha,source.bridge,m);
       fromData[k+3]=mix(mix(fromData[k+3],source.mask[i],progress),bridgeDensity,carry.bridge)*carry.alpha;
+      if(p.channel)fromData[k+3]*=p.channel===1?1-isolatePhase():isolatePhase();
       fromData[k+4]=mix(fromData[k+4],p.size,progress)*carry.size;
       fromData[k+5]=mix(mix(fromData[k+5],Number(p.accent),progress),1,carry.tint);
       fromData[k+6]=mix(fromData[k+6],p.tank?1:0,progress);
@@ -365,15 +395,17 @@ function createViewer(viewport,onRest,ids,initial,edition){
     viewport.querySelector('svg')?.remove();
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
     svg.setAttribute('viewBox','0 0 720 442');svg.setAttribute('aria-hidden','true');
-    const a=forms[selected].model.pts,xy=a.map(([x,y])=>(x+360).toFixed(1)+' '+(y+221).toFixed(1));
+    const a=forms[selected].model.pts;
+    const shown=i=>!a[i][5]||a[i][5]===(fault?-1:1);
+    const xy=a.map(([x,y])=>(x+360).toFixed(1)+' '+(y+221).toFixed(1));
     for(const accent of [false,true]){
       const node=document.createElementNS(ns,'path');
-      node.setAttribute('d',lines.filter(l=>l[2]===accent).map(([a,b])=>'M'+xy[a]+'L'+xy[b]).join(''));
+      node.setAttribute('d',lines.filter(l=>l[2]===accent&&shown(l[0])&&shown(l[1])).map(([a,b])=>'M'+xy[a]+'L'+xy[b]).join(''));
       node.setAttribute('fill','none');node.setAttribute('stroke',accent?'var(--accent)':'var(--sea)');
       node.setAttribute('stroke-width',accent?'2.1':'1.3');svg.append(node);
     }
     const dots=document.createElementNS(ns,'path');
-    dots.setAttribute('d',xy.map(coord=>'M'+coord+'h.1').join(''));
+    dots.setAttribute('d',xy.filter((_,i)=>shown(i)).map(coord=>'M'+coord+'h.1').join(''));
     dots.setAttribute('stroke','var(--sea)');dots.setAttribute('stroke-width','1.8');dots.setAttribute('stroke-linecap','round');
     svg.append(dots);viewport.prepend(svg);report();
   }
@@ -381,13 +413,11 @@ function createViewer(viewport,onRest,ids,initial,edition){
   // Upload a scene only on first display. The transition source keeps the shared point count.
   function upload(form){
     mapSlots(form);
-    const centers=[[0,-44],[-137,100],[147,104]];
     const data=new Float32Array(pointCount*18);
     form.bridge=motif(currents[selected]);
       for(let i=0;i<pointCount;i++){
         const present=form.mask[i],p=form.samples[i];
-        const[cx,cz]=centers[p.tank],azimuth=Math.atan2(p.z-cz,p.x-cx);
-        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,azimuth,Number(p.accent),p.tank,p.order,p.signal],i*18);
+        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,p.channel,Number(p.accent),p.tank,p.order,p.signal],i*18);
         for(let j=0;j<4;j++)data[i*18+14+j]=form.bridge[i*4+j];
       }
       form.vertexBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,form.vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -420,12 +450,13 @@ function createViewer(viewport,onRest,ids,initial,edition){
       uniform float u_morph;
       uniform vec4 u_current;
       uniform float u_signal;
+      uniform float u_fault;
       uniform mediump float u_lines;
       varying vec4 v_color;
       // Zero velocity and acceleration at each boundary keep the overlapping stages soft.
       float ease(float x){x=clamp(x,0.0,1.0);return x*x*x*(x*(x*6.0-15.0)+10.0);}
       void main(){
-        float phase=a_seed.x,delay=a_seed.y,pointSize=a_seed.z,azimuth=a_seed.w;
+        float phase=a_seed.x,delay=a_seed.y,pointSize=a_seed.z,channel=a_seed.w;
         float accent=a_meta.x,tank=a_meta.y,order=a_meta.z,signal=a_meta.w,t=min(u_time,10.0);
         float side=step(.5,tank),right=step(1.5,tank),ribbon=tank-1.0;
         vec3 center=vec3(mix(0.0,mix(-137.0,147.0,right),side),0.0,mix(-44.0,mix(100.0,104.0,right),side));
@@ -503,7 +534,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
         if(u_lines>.5){
           float reveal=ease((u_morph-.687-.202*enterX)/.111);
           if(u_lines>1.5){
-            float previous=ease((u_previous.x-.687-.202*exitX)/.111);
+            float previous=ease((u_previous.x-.687-.202*exitX)/.111)*a_from.w;
             reveal=previous*u_previous.z*(1.0-ease((u_morph+u_previous.y-.116*exitX)/.105));
           }
           alpha*=mix(.43,.7,accent)*ease((t-6.8)/1.9)*ease((converge-.86)/.14)*settle*reveal;
@@ -512,6 +543,12 @@ function createViewer(viewport,onRest,ids,initial,edition){
         // Match opacity through the shared motif even for sparse diagrams.
         float coverage=mix(a_from.w,step(0.0,pointSize),morph);
         alpha*=mix(coverage,${bridgeDensity},max(.78*loose,.82*(1.0-converge)));
+        if(abs(channel)>.5 && u_lines<1.5){
+          float isolate=smoothstep(.28*order,.7+.28*order,u_fault);
+          float shown=channel>0.0?1.0-isolate:isolate;
+          alpha*=mix(1.0,shown,morph*converge);
+          if(channel<0.0)ink=mix(ink,mix(vec3(.75,.27,.03),vec3(1.,.70,.34),u_night),morph*converge);
+        }
         v_color=vec4(ink,alpha);
       }`;
     const fragmentSource=`
@@ -534,7 +571,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
-    uniforms={previous:gl.getUniformLocation(program,'u_previous'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
+    uniforms={fault:gl.getUniformLocation(program,'u_fault'),previous:gl.getUniformLocation(program,'u_previous'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
   }catch{staticFallback();}
@@ -544,6 +581,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     gl.uniform1f(uniforms.night,document.documentElement.dataset.theme==='dark'?1:0);
     gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(uniforms.layout,width,height,Math.min(width/720,height/442)*(edition?1.032:1),(canvas.width/width)*Math.min(1.05,Math.max(edition ? .63 : .72,width/660)));gl.uniform1f(uniforms.time,clock);gl.uniform1f(uniforms.morph,morph);
     gl.uniform1f(uniforms.signal,signalClock);
+    gl.uniform1f(uniforms.fault,isolatePhase());
     gl.uniform4fv(uniforms.current,motion(currents[selected],clock<10?clock*.148:morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);
@@ -619,13 +657,23 @@ function createViewer(viewport,onRest,ids,initial,edition){
       resizer.observe(viewport);
       observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     },
-    show(key,replay=false,snap=false){
+    show(key,replay=false,snap=false,offline=false){
       const i=ids.indexOf(key);if(i<0)return;
       prepare(i);
+      const nextFault=Number(key==='fleet'&&offline);
+      if(initialized&&key==='fleet'&&i===selected&&fault!==nextFault&&!replay&&!snap&&!paused&&!fallback&&!reduceMotion.matches){
+        previousFault=finished&&!morphing?isolatePhase():nextFault;
+        fault=nextFault;reported=false;signalClock=0;
+        draw();start();return;
+      }
       if(forms[i].points.length>pointCount){
         selected=i;lines=forms[i].lines;staticFallback();return;
       }
-      if(initialized&&i!==selected&&!snap&&!fallback&&!replay){changeForm(i);return}
+      if(initialized&&i!==selected&&!snap&&!fallback&&!replay){
+        changeForm(i);
+        previousFault=fault=nextFault;draw();return;
+      }
+      previousFault=fault=nextFault;
       initialized=true;resetPointer();stop();selected=i;
       ({points,lines}=forms[i]);outgoing=null;morph=1;morphing=false;signalClock=1.8;reported=false;
       finished=paused||snap||reduceMotion.matches;

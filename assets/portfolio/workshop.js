@@ -1,7 +1,9 @@
 // Parametric point sets in arbitrary units. All illustrations are schematic.
+import {fleetModel} from './fleet.js?v=prism-86';
 const fields=new Map();
 export function cloud(topic){
   if(fields.has(topic))return fields.get(topic);
+  if(topic==='fleet'){fields.set(topic,fleetModel());return fields.get(topic)}
   const pts=[],edges=[];
   function point(x,y,z,c=1){
     const a=.9*x-.436*z,d=.436*x+.9*z;
