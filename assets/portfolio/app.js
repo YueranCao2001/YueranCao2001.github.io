@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-91';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-91';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-91';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-91';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-92';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-92';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-92';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -238,7 +238,7 @@ function home(){
     <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('车间中控与联调','Centralized control')}</strong><p>${t("多套装置接入统一中控，逐回路验证现场响应","Integrate process units and verify each control loop")}</p></a>
     </section>
     ${atlas(t)}
-    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型实验','LLM experiments')}</span> →</a></div>${projectCard()}</section>
+    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型训练与评测','LLM training and evaluation')}</span> →</a></div>${projectCard()}</section>
     <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} →</a></div><div id="latest-notes"></div></section>
   </div>`;
 }
@@ -261,7 +261,7 @@ function projects(){
 function projectSections(){
   return `${diagrams(t,stories)}
     <nav class="catalog-jumps after-workflow" aria-label="${t('继续浏览作品','More work')}">
-      ${[['research','研究论文','Publications'],['experiments','大模型实验','LLM experiments'],['archive','项目索引','Project index']].map(([path,cn,en])=>'<a href="#projects/'+path+'">'+t(cn,en)+'<span aria-hidden="true">↓</span></a>').join('')}
+      ${[['research','研究论文','Publications'],['experiments','大模型训练与评测','LLM training and evaluation'],['archive','项目索引','Project index']].map(([path,cn,en])=>'<a href="#projects/'+path+'">'+t(cn,en)+'<span aria-hidden="true">↓</span></a>').join('')}
     </nav>
     <section class="home-section" id="public-research"><div class="section-heading"><h2>${t('研究论文','Publications')}</h2></div>${projectCard()}</section>
     <section id="public-evaluation" class="home-section evidence" translate="no">
@@ -272,7 +272,7 @@ function projectSections(){
         ${resultTrace('Kaggle-EV-Purchase-Prediction',t,[t('电动汽车购买意向预测','Predicting electric vehicle purchase intent'),t('在合成数据中发现收入数位与标签之间的关联。通过分层五折验证，逐折计算训练集内的收入频率，并分别评估数位特征、频率编码和概率融合。公开榜 ROC-AUC 从 0.94111 升至 0.94439。这类规律可能来自数据生成过程，无法据此推断真实购买行为。','I found a signal in individual income digits in the synthetic data. I evaluated digit features, fold-local frequency encoding and probability blending separately using stratified five-fold validation. Public leaderboard ROC-AUC rose from 0.94111 to 0.94439. The pattern may reflect the data generator and does not establish a link to real purchasing behavior.')])}
       </div>
     </section>
-    <section id="public-experiments" class="home-section lab-link" translate="no"><div class="section-heading"><h2>${t('大模型实验','LLM experiments')}</h2>
+    <section id="public-experiments" class="home-section lab-link" translate="no"><div class="section-heading"><h2>${t('大模型训练与评测','LLM training and evaluation')}</h2>
       <button class="fold-section" type="button" aria-expanded="true" aria-controls="llm-studies"></button></div>
       <div class="reading-grid" id="llm-studies">${studyLinks()}</div>
       <a href="#learning/practice%2FREADME.md">${t('浏览实验记录','Explore the experiments')} ↗</a></section>
@@ -293,24 +293,24 @@ const studyFindings={
     "An outage spanning two weeks contributes time to both weekly reports but counts as one event overall. I combined model-generated plans with fixed rules behind a read-only interface. In the sixth evaluation round, I tested both approaches on 40 questions about 37 new synthetic records. The constrained system answered 36 correctly, compared with 25 for SQL generated against a weekly view."
   ],
   "chart-vlm": [
-    "用 24 对合成图表区分微调和程序校验的贡献。统一回答格式后，LoRA 微调使答对题数从 35/48 增至 44/48，净增的 9 道均来自无数值标签的图表。按像素位置校验读数后，两版模型在原题回放中均为 48/48，在同一绘图程序另行生成的 24 张新图上均为 24/24。",
-    "On 24 pairs of synthetic charts, LoRA raised the score from 35/48 to 44/48 with the answer format held constant. The entire gain came from charts without printed values. With a separate pixel-based check, both models scored 48/48 on a replay of those questions and 24/24 on new charts from the same renderer."
+    "冻结语言侧适配器，只在 Qwen3-VL-2B 的视觉特征合并层训练 LoRA。统一回答格式后，24 对合成图表的答对题数从 35/48 增至 44/48，增益全部来自未标数值的图表。加入像素读数校验，两版模型在原题回放中均为 48/48，在同一绘图程序生成的新图上均为 24/24。",
+    "I froze the language adapter and trained LoRA only on the visual feature merger of Qwen3-VL-2B. With answer formatting held constant, correct answers rose from 35/48 to 44/48, all gains on charts without printed values. A separate pixel check brought both models to 48/48 on replay and 24/24 on new charts from the same renderer."
   ],
   "intent-routing": [
-    "同时衡量分类质量和误接风险。QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 升至 98.34%，但在 200 条域外请求中，误接数也从 2 条增至 4 条。",
-    "Routing quality depends on recognizing supported intents and declining unsupported requests. QLoRA raised macro F1 from 95.60% to 98.34% on 330 in-scope queries. False accepts rose from 2 to 4 on 200 out-of-scope queries."
+    "用 4 位 QLoRA 微调 Qwen3-4B，在训练集中加入与已支持意图相似的域外请求。330 条域内请求的宏平均 F1 从 95.60% 升至 98.34%，误拒从 6 条降至 1 条。另测 200 条域外请求，误接从 2 条增至 4 条。",
+    "I fine-tuned Qwen3-4B with 4-bit QLoRA, including unsupported requests that resembled valid intents. On 330 in-scope queries, macro F1 rose from 95.60% to 98.34% and false rejections fell from six to one. On 200 out-of-scope queries, false accepts rose from two to four."
   ],
   "sft-extraction": [
-    "按整条记录评估抽取质量，三个字段都正确才计入通过。在 64 条合成通知中，DPO 模型完全匹配 40 条，继续监督微调后增至 59 条。原文缺失的 28 个字段均正确留空。",
-    "The evaluation checks complete records and missing information. The DPO model matched all three fields in 40 of 64 synthetic notices. Further supervised fine-tuning raised that count to 59 and left all 28 unsupported fields blank."
+    "用 LoRA 对 Qwen3-0.6B 做两轮监督微调。只对目标 JSON 和结束符计算损失，第二轮混入字段缺失、地点易混淆的样本。测试 64 条合成通知，三个字段均正确的记录从 DPO 基线的 40 条增至 59 条，28 个缺失字段全部正确留空。",
+    "I ran two rounds of supervised LoRA fine-tuning on Qwen3-0.6B, computing loss only on the target JSON and end token. The second round added missing fields and distracting locations. On 64 synthetic notices, all three fields matched in 59 cases, up from 40 for the DPO baseline. The model left all 28 missing fields blank."
   ],
   "industrial-maintenance": [
     "留出一台设备的 64 条工单，检验模型在未参与训练的设备上的表现。保持模型权重不变，清除缺少原文依据的部件名或告警码后，五个字段全部匹配的工单从 38 条增至 41 条。",
     "I tested 64 work orders from a machine held out of training. With model weights fixed, removing unsupported part names and alarm codes increased the number of records that matched all five reference fields from 38 to 41."
   ],
   "rag-baseline": [
-    "围绕虚构的售后政策设计 12 对同义问题。评审模型在不知道回答来源的情况下核查内容完整性和引文依据。直接生成的回答有 13/24 通过，结构化流程有 24/24 通过，结果尚待独立人工复核。",
-    "A model judge checked answer completeness and citation support for 12 pairs of questions about fictional after-sales policies. Without knowing which pipeline produced each answer, it accepted 13 of 24 direct answers and all 24 from the structured pipeline. Independent human review is pending."
+    "用多版本模拟售后政策搭建本地知识库，通过 BM25 检索条款，比较直接生成与先提取证据再作答的效果。针对 12 对同义问题，评审模型盲评答案完整性和引文依据。两种方法分别通过 13/24 和 24/24，尚未做独立人工复核。",
+    "I built a local knowledge base of fictional policy revisions and used BM25 to retrieve clauses. On 12 pairs of paraphrased questions, a blind model judge checked completeness and citation support. It accepted 13 of 24 direct answers and all 24 answers from the evidence-first pipeline. The results await independent human review."
   ],
   "local-inference": [
     "两组测试各完成 80 次请求，平均每秒提交 1.25 次。将均匀提交改为每 3.2 秒集中提交 4 次，客户端排队时间的第 90 百分位数从 7.24 毫秒升至 1,482.70 毫秒。另做过载测试，分别统计完成、超时和队列已满时拒绝的请求，跟踪突发流量结束后的积压消退时间。",
@@ -318,7 +318,10 @@ const studyFindings={
   ]
 };
 function studyLinks(){
-  return projectIndex().map((p,i)=>{
+  // Lead with training results here while preserving the order of the learning map.
+  const priority=new Map(['sft-extraction','intent-routing','chart-vlm'].map((id,i)=>[id,i]));
+  const rank=p=>priority.get(p.id)??priority.size;
+  return [...projectIndex()].sort((a,b)=>rank(a)-rank(b)).map((p,i)=>{
     const result=Object.hasOwn(studyFindings,p.id)?t(...studyFindings[p.id]):p.description?.[lang];
     const link='#learning/'+encodeURIComponent(p.page);
     const overview=p.overviewPage?'<a href="#learning/'+encodeURIComponent(p.overviewPage)+'">'+t('项目概览','Overview')+' ↗</a>':'';
@@ -331,7 +334,7 @@ function studyLinks(){
 function historyExtras(t){
  const pieces=[
   ['SurgClip · 第一作者','SurgClip · First author','CSCWD 2026','将手术阶段识别转化为图文检索任务。冻结 CLIP 主干，仅训练轻量适配器，按每帧画面与七条阶段描述的相似度排序。在全部 184,578 帧（含训练帧）上，Top-1 准确率从 17.77% 提升至 51.55%。INT8 量化使适配器文件缩小 74.7%，但在同一台 CPU 上，适配器的单次推理耗时反而增加。另行估算乘积量化后的向量存储开销。','Framed surgical phase recognition as a retrieval task, ranking seven descriptions per frame. With the CLIP backbone frozen, training a lightweight adapter raised Top-1 accuracy from 17.77% to 51.55% across 184,578 frames, including training frames. INT8 quantization shrank the adapter file by 74.7% but increased latency per adapter call on the same CPU. Also estimated storage requirements for product-quantized embeddings.','#surgclip'],
-  ['大模型微调与评测','LLM fine-tuning and evaluation',t('独立实验','Independent experiments'),'设计多模态微调、信息抽取、跨域迁移和检索问答的对照实验。评估意图识别时，将分类效果和误接风险分开衡量。QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 提升至 98.34%，但 200 条域外请求中的误接数也从 2 条增至 4 条。另在本地推理服务上固定平均请求速率，测量突发流量对排队延迟的影响。','Designed controlled experiments on multimodal fine-tuning, information extraction, domain transfer and retrieval-augmented question answering. In intent routing, QLoRA raised macro F1 from 95.60% to 98.34% on 330 supported requests. False accepts rose from two to four on 200 unsupported requests. A separate load test held the average request rate constant to isolate how traffic bursts affected queuing delays on a local inference server.','#projects/experiments'],
+  ['大模型微调与评测','LLM fine-tuning and evaluation',t('独立实验','Independent experiments'),'训练文本和视觉语言模型的 LoRA 适配器，设计信息抽取、图表问答、跨域迁移与检索问答的对照实验。评估意图识别时，将分类效果和误接风险分开衡量。QLoRA 微调后，330 条域内请求的宏平均 F1 从 95.60% 提升至 98.34%，但 200 条域外请求中的误接数也从 2 条增至 4 条。另在本地推理服务上固定平均请求速率，测量突发流量对排队延迟的影响。','Trained LoRA adapters for language and vision–language models and compared extraction, chart reading, domain transfer and retrieval-augmented question answering against fixed baselines. In intent routing, QLoRA raised macro F1 from 95.60% to 98.34% on 330 supported requests. False accepts rose from two to four on 200 unsupported requests. A separate load test held the average request rate constant to isolate how traffic bursts affected queuing delays on a local inference server.','#projects/experiments'],
   ['机器学习与模型效率','Machine learning and model efficiency',t('竞赛与模型实验','Competitions and benchmarks'),'在法律文本实体识别中，固定学生模型参数量为 6,640 万，比较两种蒸馏策略。仅蒸馏教师输出时，测试集 F1 为 0.5122。采用结合中间层表征和标签监督的两阶段蒸馏后，F1 达到 0.6361。另行评估剪枝与量化对准确率、模型体积和 CPU 延迟的影响。在电动汽车购买预测的分层五折验证中，仅用每折的训练数据计算频率特征，避免信息泄漏。集成模型的公开榜 ROC-AUC 达到 0.94439。','Compared distillation strategies for named entity recognition in legal texts using the same 66.4M-parameter student model. Two-stage training with intermediate representations and entity labels raised test F1 from 0.5122 for logits-only distillation to 0.6361. Separately benchmarked accuracy, model size and CPU latency after pruning and quantization. For EV purchase prediction, computed frequency features within each training fold to avoid data leakage during stratified five-fold cross-validation. The ensemble achieved a public leaderboard ROC-AUC of 0.94439.','#projects/evaluation'],
   ['软件系统与沉浸式交互','Software systems and immersive interaction',t('工程实践','Engineering projects'),'开发多线程 TCP 文件传输服务，以接收端的实际写入进度确定断点续传位置，传输完成后校验文件完整性。在两台 Linux 虚拟机间分别测试 500 MB 单文件与含 50 个文件的目录传输。用 OpenGL 实现场景层级、纹理映射与相机控制。在 Quest 2 上开发 Unity 原型，对照手柄输入、物体状态与头显反馈，排查抓取、合成和导航中的交互偏差。','Built a multithreaded TCP service that resumes from the offset recorded by the receiver and verifies file integrity after transfer. Tested a 500 MB file and a 50-file directory between two Linux VMs. Implemented scene hierarchies, texture mapping and independent camera controls in OpenGL. In a Unity prototype for Quest 2, traced controller input through object state and headset feedback to diagnose issues with grabbing, crafting and navigation.','#projects/archive/software']
  ];

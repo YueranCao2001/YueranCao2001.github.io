@@ -127,20 +127,20 @@ export const stories=[
  [
   "retrieval",
   [
-   "文档智能与 RAG",
-   "Document intelligence and RAG"
+   "工程知识库与 RAG",
+   "Engineering knowledge bases and RAG"
   ],
   [
    "知识检索",
    "Retrieval"
   ],
   [
-   "从扫描件、表格与多版文档中定位证据，判断原文能否支持回答。",
-   "Find evidence in scans, tables and document revisions, then test whether it supports the answer."
+   "从技术文档搭建知识库，按权限和版本检索条款，核对回答中的每一处引用。",
+   "Build a knowledge base from technical documents, retrieve authorized revisions and verify each citation."
   ],
   [
-   "技术要求可能分散在正文、跨页表格和多次修订中。审单时按设备与生效日期关联条款，保留每个参数的来源页和位置。查找依据时，先按权限和版本筛选，再结合编号、关键词与语义检索。遇到相互矛盾或依据不足的记录，列出待核项，避免把同一份文件中另一台设备的参数当成答案。",
-   "Requirements often span paragraphs, split tables and several amendments. I link each clause to the relevant equipment and effective date, retaining page coordinates for each parameter. Search checks permissions and versions before matching identifiers, terms and meaning. Conflicting or incomplete evidence goes to review so a value for one item cannot silently carry over to another."
+   "工程知识库按条款索引扫描件、跨页表格和修订记录，为每个参数保留原页位置、适用设备与生效日期。查询时先限定权限与版本，再合并编号、关键词和向量检索的结果，重排后逐项核对引文。若两份资料的适用条件不同，系统会标明分歧，供工程师查阅原页后判断。",
+   "I indexed clauses from scans, split tables and amendments, linking each parameter to its source page, applicable equipment and effective date. Search filters by access and revision before combining identifier, keyword and vector matches. The system reranks passages and checks each citation. When sources apply under different conditions, engineers can review the discrepancy against the original pages."
   ],
   [
    "原文定位",

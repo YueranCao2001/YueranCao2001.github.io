@@ -11,15 +11,15 @@ const areas=[
     "Centralized control"
   ],
   [
-    "大模型应用",
-    "LLM systems",
-    "LLM · Agents",
-    "LLM · Tool calling · Structured outputs · LangGraph",
-    "把工程设计要求转成可检查的参数和约束。大模型检索规范、提出工具调用，求解器完成计算。执行前校验单位和权限，保存前核对设计版本，避免过期结果覆盖新方案。",
-    "The model retrieves specifications and proposes tool calls. The solver checks design constraints. The service verifies units and permissions before execution and checks the design revision again before saving.",
-    "generation",
-    "工具编排与约束校验",
-    "Tool orchestration"
+    "大模型训练",
+    "LLM training",
+    "SFT · LoRA · DPO",
+    "PyTorch · Transformers · PEFT · LoRA · QLoRA · DPO",
+    "用 LoRA 微调文本抽取模型，只对目标答案计算生成损失。用 4 位 QLoRA 训练意图分类模型，分别统计已支持请求的分类表现和超出服务范围的误接率，判断微调收益与风险。",
+    "I use LoRA for structured extraction and compute loss only on the target response. For intent routing, I use 4-bit QLoRA and evaluate both in-scope classification and the risk of accepting unsupported requests.",
+    "experiments",
+    "查看训练与评测",
+    "Training and evaluation"
   ],
   [
     "视觉语言模型",
@@ -33,12 +33,12 @@ const areas=[
     "Vision–language retrieval"
   ],
   [
-    "知识检索",
-    "Retrieval",
+    "知识库搭建",
+    "Knowledge bases",
     "RAG · BM25",
     "OCR · BM25 · Embeddings · Reranking · RAG · LangGraph · Tantivy",
-    "先按权限和适用版本限定资料，再结合版面解析、关键词与向量检索、重排定位原文。评估时区分未找到证据、引用不准确和依据不足仍然作答，分别定位需要改进的环节。",
-    "Access rules and versions limit the search. Layout analysis, keyword and vector retrieval, and reranking locate relevant passages. Evaluation separates missed evidence, incorrect citations and unsupported answers.",
+    "从规范、手册与扫描件构建知识库。按条款保留公式、表头和出处，增量更新时校验文档版本。检索前过滤权限，合并 BM25 和向量检索的结果并重排，分别检查召回、引用和拒答。",
+    "I build knowledge bases from specifications, manuals and scans. Indexed passages retain formulas, table headers and page references. I verify revisions on updates, filter by access rights, rerank BM25 and vector hits, and score retrieval, citations and abstention separately.",
     "retrieval",
     "知识检索与评测",
     "Retrieval & evaluation"

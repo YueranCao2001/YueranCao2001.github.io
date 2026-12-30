@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-91';
+import {stack,mountStack} from './stack.js?v=prism-92';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -26,7 +26,7 @@ const tracks = [
       "Track",
       "Review"
     ],
-    "LLM orchestration · Read-only tools · Session state · Task queues · SSE · Human review",
+    "LangGraph · Read-only tools · Session state · Task queues · SSE · Human review",
     [
       24,
       9,
@@ -36,30 +36,30 @@ const tracks = [
   ],
   [
     [
-      "大模型生成与结果验证",
-      "LLM generation and validation"
+      "大模型训练与微调",
+      "LLM training and fine-tuning"
     ],
     [
-      "生成式 AI",
-      "Generative AI"
+      "模型训练",
+      "Model training"
     ],
     [
-      "按输出用途划分模型和程序的职责。模型提取有来源的约束，求解器负责计算，导出的几何另行测量。对代码生成、信息抽取和多模态问答，分别采用执行测试、逐字段核验和分项评测。",
-      "Each output has its own check. Solvers calculate dimensions from documented constraints, and a separate measurement verifies the exported geometry. I test generated code by execution, check extracted fields against the source and score chart reading separately from calculation."
+      "在独立项目中，按错误类型构造难例，用 LoRA 做监督微调，用 DPO 优化偏好。抽取任务逐项检查缺失字段是否留空，意图识别同时检查误拒与误接。用同一批样本比较训练前后的输出，定位收益和退化。",
+      "In independent projects I build examples around recurring errors, train LoRA adapters with supervised fine-tuning and use DPO for preference alignment. I compare checkpoints on the same cases, checking missing fields in extraction and false rejections and acceptances in routing."
     ],
     [
-      "上下文设计",
-      "指令微调",
-      "约束生成",
-      "结果验证"
+      "构造样本",
+      "训练适配器",
+      "对照评测",
+      "分析误差"
     ],
     [
-      "Context",
-      "Tune",
-      "Generate",
-      "Validate"
+      "Examples",
+      "Train",
+      "Compare",
+      "Review"
     ],
-    "LLMs · Multimodal generation · SFT · LoRA · Structured outputs · Code generation",
+    "PyTorch · Transformers · PEFT · SFT · LoRA · QLoRA · DPO",
     [
       24,
       21,
@@ -69,26 +69,26 @@ const tracks = [
   ],
   [
     [
-      "知识检索与模型评测",
-      "Retrieval and LLM evaluation"
+      "工程知识库与检索增强生成",
+      "Knowledge bases and RAG"
     ],
     [
       "大模型工程",
       "Language model engineering"
     ],
     [
-      "在跨页表格和历次修订间追溯数值与出处。按权限筛选资料，结合编号、BM25 和向量检索定位证据。分开测试召回、引文准确性、证据不足时的拒答和本地服务降级。",
-      "I trace values across split tables and revisions, filter by permission and combine identifier matching, BM25 and vector search. I test recall, citation accuracy, abstention and fallback behavior independently."
+      "从工程规范和技术手册搭建知识库。解析跨页表格，按条款建立索引，让检索结果能直接定位到原页。将权限和生效版本作为检索条件，分别测试条款召回、引文准确性、证据不足时的拒答和服务降级。",
+      "I build knowledge bases from specifications and technical manuals. I reconstruct split tables and index clauses with page references. Search respects permissions and effective revisions. I test retrieval, citation accuracy, abstention and service fallback separately."
     ],
     [
-      "文档解析",
-      "召回重排",
+      "解析入库",
+      "混合检索",
       "证据定位",
       "离线评测"
     ],
     [
-      "Parse",
-      "Rerank",
+      "Index",
+      "Retrieve",
       "Cite",
       "Evaluate"
     ],
