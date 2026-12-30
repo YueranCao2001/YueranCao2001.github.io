@@ -1,7 +1,7 @@
 import {mountViews} from '/assets/portfolio/views.js?v=prism-94';
 import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-94';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-94';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-95';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-96';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -203,7 +203,7 @@ function hero(){
   const name=t('曹越然','Evren Cao');
   const alternate=t(
     'Yueran <span class="signature-script">Evren</span> Cao',
-    'Yueran Cao <span lang="zh-CN">· 曹越然</span>'
+    '<span>Yueran Cao</span> <span class="signature-pair"><span class="signature-dot">·</span> <span lang="zh-CN">曹越然</span></span>'
   );
   return `<section class="folio-intro" aria-labelledby="home-title" translate="no">
     <div class="folio-words">
@@ -293,8 +293,8 @@ const studyFindings={
     "An outage spanning two weeks contributes time to both weekly reports but counts as one event overall. I combined model-generated plans with fixed rules behind a read-only interface. In the sixth evaluation round, I tested both approaches on 40 questions about 37 new synthetic records. The constrained system answered 36 correctly, compared with 25 for SQL generated against a weekly view."
   ],
   "chart-vlm": [
-    "冻结语言侧适配器，只在 Qwen3-VL-2B 的视觉特征合并层训练 LoRA。统一回答格式后，24 对合成图表的答对题数从 35/48 增至 44/48，增益全部来自未标数值的图表。加入像素读数校验，两版模型在原题回放中均为 48/48，在同一绘图程序生成的新图上均为 24/24。",
-    "I froze the language adapter and trained LoRA only on the visual feature merger of Qwen3-VL-2B. With answer formatting held constant, correct answers rose from 35/48 to 44/48, all gains on charts without printed values. A separate pixel check brought both models to 48/48 on replay and 24/24 on new charts from the same renderer."
+    "冻结语言侧适配器，仅在 Qwen3-VL-2B-Instruct 的视觉特征合并模块中微调输出投影，共训练 196,608 个 LoRA 参数。统一答案格式后，48 道图表题中答对的题数从 35 道增至 44 道，增益全部来自未标数值的图表。另用同一程序生成 24 张新图，加入像素校验后，两版模型都答对了全部 24 道题。",
+    "I froze the language adapter and trained 196,608 LoRA parameters in the output projections of Qwen3-VL-2B-Instruct’s visual feature mergers. With answer formats held constant, correct answers rose from 35 to 44 out of 48. All nine gains came from charts without printed values. On new charts from the same renderer, both models scored 24/24 with a pixel check."
   ],
   "intent-routing": [
     "用 4 位 QLoRA 微调 Qwen3-4B，在训练集中加入与已支持意图相似的域外请求。330 条域内请求的宏平均 F1 从 95.60% 升至 98.34%，误拒从 6 条降至 1 条。另测 200 条域外请求，误接从 2 条增至 4 条。",
