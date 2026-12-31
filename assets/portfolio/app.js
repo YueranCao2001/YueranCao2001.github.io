@@ -1,5 +1,6 @@
-import {mountViews} from '/assets/portfolio/views.js?v=prism-94';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-97';
+import {controlIcon} from '/assets/portfolio/control-icons.js?v=prism-98';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-98';
+import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-98';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-94';
 import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-97';
 
@@ -7,13 +8,13 @@ import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-97';
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-83'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-98'));
 }
 async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-97'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-97'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-98'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -170,7 +171,7 @@ function projectCard(){
     <p class="project-credit">CSCWD 2026 · ${t('第一作者','First author')}</p>
     <h3>SurgClip</h3>
     <p class="project-description">${t("同一件器械可能出现在相邻的手术阶段。SurgClip 根据单帧画面对七条阶段描述排序。我冻结 CLIP 主干，仅训练轻量适配器，逐帧比较适配前后正确描述的排名，并在量化前后分别测量适配器的文件大小和 CPU 单次调用耗时。","The same instrument can appear in adjacent surgical phases. SurgClip ranks seven phase descriptions per frame. I froze the CLIP backbone, trained a lightweight adapter and compared the correct phase’s rank before and after adaptation. I measured how quantization affected the adapter’s file size and CPU latency per call.")}</p>
-    <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} <span aria-hidden="true">→</span></span>
+    <span class="project-feature-footer">${t('方法与实验结果','Methods & results')} ${controlIcon('next',16)}</span>
   </div><figure class="comparison">
    <figcaption>${t('阶段文本检索','Phase retrieval')} · Top-1</figcaption>
    <div><span>CLIP</span><i style="--score:17.77%"></i><b>17.77%</b></div>
@@ -178,7 +179,7 @@ function projectCard(){
    <small>${t('在相同的 184,578 帧上比较，包含训练帧。','Comparison on all 184,578 frames, including training data.')}</small>
   </figure></a>`;
 }
-function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(noteLabel(n,lang))+(lang==='en'?'<small class="language-badge">ZH</small>':'')+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow" aria-hidden="true">→</span></a>';}).join('');}
+function latestNotes(){return getLatestNotes(3).map(n=>{const topic=topics.find(x=>x.id===n.topic);return '<a class="note-row" href="#learning/'+encodeURIComponent(n.path)+'"><time class="note-date" datetime="'+esc(n.date)+'">'+esc(n.date)+'</time><span class="note-title">'+esc(noteLabel(n,lang))+(lang==='en'?'<small class="language-badge">ZH</small>':'')+'</span><span class="note-topic">'+esc(topic?(lang==='en'?topic.en:topic.zh):'')+'</span><span class="note-arrow">'+controlIcon('next',14)+'</span></a>';}).join('');}
 function labName(){
   return t(
     '<span class="org-part">上海交通大学</span><span class="org-part">人工智能与微结构实验室</span>',
@@ -238,8 +239,8 @@ function home(){
     <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('车间中控与联调','Centralized control')}</strong><p>${t("多套装置接入统一中控，逐回路验证现场响应","Integrate process units and verify each control loop")}</p></a>
     </section>
     ${atlas(t)}
-    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型训练与评测','LLM training and evaluation')}</span> →</a></div>${projectCard()}</section>
-    <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} →</a></div><div id="latest-notes"></div></section>
+    <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型训练与评测','LLM training and evaluation')}</span> ${controlIcon('next',16)}</a></div>${projectCard()}</section>
+    <section class="home-section home-latest"><div class="section-heading"><h2>${t('最近笔记','Recent notes')}</h2><a class="text-link" href="#learning">${t('浏览笔记','Browse notes')} ${controlIcon('next',16)}</a></div><div id="latest-notes"></div></section>
   </div>`;
 }
 
@@ -474,7 +475,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     case 'projects':main.innerHTML=projects();break;
     case 'experience':main.innerHTML=experience();break;
     case 'contact':main.innerHTML='<div class="container">'+'<div class="page-heading"><h1>'+t('合作与工作机会','Collaboration & job opportunities')+'</h1></div>'+fragments.contact+'</div>';break;
-    case 'surgclip':main.innerHTML='<div class="container project-page"><a class="back-link" href="#projects">← '+t('工程与研究','Engineering & research')+'</a>'+fragments.project+'</div>';break;
+    case 'surgclip':main.innerHTML='<div class="container project-page"><a class="back-link" href="#projects">'+controlIcon('previous',16)+t('工程与研究','Engineering & research')+'</a>'+fragments.project+'</div>';break;
     case 'learning':main.innerHTML='<div class="container" id="notes-mount"></div>';break;
   }
   translate(main);meta();
@@ -545,7 +546,7 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
       fig.className='career-cloud'+(full?' lead-cloud':'');
       fig.dataset.figure=key;
       fig.innerHTML='<div class="cloud-surface" aria-hidden="true"></div><div class="cloud-bar">'+
-        '<button type="button" aria-label="'+t('重播粒子动画','Replay animation')+'"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg></button></div>';
+        '<button type="button" aria-label="'+t('重播粒子动画','Replay animation')+'">'+controlIcon('replay',17)+'</button></div>';
       parent.append(fig);
       return fig;
     };

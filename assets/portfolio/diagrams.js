@@ -1,4 +1,5 @@
 import {relatedStudy} from './archive.js?v=prism-97';
+import {controlIcon} from './control-icons.js?v=prism-98';
 import {plot,replay,dispose} from './ink.js?v=prism-91';
 // Accuracy loss in basis points, computed before rounding displayed rates.
 // Both runs used the same 184,578 frames (see the linked result files).
@@ -1565,9 +1566,9 @@ export function diagrams(t,stories){
     <header class="flow-header">
       <div class="flow-brief"><span>${t('交互图解','Interactive workflow')}<button type="button" data-try-step></button></span><h2 id="study-head"></h2></div>
       <div class="flow-picker">
-        <button type="button" data-skip="-1" aria-label="${t('上一个项目','Previous project')}">←</button>
+        <button type="button" data-skip="-1" aria-label="${t('上一个项目','Previous project')}">${controlIcon('previous')}</button>
         <select aria-label="${t('选择图解项目','Select project')}">${options}</select>
-        <button type="button" data-skip="1" aria-label="${t('下一个项目','Next project')}">→</button>
+        <button type="button" data-skip="1" aria-label="${t('下一个项目','Next project')}">${controlIcon('next')}</button>
       </div>
     </header>
     <div class="flow-steps" role="group" aria-label="${t('切换流程步骤','Workflow steps')}">
@@ -1585,7 +1586,7 @@ export function diagrams(t,stories){
         </div>
         <div class="flow-actions"><button type="button" data-advance></button><button type="button" data-compare></button></div>
       </div>
-      <figure class="flow-plot"><div class="flow-art"></div><figcaption><span class="flow-note"></span><span class="flow-source"></span><button type="button" data-form-replay><span aria-hidden="true">↻</span>${t('重播','Replay')}</button></figcaption></figure>
+      <figure class="flow-plot"><div class="flow-art"></div><figcaption><span class="flow-note"></span><span class="flow-source"></span><button type="button" data-form-replay>${controlIcon('replay',16)}${t('重播','Replay')}</button></figcaption></figure>
     </div>
     <aside class="flow-result" hidden><h4></h4><p></p></aside>
     <section class="schedule-review" aria-labelledby="schedule-title" hidden>
@@ -2115,9 +2116,11 @@ export function mountDiagrams(root,t,stories){
       $('.flow-copy p').textContent=t('本次回放在第 '+second+' 秒收到应答。从指令发出时算起，模拟和现场读数都在第 4 秒开始上升，随后两条曲线逐渐分开。验收时，除了响应起点，还要分别核对变化幅度和稳定时间。','The reply arrives at '+second+' s. Both simulated and field readings begin to rise four seconds after transmission, then diverge. Acceptance testing needs separate checks for onset, magnitude and settling time.');
     }
     steps[3].lastElementChild.textContent=alt?t(...alternateStep[id]):names[3];
-    $('[data-advance]').textContent=mode?.remedy&&option?mode.remedy(option):stage<3?t('下一步 · '+nextName+' →','Next · '+nextName+' →'):t('从头查看 ↺','Restart ↺');
-    if(id==='immersive'&&stage===2)$('[data-advance]').textContent=t('松手验证 →','Release and check →');
-    $('[data-advance]').classList.toggle('restart',stage===3);
+    const advance=$('[data-advance]'),remedy=mode?.remedy&&option;
+    advance.textContent=remedy?mode.remedy(option):stage===3?t('从头查看','Restart'):
+      id==='immersive'&&stage===2?t('松手验证','Release and check'):t('下一步 · '+nextName,'Next · '+nextName);
+    if(!remedy)advance.insertAdjacentHTML('beforeend',controlIcon(stage===3?'replay':'next',16));
+    advance.classList.toggle('restart',stage===3);
     $('[data-compare]').hidden=stage!==3;
     $('[data-compare]').textContent=id==='workspace'?(alt?t('恢复设计 R1','Restore R1'):t('改为设计 R2','Switch to R2')):alt?t('返回原结果','Original result'):info.compare;
     if(alt&&id==='immersive')$('[data-compare]').textContent=t('降至目标面再松手','Lower and release');

@@ -1,4 +1,5 @@
 import {cloudViewer} from './particles.js?v=prism-94';
+import {controlIcon} from './control-icons.js?v=prism-98';
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -662,13 +663,13 @@ export function gallery(t,detail=false,copy=''){
       ${detail?`<button class="hall-expand" type="button" hidden aria-haspopup="dialog" aria-label="${t('放大查看车间示意图','Expand control system illustration')}" title="${t('查看大图','Expand view')}"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M4 4l6 6m10 10-6-6"/></svg></button>`:''}
       <div class="plate-heading"><span class="work-number"></span></div>
       <button class="work-motion" type="button"></button>
-      <button class="reform" type="button" title="${t('重播粒子成形','Replay formation')}" aria-label="${t('重播粒子成形','Replay formation')}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 .3 6"/></svg></button>
+      <button class="reform" type="button" title="${t('重播粒子成形','Replay formation')}" aria-label="${t('重播粒子成形','Replay formation')}">${controlIcon('replay')}</button>
     </div>
     <figcaption aria-live="off" aria-atomic="true">
       <div class="work-control">
-      <button class="previous-work" type="button" aria-label="${t('上一组','Previous topic')}">←</button>
+      <button class="previous-work" type="button" aria-label="${t('上一组','Previous topic')}">${controlIcon('previous',20)}</button>
       ${detail?'<span class="scene-title"></span>':'<a class="piece-title" href="#projects"></a>'}
-      <button class="next-work" type="button" aria-label="${t('下一组','Next topic')}">→</button></div>
+      <button class="next-work" type="button" aria-label="${t('下一组','Next topic')}">${controlIcon('next',20)}</button></div>
       ${detail?`<div class="unit-views" role="group" aria-label="${t('中控示意图视角','Control system views')}" hidden>
         <button type="button" data-mode="0">${t('车间总览','Overview')}</button>
         <button type="button" data-mode="1">${t('模拟失联','Link loss')}</button>
@@ -718,7 +719,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     if(viewer)return;
     const modal=document.createElement('dialog'),slot=document.createElement('div');
     modal.className='hall-view';modal.setAttribute('aria-label',t(...stories[chapter][1]));
-    modal.innerHTML='<div class="hall-tools"><strong></strong><button type="button" class="hall-zoom" aria-pressed="false"></button><button type="button" autofocus class="hall-close" aria-label="'+t('关闭大图','Close expanded view')+'">×</button></div>';
+    modal.innerHTML='<div class="hall-tools"><strong></strong><button type="button" class="hall-zoom" aria-pressed="false"></button><button type="button" autofocus class="hall-close" aria-label="'+t('关闭大图','Close expanded view')+'">'+controlIcon('close',20)+'</button></div>';
     modal.querySelector('strong').textContent=t('车间中控','Centralized control');
     const tools=modal.firstElementChild,zoom=tools.querySelector('.hall-zoom'),close=tools.querySelector('.hall-close');
     const fit=()=>zoom.getAttribute('aria-pressed')==='false';
@@ -863,7 +864,7 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     root.classList.toggle('paused',value);
     motion.title=value?t('播放动效','Play motion'):t('暂停动效','Pause motion');
     motion.setAttribute('aria-label',motion.title);
-    motion.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="${value?'M4 2L14 8 4 14Z':'M4 3h2.5v10H4zM9.5 3H12v10H9.5z'}"/></svg>`;
+    motion.innerHTML=controlIcon(value?'play':'pause',16);
     controls();
     field.pause(value);schedule();
   }

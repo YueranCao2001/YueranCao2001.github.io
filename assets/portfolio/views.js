@@ -1,4 +1,5 @@
 import {cloudViewer} from './particles.js?v=prism-94';
+import {controlIcon} from './control-icons.js?v=prism-98';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});
@@ -448,7 +449,7 @@ function correspondence(main,t){
   figure.className='contact-orbit work-plate';
   figure.innerHTML=`<div class="work-drawing"><div class="artboard" role="img" aria-label="${t('环绕地球的纸飞机','Paper plane orbiting a globe')}"></div>
     <button type="button" class="work-motion"></button>
-    <button type="button" class="reform" aria-label="${t('重播','Replay')}">↻</button>
+    <button type="button" class="reform" aria-label="${t('重播','Replay')}">${controlIcon('replay')}</button>
     </div><div class="zone-pair"><span>${t('上海','Shanghai')}<time></time></span><span>${t('华盛顿特区','Washington, DC')}<time></time></span></div>`;
   block.append(figure);
   const board=figure.querySelector('.artboard'),button=figure.querySelector('.work-motion'),replay=figure.querySelector('.reform');
@@ -460,7 +461,7 @@ function correspondence(main,t){
   let paused=reduce.matches;
   function set(v){
     paused=v;field.pause(v);button.hidden=replay.hidden=reduce.matches;
-    button.textContent=v?'▶':'Ⅱ';button.setAttribute('aria-label',v?t('播放','Play'):t('暂停','Pause'));
+    button.innerHTML=controlIcon(v?'play':'pause',16);button.setAttribute('aria-label',v?t('播放','Play'):t('暂停','Pause'));
   }
   function load(event){set(reduce.matches);field.show('contact',event?.type==='click',reduce.matches)}
   button.onclick=()=>set(!paused);replay.onclick=load;

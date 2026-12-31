@@ -1,3 +1,5 @@
+import {controlIcon} from './control-icons.js?v=prism-98';
+
 const REPO = 'YueranCao2001/learning-record';
 const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
 const GIT = 'https://github.com/' + REPO + '/blob/main/';
@@ -1448,7 +1450,7 @@ function renderNoteRow(entry,lang,topicVisible=true) {
   if(lang==='en')title.append(' ',languageBadge());
   row.append(date,title);
   if(topicVisible)row.append(element('span','note-topic',label(entry.topic,lang)));
-  const arrow=element('span','note-arrow','→');arrow.setAttribute('aria-hidden','true');row.append(arrow);
+  const arrow=element('span','note-arrow');arrow.innerHTML=controlIcon('next',14);row.append(arrow);
   return row;
 }
 // Adapt machine-specific commands and links in the public reader, leaving the source intact.
@@ -1486,7 +1488,8 @@ export function mountNotes({container,lang='zh',path='',readingBlock,onNavigate,
   if(normalizedPath) {
     header.classList.add('reader-header');
 
-    const back=element('a','reader-back text-link',t('← 返回笔记','← Back to notes'));
+    const back=element('a','reader-back text-link',t('返回笔记','Back to notes'));
+    back.insertAdjacentHTML('afterbegin',controlIcon('previous',16));
     back.href='#learning';back.addEventListener('click',event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();event.stopPropagation();navigate('#learning',{returnToList:true});}});
     header.prepend(back);
     const controls=element('div','notes-toolbar');
