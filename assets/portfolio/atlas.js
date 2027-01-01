@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-94';
+import {stack,mountStack} from './stack.js?v=prism-99';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -143,8 +143,8 @@ const tracks = [
       "Decision systems"
     ],
     [
-      "结合机理建模、线性规划和多目标搜索，比较调参、用水与设备调度方案。按工况复核极值，用更小的时间步长找出短时越限。现场控制则先做只读对照，再逐回路验证。",
-      "I combine process models, linear programming and multi-objective search to evaluate settings, water use and equipment schedules. Finer time steps expose brief violations. For on-site control, I compare recommendations with actual actions before commissioning individual loops."
+      "结合机理建模、线性规划和多目标搜索，比较调参、用水与设备调度方案。细化仿真步长，识别短时越限。现场联调逐回路验证，联合验收方案则检查各单元在同一采样时刻能否同时达标。",
+      "I combine process models, linear programming and multi-objective search to compare settings, water use and equipment schedules. Finer simulation steps expose brief violations. I commission individual loops and design acceptance tests for simultaneous compliance across units."
     ],
     [
       "定义约束",
@@ -209,8 +209,8 @@ const tracks = [
       "Simulation & data generation"
     ],
     [
-      "用参数化模型追踪装配依赖，独立测量导出件。几何解析和网格合并在后台执行，保留零件级定位。对现场试验成本高的场景，用相同输入回放策略，检查控制边界与恢复行为。",
-      "I track dependencies in parametric assemblies and independently measure exported parts. Background mesh processing preserves part-level selection. When field trials are costly, I replay strategies against identical inputs to test operating limits and recovery."
+      "追踪参数变更对零件、装配与图纸的影响。独立测量导出件的间隙，在原生 CAD 中核对部件引用、回读质量并复算自重。大型场景在后台解析几何、合并网格，仍可逐件定位和剖切。",
+      "I trace parameter changes through parts, assemblies and drawings. I measure exported geometry independently, verify part references in native CAD and recalculate self-weight from assembly mass. Background mesh processing keeps individual parts selectable in large scenes."
     ],
     [
       "参数化建模",
@@ -224,7 +224,7 @@ const tracks = [
       "Simulate",
       "Assess"
     ],
-    "Digital twins · Parametric CAD · Mesh batching · Web Workers · Three.js · WebGL · OpenGL · Unity · VR",
+    "Digital twins · Parametric CAD · STEP · Mesh batching · Web Workers · Three.js · WebGL · OpenGL · Unity · VR",
     [
       30,
       18,

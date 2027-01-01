@@ -1,20 +1,20 @@
-import {controlIcon} from '/assets/portfolio/control-icons.js?v=prism-98';
-import {mountViews} from '/assets/portfolio/views.js?v=prism-98';
-import {stories,gallery,mountGallery} from '/assets/portfolio/gallery.js?v=prism-98';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-94';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-97';
+import {controlIcon} from '/assets/portfolio/control-icons.js?v=prism-99';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-99';
+import {stories,gallery,mountGallery,checkLabels} from '/assets/portfolio/gallery.js?v=prism-99';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-99';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-99';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
 let mountNotes, getLatestNotes, projectIndex, topics, noteLabel, subscribeNotes;
 async function loadNotes(){
-  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-98'));
+  if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-99'));
 }
 async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-97'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-98'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-99'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -93,7 +93,7 @@ if(raw==='projects/research')return {view:'projects',path:'',anchor:'public-rese
 if(raw==='projects/studies')return {view:'projects',path:'',anchor:'project-studies'};
 if(raw==='projects/evaluation')return {view:'projects',path:'',anchor:'public-evaluation'};
 if(raw==='projects/experiments')return {view:'projects',path:'',anchor:'public-experiments'};
-if(view==='projects'&&slash>0){const [slug,section,step]=raw.slice(slash+1).split('/');if(stories.some(x=>x[0]===slug))return{view:'projects',path:slug,step:section==='flow'&&/^[1-4]$/.test(step)?Number(step)-1:undefined,anchor:section==='flow'?'project-studies':null};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
+if(view==='projects'&&slash>0){const [slug,section,step]=raw.slice(slash+1).split('/');if(stories.some(x=>x[0]===slug))return{view:'projects',path:slug,step:section==='flow'&&/^[1-4]$/.test(step)?Number(step)-1:undefined,anchor:section==='flow'?'project-studies':section==='check'&&checkLabels[slug]?'engineering-check':null};}return{view:['home','projects','experience','learning','contact','surgclip'].includes(view)?view:'home',path:view==='learning'&&slash>=0?raw.slice(slash+1):'',anchor:null};}
 function basePath(view){return view==='surgclip'?'/projects/surgclip/'+(lang==='en'?'en/':''):(lang==='en'?'/en/':'/');}
 function routeURL(hash){const r=parseRoute(hash);const params=new URLSearchParams(location.search);params.delete('lang');params.delete('release');const query=params.toString();return basePath(r.view)+(query?'?'+query:'')+hash;}
 let saveTimer;
@@ -233,10 +233,10 @@ function home(){
   return `<div class="container home-page">
     ${hero()}
     <section class="highlights" translate="no" aria-label="${t('工程项目','Selected engineering projects')}">
-    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("用自然语言试算方案，核对约束与设计依据","Preview edits and verify design constraints")}</p></a>
-    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("独立测量导出几何，复核零件配合","Measure the exported parts to verify fit")}</p></a>
-    <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('预测与仿真','Forecasting & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('车间中控与联调','Centralized control')}</strong><p>${t("多套装置接入统一中控，逐回路验证现场响应","Integrate process units and verify each control loop")}</p></a>
+    <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("从设计要求提取约束，试算并核对变更","Turn requests into constraints and test design changes")}</p></a>
+    <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("复核零件配合，按装配质量复算载荷","Check fit and recalculate loads from CAD mass")}</p></a>
+    <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('优化与仿真','Optimization & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('车间中控与联调','Centralized control')}</strong><p>${t("验证回路响应，设计多单元联动验收","Verify loop response and define joint acceptance criteria")}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型训练与评测','LLM training and evaluation')}</span> ${controlIcon('next',16)}</a></div>${projectCard()}</section>
@@ -249,9 +249,9 @@ function projects(){
     <div class="page-heading"><h1>${t('工程与研究','Engineering & research')}</h1></div>
     <div class="featured-cases" role="group" aria-label="${t('代表作品','Selected work')}" translate="no">
       <button type="button" data-case="workspace"><strong>${t('大模型工作台','LLM workspace')}</strong><span>${t('从设计规范到三维模型','From specifications to geometry')}</span></button>
-      <button type="button" data-case="assembly"><strong>${t('参数化装配','Parametric assemblies')}</strong><span>${t('尺寸变更与装配间隙','Dimensions and fit')}</span></button>
+      <button type="button" data-case="assembly"><strong>${t('参数化装配','Parametric assemblies')}</strong><span>${t('尺寸公差与自重校核','Tolerances and self-weight')}</span></button>
       <button type="button" data-case="decisions"><strong>${t('生产优化与仿真','Process optimization')}</strong><span>${t('工艺约束下的方案比较','Comparison of feasible plans')}</span></button>
-      <button type="button" data-case="integration"><strong>${t('车间中控与联调','Centralized control')}</strong><span>${t('多装置接入与故障隔离','Unit integration and fault isolation')}</span></button>
+      <button type="button" data-case="integration"><strong>${t('车间中控与联调','Centralized control')}</strong><span>${t('故障隔离与联动验收','Fault isolation and acceptance tests')}</span></button>
     </div>
     <section class="case-viewer" translate="no">
       ${gallery(t,true,'<article class="case-current" aria-live="polite"><h2></h2><p></p><div class="case-jump"></div></article>')}
@@ -365,7 +365,7 @@ const readingBlocks={
   experience:'.experience .item-top, .past .role-heading h3, .role-records > p, .research-role > p, .org-pair, .fde-details > summary, .fde-responsibilities > li, #timeline, .career-extra .section-body > *, .education-item',
   home:'.folio-bio p, .highlights > a, .net-drawing, .net-list > div, #branch-readout, .track-nav, .track-display, .home-section:not(.atlas)',
   surgclip:'.intro, .result-card, .project-meta, .section-body > p, .mini-grid > *, .method-list > *, .architecture, .table-scroll, .metric, .research-note, .insight, .publication',
-  projects:'.case-current, .flow-plot, .flow-copy > *, #llm-studies > [data-study-key]'
+  projects:'.case-current, .flow-plot, .flow-copy > *, .check-intro, .check-demo, #llm-studies > [data-study-key]'
 };
 function blockPosition(view,cutoff){
   const list=readingBlocks[view];
@@ -418,7 +418,7 @@ function positionView(revision,focus,scroll,restore,smooth=false,reference=null)
     if(revision!==renderVersion)return;
     if(focus){
       const anchor=current.anchor&&document.getElementById(current.anchor);
-      const title=(anchor&&(anchor.id==='timeline'?anchor:anchor.querySelector('h2,summary')||anchor))||$('h1',main);
+      const title=(anchor&&(anchor.id==='timeline'?anchor:anchor.querySelector('h2,h3,summary')||anchor))||$('h1',main);
       if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true});}
     }
     const target=current.view!=='learning'&&reference&&(reference.list
@@ -551,6 +551,14 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
       return fig;
     };
     addCloud($('.current .role-heading',main),'aisle',true);
+    for(const item of main.querySelectorAll('.current li[data-check]')){
+      const id=item.dataset.check;
+      const link=document.createElement('a');
+      link.className='check-link';
+      link.href='#projects/'+id+'/check';
+      link.innerHTML=t(...checkLabels[id])+controlIcon('next',16);
+      item.append(link);
+    }
     const modes=['survey','generation','retrieval','decisions','graphics','fleet'];
     main.querySelectorAll('.current .fde-details').forEach((detail,i)=>{
       const fig=addCloud(detail,modes[i]);

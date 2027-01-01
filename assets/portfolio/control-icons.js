@@ -1,5 +1,6 @@
 // Keep controls independent of font metrics, including CJK fallback fonts.
 const paths={
+  down:'M12 3v18m-7-7 7 7 7-7',
   previous:'M21 12H3m7-7-7 7 7 7',
   next:'M3 12h18m-7-7 7 7-7 7',
   replay:'M3.5 3.5V10H10M3.5 10a8.73 8.73 0 1 1 1 6.5',

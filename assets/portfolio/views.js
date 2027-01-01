@@ -1,5 +1,5 @@
 import {cloudViewer} from './particles.js?v=prism-94';
-import {controlIcon} from './control-icons.js?v=prism-98';
+import {controlIcon} from './control-icons.js?v=prism-99';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function jump(node){
   node.tabIndex=-1;node.focus({preventScroll:true});

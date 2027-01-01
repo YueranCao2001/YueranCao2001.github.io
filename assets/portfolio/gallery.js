@@ -1,5 +1,11 @@
 import {cloudViewer} from './particles.js?v=prism-94';
-import {controlIcon} from './control-icons.js?v=prism-98';
+import {controlIcon} from './control-icons.js?v=prism-99';
+export const checkLabels={
+  assembly:['复算装配自重','Check assembly weight'],
+  integration:['比较同步达标率','Compare joint pass rates'],
+  retrieval:['查看文档审读耗时','Review processing times'],
+  systems:['测试并发写入','Test concurrent writes']
+};
 const flowLabels={
   "workspace": [
     "模拟断线与任务接管",
@@ -78,8 +84,8 @@ export const stories=[
    "Propose a design change in plain language, calculate dimensions and review affected parts, drawings and materials."
   ],
   [
-   "我为工程设计团队开发了 Web 和桌面版大模型工作台。工程师用自然语言提出变更，工作台对照当前表单，区分待改参数和必须保留的约束。试算后，工程师可叠加对比两版模型，核对受影响的零件、图纸与物料。确认变更后才提交建模任务。浏览器重连后可继续跟踪原任务。服务端写入结果前，重新核对设计版本和任务归属。",
-   "I built an LLM workspace for engineering design, available on the web and desktop. It checks each request against the current form to distinguish requested changes from fixed constraints. Engineers can overlay the two designs and review affected parts, drawings and materials before approving a CAD job. They can reconnect without resubmitting. Before saving results, the service rechecks job ownership and the design revision."
+   "我为工程设计团队开发了 Web 和桌面端大模型工作台。工程师用自然语言提出变更，模型标出要修改的参数、必须保留的约束和原文依据。求解器比较候选方案，工作台叠加显示两版几何，列出受影响的图纸和物料。工程师确认后，后台进程在隔离副本中建模。断线后可以继续跟踪原任务，过期结果无法覆盖新设计。",
+   "I built a web and desktop LLM workspace for engineering design. The model identifies requested edits, fixed constraints and the source for each value. A solver compares alternatives. Engineers can overlay the two designs and review the affected drawings and materials before approving a build. A background worker runs CAD on an isolated copy. Users can reconnect to the same job, and stale results cannot overwrite a newer design."
   ],
   [
    "识别变更",
@@ -140,8 +146,8 @@ export const stories=[
    "Build a knowledge base from technical documents, retrieve authorized revisions and verify each citation."
   ],
   [
-   "我为设计团队搭建了工程知识库，支持内网检索和工作站离线查询。即使找对了规范版本，遗漏表头、单位或适用条件也可能改变条款含义。系统先按权限和版本筛选文档，再合并关键词与向量检索结果，按相关性重排，并将每项结论链接到原页。下方从例外规定追溯到基础条款，再按事件发生日期确定适用版本。",
-   "I built an engineering knowledge base that design teams can search on the internal network or offline at a workstation. Even in the right revision, a value can be misleading without its table header, units or conditions. The service filters by access rights and revision, merges keyword and vector matches, reranks them and links each claim to its source page. The example traces an exception to the underlying rule and checks which revision applied on the event date."
+   "我搭建了内网共享和单机离线两种工程知识库。文档入库时保留表头、单位与原页坐标，按设备和生效版本核对变更。检索时先检查访问权限，再合并关键词与向量检索结果并重排。回答中的每项结论都能回到原页，工程师可以核对基础条款、例外规定和当时生效的版本。",
+   "I built a shared engineering knowledge base and an offline edition. Document processing preserves table headers, units and page coordinates, then checks revisions against the equipment they cover. Search applies permissions before combining and reranking keyword and vector matches. Each claim links to a source page where engineers can check the underlying rule, its exceptions and the revision in effect."
   ],
   [
    "原文定位",
@@ -326,8 +332,8 @@ export const stories=[
    "Trace a design change through part fit, structural checks, drawings and the bill of materials."
   ],
   [
-   "将关键尺寸、装配基准和零件依赖写入参数化模型。修改一处尺寸后，沿装配关系定位受影响的配合面，用分解图和剖面核对公差、间隙与干涉，再比较不同方案的受力、变形和材料用量。对支持版本管理的项目，以修订号关联计算书、三维模型、图纸和物料清单，供工程师确认变更范围并签审。",
-   "Parametric models capture critical dimensions, assembly references and dependencies between parts. When a dimension changes, engineers can trace its effect on mating surfaces, inspect tolerances and clearances in section views, and compare loads, deformation and material use across alternatives. In versioned projects, a revision links the calculations, model, drawings and bill of materials for review and sign-off."
+   "我把选型、参数化建模和工程校核接入同一流程。先核对标准件的适用条件，再决定复用、改型还是单独试制。尺寸变更后，沿装配关系定位受影响的配合面，独立测量导出几何，检查间隙与干涉。试制时再从原生 CAD 装配读取质量，复算自重载荷，核对图纸、计算书和物料清单是否对应同一版设计。",
+   "I integrated component selection, parametric CAD and engineering checks. The workflow checks the parts library against design requirements to decide what to reuse, adapt or prototype. After an edit, it traces the affected mating surfaces and independently measures the exported geometry for clearance and interference. In trials, it read the mass from the native CAD assembly, recalculated self-weight and checked the drawings, calculations and bill of materials against the same revision."
   ],
   [
    "配合基准",
@@ -388,8 +394,8 @@ export const stories=[
    "Design dashboards, APIs and data models for live monitoring, shift handovers and traceable records."
   ],
   [
-   "开发生产监控与电子批记录系统，将设备读数、人工录入和化验结果关联到工序交接。批次创建时锁定表单版本，历史读数和签名随原记录保留。更正一条读数时，系统追踪哪些交接项引用了它，只要求受影响的明细重新签收。审批前校验记录版本和附件，防止并发修改或替换附件后沿用原签核。",
-   "I built a production monitoring and batch record system linking instrument readings, operator entries and lab results to process handoffs. Each batch keeps its original form revision, readings and signatures. When a value changes, the system traces dependent handoffs and reopens only those items for sign-off. Revision and attachment checks prevent stale approvals after concurrent edits or file replacements."
+   "我开发了生产监控与电子批记录系统，把设备读数、人工录入和化验结果关联到工序交接。定时采集和人工补录可能同时发生，服务端在写入时重新核对记录状态，保护已填值和已签记录。更正数据时，系统追溯哪些交接明细用过原值，只要求相关明细重新签收，保留原始读数和历史签名。",
+   "I built a production monitoring and batch record system that links instrument readings, operator entries and lab results to handoffs between process steps. Scheduled reads can overlap with operator edits. The service checks record state again at write time to protect existing values and signed records. After a correction, it reopens only the handover items that used the original value, preserving the original reading and signatures."
   ],
   [
    "看板查询",
@@ -419,8 +425,8 @@ export const stories=[
    "Integrate new and existing controllers in stages. Verify fault isolation, loop response and manual takeover."
   ],
   [
-   "车间内十余套装置的控制程序和采样周期各不相同。我负责开发新程序、适配既有系统，将各套装置分批接入统一中控平台。接入时统一信号定义，按采样周期设定读数有效期。装置失联时，暂停依赖该装置反馈的调节，保留其他独立回路的自动控制。对共用执行机构设置互锁，防止多个回路同时发出冲突指令。现场联调时，分别核对控制器应答、实际输出和过程响应，并验证人工接管后能否平稳切回自动控制。",
-   "More than a dozen process units use different control programs and sampling intervals. I develop control software, adapt existing programs and connect the units to a shared console in stages. Each signal has a consistent definition and a validity window based on its sampling interval. If one unit loses communication, only adjustments that depend on its feedback pause. Interlocks prevent conflicting commands to shared actuators. During commissioning, I verify acknowledgments, actual outputs and process responses separately, then test the return to automatic control after manual takeover."
+   "我负责车间十余套装置的自动化改造，开发控制软件，按设备依赖关系分批接入统一中控平台。各信号按采样周期判定是否有效，一套装置失联时，其他独立回路可以继续运行。在其中一套装置的多回路联调中，分别核对指令应答、执行器输出和过程响应，验证人工接管后能否平稳切回自动控制。对相互影响的装置，另行设计了联合验收指标。",
+   "I lead an automation upgrade covering more than ten process units. I develop control software and integrate controllers in stages based on equipment dependencies. The platform checks each reading against its sampling interval. If a unit goes offline, only adjustments that depend on its feedback pause. While commissioning multiple loops on one unit, I checked command acknowledgments, actuator outputs and process responses separately, then tested the return to automatic control. For coupled units, I designed a joint acceptance test."
   ],
   [
    "信号对齐",
@@ -835,7 +841,15 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
       const jump=article.querySelector('.case-jump');
       const repo={transfer:'left_file_sharing',immersive:'vr-survival-crafting-game',decisions:'time-series-process-forecast-optimization',retrieval:'learning-record/blob/main/practice/rag-baseline/closeout-20261222.md',forecast:'time-series-process-forecast-optimization',graphics:'computer_graphics'}[id];
       const target='#projects/'+id+'/flow';
-      jump.innerHTML='<a class="flow-link" href="'+target+'">'+t(...flowLabels[id])+' <span aria-hidden="true">↓</span></a>';
+      jump.innerHTML='<a class="flow-link" href="'+target+'">'+t(...flowLabels[id])+controlIcon('down',16)+'</a>';
+      const check=id==='workspace'?'assembly':id;
+      if(checkLabels[check]){
+        const link=document.createElement('a');
+        link.href='#projects/'+check+'/check';
+        link.className='check-link';
+        link.innerHTML=t(...checkLabels[check])+controlIcon(id==='workspace'?'next':'down',16);
+        jump.append(link);
+      }
       const source=parent.closest('.work-catalog').querySelector('.flow-source');
       source.replaceChildren();
       if(repo||id==='vision'||id==='efficiency'){

@@ -1,4 +1,4 @@
-import {controlIcon} from './control-icons.js?v=prism-98';
+import {controlIcon} from './control-icons.js?v=prism-99';
 
 const REPO = 'YueranCao2001/learning-record';
 const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';

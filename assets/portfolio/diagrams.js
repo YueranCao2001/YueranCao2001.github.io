@@ -1,5 +1,6 @@
+import {mountChecks} from './checks.js?v=prism-99';
 import {relatedStudy} from './archive.js?v=prism-97';
-import {controlIcon} from './control-icons.js?v=prism-98';
+import {controlIcon} from './control-icons.js?v=prism-99';
 import {plot,replay,dispose} from './ink.js?v=prism-91';
 // Accuracy loss in basis points, computed before rounding displayed rates.
 // Both runs used the same 184,578 frames (see the linked result files).
@@ -1589,6 +1590,7 @@ export function diagrams(t,stories){
       <figure class="flow-plot"><div class="flow-art"></div><figcaption><span class="flow-note"></span><span class="flow-source"></span><button type="button" data-form-replay>${controlIcon('replay',16)}${t('重播','Replay')}</button></figcaption></figure>
     </div>
     <aside class="flow-result" hidden><h4></h4><p></p></aside>
+    <section id="engineering-check" class="engineering-check" aria-labelledby="check-title" hidden></section>
     <section class="schedule-review" aria-labelledby="schedule-title" hidden>
       <div>
         <span>${t('离线调度复核 · 独立示例','Offline scheduling · Separate example')}</span>
@@ -1997,6 +1999,7 @@ function mountExtension(root,t){
 
 export function mountDiagrams(root,t,stories){
   const extension=mountExtension(root,t),schedule=mountSchedule(root,t);
+  const checks=mountChecks(root.querySelector('#engineering-check'),t);
   const entries=examples(t),$=s=>root.querySelector(s),opts=$('select');
   const steps=Array.from(root.querySelectorAll('[data-step]'));
   let id,stage=0,alt=false;
@@ -2221,6 +2224,7 @@ export function mountDiagrams(root,t,stories){
       scenarios.delete(id+'-2');scenarios.delete(id+'-3');
     }
     opts.value=String(index);root.dataset.project=id;
+    checks.show(id);
     const jump=$('[data-try-step]');
     const target=['graphics','decisions','alignment','forecast'].includes(id)?3:2;
     const action=experiment(id,target,false,t)?.[0]??scenario(id,target,false,t)?.label;
@@ -2245,6 +2249,6 @@ export function mountDiagrams(root,t,stories){
     steps.forEach((el,i)=>el.lastElementChild.textContent=labels[i]);
     update(prior[2]);
   };
-  show.destroy=()=>{extension.destroy();schedule.destroy();dispose($('.flow-art'))};
+  show.destroy=()=>{checks.destroy();extension.destroy();schedule.destroy();dispose($('.flow-art'))};
   return show;
 }

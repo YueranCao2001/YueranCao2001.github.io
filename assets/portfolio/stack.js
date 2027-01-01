@@ -3,12 +3,12 @@ const areas=[
     "工业控制",
     "Controls",
     "SCADA · I/O",
-    "SCADA · Closed-loop control · Interlocks · Simulation",
-    "统一不同装置的信号定义与采样规则。为共用执行器设计优先级与互锁规则，复现断线、切换和人工接管，逐步验证指令应答、实际输出和传感器响应。",
-    "I standardize signals and sampling rules, prioritize competing demands on shared actuators and test interlocks. Fault simulations and commissioning checks separate command acknowledgments, actuator outputs and sensor responses.",
-    "integration",
-    "车间中控与联调",
-    "Centralized control"
+    "SCADA · System identification · PI control · Interlocks · Simulation",
+    "按设备依赖划分故障影响范围。多回路共用执行器时，用优先级和互锁处理冲突。联调分别核对指令应答、执行器输出与过程响应，验收方案同时考察整套系统的达标率和连续越限次数。",
+    "I isolate faults by equipment dependency and use priorities and interlocks for shared actuators. Commissioning checks distinguish command acknowledgments, actuator outputs and process responses. The acceptance plan measures joint compliance and the longest run of violations.",
+    "integration/check",
+    "多单元联合验收",
+    "Joint acceptance"
   ],
   [
     "大模型训练",
@@ -36,12 +36,12 @@ const areas=[
     "知识库搭建",
     "Knowledge bases",
     "RAG · BM25",
-    "OCR · Tantivy · BM25 · Embeddings · pgvector · Reranking · RAG",
-    "为团队服务器和离线工作站搭建工程知识库。将规范中的公式、表头和适用条件与条款一起索引。按访问权限和版本筛选后，合并 BM25 与向量检索结果并重排，再核对引文是否足以支持回答。",
-    "I build engineering knowledge bases for shared servers and offline workstations. The index keeps formulas, headers and conditions with each clause. After filtering by permission and revision, I rerank BM25 and vector matches and check whether the citations support the answer.",
-    "retrieval",
-    "知识检索与评测",
-    "Retrieval & evaluation"
+    "OCR · Vision–language models · Tantivy · BM25 · pgvector · Reranking · RAG",
+    "在内网和离线工作站搭建工程知识库。并行识别文本、复核图表，把公式、表头和适用条件与条款一起索引。按权限和版本筛选，融合关键词与向量检索结果，重排后逐条核对引文。",
+    "I build shared and offline engineering indexes. OCR and visual checks run in parallel, keeping formulas, headers and conditions with each clause. I filter by permission and revision, rerank combined BM25 and vector matches and verify each citation.",
+    "retrieval/check",
+    "文档审读与复核",
+    "Document review"
   ],
   [
     "预测与优化",
@@ -59,11 +59,11 @@ const areas=[
     "Data systems",
     "SQL · PostgreSQL",
     "SQL · PostgreSQL · MySQL · SQLite · Redis",
-    "用关系数据库管理设计版本、生产批次和时序记录，以缓存减轻重复查询负载。分别保存采样时间和结果可用时间，既能按批次追溯历史，也能还原预测当时的输入。",
-    "The database tracks design revisions, production batches and time series. Caching reduces repeat queries. Recording both collection and reporting times makes it possible to reconstruct the inputs available at each forecast.",
-    "alignment",
-    "多源数据对齐",
-    "Data alignment"
+    "分别保存采样时间和结果可用时间，重建预测时的已知信息。自动采集和人工录入共用一份批记录，写入时复查字段状态和签字版本，避免迟到的读数覆盖已确认的数据。",
+    "I store collection and reporting times separately to reconstruct the information available for each forecast. Automated reads and operator edits share a batch record. A fresh check of the field and signature at write time protects confirmed values from late readings.",
+    "systems/check",
+    "批记录并发写入",
+    "Concurrent writes"
   ],
   [
     "应用与服务",
@@ -88,15 +88,15 @@ const areas=[
     "Offline deployment"
   ],
   [
-    "图形与交互",
-    "3D & VR",
-    "Three.js · Unity",
-    "Three.js · WebGL · OpenGL · Unity · VR · C# · CAD · STEP",
-    "参数化建模保留部件依赖，三维剖切与测量用于核对配合间隙、干涉和检修空间。在 VR 场景中，对照手柄输入、物体状态与头显画面，定位选取与放置误差。",
-    "Parametric models preserve part dependencies. Section views and measurements reveal interference and access constraints. In VR, I trace controller inputs through scene updates to the rendered frame to diagnose selection and placement errors.",
-    "assembly",
-    "参数化装配",
-    "Parametric assembly"
+    "三维工程与交互",
+    "CAD & 3D",
+    "CAD · Three.js",
+    "SOLIDWORKS · COM · STEP · C# · Three.js · WebGL · OpenGL · Unity · VR",
+    "用参数化模型追踪装配依赖，独立测量导出件的配合间隙。在原生 CAD 中重开试制装配，核对引用和质量，再将自重带回计算。三维剖切用于检查检修空间，VR 交互测试追踪手柄输入与渲染状态。",
+    "I track dependencies in parametric assemblies and measure clearances on exported geometry. In native CAD trials I reopened assemblies, verified part references and fed mass back into load calculations. I use section views to check access and trace VR input to the rendered frame.",
+    "assembly/check",
+    "装配与自重校核",
+    "Assembly weight"
   ],
   [
     "编程与系统",
