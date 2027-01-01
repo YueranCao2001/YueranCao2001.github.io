@@ -1,6 +1,6 @@
 // Portfolio adaptation of the authorized WebGL particle renderer.
 // Geometry, camera framing, theme and gallery integration are specific to this site.
-import {cloud} from './workshop.js?v=prism-94';
+import {cloud} from './workshop.js?v=prism-100';
 const galleryIds=["workspace","generation","retrieval","vision","efficiency","alignment","forecast","decisions","assembly","graphics","systems","integration","transfer","deployment","immersive","fleet","sectionBase","sectionTrial"];
 // A gallery and the contact drawing are never mounted twice at the same time.
 // Keep their canvases and GPU buffers across routes, but release page references.
@@ -103,14 +103,14 @@ function createViewer(viewport,onRest,ids,initial,edition){
       left=Math.min(left,u);right=Math.max(right,u);
     }
     const width=right-left||1,height=roof-floor||1;
-    for(const [u,v,d,c,phase,channel=0] of model.pts){
+    for(const [u,v,d,c,phase,channel=0,slide=0] of model.pts){
       // Undo camera foreshortening so technical drawings keep their measured proportions.
       const depth=-.51*d,zoom=1+depth/900,rx=u*zoom,ry=v*zoom;
       const rz=(depth*.955-ry*.22)/.960425,y=(ry*.955+depth*.22)/.960425;
       const x=rx*.98558477-rz*.16918235,z=rx*.16918235+rz*.98558477;
       const index=point(x,y,z,c===2,u< -94?1:u>94?2:0),p=points[index];
       p.size*=c===0?.64:c===2?1.13:.9;
-      p.channel=channel;
+      p.channel=channel;p.slide=slide;
       // The hall has a per-particle foundation instead of a generic motif.
       if(model.floorPlan){
         p.foot=model.floorPlan[index];
@@ -129,7 +129,10 @@ function createViewer(viewport,onRest,ids,initial,edition){
         if(c===2||c===3)p.signal=order;
       }
     }
-    forms[i]={points,lines:model.edges,id,model};
+    const [dx,dy]=model.axis||[0,0];
+    const rz=-dy*.22/.960425;
+    const axis=[dx*.98558477-rz*.16918235,dy*.955/.960425,dx*.16918235+rz*.98558477];
+    forms[i]={points,lines:model.edges,id,model,axis};
     points=oldPoints;
     return forms[i];
   }
@@ -268,8 +271,18 @@ function createViewer(viewport,onRest,ids,initial,edition){
   // including mid-intro or mid-morph. No particle positions are updated per frame.
   // The replay and the transition share a subject-specific intermediate form.
   // This mirror is used only if a visitor interrupts a replay.
+  // Use the same rigid translation for the shader and an interrupted transition.
+  // Both clocks end with a brief hold at the model's exact resting position.
+  function slidePhase(){
+    return clock<10?1-ease((clock-7.58)/2.14):morphing?1:1-ease((signalClock-.07)/1.34);
+  }
   function positionAt(p,t,j,bridge,m){
-    if(t>=10)return[p.x,p.y,p.z];
+    let x=p.x,y=p.y,z=p.z;
+    if(p.slide){
+      const axis=forms[selected].axis,s=p.slide*slidePhase();
+      x+=s*axis[0];y+=s*axis[1];z+=s*axis[2];
+    }
+    if(t>=10)return[x,y,z];
     const flow=ease((t-.12-p.delay*.4)/3.08);
     const converge=arrival(p,t),settle=ease((t-5.56)/2.94);
     const px=bridge[j],py=bridge[j+1],a=bridge[j+2],b=bridge[j+3];
@@ -283,14 +296,14 @@ function createViewer(viewport,onRest,ids,initial,edition){
     const wave=4*(flow*(1-flow)+(p.foot ? .08:1)*converge*(1-converge));
     const shift=[wave*25*Math.cos(p.phase),wave*21*Math.sin(p.phase),wave*.24*p.sz];
     const release=(1-settle)*(p.foot ? .23:1),turn=release*turnAngle,ct=Math.cos(turn),st=Math.sin(turn),scale=1-release*pullback;
-    const contour=[(p.x*ct-p.z*st)*scale,p.y*scale,(p.x*st+p.z*ct)*scale];
+    const contour=[(x*ct-z*st)*scale,y*scale,(x*st+z*ct)*scale];
     return contour.map((v,i)=>mix(mix(chaotic[i],current[i],flow),v,converge)+shift[i]);
   }
   // A click can interrupt the release, the current or the rebuild. Evaluate
   // the same path as the vertex shader just once to seed the next transition.
   const carry={size:1,tint:0,alpha:1,surface:1,bridge:0};
   function snapshot(p,k,initialAlpha,bridge,m){
-    const [x,y,z]=clock<10?positionAt(p,clock,k/2,bridge,m):[p.x,p.y,p.z];
+    const [x,y,z]=clock<10||p.slide?positionAt(p,clock,k/2,bridge,m):[p.x,p.y,p.z];
     carry.surface=1;carry.bridge=0;
     if(!morphing){
       fromData[k]=x;fromData[k+1]=y;fromData[k+2]=z;
@@ -424,7 +437,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
       for(let i=0;i<pointCount;i++){
         const present=form.mask[i],p=form.samples[i];
         if(p.foot)form.bridge.set(p.foot,i*4);
-        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,p.channel,Number(p.accent),p.tank,p.order,p.signal],i*18);
+        data.set([p.x,p.y,p.z,p.sx,p.sy,p.sz,p.phase,p.delay,present?p.size:-p.size,p.slide||p.channel,Number(p.accent),p.tank,p.order,p.signal],i*18);
         for(let j=0;j<4;j++)data[i*18+14+j]=form.bridge[i*4+j];
       }
       form.vertexBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,form.vertexBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -464,6 +477,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
       uniform float u_signal;
       uniform float u_fault;
       uniform float u_hall;
+      uniform vec3 u_slide;
       uniform mediump float u_lines;
       varying vec4 v_color;
       // Zero velocity and acceleration at each boundary keep the overlapping stages soft.
@@ -475,7 +489,8 @@ function createViewer(viewport,onRest,ids,initial,edition){
         vec3 center=vec3(mix(0.0,mix(-137.0,147.0,right),side),0.0,mix(-44.0,mix(100.0,104.0,right),side));
         vec3 local=a_target-center;
         float converge=1.0,settle=1.0;
-        vec3 p=a_target;
+        vec3 target=a_target+channel*u_slide;
+        vec3 p=target;
         if(t<10.0){
         float flow=ease((t-.12-delay*.4)/3.08);
         converge=ease((t-3.31-1.28*order)/3.23);
@@ -491,7 +506,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
         // Capture follows a curved, slowly unwinding path around each model, not a straight snap.
         float release=(1.0-settle)*(1.0-.77*u_hall),turn=release*${turnAngle};
         float ct=cos(turn),st=sin(turn),scale=1.0-release*${pullback};
-        vec3 contour=vec3(a_target.x*ct-a_target.z*st,a_target.y,a_target.x*st+a_target.z*ct)*scale;
+        vec3 contour=vec3(target.x*ct-target.z*st,target.y,target.x*st+target.z*ct)*scale;
         p=mix(mix(chaotic,current,flow),contour,converge)+wave*vec3(25.0*cos(phase),21.0*sin(phase),.24*a_scatter.z);
         }
         // A travelling release, then a brief shared motif before the next assembly.
@@ -564,7 +579,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
         // Match opacity through the shared motif even for sparse diagrams.
         float coverage=mix(a_from.w,step(0.0,pointSize),morph);
         alpha*=mix(coverage,${bridgeDensity},max(.78*loose,.82*(1.0-converge)));
-        if(abs(channel)>.5 && u_lines<1.5){
+        if(u_hall>.5 && abs(channel)>.5 && u_lines<1.5){
           float isolate=smoothstep(.28*order,.7+.28*order,u_fault);
           float shown=channel>0.0?1.0-isolate:isolate;
           alpha*=mix(1.0,shown,morph*converge);
@@ -592,7 +607,7 @@ function createViewer(viewport,onRest,ids,initial,edition){
     sourceBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sourceBuffer);gl.bufferData(gl.ARRAY_BUFFER,fromData,gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(attributes.a_from,4,gl.FLOAT,false,32,0);
     gl.vertexAttribPointer(attributes.a_style,4,gl.FLOAT,false,32,16);
-    uniforms={hall:gl.getUniformLocation(program,'u_hall'),fault:gl.getUniformLocation(program,'u_fault'),previous:gl.getUniformLocation(program,'u_previous'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
+    uniforms={slide:gl.getUniformLocation(program,'u_slide'),hall:gl.getUniformLocation(program,'u_hall'),fault:gl.getUniformLocation(program,'u_fault'),previous:gl.getUniformLocation(program,'u_previous'),current:gl.getUniformLocation(program,'u_current'),night:gl.getUniformLocation(program,'u_night'),layout:gl.getUniformLocation(program,'u_layout'),time:gl.getUniformLocation(program,'u_time'),morph:gl.getUniformLocation(program,'u_morph'),signal:gl.getUniformLocation(program,'u_signal'),lines:gl.getUniformLocation(program,'u_lines'),pointer:gl.getUniformLocation(program,'u_pointer')};
     // Accumulate coverage separately from RGB; using SRC_ALPHA for alpha faded small dots twice.
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
   }catch{
@@ -612,6 +627,8 @@ function createViewer(viewport,onRest,ids,initial,edition){
     gl.uniform1f(uniforms.signal,signalClock);
     gl.uniform1f(uniforms.hall,forms[selected].model.floorPlan?1:0);
     gl.uniform1f(uniforms.fault,isolatePhase());
+    const axis=forms[selected].axis,offset=slidePhase();
+    gl.uniform3f(uniforms.slide,axis[0]*offset,axis[1]*offset,axis[2]*offset);
     gl.uniform4fv(uniforms.current,motion(currents[selected],clock<10?clock*.148:morph));
     gl.uniform4f(uniforms.pointer,pointer.x,pointer.y,pointer.amount,Math.min(64,width*.11));
     gl.uniform1f(uniforms.lines,0);gl.drawArrays(gl.POINTS,0,pointCount);

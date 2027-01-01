@@ -162,6 +162,7 @@ export function mountCadCheck(root,t){
   buttons.forEach((button,i)=>{
     button.onclick=()=>select(i);
     button.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
       const next={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
       if(next===undefined)return;
       e.preventDefault();e.stopPropagation();buttons[next].focus();select(next);

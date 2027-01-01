@@ -1,4 +1,4 @@
-import {stack,mountStack} from './stack.js?v=prism-99';
+import {stack,mountStack} from './stack.js?v=prism-100';
 // All examples are written at the method level.
 const tracks = [
   [
@@ -376,6 +376,7 @@ export function mountAtlas(scope,t){
   tabs.forEach((el,i)=>{
     el.onclick=()=>activate(i);
     el.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
       const idx={ArrowLeft:i-1,ArrowUp:i-1,ArrowRight:i+1,ArrowDown:i+1,Home:0,End:tabs.length-1}[e.key];
       if(idx===undefined)return;
       e.preventDefault();

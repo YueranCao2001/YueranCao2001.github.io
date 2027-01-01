@@ -333,6 +333,7 @@ export function mountStack(root,t){
    b.onpointerleave=()=>{hover=-1;invalidate()};
    b.onfocus=()=>{if(b.matches(':focus-visible'))select(i)};
    b.onkeydown=e=>{
+     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
      const j={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:nodes.length-1}[e.key];
      if(j===undefined)return;
      e.preventDefault();hover=-1;const ix=(j+nodes.length)%nodes.length;

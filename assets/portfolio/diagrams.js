@@ -1,5 +1,5 @@
-import {mountChecks} from './checks.js?v=prism-99';
-import {relatedStudy} from './archive.js?v=prism-97';
+import {mountChecks} from './checks.js?v=prism-100';
+import {relatedStudy} from './archive.js?v=prism-100';
 import {controlIcon} from './control-icons.js?v=prism-99';
 import {plot,replay,dispose} from './ink.js?v=prism-91';
 // Accuracy loss in basis points, computed before rounding displayed rates.
@@ -11,18 +11,18 @@ const lossPP = i => (int8Loss[i] / 100).toFixed(2);
 function examples(t){
   return {
     workspace: {compare:t(...["模拟计算期间改版","Change the design mid-run"]), steps:[
-      t(...[["从规范定位待改尺寸","工字型材的翼缘宽度原为 100\u00a0mm。大模型从规范 A 中提取 120\u00a0mm 的宽度要求，在截面图上标出对应尺寸。切换到只读预演，核对变更范围。"],["Locate the dimension in the specification","The original flange is 100\u00a0mm wide. The LLM finds the 120\u00a0mm requirement in specification A and links it to the flange on the I-section. Switch to the read-only preview to check which dimensions would change and which must stay fixed."]]),
-      t(...[["核对规范冲突，暂停建模","规范 B 要求宽度为 0.14\u00a0m，换算为 140\u00a0mm，比规范 A 的要求多 20\u00a0mm。工作台标出两个轮廓，暂停建模。工程师核实两份规范的适用范围，确认采用 A 后，系统将 120\u00a0mm 和选用依据一并记入任务。"],["Pause modeling when specifications conflict","Specification B calls for 0.14\u00a0m, or 140\u00a0mm. That is 20\u00a0mm wider than A requires. The workspace overlays both profiles and pauses modeling. After the engineer checks which specification applies and selects A, the job records the 120\u00a0mm width and its source."]]),
+      t(...[["从规范定位待改尺寸","以原翼缘宽度为基准，图中用 100 表示原宽。大模型从规范 A 提取加宽 20% 的要求，在截面图上标出变更位置。切换到预演，核对哪些尺寸应保持不变。"],["Locate the dimension in the specification","The drawing uses an index of 100 for the original flange width. The language model finds a 20% increase in specification A and marks the affected dimension. Switch to the preview to check what should stay fixed."]]),
+      t(...[["核对规范冲突，暂停建模","规范 A 要求加宽 20%，规范 B 要求加宽 40%。工作台将两份要求换算到同一基准，叠加显示轮廓并暂停建模。工程师核实适用范围并选定 A 后，系统记录目标宽度及选用依据。"],["Pause modeling when specifications conflict","Specification A calls for a 20% width increase and B calls for 40%. The workspace overlays the profiles on the same scale and pauses the build. Once an engineer confirms that A applies, the system records the target width and the reason for choosing it."]]),
       t(...[["断线后续接任务进度","后台进程按设计版本 R1 和已确认的参数持续计算。浏览器收到第 1 条进度更新后断线，重连时提交最后收到的事件编号。服务端据此补发第 2、3 条更新，浏览器便能继续跟踪原任务，无需重复提交。"],["Resume progress updates after a disconnect","The worker keeps computing with the approved inputs for revision R1. The browser disconnects after update 1. On reconnect it supplies the last event ID, so the server replays updates 2 and 3. The browser catches up without submitting the computation again."]]),
       t(...[["写入结果前核验设计版本和任务归属","进程 A 提交的模型基于当前版本 R1，且任务仍由 A 执行，因此允许写入。分别切换设计版本和任务归属，检查其中任一条件失效时，系统能否拦截这次提交。"],["Check the revision and job owner at commit time","Worker A submits a model based on the active revision R1 and still owns the job. Both checks pass, so the service accepts the result. Change the revision and job owner independently to test whether either mismatch blocks the write."]]),
-      t(...[["阻止旧计算结果覆盖新设计","计算期间，工程师将宽度改为 150 mm，保存为 R2。即使进程 A 仍有提交权限，它按 R1 生成的 120 mm 模型也已过期。服务端拒绝写入，下一次计算以 R2 的参数为准。"],["Protect a newer design from stale results","While the job runs, the engineer saves a width of 150 mm as R2. Worker A still owns the job, but its 120 mm model is based on R1. The service rejects the write and preserves the R2 inputs for the next calculation."]])
+      t(...[["阻止旧计算结果覆盖新设计","计算期间，工程师调整了目标宽度，保存为 R2。进程 A 仍有提交权限，但它按 R1 生成的模型已经过期。服务端拒绝写入，下一次计算使用 R2 的参数。"],["Protect a newer design from stale results","While the job runs, an engineer changes the target width and saves revision R2. Worker A still owns the job, but its model uses R1. The service rejects the stale result and retains R2 for the next calculation."]])
     ]},
     generation: {compare:t(...["移除间隙要求","Omit the clearance"]), steps:[
-      t(...[["将自然语言要求转成计算约束","“保留这根轴，单侧间隙调到 1 mm，更新模型和图纸。”大模型把要求拆成可核对的输入和待求量。轴径取自现有零件，间隙来自工程师的要求，孔径由求解器计算。"],["Translate a request into engineering constraints","“Keep the shaft, allow 1 mm of clearance on each side, and update the model and drawing.” The LLM separates inputs from unknowns. The part supplies the shaft diameter, the engineer specifies clearance and the solver determines the bore."]]),
-      t(...[["按参数依赖编排建模与制图","读取轴径和提取间隙要求可以并行。求解器取得两项输入后计算孔径，校验通过后才更新三维模型，再根据新模型出图。若间隙要求变更，沿图中的依赖关系即可确定哪些计算和文件需要更新。"],["Schedule CAD operations by dependency","Reading the shaft diameter and extracting the clearance requirement can run in parallel. The solver needs both inputs to size the bore. Once the diameter passes validation, the modeling tool updates the part and the drawing tool uses that revision. Trace the arrows to see what a new clearance would invalidate."]]),
-      t(...[["分别校验几何约束与变更授权","24 mm 的轴配 26 mm 的孔，单侧间隙恰好为 1 mm。写入模型前，工作台还要确认工程师已批准变更。将孔径调小或取消授权，分别观察工具调用何时退回求解、何时等待确认。"],["Check dimensions and approval independently","A 26 mm bore around a 24 mm shaft provides the required 1 mm of radial clearance. Writing the change also requires approval. Try a smaller bore and then a missing approval to see when the workspace requests a new calculation and when it waits for an engineer."]]),
-      t(...[["从导出模型复核计算与图纸","工具返回成功后，重新打开导出模型，在剖面上独立量取孔径。测量值、求解结果和图纸标注均为 26 mm。沿计算、建模和出图三个环节比对，可以定位参数传递或文件导出引入的偏差。"],["Check exported geometry against the calculation and drawing","After the tool finishes, reopen the exported part and measure the bore in section. The measurement, solver result and drawing all read 26 mm. Comparing these outputs helps isolate discrepancies introduced during parameter transfer, modeling or export."]]),
-      t(...[["输入不完整时暂停依赖任务","仅凭 24 mm 的轴径无法确定配合要求。工作台保留已核实的尺寸，向工程师追问目标间隙。所有依赖该数值的求解、建模与制图任务都要等到要求明确后才能继续。"],["Hold dependent tasks when inputs are missing","The 24 mm shaft diameter alone cannot determine the fit. The workspace retains the verified dimension and asks the engineer for the target clearance. Sizing, modeling and drawing all wait for the missing value."]])
+      t(...[["将自然语言要求转成计算约束","“保持轴径，按目标径向间隙更新模型和图纸。”大模型区分已知参数与待求量。轴径 d 来自原模型，单侧间隙 c 由工程师指定。求解器根据同轴关系计算孔径 D = d + 2c。"],["Translate a request into engineering constraints","“Keep the shaft diameter and update the model and drawing for the requested clearance.” The language model identifies the shaft diameter d from the part and the radial clearance c from the request. For concentric parts, the solver computes bore diameter D = d + 2c."]]),
+      t(...[["按参数依赖编排建模与制图","读取轴径和提取间隙要求可以并行。求解器取得两项输入后计算孔径，孔径校验通过且工程师确认后，建模工具才更新零件，再按新模型出图。若间隙要求变更，沿图中的依赖关系即可确定哪些计算和文件需要更新。"],["Schedule CAD operations by dependency","Reading the shaft diameter and extracting the clearance requirement can run in parallel. The solver needs both inputs to size the bore. Once the bore passes validation and the engineer approves the change, the modeling tool updates the part and the drawing tool uses that revision. Trace the arrows to see what a new clearance would invalidate."]]),
+      t(...[["分别校验几何约束与变更授权","孔径与轴径之差等于目标径向间隙的两倍，才满足设计要求。几何校验通过后，还需核对工程师的变更授权。分别试试孔径偏小和未授权，观察工作台如何处理这两类问题。"],["Check dimensions and approval independently","The difference between the bore and shaft diameters must equal twice the requested radial clearance. Even a valid result needs design approval. Try an undersized bore and a missing approval to see how the workflow handles each case."]]),
+      t(...[["从导出模型复核计算与图纸","重新打开导出的零件，在剖面上独立量取孔径，与求解结果及图纸标注逐项比对。三处数值一致，才能确认参数从计算到建模、出图的过程中没有发生偏差。"],["Check exported geometry against the calculation and drawing","I reopen the exported part and measure the bore in section. Matching the measurement to both the calculated diameter and the drawing checks that the dimension survived modeling and export."]]),
+      t(...[["输入不完整时暂停依赖任务","已知轴径，仍无法唯一确定孔径。工作台保留已核实的输入，向工程师追问目标间隙。依赖这项输入的求解、建模和制图任务暂缓执行。"],["Hold dependent tasks when inputs are missing","The shaft diameter alone cannot determine the bore. The workspace keeps the verified input and asks the engineer for the target clearance. Sizing, modeling and drafting wait for the missing value."]])
     ]},
     retrieval: {compare:t(...["查看 11 题的差异","Review the 11 cases"]), steps:[
       t(...[["保留每条引文的原页位置","扫描件中的正文、表格和脚注可能共同限定一条规则。解析时保留文字所在页和坐标，对识别不确定的区域用视觉模型复核。检索结果按访问权限筛选，读者可沿引文返回原页，核对例外条款引用了哪条基础规则。"],["Keep citations linked to the original page","A rule may span a paragraph, a table and a footnote. The parser preserves page numbers and coordinates, and a vision model rechecks uncertain regions. Search filters results by access rights. Readers can follow a citation to the page and check which rule the exception refers to."]]),
@@ -63,15 +63,15 @@ function examples(t){
       t(...[["比较质量风险与调节成本","用差分进化搜索候选参数，筛出风险与调节成本的帕累托最优解。图中的六个点代表六套制造工艺参数，横轴是调节成本指数，纵轴是质量风险指数。从 A 到 F，每次降低风险都需要付出更高的调节成本。"],["Map the trade-off between quality risk and adjustment cost","Differential evolution searches for candidate settings. Six options lie on the Pareto frontier in this manufacturing example. The horizontal axis shows the adjustment cost index and the vertical axis shows the risk index. Each reduction in risk from A to F costs more."]]),
       t(...[["按风险上限筛选最低成本方案","将风险指数上限设为 55，成本最低的 A、B 均超限。剩余方案中，C 的成本指数最低，为 24。它的风险指数为 48，距上限还有 7 点。下一步检验这 7 点余量能否承受工况扰动。"],["Find the least-cost feasible plan","At a risk limit of 55, the two cheapest options, A and B, exceed the limit. C is the least expensive feasible option at a cost index of 24. Its risk index of 48 leaves seven points of headroom. The next test checks whether that margin can absorb a disturbance."]]),
       t(...[["固定参数，模拟工况扰动","对六套候选参数施加相同的工况扰动。空心点表示原始估计，实心点表示扰动后的结果。C 的风险指数从 48 升至 61，超出上限 6 点。原来的成本最优方案失效，需要重新筛选。"],["Test each candidate under the same disturbance","Hold the settings fixed and apply the same disturbance to each candidate. Hollow markers show the original risk estimates and solid markers show the new ones. C rises from 48 to 61, six points above the limit. The original least-cost choice is no longer feasible."]]),
-      t(...[["按扰动后的风险余量重选方案","扰动后，D、E、F 仍满足风险上限 55。D 的成本指数最低，比原方案 C 高 6 点，风险指数为 45，留有 10 点余量。调整风险上限，观察哪些方案仍可行，以及达到新要求的最低成本如何变化。"],["Select the least-cost plan after a disturbance","After the disturbance, D, E and F still meet the limit of 55. D costs the least, six index points more than C. Its risk of 45 leaves ten points of headroom. Change the risk limit to see which options remain feasible and how much it costs to meet the new constraint."]]),
+      t(...[["扰动后重选成本最低的可行方案","扰动后，D、E、F 仍满足风险上限 55。D 的成本指数最低，比原方案 C 高 6 点，风险指数为 45，留有 10 点余量。调整风险上限，观察哪些方案仍可行，以及达到新要求的最低成本如何变化。"],["Select the least-cost plan after a disturbance","After the disturbance, D, E and F still meet the limit of 55. D costs the least, six index points more than C. Its risk of 45 leaves ten points of headroom. Change the risk limit to see which options remain feasible and how much it costs to meet the new constraint."]]),
       t(...[["量化收紧约束的成本","保持扰动不变，风险上限从 55 降至 25。D 和 E 退出，只剩 F，最低可行成本指数从 30 升至 42。增加的 12 点是当前候选集下的代价，可据此判断是否值得扩大参数搜索范围。"],["Quantify the cost of a tighter constraint","With the same disturbance, reducing the risk limit from 55 to 25 eliminates D and E. Only F qualifies, raising the minimum cost index from 30 to 42. That twelve-point premium applies to these candidates and can justify a wider search."]])
     ]},
-    assembly: {compare:t(...["缩小孔径至 22 mm","Set bore to 22 mm"]), steps:[
-      t(...[["从滑动要求确定装配基准","沿共同轴线分开轴与套筒，核对两个配合面。图中孔径和轴径均为 24 mm，公称间隙为零。轴线已对齐，仍需为滑动留出间隙。本次变更只调整孔径，轴径和装配基准保持不变。"],["Translate the sliding requirement into a fit","Separate the shaft and sleeve along their shared axis. Both mating diameters are 24 mm, leaving zero nominal clearance. The parts are aligned, but sliding requires a gap. Change the bore while preserving the shaft diameter and the assembly datum."]]),
-      t(...[["调整目标参数，核对关联约束","将孔径从 24 mm 改为 26 mm，在相同比例和定位基准下对照两张端视图。检查轴心、轴的外轮廓和套筒内壁，可以确认孔径变化是否通过关联约束意外带动了其他零件。"],["Check how a parameter change propagates","Increase the bore from 24 to 26 mm. Both end views share a scale and datum. Comparing the centerline, shaft profile and sleeve wall reveals whether the updated dimension moved or resized another part through an assembly constraint."]]),
-      t(...[["用极限尺寸校核径向间隙","孔径 26 mm、轴径 24 mm，同轴时单侧间隙为 1 mm。孔径允许偏差为 ±0.2 mm，轴径为 ±0.1 mm。分别组合最小孔与最大轴、最大孔与最小轴，检查滑动间隙下限和径向游隙上限。"],["Check radial clearance at both tolerance limits","A 26 mm bore and a 24 mm shaft leave 1 mm per side when concentric. Allow ±0.2 mm on the bore and ±0.1 mm on the shaft. Pair the smallest bore with the largest shaft to test minimum clearance. Reverse the extremes to check maximum play."]]),
-      t(...[["从剖视图复核设计变更","沿端视图中的 A–A 线剖开装配体。纵剖面上，套筒孔径应更新为 26 mm，轴径仍为 24 mm。将变更项和固定项一并核对，有助于识别图纸标注过期和关联件被意外修改的问题。"],["Verify changed and fixed dimensions in section","Section A–A cuts through the assembly axis. The sleeve bore should now read 26 mm and the shaft should still read 24 mm. Checking both dimensions exposes outdated drawing annotations and unintended edits to related parts."]]),
-      t(...[["识别尺寸变化引起的装配干涉","将孔径缩至 22 mm，轴径仍为 24 mm。单侧间隙变为 −1 mm，剖面高亮处出现材料重叠。模型可以完成重建，但零件已经发生干涉，无法满足自由滑动的要求。"],["Detect interference after regeneration","A 22 mm bore around the same 24 mm shaft gives a signed clearance of −1 mm. The highlighted band shows overlapping material. The model regenerates successfully, yet interference prevents the intended sliding motion."]])
+    assembly: {compare:t(...["模拟孔径小于轴径","Make bore smaller than shaft"]), steps:[
+      t(...[["从滑动要求确定装配基准","轴与套筒共用一条轴线。原设计的孔径 D 与轴径 d 相等，公称间隙为零。为了留出滑动空间，新方案只调整孔径，保留轴径和装配基准。"],["Translate the sliding requirement into a fit","The shaft and sleeve share an axis. In the initial design, bore diameter D equals shaft diameter d, leaving zero nominal clearance. To allow sliding, change the bore while preserving the shaft diameter and assembly datum."]]),
+      t(...[["调整目标参数，核对关联约束","目标单侧间隙为 c，孔径需要增加 2c。两张端视图共用同一比例和定位基准。核对轴线、轴的外轮廓和套筒内壁，检查关联约束是否导致其他零件意外移动或变形。"],["Check how a parameter change propagates","A radial gap c requires an increase of 2c in bore diameter. The end views share the same scale and datum. Check the centerline, shaft outline and sleeve wall to see whether the change shifted or resized another part."]]),
+      t(...[["用极限尺寸校核径向间隙","同轴时，径向间隙为 (D − d) / 2。公称尺寸只能给出设计值。将最小孔径与最大轴径配对，检查滑动所需的最小间隙。反向组合则用于核对允许的最大游隙。"],["Check radial clearance at both tolerance limits","For concentric parts, radial clearance is (D − d) / 2. Nominal dimensions give only the design value. Pair the smallest bore with the largest shaft to check the minimum sliding gap, then reverse the extremes to check maximum play."]]),
+      t(...[["从剖视图复核设计变更","沿端视图中的 A–A 线剖开装配体。纵剖面上的孔径应为 d + 2c，轴径仍为 d。将变更项和固定项一并核对，有助于发现过期标注和关联件被意外修改的问题。"],["Verify changed and fixed dimensions in section","Section A–A cuts through the assembly axis. The bore should now read d + 2c and the shaft should still read d. Checking both catches outdated annotations and unintended changes to the mating part."]]),
+      t(...[["识别尺寸变化引起的装配干涉","孔径小于轴径时，计算出的间隙为负。剖面高亮区域显示两件材料相互重叠。即使模型能够重建，这种配合也不满足自由滑动的要求。"],["Detect interference after regeneration","With a bore smaller than the shaft, the calculated gap is negative. The highlighted band shows overlapping material. The model can regenerate successfully even though the parts cannot slide freely."]])
     ]},
     graphics: {compare:t(...["检查上方净空","Check headroom"]), steps:[
       t(...[["从空间布局确定检修约束","评估设备布置时，除了安装位置，还要考虑部件如何拆出和运走。以中间机组为例，屋面和立柱限定可用空间，也遮住部分通道。需要从同一模型中量取两侧通道净宽和上方拆卸净空。"],["Define the space needed for maintenance","Layout reviews need to account for removal and transport as well as installation. The roof and columns define the available space and obscure parts of the route. For the middle unit, both aisle widths and overhead clearance must come from the same model."]]),
@@ -158,8 +158,8 @@ function engineeringArt(id,n,alt,t,value){
   if(id==='assembly'){
     // All projections use the same datum. The sleeve is sectioned through clear material between the bolts.
     const offset=n===2?[0,-1,1][value||0]:0;
-    const bore=alt?22:n?26+.2*offset:24,shaftDia=24-.1*offset,c=alt?hot:sea;
-    const gap=Number(((bore-shaftDia)/2).toFixed(2));
+    const c=alt?hot:sea,subscript=offset<0?['min','max']:offset>0?['max','min']:['',''];
+    const bore='D'+subscript[0],shaftDia='d'+subscript[1];
     const bolts=(x,y,R,k,r)=>many(8,i=>{
       const a=(i+.5)*Math.PI/4,X=x+k*R*Math.cos(a),Y=y+R*Math.sin(a);
       return ring(X,Y,r*k,r,'none',slate,1.5);
@@ -173,12 +173,12 @@ function engineeringArt(id,n,alt,t,value){
           dot(X,141,48,blue,blue,1.3)+
           ring(X,141,hole,hole,'none',C,2.4)+
           path('M'+(X-99)+' 141h198M'+X+' 44v194',sub,1,'none',axis)+
-          label(X,31,t('孔径','Bore')+'  Ø'+(hole/2)+' mm',C)+
-          label(X,268,t('轴径','Shaft')+'  Ø24 mm',ink);
+          label(X,31,t('孔径','Bore')+(isNew?'  d + 2c':'  d'),C)+
+          label(X,268,t('轴径','Shaft')+'  d',ink);
       };
       return finish(faceAt(127,false)+faceAt(393,true)+
         signal('M230 141H290',sea,2)+path('M281 136L290 141L281 146',sea,2)+
-        label(260,119,'+2 mm',sea));
+        label(260,119,'+2c',sea));
     }
     if(n===0){
       const tube=(x,l,r,c,fill='none')=>
@@ -195,11 +195,11 @@ function engineeringArt(id,n,alt,t,value){
       return finish(view+
         path('M20 201L500 99',sub,1,'none',axis)+
         signal('M214 160L263 149',blue,2)+path('M253 146L263 149L256 156',blue,2)+
-        leader('M116 132L94 89H37',116,132,blue)+label(35,79,t('轴','Shaft')+'  Ø24 mm',blue,'start',17)+
+        leader('M116 132L94 89H37',116,132,blue)+label(35,79,t('轴','Shaft')+'  d',blue,'start',17)+
         leader('M303 190L361 238H479',303,190,sea)+
-        label(481,261,t('孔','Bore')+'  Ø24 mm',sea,'end',17));
+        label(481,261,t('孔','Bore')+'  d',sea,'end',17));
     }
-    const x=125,y=149,R=94,s=shaftDia*2,h=bore*2;
+    const x=125,y=149,R=94,s=48-offset,h=alt?40:56+offset;
     const flange=dot(x,y,R,'none',slate,1.7)+bolts(x,y,78,1,5.5)+
       dot(x,y,63,'none',slate,1.6)+
       dot(x,y,Math.max(h,s),'none',c,2.1)+
@@ -224,8 +224,8 @@ function engineeringArt(id,n,alt,t,value){
         rect(257,101,209,96,blue,blue,2)+
         path('M245 149H493',sub,1,'none',axis)+
         signal('M274 97H450',sea,2)+signal('M274 201H450',sea,2)+vdim(482,97,201,sea)+
-        leader('M89 186L49 231V254',89,186,sea)+label(40,277,t('孔','Bore')+'  Ø26 mm',sea,'start')+
-        leader('M383 193L403 235V254',383,193,blue)+label(402,277,t('轴','Shaft')+'  Ø24 mm',blue));
+        leader('M89 186L49 231V254',89,186,sea)+label(40,277,t('孔','Bore')+'  d + 2c',sea,'start')+
+        leader('M383 193L403 235V254',383,193,blue)+label(402,277,t('轴','Shaft')+'  d',blue));
     }
     // Local radial detail, with a physical overlap replacing the air gap on interference.
     const boreY=alt?170:124-4.6*offset,shaftY=alt?124:170+2.3*offset;
@@ -236,10 +236,10 @@ function engineeringArt(id,n,alt,t,value){
       hatch(276,52,210,top-52)+rect(276,bottom,210,237-bottom,blue,blue)+
       rect(276,top,210,bottom-top,alt?hot:'none',c,0,1.25)+
       signal('M276 '+boreY+'H486',c,2)+signal('M276 '+shaftY+'H486',c,2)+vdim(296,top,bottom,c)+
-      label(381,93,t('孔','Bore')+'  Ø'+bore,ink)+
-      label(381,210,t('轴','Shaft')+'  Ø'+shaftDia,ink)+label(390,154,(gap<0?'−':'')+Math.abs(gap)+' mm',c,'middle',19)+
+      label(381,93,t('孔','Bore')+'  '+bore,ink)+
+      label(381,210,t('轴','Shaft')+'  '+shaftDia,ink)+label(390,154,alt?'D &lt; d':offset<0?'cmin':offset>0?'cmax':'c',c,'middle',19)+
       label(125,276,alt?t('发生干涉','Interference'):offset<0?t('最小间隙','Minimum gap'):offset>0?t('最大间隙','Maximum gap'):t('公称间隙','Nominal gap'),c)+
-      label(366,276,'('+bore+' − '+shaftDia+') / 2 = '+(gap<0?'−':'')+Math.abs(gap)+' mm',ink));
+      label(366,276,'('+bore+' − '+shaftDia+') / 2'+(alt?' &lt; 0':''),ink));
   }
 
   if(id==='graphics'){
@@ -871,17 +871,17 @@ function draw(id,n,alt,t,value){
         const strip=(x,y)=>rect(x,y,10,18,sea,0,sea,1.6);
         art=columns(n?t('设计依据','Specifications'):t('引用条款','Cited requirement'),
           n?t('建模已暂停','Modeling paused'):preview?t('只读预演','Read-only preview'):t('原设计','Original design'))+
-          doc(61,'A','120 mm',blue)+(n?doc(156,'B','0.14 m',hot):
+          doc(61,'A','+20%',blue)+(n?doc(156,'B','+40%',hot):
           tx(24,166,t('保持不变','Unchanged'),sub,16)+tx(24,198,t('截面高度与板厚','Height and thickness'),ink,17))+
           beam(cx-58,113,1,w)+
           run('M196 94C242 94 222 122 '+a+' 122',blue,2)+
-          l(a,89,a,111,blue,1,'3 3')+l(b,89,b,111,blue,1,'3 3')+dim(a,b,86,w+' mm',blue)+
+          l(a,89,a,111,blue,1,'3 3')+l(b,89,b,111,blue,1,'3 3')+dim(a,b,86,String(w),blue)+
           (n?run('M196 189C235 189 238 227 274 227',hot,2)+
-            at(cx-58,113,line(face(140),hot,1.8,'4 4'))+end(496,234,'140 mm',hot,16,650):
+            at(cx-58,113,line(face(140),hot,1.8,'4 4'))+end(496,234,'140',hot,16,650):
             preview?strip(a,113)+strip(b-10,113)+strip(a,218)+strip(b-10,218):sign(a,122,blue))+
-          (n?summary(t('宽度差','Difference'),'140 − 120 = 20 mm',hot):
-            preview?summary(t('尚未写入','Not saved'),t('两侧各增加 10 mm','+10 mm per side')):
-              summary(t('原设计','Original width'),'100 mm',blue));
+          (n?summary(t('宽度指数差','Index difference'),'140 − 120 = 20',hot):
+            preview?summary(t('尚未写入','Not saved'),t('宽度增加 20%','Width +20%')):
+              summary(t('基准宽度指数','Width index'),'100',blue));
       }else if(n===2){
         const cut=value===1,positions=[145,222,298,461],delivery=cut?[145,365,405,461]:positions;
         art=columns(t('建模任务','Modeling job'),t('R1 · 计算进程 A','R1 · worker A'))+
@@ -903,7 +903,7 @@ function draw(id,n,alt,t,value){
             mid(297,y-8,title,sub,16,570)+num(297,y+19,pair,tone,20,'middle');
         };
         art=columns(t('进程 A 提交模型','Worker A submits'),t('写入前核验','Commit checks'))+
-          beam(29,113,.59)+mid(89,221,'R1 · 120 mm',blue,16,630)+
+          beam(29,113,.59)+mid(89,221,'R1 · +20%',blue,16,630)+
           test(95,t('设计版本','Design revision'),alt?'R1 ≠ R2':'R1 = R1',alt)+
           test(193,t('任务归属','Job owner'),takeover?'A ≠ B':'A = A',takeover)+
           dot(465,143,26,pale,c,1.8)+dot(465,143,31,'none',c,1)+
@@ -927,38 +927,38 @@ function draw(id,n,alt,t,value){
       if(!n){
         art=columns(t('装配变更','Assembly change'),t('参数来源','Parameter sources'))+
           wheel(32,143,.88)+seq(3,i=>{const y=84+i*57;return tx(276,y,[t('模型 · 轴径','Shaft in CAD'),t('要求 · 间隙','Required gap'),t('求解 · 孔径','Bore to solve')][i],sub,16)+
-            end(497,y,['24 mm','1 mm','?'][i],[blue,sea,hot][i],18,620)})+
+            end(497,y,['d','c','D = ?'][i],[blue,sea,hot][i],18,620)})+
           summary(t('关联文件','Affected files'),t('三维模型与图纸','3D model + drawing'));
       }else if(n===1){
         const block=(x,y,k,v,c,w=118)=>rect(x,y,w,60,card,5,c)+mid(x+w/2,y+23,k,c,16,620)+mid(x+w/2,y+46,v,sub,15);
         art=columns(t('工具调用依赖','Tool dependencies'),t('输入 → 求解 → 出图','Inputs → sizing → files'))+
           run('M143 92C176 92 160 143 199 143',sea)+run('M143 194C176 194 160 143 199 143',blue)+
           run('M317 143C355 143 336 92 371 92',blue)+run('M430 122V164',sea)+
-          block(25,62,t('设计约束','Constraint'),'1 mm',sea)+block(25,164,t('几何读取','Geometry'),'Ø24 mm',blue)+
-          block(199,113,t('参数求解','Sizing'),'Ø26 mm',blue)+block(371,62,t('三维建模','Model'),'3D',blue)+block(371,164,t('工程图纸','Drawing'),'2D',sea)+
-          summary(t('执行条件','Execution gate'),t('上游结果通过校验','Validated inputs'));
+          block(25,62,t('设计约束','Constraint'),'c',sea)+block(25,164,t('几何读取','Geometry'),'d',blue)+
+          block(199,113,t('参数求解','Sizing'),'D = d + 2c',blue)+block(371,62,t('三维建模','Model'),'3D',blue)+block(371,164,t('工程图纸','Drawing'),'2D',sea)+
+          summary(t('执行条件','Execution gate'),t('校验通过且已授权','Validated and approved'));
       }else if(n===2){
-        const wrong=value===1,hold=value===2,shade=wrong?hot:sea,bore=wrong?25:26,radius=bore*3;
-        art=columns(t('工具调用参数','Tool arguments'),t('轴径 24 mm','Shaft Ø24 mm'))+
+        const wrong=value===1,hold=value===2,shade=wrong?hot:sea,bore=wrong?'d + c':'d + 2c',radius=wrong?76:80;
+        art=columns(t('工具调用参数','Tool arguments'),t('轴径 d','Shaft diameter d'))+
           dot(122,143,91,pale,blue,1.3)+dot(122,143,91,hatch,blue,1.2)+
           dot(122,143,radius,wash,shade,2)+dot(122,143,72,metal,blue,1.35)+
           l(25,143,217,143,sub,1,'6 3')+l(122,49,122,237,sub,1,'6 3')+
           seq(8,j=>{const a=j*Math.PI/4;return dot(122+84.5*Math.cos(a),143+84.5*Math.sin(a),3.7,card,blue,1.1)})+
           run('M177 93L219 62H239',shade)+sign(177,93,shade)+
           seq(3,i=>{const y=79+i*43;return tx(249,y,[t('提议孔径','Bore'),t('单侧间隙','Radial gap'),t('工程师确认','Approval')][i],sub,16)+
-            end(496,y,[bore+' mm',wrong?'0.5 mm':'1 mm',wrong?'—':hold?t('等待确认','Pending'):t('已确认','Granted')][i],i<2?shade:wrong?sub:hold?hot:sea,18,620)})+
-          l(249,183,496,183)+num(496,217,'('+bore+' − 24) ÷ 2 = '+(wrong?'0.5':'1'),shade,19,'end')+
+            end(496,y,[bore,wrong?'c / 2':'c',wrong?'—':hold?t('等待确认','Pending'):t('已确认','Granted')][i],i<2?shade:wrong?sub:hold?hot:sea,18,620)})+
+          l(249,183,496,183)+num(496,217,wrong?'(D − d) / 2 &lt; c':'(D − d) / 2 = c',shade,19,'end')+
           summary(t('建模调用','Modeling call'),wrong?t('退回求解','Return to solver'):hold?t('等待授权','Await approval'):t('允许执行','Ready to run'),wrong||hold?hot:sea);
       }else if(!alt){
         art=columns(t('孔径复核','Bore diameter'),t('三处尺寸一致','All three match'))+
           wheel(25,145,.9)+
-          seq(3,i=>{const y=85+i*57;return tx(278,y,[t('计算值','Calculated'),t('剖面实测','Measured'),t('图纸标注','Drawing')][i],sub,17)+num(497,y,'Ø26 mm',sea,18,'end')})+
-          run('M171 137L202 65H246',sea,1.7)+sign(171,137,sea)+end(251,58,'Ø26',sea,14,600)+
+          seq(3,i=>{const y=85+i*57;return tx(278,y,[t('计算值','Calculated'),t('剖面实测','Measured'),t('图纸标注','Drawing')][i],sub,17)+num(497,y,'d + 2c',sea,18,'end')})+
+          run('M171 137L202 65H246',sea,1.7)+sign(171,137,sea)+end(251,58,'D',sea,14,600)+
           summary(t('复核方法','Verification'),t('测量导出模型','Measure exported part'));
       }else{
         art=columns(t('缺失约束','Missing constraint'),t('执行计划暂停','Plan suspended'))+
           seq(4,i=>{const x=70+126*i,c=i===0?sea:i===1?hot:sub;return (i<3?line('M'+(x+26)+' 133h74',i===0?sea:sub,1.7,i?'4 5':'','none',!i):'')+
-            dot(x,133,26,i===1?hatch:card,c)+mid(x,140,['Ø24','?','—','—'][i],c,18,630)+mid(x,87,[t('轴径','Shaft'),t('径向间隙','Clearance'),t('计算','Sizing'),t('建模','Model')][i],ink,16)+mid(x,193,[t('已确认','Known'),t('待确认','Missing'),t('阻止','Blocked'),t('未执行','On hold')][i],c,16)})+
+            dot(x,133,26,i===1?hatch:card,c)+mid(x,140,['d','?','—','—'][i],c,18,630)+mid(x,87,[t('轴径','Shaft'),t('径向间隙','Clearance'),t('计算','Sizing'),t('建模','Model')][i],ink,16)+mid(x,193,[t('已确认','Known'),t('待确认','Missing'),t('阻止','Blocked'),t('未执行','On hold')][i],c,16)})+
           summary(t('请求补充参数','Required input'),t('目标径向间隙','Radial clearance'),hot);
       }
       break;
@@ -1379,7 +1379,7 @@ function draw(id,n,alt,t,value){
           alt?run('M118 224H486',hot,1.9):empty(224,sub));
       if(!n){
         art+=mid(330,67,t('应用发出指令','Command issued'),blue,17)+
-          mid(330,135,t('控制器接收确认','Controller receipt'),sub,16)+mid(330,204,t('传感器反馈','Sensor feedback'),sub,16);
+          mid(330,135,t('应用收到应答','Reply received by app'),sub,16)+mid(330,204,t('传感器反馈','Sensor feedback'),sub,16);
       }else if(alt){
         art+=mid(339,65,t('已确认发送','Send logged'),blue,17)+
           mid(339,133,t('未收到应答','No reply'),hot,17)+mid(339,201,t('未检测到变化','No change detected'),hot,17)+
@@ -1480,8 +1480,8 @@ function scenario(id,n,alt,t){
     label:t('可用证据','Available evidence'),
     options:t(['证据齐全','缺少日期','缺少原文'],['Complete','No date','No source']),
     explain:i=>!i?null:i===1?t(
-      ['缺少适用日期时，先确认时间范围','两版规则都与问题相关，但问题没有说明业务发生日期。检索分数不能确定适用版本。先请用户补充日期，再按生效区间选择条款，保留原文位置。'],
-      ['Ask for the effective date before choosing a version','Two versions match the query. The retrieval score cannot tell which rule applied at the time. Ask when the event occurred, then check the effective interval and cite the relevant passage.']):
+      ['先确认事件发生日期，再选择适用版本','两版规则都与问题相关，但问题没有说明业务发生日期。检索分数不能确定适用版本。先请用户补充日期，再按生效区间选择条款，保留原文位置。'],
+      ['Ask when the event occurred before choosing a revision','Two versions match the query. The retrieval score cannot tell which rule applied at the time. Ask when the event occurred, then check the effective interval and cite the relevant passage.']):
       t(['引用无法追溯时，暂停作答','检索结果包含例外条款，却缺少它引用的基础规则。先在访问权限内补查原文。证据仍不完整时，指出缺少哪一项依据，保留人工复核入口。'],
       ['Withhold an answer when the source is missing','The retrieved exception depends on a rule missing from the evidence. Look for the original clause within the reader’s permissions. If the gap remains, identify the missing source for review.'])
   };
@@ -1508,18 +1508,18 @@ function scenario(id,n,alt,t){
     label:t('尺寸组合','Tolerance case'),
     options:t(['公称尺寸','最小间隙','最大间隙'],['Nominal','Tightest','Widest']),
     explain:i=>!i?null:i===1?t(
-      ['校核最小间隙与滑动要求','按示例公差，最小孔径 25.8 mm 与最大轴径 24.1 mm 组合时，单侧间隙降至 0.85 mm。若滑动要求至少留出 1 mm，即使公称间隙达标，也需调整尺寸或收紧公差。'],
-      ['Check minimum clearance against the sliding requirement','The smallest bore of 25.8 mm and largest shaft of 24.1 mm leave 0.85 mm per side. If the design requires at least 1 mm, the nominal size passes but the tolerance limits call for revised dimensions or tighter tolerances.']):
-      t(['核对最大游隙与允许偏差','最大孔径 26.2 mm 与最小轴径 23.9 mm 组合时，单侧间隙达到 1.15 mm。间隙增大可以降低干涉风险，也会增加径向游隙。配合设计需要同时满足滑动间隙下限和游隙上限。'],
-      ['Check the maximum permitted play','A 26.2 mm bore around a 23.9 mm shaft leaves 1.15 mm per side. The larger gap reduces the chance of interference and allows more radial movement. A fit must meet both the minimum clearance and the upper limit on play.'])
+      ['校核最小间隙与滑动要求','用最小孔径 Dmin 减去最大轴径 dmax，再除以二，得到最小径向间隙。若结果低于滑动所需的下限，应重新分配公差或调整公称尺寸，再复核极限组合。'],
+      ['Check the minimum sliding clearance','Subtract the largest shaft diameter dmax from the smallest bore Dmin and divide by two. If this gap falls below the sliding requirement, revise the nominal dimensions or tolerance allocation and test the limiting pair again.']):
+      t(['核对最大游隙与允许偏差','将最大孔径 Dmax 与最小轴径 dmin 配对，计算可能出现的最大径向游隙。放宽间隙能降低干涉风险，也会增加径向窜动，需要同时核对游隙上限。'],
+      ['Check the maximum permitted play','Pair the largest bore Dmax with the smallest shaft dmin. The larger gap reduces interference risk but allows more radial movement. Check this combination against the upper limit on play.'])
   };
 
   if(id==='workspace'&&n===0)return {
     label:t('截面变更预演','Section width preview'),
     options:t(['原设计','只读预演'],['Original design','Read-only preview']),
     explain:i=>!i?null:t(
-      ['预演变更，保留原模型','以截面中心线为基准，翼缘左右两侧各加宽 10\u00a0mm，总宽度从 100\u00a0mm 增至 120\u00a0mm。高亮区域显示新增的截面。高度和板厚保持不变，原模型与图纸仍按 100\u00a0mm 保存。'],
-      ['Preview the change without updating the model','Each flange extends 10\u00a0mm farther on both sides of the centerline, increasing its width from 100 to 120\u00a0mm. The highlights show the added area. Height and thickness stay fixed. The saved model and drawings still show 100\u00a0mm.'])
+      ['预演变更，保留原模型','沿截面中心线对称加宽翼缘，宽度指数由 100 变为 120。高亮区域显示两侧新增的截面。截面高度、板厚以及已保存的模型与图纸都保持不变。'],
+      ['Preview the change without updating the model','Widen the flange symmetrically about the centerline. The width index rises from 100 to 120. The highlights show the added area on each side. Height, thickness and the saved design remain unchanged.'])
   };
   if(id==='workspace'&&n===2)return {
     label:t('浏览器连接','Client connection'),
@@ -1550,10 +1550,10 @@ function scenario(id,n,alt,t){
     label:t('建模请求','Modeling request'),
     options:t(['参数正确','孔径偏小','尚未授权'],['Valid call','Small bore','No approval']),
     explain:i=>i===0?null:i===1?t(
-      ['阻止违反设计约束的工具调用','孔径 25 mm 虽然通过单位和类型校验，与 24 mm 的轴配合后，单侧间隙却只有 0.5 mm，低于要求的 1 mm。校验器将偏差返回求解环节，暂停后续建模与制图。'],
-      ['Block a tool call that violates the design constraint','The 25 mm bore passes type and unit checks, but a 24 mm shaft leaves only 0.5 mm per side against a 1 mm requirement. The validator returns the discrepancy to the solver and pauses modeling and drawing.']):
-      t(['将尺寸校验与变更授权分开','26 mm 的孔径符合间隙要求。由于修改设计还需工程师确认，工作台保留计算依据和拟变更范围，等待授权。确认后，建模工具才能写入新尺寸，制图工具再按更新后的模型出图。'],
-      ['Keep design approval separate from validation','A 26 mm bore meets the clearance requirement. The workspace retains the supporting calculation and proposed change for the engineer to review. Approval allows the modeling tool to write the new dimension and the drawing tool to use the updated part.']),
+      ['阻止违反设计约束的工具调用','如果只给孔径增加 c，实际单侧间隙就只有目标的一半。即使类型和单位校验通过，工作台仍会把偏差返回求解器，暂停后续建模和制图。'],
+      ['Block a tool call that violates the design constraint','Setting the bore to d + c leaves half the requested radial gap. Type and unit checks pass, but the geometric constraint fails. The workspace sends the discrepancy back to the solver and pauses modeling and drafting.']):
+      t(['将尺寸校验与变更授权分开','孔径 D = d + 2c 满足间隙要求。由于修改设计还需工程师确认，工作台保留计算依据和拟变更范围，等待授权。确认后，建模工具才能写入新尺寸，制图工具再按更新后的模型出图。'],
+      ['Keep design approval separate from validation','The proposed bore D = d + 2c meets the clearance requirement. The workspace retains the supporting calculation and proposed change for the engineer to review. Approval allows the modeling tool to write the new dimension and the drawing tool to use the updated part.']),
     remedy:i=>i===1?t('重新求解孔径','Recalculate bore'):t('确认变更','Approve change')
   };
 }
@@ -1941,6 +1941,7 @@ function mountSchedule(root,t){
   buttons.forEach((button,i)=>{
     button.onclick=()=>paint(i);
     button.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
       const j={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
       if(j===undefined)return;
       e.preventDefault();buttons[j].focus();paint(j);
@@ -1975,6 +1976,7 @@ function mountExtension(root,t){
   buttons.forEach((b,i)=>{
     b.onclick=()=>{if(i!==frame)paint(i)};
     b.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
       const j={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
       if(j===undefined)return;
       e.preventDefault();buttons[j].focus({preventScroll:true});buttons[j].click();
@@ -2180,6 +2182,7 @@ export function mountDiagrams(root,t,stories){
   steps.forEach((btn,i)=>{
     btn.onclick=()=>set(i,i===3&&alt);
     btn.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
       const idx={Home:0,End:3,ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4}[e.key];
       if(idx===undefined)return;
       e.preventDefault();steps[idx].focus({preventScroll:true});set(idx,idx===3&&alt);
@@ -2193,7 +2196,7 @@ export function mountDiagrams(root,t,stories){
         $('.flow-copy h3').textContent=t('重启后复测，引用保持一致','The citation survives a second restart');
         $('.flow-copy p').textContent=t((repair===1?'纠正资料索引配置后，':'恢复服务后，')+'用同一问题确认引用指向手册 A。再次重启 V2 后，重复提问仍能打开 A。待其他验收项全部通过，再将现场用户切换到新版。',(repair===1?'After correcting the index configuration, ':'After restoring the service, ')+'the team repeats the question, restarts V2 and checks the citation again. Both runs open manual A. Switch users only after the remaining acceptance checks pass.');
       }else{
-        $('.flow-copy h3').textContent=repair===1?t('重新求解后，孔径修正为 26 mm','The solver corrects the bore to 26 mm'):t('变更已确认，可以调用建模工具','Approval granted for the modeling call');
+        $('.flow-copy h3').textContent=repair===1?t('重新求解后，孔径修正为 d + 2c','The solver corrects the bore to d + 2c'):t('变更已确认，可以调用建模工具','Approval granted for the modeling call');
       }
       $('.flow-plot').setAttribute('aria-label',$('.flow-copy h3').textContent+' · '+$('.flow-copy p').textContent);
       return;

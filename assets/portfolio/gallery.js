@@ -1,8 +1,8 @@
-import {cloudViewer} from './particles.js?v=prism-94';
+import {cloudViewer} from './particles.js?v=prism-100';
 import {controlIcon} from './control-icons.js?v=prism-99';
 export const checkLabels={
   assembly:['复算装配自重','Check assembly weight'],
-  integration:['比较同步达标率','Compare joint pass rates'],
+  integration:['比较联合达标率','Compare joint pass rates'],
   retrieval:['查看文档审读耗时','Review processing times'],
   systems:['测试并发写入','Test concurrent writes']
 };
@@ -115,8 +115,8 @@ export const stories=[
    "Translate a request into tool calls and check the result against source records or independent measurements."
   ],
   [
-   "智能体把自然语言要求转成带单位的参数与约束。如有歧义，先向工程师确认。互不依赖的规范查询和试算可并行执行，求解器负责计算，模型解释依据。上图展示支座尺寸如何从试算结果传递到图纸标注。下方以轴孔配合为例，逐步核对输入、工具依赖和变更授权，最后在导出模型上量取孔径，复核间隙是否符合设计要求。",
-   "The agent translates a request into a set of constraints and parameters with explicit units. It asks the engineer to resolve ambiguities before running independent queries and calculations in parallel. The solver computes the dimensions and the model explains which constraints determined them. The bracket above shows how a calculated dimension reaches a drawing. The shaft-and-bore example below checks inputs, tool dependencies and approval before verifying the clearance in the exported model."
+   "智能体把自然语言要求转成带单位的参数与约束。如有歧义，先向工程师确认。互不依赖的规范查询和试算可并行执行，求解器负责计算，模型解释依据。支座示意图中，求解器算出的底板宽度与图纸标注一致。交互图解以轴孔配合为例，逐步核对输入、工具依赖和变更授权，最后在导出模型上量取孔径，复核间隙是否符合设计要求。",
+   "The agent translates a request into a set of constraints and parameters with explicit units. It asks the engineer to resolve ambiguities before running independent queries and calculations in parallel. The solver computes the dimensions and the model explains which constraints determined them. In the bracket example, the calculated base width matches the dimension on the drawing. The interactive shaft-and-bore example checks inputs, tool dependencies and approval before verifying the clearance in the exported model."
   ],
   [
    "解析需求",
@@ -152,13 +152,13 @@ export const stories=[
   [
    "原文定位",
    "补全证据",
-   "版本核验",
+   "规则判断",
    "对照评测"
   ],
   [
    "Sources",
    "Evidence",
-   "Revisions",
+   "Rules",
    "Evaluation"
   ]
  ],
@@ -239,8 +239,8 @@ export const stories=[
    "Align measurements, reports and late entries to reconstruct the information available at each decision."
   ],
   [
-   "一条检测结果有两个关键时间，样本何时采集，以及结果何时可用。质量分析按采样时间归入对应批次与工序，预测回测只使用当时已经收到的结果。将不同频率的设备信号按时间窗口对齐，保留原始读数、来源和异常标记，便于监控端提示数据过期，也能在历史回放中追查迟报与补录对统计结果的影响。",
-   "A quality measurement has two relevant timestamps. Collection time links it to a batch and process step. Availability time determines whether a forecast could have used it. Signals from equipment with different sampling rates are aligned by time window. Keeping raw readings, sources and quality flags lets operators spot stale values and analysts trace how late reports or corrections changed historical totals."
+   "采样时间决定检测结果属于哪个批次、哪道工序，报告时间决定预测模型何时能用到这条结果。回测时，我按每个预测时点还原当时可获得的数据。将不同频率的设备信号按时间窗口对齐，保留原始读数、来源和异常标记，便于监控端提示数据过期，也能在历史回放中追查迟报与补录对统计结果的影响。",
+   "Collection time links a measurement to its batch and process step. Report time determines when a forecast can use that result. I reconstruct the data available at each forecast cutoff and align signals sampled at different rates within a common time window. Keeping raw readings, sources and quality flags lets operators spot stale values and analysts trace how late reports or corrections changed historical totals."
   ],
   [
    "可用时间",
@@ -270,8 +270,8 @@ export const stories=[
    "Compare observed and predicted peaks in both value and timing to check how much warning an operator gets."
   ],
   [
-   "预测曲线即使贴近实测值，峰值出现得太晚也会错过调整时机。图中两条曲线共用一条时间轴，便于区分数值误差和时间偏差。在生产监测和公用工程项目中，我按工况和预测步长比较趋势模型、机理模型与直接沿用最新读数的基线。化验间隔较长时，通过水量、热量和组分平衡估计中间状态，再用后续实测值验证。",
-   "A forecast can be close in value yet place a peak too late for operators to respond. A common time axis makes the timing error visible alongside the difference in magnitude. In manufacturing and utilities, I compare trend and physical models with a last-reading baseline by operating condition and forecast horizon. Between lab samples, I estimate process state from water, heat and component balances and check it against later measurements."
+   "预测曲线即使贴近实测值，峰值出现得太晚也会错过调整时机。示例中，实测值在第 3 步达到峰值，预测峰值却出现在第 5 步。在生产监测和公用工程项目中，我按工况和预测步长比较趋势模型、机理模型与直接沿用最新读数的基线。化验间隔较长时，通过水量、热量和组分平衡估计中间状态，再用后续实测值验证。",
+   "A forecast can be close in value yet place a peak too late for operators to respond. In the example, the measured value peaks at step 3, while the forecast peaks at step 5. In manufacturing and utilities, I compare trend and physical models with a last-reading baseline by operating condition and forecast horizon. Between lab samples, I estimate process state from water, heat and component balances and check it against later measurements."
   ],
   [
    "时序划分",
@@ -332,8 +332,8 @@ export const stories=[
    "Trace a design change through part fit, structural checks, drawings and the bill of materials."
   ],
   [
-   "我把选型、参数化建模和工程校核接入同一流程。先核对标准件的适用条件，再决定复用、改型还是单独试制。尺寸变更后，沿装配关系定位受影响的配合面，独立测量导出几何，检查间隙与干涉。试制时再从原生 CAD 装配读取质量，复算自重载荷，核对图纸、计算书和物料清单是否对应同一版设计。",
-   "I integrated component selection, parametric CAD and engineering checks. The workflow checks the parts library against design requirements to decide what to reuse, adapt or prototype. After an edit, it traces the affected mating surfaces and independently measures the exported geometry for clearance and interference. In trials, it read the mass from the native CAD assembly, recalculated self-weight and checked the drawings, calculations and bill of materials against the same revision."
+   "从选型到装配校核，我先核对标准件的适用条件，再决定复用、改型或单独试制。以图中高亮的环件为例，改变厚度就需要沿装配轴线检查相邻零件的配合。程序追踪受影响的配合面，再独立测量导出模型，复核间隙与干涉。试制时再从原生 CAD 装配读取质量，复算自重载荷，核对图纸、计算书和物料清单是否对应同一版设计。",
+   "I connected component selection, parametric CAD and design checks. Engineers can compare standard parts against the requirements before adapting a part or prototyping a new one. Changing the thickness of the highlighted ring, for example, affects the fit of adjacent parts. The software traces the mating faces and independently measures the exported geometry. In trials, I also verified self-weight against the native assembly mass and cross-checked the drawings, calculations and bill of materials for that revision."
   ],
   [
    "配合基准",
@@ -456,8 +456,8 @@ export const stories=[
    "Use a multithreaded file service to test reconnection, retry boundaries and end-to-end data integrity."
   ],
   [
-   "断线时，发送端的进度可能领先于接收端实际写入的位置。开发多线程 TCP 文件服务时，我以接收端连续写入的字节数为准，重连后协商续传位置，重点检查断点前后有无重复或遗漏。测试覆盖两台 Linux 虚拟机之间的大文件与多文件目录传输。恢复后逐个核对文件长度和内容，验证整批数据的完整性。",
-   "When a connection drops, the sender may have transmitted more bytes than the receiver has written. I designed the multithreaded TCP service to resume from the first byte the receiver still needs. The two sides agree on that offset using the length of the contiguous data already written. I interrupted large file and directory transfers between two Linux VMs, checked for gaps and duplicates at the boundary, then verified each file’s length and contents."
+   "断线时，发送端的进度可能领先于接收端实际写入的位置。在多线程 TCP 文件服务中，我以接收端连续写入的字节数确定重连后的续传位置。图中接收端已经写入前两块，重连后从第三块开始。测试覆盖两台 Linux 虚拟机之间的大文件与多文件目录传输。恢复后逐个核对文件长度和内容，验证整批数据的完整性。",
+   "When a connection drops, the sender may have transmitted more bytes than the receiver has written. I designed the multithreaded TCP service to resume from the first byte the receiver still needs. The receiver reports the length of the contiguous data already written. In the example, that means keeping the first two blocks and resuming at the third. I interrupted large file and directory transfers between two Linux VMs, checked for gaps and duplicates at the boundary, then verified each file’s length and contents."
   ],
   [
    "传输中断",
@@ -487,7 +487,7 @@ export const stories=[
    "Prepare offline installation, upgrades, recovery and handover for sites with limited connectivity."
   ],
   [
-   "为工程设计与生产监控软件准备离线安装、诊断和恢复流程。桌面端分别检查模型、资料索引与后台任务的就绪状态。升级时按清单校验变更文件，保留旧版并记录进度。通过写入中断、文件不完整和重启测试，核对能否恢复可用版本，并保留用户自行修改的资料。",
+   "我为工程设计和生产监控软件设计了离线安装与故障恢复流程。升级程序按清单校验变更文件，记录进度并保留上一版。新版本启动后，桌面端分别检查模型、资料索引和后台任务是否就绪。我模拟写入中断、文件缺失和系统重启，验证回退后软件能否恢复运行、用户修改的资料能否保留。",
    "I built offline installation, diagnostic and recovery workflows for engineering design and production monitoring software. The desktop application checks models, indexes and background jobs independently. The updater verifies changed files against a manifest, retains the prior release and records progress. I tested recovery after interrupted writes, incomplete files and restarts, checking that the application returned to a working version without overwriting user edits."
   ],
   [
@@ -569,8 +569,8 @@ const descriptions=[
   "A chart beside the equipment compares risk and cost for six plans and highlights the least costly feasible plan after a disturbance"
  ],
  [
-  "零件沿同一装配轴线展开，配合位置和尺寸用高亮标记",
-  "Parts separate along a common axis, with mating features and dimensions highlighted"
+  "五个零件沿同一轴线展开，中央环件高亮显示。",
+  "Five parts separate along a common axis. The center ring is highlighted."
  ],
  [
   "厂房剖视图显示支撑框架、设备和内部通道的相对位置",
@@ -585,8 +585,8 @@ const descriptions=[
   "The terminal sends a command at 0 s and receives a reply from the controller at 1 s. The sensor trace starts to rise at 4 s."
  ],
  [
-  "文件分块从发送端传向接收端，中断位置的缺块得到补传，两端清单用于核对结果",
-  "A highlighted block fills a gap in the transfer between two files, with checklists for verifying the result"
+  "高亮的数据块落在接收端的续传位置，两侧清单分别标出待传文件的内容和接收端已写入的部分。",
+  "A highlighted block marks where transmission resumes. The two checklists show the source data and the blocks written by the receiver."
  ],
  [
   "隔离网络中的两套版本连接到验收终端，箭头标出升级和回退方向",
@@ -631,8 +631,8 @@ const captions=[
   "Risk and cost under process disturbances"
  ],
  [
-  "装配分解与配合尺寸",
-  "Exploded assembly and mating dimensions"
+  "沿轴线分解装配",
+  "Exploded view along the assembly axis"
  ],
  [
   "厂房剖视与设备布局",
@@ -765,10 +765,10 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
   const controlOptions=options.map(button=>button.textContent);
   const designOptions=[t('原始截面','Original'),t('只读预演','Preview'),t('装配模型','Assembly')];
   const designs=[
-    ['sectionBase',t('原设计 · 翼缘宽度 100 mm','Original · 100 mm flange'),
-      t('工作台中显示工字型材，标注翼缘宽度 100 毫米。右侧是原图的截面和已核对的两项记录。','The workspace shows an I section with a 100 mm flange. The drawing on the right shows the original cross section and two completed checks.')],
-    ['sectionTrial',t('预演 · 翼缘加宽至 120 mm','Preview · 120 mm flange'),
-      t('上下翼缘各向两侧加宽 10 毫米，腹板厚度与截面高度不变。右侧图纸标出两项待复核记录。试算不改动已保存的设计。','Each flange extends 10 mm on either side. Web thickness and section height stay fixed. The drawing flags two checks for review. The saved design is unchanged.')],
+    ['sectionBase',t('原设计 · 翼缘宽度指数 100','Original · Width index 100'),
+      t('工作台以工字型材原有的翼缘宽度为基准，宽度指数为 100。右侧是原图的截面和已核对的两项记录。','The original flange width of the I-section sets the baseline index of 100. The drawing on the right shows the original cross section and two completed checks.')],
+    ['sectionTrial',t('预演 · 翼缘加宽 20%','Preview · Width +20%'),
+      t('上下翼缘沿中心线对称加宽 20%，腹板厚度与截面高度不变。右侧图纸标出两项待复核记录。试算不改动已保存的设计。','Each flange is 20% wider, with equal extensions on both sides. Web thickness and section height stay fixed. The drawing flags two checks for review. The saved design is unchanged.')],
     ['workspace',t('装配示例 · 模型与校验项','Assembly example · Model checks'),t(...descriptions[0])]
   ];
   const loopIndex=stories.findIndex(([id])=>id==='integration');
@@ -800,13 +800,15 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
   options.forEach((button,i)=>{
     button.onclick=()=>{
       if(mode===i)return;
+      clearTimeout(timer);automatic=false;
       mode=i;ready=false;pausedSelection=stopped;controls();
       renderScene(false,stopped);
     };
     button.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
       const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:options.length-1}[e.key];
       if(next===undefined)return;
-      e.preventDefault();e.stopPropagation();
+      e.preventDefault();e.stopPropagation();if(e.repeat)return;
       const other=options[(next+options.length)%options.length];
       other.focus();other.click();
     };
@@ -830,7 +832,10 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     const entry=stories[chapter],id=entry[0];
     if(!init&&(detail||location.hash.startsWith('#showcase/'))){
       const hash=(detail?'#projects/':'#showcase/')+id;
-      if(location.hash!==hash)history.replaceState(history.state,'',hash);
+      if(location.hash!==hash){
+        // WebKit limits history writes during rapid navigation. Keep controls usable.
+        try{history.replaceState(history.state,'',hash)}catch(err){if(err.name!=='SecurityError')throw err}
+      }
     }
     $('.work-number').textContent=String(chapter+1).padStart(2,'0')+' / '+String(stories.length).padStart(2,'0');
     if(detail){
@@ -885,8 +890,9 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
   groups.forEach((b,i)=>{
     b.onclick=()=>choose(lastInGroup[i]);
     b.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
       if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
-      e.preventDefault();
+      e.preventDefault();if(e.repeat)return;
       const next=(i+(e.key==='ArrowRight'?1:groups.length-1))%groups.length;
       choose(lastInGroup[next]);groups[next].focus();
     };
@@ -894,9 +900,10 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
   buttons.forEach((el,i)=>{
     el.onclick=()=>choose(i);
     el.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
       const n={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:buttons.length-1}[e.key];
       if(n===undefined)return;
-      e.preventDefault();choose(n);buttons[chapter].focus();
+      e.preventDefault();if(e.repeat)return;choose(n);buttons[chapter].focus();
     };
   });
   $('.next-work').onclick=()=>choose(chapter+1);
@@ -916,13 +923,14 @@ export function mountGallery(root,t,initial='',detail=false,showStudy=null,resto
     renderScene(true);
   };
   root.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
     if(viewer){
       const shift={ArrowLeft:[-76,0],ArrowRight:[76,0],ArrowUp:[0,-76],ArrowDown:[0,76]}[e.key];
       if(e.target===area&&shift){e.preventDefault();drawing.scrollBy(...shift)}
       return;
     }
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    e.preventDefault();choose(chapter+(e.key==='ArrowRight'?1:-1));
+    e.preventDefault();if(e.repeat)return;choose(chapter+(e.key==='ArrowRight'?1:-1));
   };
   area.onpointerdown=e=>{
     if(viewer){

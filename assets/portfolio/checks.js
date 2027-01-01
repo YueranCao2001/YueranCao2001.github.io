@@ -1,4 +1,4 @@
-import {mountCadCheck} from './cad-check.js?v=prism-99';
+import {mountCadCheck} from './cad-check.js?v=prism-100';
 import {mountJointCheck} from './joint-check.js?v=prism-99';
 import {mountRecordCheck} from './record-check.js?v=prism-99';
 import {plot,dispose} from './ink.js?v=prism-91';

@@ -1251,6 +1251,7 @@ export function mountArchive(root,t){
     else step(item,Number(button.dataset.trace),true);
   }
   function navigate(event){
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     const b=event.target.closest('[data-trace]');
     if(!b)return;
     const options=b.parentElement.children,i=Number(b.dataset.trace);

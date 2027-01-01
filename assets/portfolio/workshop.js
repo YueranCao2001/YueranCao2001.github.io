@@ -53,7 +53,13 @@ export function cloud(topic){
     for(let i=0;i<n;i++)pts[cursor+i][4]=start+(end-start)*i/Math.max(n-1,1);
     cursor=pts.length;
   }
-  const g={point,line,path,box,tank,circle,sweep};
+  // Keep the final drawing as the canonical geometry, including the SVG fallback.
+  // Each moving group shares one displacement so outlines and hatching stay together.
+  const slide=(distance,build)=>{
+    const start=pts.length;build();
+    for(let i=start;i<pts.length;i++)pts[i][6]=distance;
+  };
+  const g={point,line,path,box,tank,circle,sweep,slide};
   if(topic==='sectionBase'||topic==='sectionTrial')sectionPreview(g,topic==='sectionTrial');
   else {lab(topic,g);plant(topic,g);modules(topic,g);engineering(topic,g);}
   if(topic==='contact'){
@@ -90,6 +96,7 @@ export function cloud(topic){
   const scale=Math.min(619/(high[0]-low[0]),349/(high[1]-low[1]));
   for(const v of pts)for(let j=0;j<3;j++)v[j]=(v[j]-(high[j]+low[j])/2)*scale;
   const model={pts,edges,sequenced:cursor>0};
+  if(g.axis)model.axis=g.axis.map(v=>v*scale);
   fields.set(topic,model);return model;
 }
 
@@ -513,6 +520,7 @@ function modules(topic,g){
         circle(-190+44*Math.sin(a),y+18,-32+44*Math.cos(a),2.6,2,'xy');
       }
     }
+    g.sweep(.01,.18);
     path([[-190,11,9],[-190,4,64],[-92,4,64],[-92,4,2]],2);
     {
       const x=-92;
@@ -526,11 +534,13 @@ function modules(topic,g){
       for(let k=0;k<4;k++)line([x-28,166+k*3,3],[x+28,166+k*3,3],0);
       path([[x,4,2],[x,4,64],[32,4,64],[32,4,0],[119,4,0]],2);
     }
+    g.sweep(.18,.46);
     box(119,0,0,87,5,41,3);box(119,5,0,17,29,12,1);
     box(119,34,0,211,147,10,1,false);
     const f=(x,y)=>[x,y,7];
     path([f(22,43),f(216,43),f(216,172),f(22,172),f(22,43)],3);
     line(f(22,113),f(216,113),1);
+    g.sweep(.46,.62);
     path([129,138,133,154,135,142,138,149,135,161,148,153,142,149].map((y,i)=>f(33+i*13,y)),2);
     for(let i=0;i<3;i++){
       const y=99-i*21;
@@ -540,6 +550,7 @@ function modules(topic,g){
     }
     box(119,1,69,149,4,36,1);
     for(let j=0;j<3;j++)line([52,6,59+j*10],[186,6,59+j*10],3);
+    g.sweep(.62,.98);
   }
 }
 
@@ -732,18 +743,27 @@ function engineering(topic,g){
         }
       }
     }
-    sleeve(-192,49,54,20);sleeve(-101,65,25,25,3);sleeve(-24,42,29,24,2);
-    sleeve(54,67,24,26);sleeve(131,29,69,11,3);
-    for(const x of [-75,79])for(let i=0;i<8;i++){
-      const a=i*Math.PI/4;
-      circle(x,98+51*Math.cos(a),51*Math.sin(a),6,1,'yz');
-    }
+    // Start with the faces together, then separate the four outer components.
+    g.axis=[.9,.475*.436];
+    const ports=x=>{
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;
+        circle(x,98+51*Math.cos(a),51*Math.sin(a),6,1,'yz');
+      }
+    };
+    g.slide(89,()=>sleeve(-192,49,54,20));
+    g.slide(52,()=>{sleeve(-101,65,25,25,3);ports(-75)});
+    sleeve(-24,42,29,24,2);
+    g.slide(-49,()=>{sleeve(54,67,24,26);ports(79)});
+    g.slide(-102,()=>sleeve(131,29,69,11,3));
     for(const x of [-192,200]){
       line([x,138,0],[x,212,0],0);line([x,196,0],[x,212,0],1);
     }
     line([-192,204,0],[200,204,0],1);
     arrow(-192,204,0,-1);arrow(200,204,0,1);
-    path([[-9,50,0],[-9,6,0],[63,6,0]],2);dot(-9,50,0);
+    // Give the central ring its own two witness lines and paired arrows.
+    for(const x of [-24,5])line([x,55,0],[x,3,0],0);
+    line([-24,12,0],[5,12,0],2);arrow(-24,12,0,-1);arrow(5,12,0);
     for(const z of [-48,48])for(let x=-72;x<56;x+=12)line([x,98,z],[x+5,98,z],0);
   }
   if(topic==='integration'){
@@ -797,7 +817,9 @@ function engineering(topic,g){
       if(x<0||i<2)check(x+19,y-2,z,.44);
       }
     };
-    file(-220,0);file(118,0);
+    file(-220,0);g.sweep(.01,.14);
+    file(118,0);g.sweep(.14,.28);
+    g.axis=[0,-.88];
     // The missing block drops into the saved position on the transfer line.
     line([-114,48,0],[115,48,0],1);arrow(115,48,0);
     line([-114,115,0],[-29,115,0],0);line([29,115,0],[115,115,0],0);
@@ -807,12 +829,19 @@ function engineering(topic,g){
         box(x,70,0,25,25,25,i<2?1:3);
         if(i<2)check(x,82,14,.75);
       }else{
-        rect(x-14,68,0,28,28,2);
-        box(x,153,0,25,25,25,2);
-        line([0,145,0],[0,105,0],2);
-        path([[-10,117,0],[0,105,0],[10,117,0]],2);
+        // Corner marks remain aligned with the third slot during the drop.
+        for(const dx of [-1,1])for(const dy of [-1,1]){
+          const u=x+19*dx,v=82.5+19*dy;
+          path([[u-7*dx,v,0],[u,v,0],[u,v-7*dy,0]],2);
+        }
       }
     }
+    g.sweep(.28,.63);
+    g.slide(74,()=>box(0,70,0,25,25,25,2));
+    g.sweep(.64,.77);
+    // A separate path to the acknowledgement row identifies the resume offset.
+    path([[0,58,0],[0,30,0],[108,30,0],[108,65,0],[131,65,0]],2);
+    arrow(131,65,0);g.sweep(.78,.98);
   }
   if(topic==='deployment'){
     // Independent release slots. The active host serves the browser
