@@ -1,4 +1,4 @@
-import {mountCadCheck} from './cad-check.js?v=prism-101';
+import {mountCadCheck} from './cad-check.js?v=prism-105';
 import {mountJointCheck} from './joint-check.js?v=prism-101';
 import {mountRecordCheck} from './record-check.js?v=prism-99';
 import {plot,dispose} from './ink.js?v=prism-91';
@@ -63,9 +63,8 @@ function mountDocumentCheck(root,t){
 
 export function mountChecks(section,t){
   const examples={
-    assembly:[mountCadCheck,t('装配复核 · 平台示意','Assembly review · Platform example'),
-      t('外形没变，为什么还要复算自重？','Why recheck weight when the outside looks the same?'),
-      t('这是一座虚构的钢结构平台。移开铺板，对比简化模型与完整装配，再核对构件清单。','This fictional steel platform illustrates an assembly check. Lift the deck, compare the two models and verify the parts list.')],
+    assembly:[mountCadCheck,t('装配校验 · 交互示例','Assembly review · Interactive example'),
+      t('法兰联轴器改型与出图复核','Revising a flange coupling')],
     retrieval:[mountDocumentCheck,t('工程文档 · 流程与实测','Engineering documents · Benchmark'),
       t('怎样加快审读，又能追溯每个数值？','How can a faster review preserve the source of each value?'),
       t('读完一页就把需要核对的图表交给视觉模型，无需等整份文件识别完。重叠的是两类计算，工程师仍能点回原页，核对尺寸、单位和适用条件。','The pipeline sends each flagged figure to a vision model as soon as its page is ready. OCR moves on to the next page. Engineers can still open the source to verify dimensions, units and applicability.')],
@@ -86,7 +85,7 @@ export function mountChecks(section,t){
       section.hidden=!example;
       if(!example)return;
       const [mount,tag,title,body]=example;
-      section.innerHTML=`<div class="check-intro"><span>${tag}</span><h3 id="check-title">${title}</h3><p>${body}</p></div><div class="check-demo index-viz"></div>`;
+      section.innerHTML=`<div class="check-intro"><span>${tag}</span><h3 id="check-title">${title}</h3>${body?'<p>'+body+'</p>':''}</div><div class="check-demo index-viz"></div>`;
       cleanup=mount(section.lastElementChild,t);
     },
     destroy(){cleanup?.();cleanup=null}
