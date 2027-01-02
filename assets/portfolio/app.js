@@ -501,15 +501,23 @@ async function render({focus=false,scroll=0,animate=true,restore=false,reference
     status.textContent=next.view==='projects'?t('正在载入图解…','Loading diagrams…'):t('正在载入笔记…','Loading notes…');
     slot.append(status);
     if(!restore&&!reference&&!scroll)scrollTo({top:0,behavior:'instant'});
-    let timer;
+    const offerReload=(message,label)=>{
+      if(revision!==renderVersion)return;
+      const retry=document.createElement('button');retry.type='button';retry.className='text-link';
+      retry.textContent=label;retry.onclick=()=>location.reload();
+      status.replaceChildren(message,' ',retry);
+    };
+    // A slow dynamic import can still resolve. Only an actual rejection is an error.
+    const timer=setTimeout(()=>offerReload(
+      t('加载较慢，完成后将自动显示。','Still loading. This section will appear automatically.'),
+      t('重新加载','Reload')
+    ),12000);
     try{
-      await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(reject,12000)})]);
+      await pending;
     }catch{
       if(revision!==renderVersion)return;
       main.removeAttribute('aria-busy');
-      status.textContent=t('暂时无法载入。','Unable to load this section. ');
-      const retry=document.createElement('button');retry.type='button';retry.className='text-link';
-      retry.textContent=t('重试','Retry');retry.onclick=()=>location.reload();status.append(retry);
+      offerReload(t('暂时无法载入。','Unable to load this section.'),t('重试','Retry'));
       return;
     }finally{clearTimeout(timer)}
     if(revision!==renderVersion)return;
