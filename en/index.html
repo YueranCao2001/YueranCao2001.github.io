@@ -37,7 +37,7 @@
   const projects=route==='projects'||route==='work';
   const files=[];
   if(projects||route==='learning')files.push('geometry.js?v=prism-39','ink.js?v=prism-91','archive.js?v=prism-110','notes.js?v=prism-99');
-  if(projects)files.push('diagrams.js?v=prism-110','checks.js?v=prism-110','cad-check.js?v=prism-110','cad-cloud.js?v=prism-107',
+  if(projects)files.push('diagrams.js?v=prism-112','checks.js?v=prism-112','cad-check.js?v=prism-112','cad-cloud.js?v=prism-112',
                          'cad-sheet.js?v=prism-107','joint-check.js?v=prism-101','record-check.js?v=prism-99');
   if(route==='experience'||route==='education')files.push('career.js?v=prism-100','jincheng-technology.png','sjtu.png','aims-lab.png');
   if(['home','showcase','skills','universe','main','about','top'].includes(route)||(!route&&!location.pathname.includes('/surgclip/')))files.push('avatar.jpg');
@@ -50,7 +50,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-110">
+<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-112">
 </head>
 <body data-initial-view="home">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -82,6 +82,6 @@
 <footer class="site-footer" id="site-footer"></footer>
 <div class="reading-progress" id="reading-progress" aria-hidden="true" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/assets/portfolio/app.js?v=prism-111"></script>
+<script type="module" src="/assets/portfolio/app.js?v=prism-112"></script>
 </body>
 </html>

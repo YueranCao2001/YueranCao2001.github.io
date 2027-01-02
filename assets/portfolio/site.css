@@ -3008,10 +3008,20 @@ html:has(.hall-view[open]){overflow:hidden}
 .design-lab input[type=range]::-webkit-slider-thumb{appearance:none;border:2px solid var(--accent);background:var(--surface);width:17px;height:17px;border-radius:50%;margin-top:-6.5px;box-shadow:0 1px 5px #10285420}
 .design-lab input[type=range]::-moz-range-thumb{background:var(--surface);border:2px solid var(--accent);width:14px;height:14px;border-radius:50%}
 .cad-params p{margin:6px 0 0;color:var(--muted);font:450 12px/1.55 var(--sans)}
-.cad-check .cad-stage{position:relative;max-width:590px;aspect-ratio:540/306;margin:8px auto}
+.cad-check .cad-stage{isolation:isolate;position:relative;max-width:590px;aspect-ratio:540/306;margin:8px auto}
 .cad-check canvas{display:block;outline-offset:-3px;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .cad-check canvas:active{cursor:grabbing}
-.cad-check .cad-camera{position:absolute;right:0;top:0;justify-content:center;width:42px;border-radius:50%}
+.cad-check:not([data-view="2"]) .cad-stage{background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--accent) 8%,transparent),transparent)}
+.cad-check:not([data-view="2"]) .cad-stage::before,
+.cad-check:not([data-view="2"]) .cad-stage::after{content:'';position:absolute;inset:8% 8%;z-index:-1;pointer-events:none;border:1px solid color-mix(in srgb,var(--sea) 12%,transparent);border-radius:50%;transform:rotate(-14deg)}
+.cad-check:not([data-view="2"]) .cad-stage::after{inset:16% 5.5%;transform:rotate(15deg);border-style:dashed;opacity:.65}
+.cad-head{display:flex;align-items:center;max-width:590px;gap:8px;margin-inline:auto;position:relative}
+.cad-check :is(.cad-camera,.cad-replay){flex:none;display:grid;place-items:center;width:42px;border-radius:50%;color:var(--muted)}
+.cad-check .cad-head .cad-views{width:100%;grid-column:2}
+.cad-head .cad-hint{display:none}
+@container(min-width:446px){.cad-head{display:grid;grid-template-columns:42px minmax(0,1fr) 42px}}
+.cad-check :is(.cad-camera,.cad-replay):hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+@media(prefers-reduced-motion:reduce){.cad-check .cad-replay{display:none}}
 .cad-tools{border-bottom:1px solid var(--line);justify-content:space-between;font-size:13px;line-height:1.3;min-height:48px;padding:0 2px}
 .cad-split{white-space:nowrap;gap:12px}
 .cad-split input[type=range]{width:clamp(74px,24cqw,142px)}
@@ -3060,20 +3070,26 @@ html:has(.hall-view[open]){overflow:hidden}
 }
 @container(max-width:445px){
  .cad-check .cad-tools{font-size:12px;gap:5px}
- .cad-split{gap:6px}
- .cad-note{font-size:11px;text-align:right;max-width:49%}
  .cad-check .cad-metrics{margin:10px 0 6px}
  .cad-metrics span{font-size:11px}
  .cad-check .cad-feedback{font-size:12px}
  .cad-check .cad-stage{margin:2px auto}
- .cad-check .cad-camera{min-height:35px;width:35px}
+ .cad-check:not([data-view="2"]) .cad-head{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:3px 0}
+ .cad-check .cad-head .cad-views{grid-area:1 / 1 / 2 / -1}
+ .cad-check :is(.cad-camera,.cad-replay){grid-row:2;min-height:40px;width:40px}
+ .cad-check .cad-camera{grid-column:3}
+ .cad-check .cad-replay{grid-column:1}
+ .cad-head .cad-hint{display:block;grid-area:2 / 2;font-size:11px;color:var(--muted);text-align:center;text-wrap:balance}
+ .cad-check .cad-tools .cad-note{display:none}
+ .cad-check[data-view="1"] .cad-tools{min-height:0}
+ .cad-check .cad-split,.cad-check .cad-split input[type=range]{width:100%}
+ .cad-check .cad-split{gap:16px}
 }
 @container(max-width:335px){
  .cad-check .cad-metrics{grid-template-columns:1fr 1fr;gap:7px 0}
  .cad-metrics>div:nth-child(3){border:0}
  .cad-metrics span{display:inline-block;margin-right:5px}
  .cad-metrics strong{font-size:13px}
- .cad-split input[type=range]{width:60px}
 }
 .cad-check .cad-views,.joint-check .jc-offsets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;max-width:490px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
 .cad-check .cad-views button,.joint-check .jc-offsets button{min-height:40px;padding:5px 1px;border-radius:7px;border:1px solid transparent;cursor:pointer;background:none;color:var(--muted);font:500 clamp(12px,1.12vw,14px)/1.35 var(--sans)}
