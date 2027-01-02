@@ -1,4 +1,4 @@
-import {mountCadCheck} from './cad-check.js?v=prism-105';
+import {mountCadCheck} from './cad-check.js?v=prism-106';
 import {mountJointCheck} from './joint-check.js?v=prism-101';
 import {mountRecordCheck} from './record-check.js?v=prism-99';
 import {plot,dispose} from './ink.js?v=prism-91';
@@ -63,8 +63,8 @@ function mountDocumentCheck(root,t){
 
 export function mountChecks(section,t){
   const examples={
-    assembly:[mountCadCheck,t('装配校验 · 交互示例','Assembly review · Interactive example'),
-      t('法兰联轴器改型与出图复核','Revising a flange coupling')],
+    assembly:[mountCadCheck,t('工程设计工作台 · 交互算例','Engineering workspace · Interactive example'),
+      t('结构方案比选与装配复核','Section selection and assembly review')],
     retrieval:[mountDocumentCheck,t('工程文档 · 流程与实测','Engineering documents · Benchmark'),
       t('怎样加快审读，又能追溯每个数值？','How can a faster review preserve the source of each value?'),
       t('读完一页就把需要核对的图表交给视觉模型，无需等整份文件识别完。重叠的是两类计算，工程师仍能点回原页，核对尺寸、单位和适用条件。','The pipeline sends each flagged figure to a vision model as soon as its page is ready. OCR moves on to the next page. Engineers can still open the source to verify dimensions, units and applicability.')],
