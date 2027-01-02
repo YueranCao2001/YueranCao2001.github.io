@@ -40,11 +40,24 @@ if (/^#(?:experience|education)/.test(location.hash)) {
 <link rel="modulepreload" href="/assets/portfolio/stack.js?v=prism-108">
 <link rel="modulepreload" href="/assets/portfolio/particles.js?v=prism-100">
 <link rel="modulepreload" href="/assets/portfolio/workshop.js?v=prism-100">
+<link rel="modulepreload" href="/assets/portfolio/fleet.js?v=prism-87">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/geometry.js?v=prism-39">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/ink.js?v=prism-91">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/archive.js?v=prism-108">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/diagrams.js?v=prism-108">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/notes.js?v=prism-99">
+<script>
+// Direct links can open a workspace before the gallery has warmed its imports.
+if (/^#projects(?:\/|$)/.test(location.hash)) {
+  for (const file of ['checks.js?v=prism-108','cad-check.js?v=prism-107','cad-cloud.js?v=prism-107',
+                      'cad-sheet.js?v=prism-107','joint-check.js?v=prism-101','record-check.js?v=prism-99']) {
+    const link=document.createElement('link');
+    link.rel='modulepreload';
+    link.href='/assets/portfolio/'+file;
+    document.head.append(link);
+  }
+}
+</script>
 </head>
 <body data-initial-view="home">
 <a class="skip-link" href="#main">Skip to main content</a>
