@@ -1,7 +1,7 @@
 // All indices are one-based. Only the middle 25 samples can change in this example.
 const first = 38, last = 62, total = 100;
 // A language or topic switch remounts the example in the same page.
-const saved = {sample:50, offset:3, missing:false};
+const saved = {sample:50, offset:0, missing:false};
 function trial(offset, missing) {
   const rows = [-offset, 0, offset].map((shift, unit) =>
     Array.from({length:total}, (_, i) => {
@@ -44,6 +44,11 @@ export function mountJointCheck(root, t) {
       </div>
     </div>
     <div class="jc-readout"><b></b><span></span><small>${t('点按图中任一列查看','Select a column')}</small></div>
+    <div class="jc-offsets" role="group" aria-label="${t('越限时段分布','Timing of out-of-range intervals')}">
+      <button type="button" data-shift="0">${t('完全重合','Together')}</button>
+      <button type="button" data-shift="5">${t('首尾相接','Adjacent')}</button>
+      <button type="button" data-shift="7">${t('间隔出现','Spaced')}</button>
+    </div>
     <label class="jc-control">
       <span>${t('相邻单元越限起点间隔','Offset between starts')}</span>
       <strong></strong>
@@ -56,7 +61,12 @@ export function mountJointCheck(root, t) {
   const cursor = get('.jc-lens input'), shift = get('.jc-control input'), gap = get('.jc-missing input');
   gap.checked = saved.missing;
   const tracks = [...panel.querySelectorAll('.jc-track')];
+  const offsets=Array.from(panel.querySelectorAll('[data-shift]'));
   let rows;
+  function choose(event) {
+    shift.value=event.currentTarget.dataset.shift;
+    update();
+  }
   function inspect() {
     const n = cursor.valueAsNumber;
     saved.sample = n;
@@ -74,6 +84,7 @@ export function mountJointCheck(root, t) {
   function update() {
     const d = shift.valueAsNumber;
     saved.offset = d;
+    offsets.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.shift===d)));
     saved.missing = gap.checked;
     const result = trial(d, gap.checked);
     rows = result.rows;
@@ -103,11 +114,13 @@ export function mountJointCheck(root, t) {
     cursor.value = gap.checked ? '60' : '50';
     update();
   }
+  offsets.forEach(b=>b.addEventListener('click',choose));
   cursor.addEventListener('input', inspect);
   shift.addEventListener('input', update);
   gap.addEventListener('change', toggle);
   update();
   return () => {
+    offsets.forEach(b=>b.removeEventListener('click',choose));
     cursor.removeEventListener('input', inspect);
     shift.removeEventListener('input', update);
     gap.removeEventListener('change', toggle);

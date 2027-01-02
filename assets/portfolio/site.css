@@ -2973,11 +2973,15 @@ html:has(.hall-view[open]){overflow:hidden}
 @media(max-width:560px){.current li[data-check] .check-link{min-height:44px}.case-current .case-jump{column-gap:14px}}
 .cad-check{min-width:0;width:100%;text-align:center}
 .cad-check canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;max-width:520px;margin:0 auto}
-.cad-check .cad-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;max-width:404px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
-.cad-check .cad-views button{min-height:40px;padding:5px 1px;border-radius:7px;border:1px solid transparent;cursor:pointer;background:none;color:var(--muted);font:500 clamp(12px,1.12vw,14px)/1.35 var(--sans)}
-.cad-check .cad-views button[aria-pressed=true]{border-color:var(--line);background:var(--surface);color:var(--accent);font-weight:600}
-.cad-check .cad-views button:hover{color:var(--accent)}
-.cad-check .cad-views button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cad-check .cad-views,.joint-check .jc-offsets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;max-width:490px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
+.cad-check .cad-views button,.joint-check .jc-offsets button{min-height:40px;padding:5px 1px;border-radius:7px;border:1px solid transparent;cursor:pointer;background:none;color:var(--muted);font:500 clamp(12px,1.12vw,14px)/1.35 var(--sans)}
+.cad-check .cad-views button[aria-pressed=true],.joint-check .jc-offsets button[aria-pressed=true]{border-color:var(--line);background:var(--surface);color:var(--accent);font-weight:600}
+.cad-check .cad-views button:hover,.joint-check .jc-offsets button:hover{color:var(--accent)}
+.cad-check .cad-views button:focus-visible,.joint-check .jc-offsets button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cad-check{container-type:inline-size}
+.joint-check .jc-offsets{grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 12px;max-width:none}
+@container (max-width:322px){.cad-check .cad-views{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(pointer:coarse){.cad-check .cad-views button,.joint-check .jc-offsets button{min-height:44px}}
 .cad-check .cad-result{display:grid;margin:0 auto;max-width:490px;color:var(--muted);font:400 14px/1.65 var(--sans);text-wrap:pretty}
 .cad-check .cad-result>div{grid-area:1/1}
 .cad-check .cad-result [aria-hidden=true]{visibility:hidden}
@@ -3026,7 +3030,7 @@ html:has(.hall-view[open]){overflow:hidden}
 }
 .joint-check .jc-readout[data-state=out] span{color:var(--jc-amber)}
 .joint-check .jc-readout[data-state=ok] span{color:var(--jc-teal)}
-.joint-check .jc-control{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;border-top:1px solid var(--line);padding-top:12px;font-weight:550}
+.joint-check .jc-control{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;font-weight:550}
 .joint-check .jc-control strong{margin-inline-start:auto;color:var(--accent);font-weight:600}
 .joint-check .jc-control input{height:36px}
 .joint-check .jc-missing{display:flex;align-items:center;gap:9px;min-height:40px;cursor:pointer}

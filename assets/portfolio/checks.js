@@ -1,5 +1,5 @@
-import {mountCadCheck} from './cad-check.js?v=prism-100';
-import {mountJointCheck} from './joint-check.js?v=prism-99';
+import {mountCadCheck} from './cad-check.js?v=prism-101';
+import {mountJointCheck} from './joint-check.js?v=prism-101';
 import {mountRecordCheck} from './record-check.js?v=prism-99';
 import {plot,dispose} from './ink.js?v=prism-91';
 
@@ -63,15 +63,15 @@ function mountDocumentCheck(root,t){
 
 export function mountChecks(section,t){
   const examples={
-    assembly:[mountCadCheck,t('装配复算 · 算例','Assembly check · Example'),
-      t('内部构件如何影响自重？','How much weight do the inner parts add?'),
-      t('初算只计入套筒主体。展开装配，看看外形没有变化时，两只内环会让自重载荷增加多少。','The first estimate accounts for the sleeve alone. Explode the assembly to see how two internal rings add weight without changing the outer dimensions.')],
+    assembly:[mountCadCheck,t('装配复核 · 平台示意','Assembly review · Platform example'),
+      t('外形没变，为什么还要复算自重？','Why recheck weight when the outside looks the same?'),
+      t('这是一座虚构的钢结构平台。移开铺板，对比简化模型与完整装配，再核对构件清单。','This fictional steel platform illustrates an assembly check. Lift the deck, compare the two models and verify the parts list.')],
     retrieval:[mountDocumentCheck,t('工程文档 · 流程与实测','Engineering documents · Benchmark'),
       t('怎样加快审读，又能追溯每个数值？','How can a faster review preserve the source of each value?'),
       t('读完一页就把需要核对的图表交给视觉模型，无需等整份文件识别完。重叠的是两类计算，工程师仍能点回原页，核对尺寸、单位和适用条件。','The pipeline sends each flagged figure to a vision model as soon as its page is ready. OCR moves on to the next page. Engineers can still open the source to verify dimensions, units and applicability.')],
-    integration:[mountJointCheck,t('联合验收 · 算例','Joint acceptance · Example'),
+    integration:[mountJointCheck,t('联合验收 · 模拟数据','Joint acceptance · Simulated data'),
       t('各单元达标率都是 95%，全系统呢？','Each unit passes 95% of checks. How often do all three pass?'),
-      t('三个单元按同一时钟采样 100 次，各有 5 次越限。移动越限区间，观察三个单元同时达标的次数。再加入一次缺测，看看分母和最长连续越限次数是否变化。','Each of three units exceeds its limit at five of 100 scheduled samples. Shift the intervals to see how often all three pass together. Then remove one reading to test how missing data affects the count.')],
+      t('三个单元各有 5 次越限。比较「首尾相接」和「间隔出现」，同时达标率都是 85%，最长连续越限却从 15 个采样点缩短到 5 个。也可以模拟缺测，查看验收统计如何变化。','Each unit exceeds its limit five times in 100 samples. Compare adjacent and spaced intervals. Both give an 85% joint pass rate, yet the longest run out of range drops from 15 samples to five. Remove a reading to see how missing data affects the count.')],
     systems:[mountRecordCheck,t('并发写入 · 算例','Concurrent updates · Example'),
       t('迟到的读数还能写入吗？','Can a delayed reading still be recorded?'),
       t('读取设备时，批记录中的字段 A 为空。改变等待期间的人工操作，比较同一个读数返回后，系统如何处理空值、人工录入和已签字的记录。','Field A is blank when a batch record requests a reading. Change what the operator does while the request is pending to see which value the system keeps when the same reading arrives.')]

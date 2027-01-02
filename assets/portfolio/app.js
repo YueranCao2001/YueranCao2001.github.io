@@ -1,8 +1,8 @@
 import {controlIcon} from '/assets/portfolio/control-icons.js?v=prism-99';
 import {mountViews} from '/assets/portfolio/views.js?v=prism-100';
-import {stories,gallery,mountGallery,checkLabels} from '/assets/portfolio/gallery.js?v=prism-100';
+import {stories,gallery,mountGallery,checkLabels} from '/assets/portfolio/gallery.js?v=prism-101';
 import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-100';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-99';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-101';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -14,7 +14,7 @@ async function loadCases(){
   if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-100'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-100'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-101'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -236,7 +236,7 @@ function home(){
     <a href="#projects/workspace"><span>${t('平台开发','Platform engineering')}</span><strong>${t('大模型工作台','LLM workspace')}</strong><p>${t("从设计要求提取约束，试算并核对变更","Turn requests into constraints and test design changes")}</p></a>
     <a href="#projects/assembly"><span>${t('三维设计','CAD')}</span><strong>${t('参数化装配','Parametric assemblies')}</strong><p>${t("复核零件配合，按装配质量复算载荷","Check fit and recalculate loads from CAD mass")}</p></a>
     <a href="#projects/decisions"><span>${t('生产优化','Optimization')}</span><strong>${t('优化与仿真','Optimization & simulation')}</strong><p>${t("权衡质量风险与调节成本","Weigh quality risk against adjustment costs")}</p></a>
-    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('车间中控与联调','Centralized control')}</strong><p>${t("验证回路响应，设计多单元联动验收","Verify loop response and define joint acceptance criteria")}</p></a>
+    <a href="#projects/integration"><span>${t('现场交付','Commissioning')}</span><strong>${t('车间中控与联调','Centralized control')}</strong><p>${t("验证回路响应与三单元联合验收逻辑","Test loop response and three-unit acceptance logic")}</p></a>
     </section>
     ${atlas(t)}
     <section class="home-section"><div class="section-heading"><h2>${t('精选研究','Featured research')}</h2><a class="text-link" href="#projects/experiments"><span>${t('大模型训练与评测','LLM training and evaluation')}</span> ${controlIcon('next',16)}</a></div>${projectCard()}</section>
@@ -306,8 +306,8 @@ const studyFindings={
     "I ran two rounds of supervised LoRA fine-tuning on Qwen3-0.6B, computing loss only on the target JSON and end token. In the second round, I added notices with missing information or misleading place names. On 64 synthetic notices, the model extracted the event name, time and location correctly in 59 cases, up from 40 for the DPO baseline. It left all 28 missing fields blank."
   ],
   "industrial-maintenance": [
-    "留出一台设备的 64 条工单，检验模型在未参与训练的设备上的表现。保持模型权重不变，清除缺少原文依据的部件名或告警码后，五个字段全部匹配的工单从 38 条增至 41 条。",
-    "I tested 64 work orders from a machine held out of training. With model weights fixed, removing unsupported part names and alarm codes increased the number of records that matched all five reference fields from 38 to 41."
+    "从公开数据集中留出一台设备的 64 条工单，检验模型在未参与训练的设备上的表现。保持模型权重不变，清除缺少原文依据的部件名或告警码后，五个字段全部匹配的工单从 38 条增至 41 条。",
+    "I evaluated 64 work orders from a public dataset, holding out one machine from training. With model weights fixed, removing unsupported part names and alarm codes increased the number of records that matched all five reference fields from 38 to 41."
   ],
   "rag-baseline": [
     "用多版本模拟售后政策搭建本地知识库，以 BM25 检索条款。固定模型和检索结果，对比直接作答与先提取证据、校验条款再作答两种流程。评审模型对 12 对同义问题的答案进行盲评，核查内容完整性和引文依据。直接作答通过 13/24，结构化流程通过 24/24。结果尚未经独立人工复核。",

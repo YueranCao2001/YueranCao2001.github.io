@@ -1,7 +1,7 @@
 import {cloudViewer} from './particles.js?v=prism-100';
 import {controlIcon} from './control-icons.js?v=prism-99';
 export const checkLabels={
-  assembly:['复算装配自重','Check assembly weight'],
+  assembly:['核对装配差异','Compare assemblies'],
   integration:['比较联合达标率','Compare joint pass rates'],
   retrieval:['查看文档审读耗时','Review processing times'],
   systems:['测试并发写入','Test concurrent writes']
@@ -84,8 +84,8 @@ export const stories=[
    "Propose a design change in plain language, calculate dimensions and review affected parts, drawings and materials."
   ],
   [
-   "我为工程设计团队开发了 Web 和桌面端大模型工作台。工程师用自然语言提出变更，模型标出要修改的参数、必须保留的约束和原文依据。求解器比较候选方案，工作台叠加显示两版几何，列出受影响的图纸和物料。工程师确认后，后台进程在隔离副本中建模。断线后可以继续跟踪原任务，过期结果无法覆盖新设计。",
-   "I built a web and desktop LLM workspace for engineering design. The model identifies requested edits, fixed constraints and the source for each value. A solver compares alternatives. Engineers can overlay the two designs and review the affected drawings and materials before approving a build. A background worker runs CAD on an isolated copy. Users can reconnect to the same job, and stale results cannot overwrite a newer design."
+   "我为工程设计团队开发了 Web 和桌面端大模型工作台。工程师提出变更时，模型列出拟修改的参数、必须保留的约束和原文依据。工程师确认后，求解器比较用料、净空与刚度，工作台叠加显示两版几何，列出需要复算的部件和受影响的图纸。后台建模在隔离副本中执行，断线后可以继续跟踪原任务，过期结果无法覆盖新设计。",
+   "I built a web and desktop LLM workspace for engineering design. For each change, the model identifies requested edits, fixed constraints and their sources. After an engineer confirms the inputs, a solver compares material use, clearance and stiffness. Engineers can overlay revisions and see which parts need recalculation and which drawings are affected. CAD jobs run on isolated copies. Users can reconnect to a running job, and stale results cannot overwrite a newer design."
   ],
   [
    "识别变更",
@@ -146,8 +146,8 @@ export const stories=[
    "Build a knowledge base from technical documents, retrieve authorized revisions and verify each citation."
   ],
   [
-   "我搭建了内网共享和单机离线两种工程知识库。文档入库时保留表头、单位与原页坐标，按设备和生效版本核对变更。检索时先检查访问权限，再合并关键词与向量检索结果并重排。回答中的每项结论都能回到原页，工程师可以核对基础条款、例外规定和当时生效的版本。",
-   "I built a shared engineering knowledge base and an offline edition. Document processing preserves table headers, units and page coordinates, then checks revisions against the equipment they cover. Search applies permissions before combining and reranking keyword and vector matches. Each claim links to a source page where engineers can check the underlying rule, its exceptions and the revision in effect."
+   "我搭建了内网共享和单机离线两种工程知识库。跨页表格按行列配对，保留表头、单位与原页位置。系统按适用对象和生效版本核对修订，遇到缺行或数值冲突时保留原文供复核。检索先校验权限，再合并关键词与向量搜索结果并重排。工程师可从答案回到原页，核对条款、例外及适用条件。",
+   "I built a shared engineering knowledge base and an offline edition. I matched rows and columns across page breaks and retained headers, units and source locations. The system checks which components each revision covers and preserves the source when rows are missing or values conflict. Search applies access controls before merging and reranking keyword and vector matches. Engineers can open the cited page to review a rule and its exceptions."
   ],
   [
    "原文定位",
@@ -270,8 +270,8 @@ export const stories=[
    "Compare observed and predicted peaks in both value and timing to check how much warning an operator gets."
   ],
   [
-   "预测曲线即使贴近实测值，峰值出现得太晚也会错过调整时机。示例中，实测值在第 3 步达到峰值，预测峰值却出现在第 5 步。在生产监测和公用工程项目中，我按工况和预测步长比较趋势模型、机理模型与直接沿用最新读数的基线。化验间隔较长时，通过水量、热量和组分平衡估计中间状态，再用后续实测值验证。",
-   "A forecast can be close in value yet place a peak too late for operators to respond. In the example, the measured value peaks at step 3, while the forecast peaks at step 5. In manufacturing and utilities, I compare trend and physical models with a last-reading baseline by operating condition and forecast horizon. Between lab samples, I estimate process state from water, heat and component balances and check it against later measurements."
+   "预测曲线即使贴近实测值，峰值出现得太晚也会错过调整时机。示例中，实测值在第 3 步达到峰值，预测峰值却出现在第 5 步。我按工况和预测步长比较趋势模型、机理模型和沿用末次读数的基线，同时核对预警提前量和稳定工况下的误报。化验间隔较长时，通过水量、热量和组分平衡估计中间状态，再用后续实测值验证。",
+   "A forecast can be close in value yet place a peak too late for operators to respond. In the example, the measured value peaks at step 3, while the forecast peaks at step 5. I compare trend and physical models against the last reading by operating condition and horizon. I also check warning time and false alarms during steady operation. Between lab samples, I estimate process state from water, heat and component balances and check it against later measurements."
   ],
   [
    "时序划分",
@@ -301,8 +301,8 @@ export const stories=[
    "Search for plans that meet quality, equipment and resource limits, then test cost and risk under changing conditions."
   ],
   [
-   "在制造仿真中，我按完整批次验证质量模型，再改变负荷，检查候选方案能否同时满足质量和产量要求。图中横轴是成本，纵轴是风险。每对上下相连的点表示同一方案在负荷变化前后的风险。虚线标出风险上限，圆环标出扰动后仍符合要求且成本最低的方案。设备调度也要做同样的权衡。按相同负荷回放各项策略，有的调度方案降低了耗电量，却延长了指标超限的时间。",
-   "I validate manufacturing quality models on held-out batches, then vary the load to test quality and throughput constraints. The chart plots cost horizontally and risk vertically. Each pair of points shows one plan before and after the load changes. The dashed line marks the risk limit. The ring identifies the cheapest plan that still meets it. I apply the same reasoning to equipment schedules. Replaying identical loads revealed cases where saving energy meant spending longer outside operating limits."
+   "在制造仿真中，我按完整批次验证质量模型，再改变负荷，检查候选方案能否同时满足质量和产量要求。图中横轴是成本，纵轴是风险。每对上下相连的点表示同一方案在负荷变化前后的风险。虚线标出风险上限，圆环标出扰动后仍符合要求且成本最低的方案。在相同负荷下回放调度策略时，有的方案虽然省电，却延长了越限时间。若无可行方案，系统保留预测并指出违反的约束，暂停给出调节建议。",
+   "I validate manufacturing quality models on held-out batches, then vary the load to test quality and throughput constraints. The chart plots cost horizontally and risk vertically. Each pair of points shows one plan before and after the load changes. The dashed line marks the risk limit. The ring identifies the cheapest plan that still meets it. Under identical loads, some schedules saved energy but spent longer outside operating limits. If none is feasible, the console shows the forecast and violated constraints and withholds a recommendation."
   ],
   [
    "候选方案",
@@ -332,8 +332,8 @@ export const stories=[
    "Trace a design change through part fit, structural checks, drawings and the bill of materials."
   ],
   [
-   "从选型到装配校核，我先核对标准件的适用条件，再决定复用、改型或单独试制。以图中高亮的环件为例，改变厚度就需要沿装配轴线检查相邻零件的配合。程序追踪受影响的配合面，再独立测量导出模型，复核间隙与干涉。试制时再从原生 CAD 装配读取质量，复算自重载荷，核对图纸、计算书和物料清单是否对应同一版设计。",
-   "I connected component selection, parametric CAD and design checks. Engineers can compare standard parts against the requirements before adapting a part or prototyping a new one. Changing the thickness of the highlighted ring, for example, affects the fit of adjacent parts. The software traces the mating faces and independently measures the exported geometry. In trials, I also verified self-weight against the native assembly mass and cross-checked the drawings, calculations and bill of materials for that revision."
+   "核对原始模型、物料清单和接口条件后，我把设计任务分成四类，分别支持直接复用、基于已有模型改型、局部新件设计和独立试制。图中的环件厚度变化会影响相邻零件的配合。程序沿装配轴线定位受影响的配合面，独立测量导出模型，复核间隙和干涉。我还从原生 CAD 装配读回完整质量，复算自重载荷，再与同一修订的图纸标注核对。",
+   "I checked source models, bills of materials and interfaces to distinguish four design paths. Engineers can reuse a verified design, adapt a reference model, design a new component or prototype a new assembly. Changing the highlighted ring’s thickness affects the fit of adjacent parts. The system traces the mating faces along the assembly axis and independently measures the exported geometry for clearance and interference. I also recalculated self-weight from the full CAD assembly mass and checked the drawing for the same revision."
   ],
   [
    "配合基准",
@@ -425,8 +425,8 @@ export const stories=[
    "Integrate new and existing controllers in stages. Verify fault isolation, loop response and manual takeover."
   ],
   [
-   "我负责车间十余套装置的自动化改造，开发控制软件，按设备依赖关系分批接入统一中控平台。各信号按采样周期判定是否有效，一套装置失联时，其他独立回路可以继续运行。在其中一套装置的多回路联调中，分别核对指令应答、执行器输出和过程响应，验证人工接管后能否平稳切回自动控制。对相互影响的装置，另行设计了联合验收指标。",
-   "I lead an automation upgrade covering more than ten process units. I develop control software and integrate controllers in stages based on equipment dependencies. The platform checks each reading against its sampling interval. If a unit goes offline, only adjustments that depend on its feedback pause. While commissioning multiple loops on one unit, I checked command acknowledgments, actuator outputs and process responses separately, then tested the return to automatic control. For coupled units, I designed a joint acceptance test."
+   "我负责车间十余套装置的自动化改造，按设备依赖分批接入统一中控平台。一套装置失联时，依赖其反馈的调节暂停，独立回路继续运行。单套装置的多回路联调分别核对指令应答、执行器输出和过程响应。针对三个耦合单元，我设计了联调工况，用模拟数据验证联合验收逻辑，比较越限时段的重叠程度如何影响同时达标率和连续越限时长。",
+   "I lead an automation upgrade across more than ten process units, integrating them in stages based on equipment dependencies. If one unit disconnects, independent loops keep running. During multi-loop commissioning on one unit, I checked command acknowledgments, actuator outputs and process responses separately. For three coupled units, I designed commissioning scenarios and tested the joint acceptance logic in simulation. I varied the overlap between excursions to measure its effect on the joint pass rate and the longest continuous violation."
   ],
   [
    "信号对齐",

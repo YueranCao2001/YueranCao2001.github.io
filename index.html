@@ -21,7 +21,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=evren-water-1">
 <script>try{const p=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=p&&p!=='system'?p:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
 <link rel="preload" href="/assets/portfolio/fonts/italianno-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-100">
+<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-101">
 <script>
 if (/^#(?:experience|education)/.test(location.hash)) {
   for(const file of ['jincheng-technology','sjtu','aims-lab']){
@@ -34,16 +34,16 @@ if (/^#(?:experience|education)/.test(location.hash)) {
 <link rel="preload" as="image" href="/assets/portfolio/avatar.jpg">
 <link rel="modulepreload" href="/assets/portfolio/control-icons.js?v=prism-99">
 <link rel="modulepreload" href="/assets/portfolio/views.js?v=prism-100">
-<link rel="modulepreload" href="/assets/portfolio/gallery.js?v=prism-100">
+<link rel="modulepreload" href="/assets/portfolio/gallery.js?v=prism-101">
 <link rel="modulepreload" href="/assets/portfolio/atlas.js?v=prism-100">
-<link rel="modulepreload" href="/assets/portfolio/content.js?v=prism-99">
+<link rel="modulepreload" href="/assets/portfolio/content.js?v=prism-101">
 <link rel="modulepreload" href="/assets/portfolio/stack.js?v=prism-100">
 <link rel="modulepreload" href="/assets/portfolio/particles.js?v=prism-100">
 <link rel="modulepreload" href="/assets/portfolio/workshop.js?v=prism-100">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/geometry.js?v=prism-39">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/ink.js?v=prism-91">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/archive.js?v=prism-100">
-<link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/diagrams.js?v=prism-100">
+<link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/diagrams.js?v=prism-101">
 <link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/notes.js?v=prism-99">
 </head>
 <body data-initial-view="home">
@@ -62,10 +62,10 @@ if (/^#(?:experience|education)/.test(location.hash)) {
       })();
     </script>
     <h1>前沿部署工程师（FDE）</h1>
-    <p>作为前沿部署工程师，我独立负责整个生产车间的 AI 化改造。项目涉及十余套装置，工作涵盖系统架构设计、时序建模、控制软件开发和现场交付。我也为工程设计团队搭建了大模型工作台，把设计规范、参数计算和三维建模接入同一套工作流程。</p>
-    <p>将装置分批接入统一中控平台时，我按采样周期设定信号有效期，并为共用执行机构的回路设置互锁，避免控制指令相互冲突。单套装置失联时，系统暂停依赖其反馈的调节，其他独立回路仍可运行。</p>
-    <p>现场试运行时，先保留原有控制逻辑，记录新策略的建议，与实际操作对照。进入闭环联调后，逐回路核对控制指令、实际输出和过程响应。人工接管后能否从当前输出平稳切回自动控制，也是验收的关键。</p>
-    <p>在工程设计工作台上，大模型从对话和技术文档中提取设计约束，检索适用的规范条款，再调用求解器计算参数。工程师可以比较各方案的约束余量，选定方案后生成三维模型，并从关键尺寸反查计算依据和规范原文。</p>
+    <p>作为前沿部署工程师，我负责整个生产车间的 AI 与自动化改造，覆盖十余套装置。从现场调研、过程建模到控制软件开发和多回路联调，工作中最关键的判断是哪些决策可以交给系统，哪些必须留给现场人员。我还为工程设计团队开发了大模型工作台，让工程师能从一句变更要求出发，比较可行方案，并在原生 CAD 模型上验证计算结果。</p>
+    <p>车间里，各套装置的控制程序和采样周期不同。我按信号来源和设备依赖设计中控平台。一套装置失联时，只有依赖其反馈的调节会暂停。多个回路共用执行器时，控制器根据偏差大小和变化趋势确定优先级，通过互锁避免指令冲突。</p>
+    <p>预测模型既要算得准，也要给操作人员留出调整时间。回测只使用决策当时可获得的数据，按工况比较误差与预警提前量。现场联调从只读对照开始，逐个回路验证自动控制和人工接管。为三个耦合单元设计联调方案时，我还把同时达标率、连续越限时长和扰动恢复时间纳入验收标准。</p>
+    <p>工程师用自然语言提出变更，工作台从对话和技术文件中提取约束。工程师确认后，求解器在同一工况下比较用料、净空和刚度，标出需要复核的零件和图纸。简化模型可能低估自重。试制时，系统重新打开原生 CAD 装配，计入内部构件，用完整质量复算载荷并核对图纸标注。</p>
     <nav aria-label="公开资料">
       <a href="https://github.com/YueranCao2001">GitHub ↗</a>
       <a href="https://github.com/YueranCao2001/surgclip">SurgClip ↗</a>
@@ -76,6 +76,6 @@ if (/^#(?:experience|education)/.test(location.hash)) {
 <footer class="site-footer" id="site-footer"></footer>
 <div class="reading-progress" id="reading-progress" aria-hidden="true" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/assets/portfolio/app.js?v=prism-100"></script>
+<script type="module" src="/assets/portfolio/app.js?v=prism-101"></script>
 </body>
 </html>
