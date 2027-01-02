@@ -1,5 +1,5 @@
-import {mountChecks} from './checks.js?v=prism-107';
-import {relatedStudy} from './archive.js?v=prism-100';
+import {mountChecks} from './checks.js?v=prism-108';
+import {relatedStudy} from './archive.js?v=prism-108';
 import {controlIcon} from './control-icons.js?v=prism-99';
 import {plot,replay,dispose} from './ink.js?v=prism-91';
 // Accuracy loss in basis points, computed before rounding displayed rates.
@@ -85,7 +85,7 @@ function examples(t){
       t(...[["保留签字原件，提交更正申请","设备日志显示 68，已签记录却写成 86。前端将设备日志和签字记录并排显示，操作员填写更正理由，申请改为 68。接口校验写入权限与记录版本，数据库新增待审申请，原始读数和签字保持不变。"],["Submit a correction while preserving the signed record","The device log shows 68 and the signed entry reads 86. The form displays both values so the operator can propose 68 and explain the change. The API checks write permissions and the revision before storing a pending request. The signed original remains intact."]]),
       t(...[["验证断线重试的幂等性","数据库已保存更正申请，但浏览器在收到确认前断线。重连后沿用请求编号 A，接口返回原申请的状态，待审队列仍只有一项。切换到只读账号或旧版表单，分别检查接口能否拦截无写入权限或版本过期的请求。"],["Verify that a retry creates no duplicate request","The browser disconnects after the database saves the correction request but before confirmation arrives. Retrying with request ID A returns the original status and leaves one item pending. Try a read-only account and an outdated form to test the permission and revision checks separately."]]),
       t(...[["核对审批后的报表与原始签字记录","更正获批后，当前有效值变为 68。下一班打开报表时，接口从数据库读取更正后的值，浏览器显示 68。复核人仍能查到原签字记录中的 86、更正理由和审批人，核实读数变更的依据。"],["Verify the approved value and its audit trail","Approval makes 68 the current reading. When the next shift opens the report, the API retrieves that value from the database and the browser displays 68. Reviewers can still trace the signed value of 86, the reason for the correction and who approved it."]]),
-      t(...[["确认退回申请不改变有效记录","复核人退回申请后，数据库保存审批决定，已签记录继续生效。重新打开报表，浏览器仍显示 86。设备日志中的 68 保留为独立依据，操作员可以补充说明后再次提交。"],["Keep the signed value active after a return","When the reviewer returns a request, the database records the decision and leaves the signed value in effect. Reopening the report still shows 86. The device log retains 68 as independent evidence for a revised submission."]])
+      t(...[["确认退回申请不改变有效记录","复核人退回申请后，数据库保存审批决定，已签记录继续生效。重新打开报表，浏览器仍显示 86。设备日志中的 68 保留为独立依据，操作员可以补充说明后再次提交。"],["Verify the signed value after a reviewer sends a correction back","When the reviewer returns a request, the database records the decision and leaves the signed value in effect. Reopening the report still shows 86. The device log retains 68 as independent evidence for a revised submission."]])
     ]},
     integration: {compare:t(...["模拟无应答、无读数变化","Simulate a missing reply and no sensor change"]), steps:[
       t(...[["将三路日志对齐到同一时间基准","联调前，分别记录应用发出指令、应用收到控制器应答和传感器首次检测到变化的时刻。将三路日志对齐，以发送时刻为零点，分别测量通信往返时间与首次读数变化所需时间。"],["Align three event logs to a common clock","Align the command log, controller replies and sensor readings on a single timeline. Using the send time as zero makes it possible to compare the round-trip delay with the time to the first measurable change."]]),

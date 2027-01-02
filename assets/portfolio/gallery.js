@@ -301,8 +301,8 @@ export const stories=[
    "Search for plans that meet quality, equipment and resource limits, then test cost and risk under changing conditions."
   ],
   [
-   "在制造仿真中，我按完整批次验证质量模型，再改变负荷，检查候选方案能否同时满足质量和产量要求。图中横轴是成本，纵轴是风险。每对上下相连的点表示同一方案在负荷变化前后的风险。虚线标出风险上限，圆环标出扰动后仍符合要求且成本最低的方案。在相同负荷下回放调度策略时，有的方案虽然省电，却延长了越限时间。若无可行方案，系统保留预测并指出违反的约束，暂停给出调节建议。",
-   "I validate manufacturing quality models on held-out batches, then vary the load to test quality and throughput constraints. The chart plots cost horizontally and risk vertically. Each pair of points shows one plan before and after the load changes. The dashed line marks the risk limit. The ring identifies the cheapest plan that still meets it. Under identical loads, some schedules saved energy but spent longer outside operating limits. If none is feasible, the console shows the forecast and violated constraints and withholds a recommendation."
+   "在制造仿真中，我按完整批次留出验证集，检验质量模型的预测误差，再改变负荷，检查候选方案能否同时满足质量和产量要求。图中横轴是成本，纵轴是风险。每对上下相连的点表示同一方案在负荷变化前后的风险。虚线标出风险上限，圆环标出扰动后仍符合要求且成本最低的方案。在相同负荷下回放调度策略时，有的方案估算电耗更低，越限时间却更长。若无可行方案，系统保留预测并指出违反的约束，暂停给出调节建议。",
+   "I tested the quality model on held-out batches in a manufacturing simulation, then varied the load to check which plans met both quality and throughput targets. The chart plots cost horizontally and risk vertically. Each pair of points shows one plan before and after the load changes. The dashed line marks the risk limit. The ring identifies the cheapest plan that still meets it. At the same load, some simulated schedules used less energy but kept the process outside its limits longer. If none is feasible, the console shows the forecast and violated constraints and withholds a recommendation."
   ],
   [
    "候选方案",

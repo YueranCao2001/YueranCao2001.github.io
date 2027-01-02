@@ -70,8 +70,8 @@ export function mountChecks(section,t){
       t('怎样加快审读，又能追溯每个数值？','How can a faster review preserve the source of each value?'),
       t('读完一页就把需要核对的图表交给视觉模型，无需等整份文件识别完。重叠的是两类计算，工程师仍能点回原页，核对尺寸、单位和适用条件。','The pipeline sends each flagged figure to a vision model as soon as its page is ready. OCR moves on to the next page. Engineers can still open the source to verify dimensions, units and applicability.')],
     integration:[mountJointCheck,t('联合验收 · 模拟数据','Joint acceptance · Simulated data'),
-      t('各单元达标率都是 95%，全系统呢？','Each unit passes 95% of checks. How often do all three pass?'),
-      t('三个单元各有 5 次越限。比较「首尾相接」和「间隔出现」，同时达标率都是 85%，最长连续越限却从 15 个采样点缩短到 5 个。也可以模拟缺测，查看验收统计如何变化。','Each unit exceeds its limit five times in 100 samples. Compare adjacent and spaced intervals. Both give an 85% joint pass rate, yet the longest run out of range drops from 15 samples to five. Remove a reading to see how missing data affects the count.')],
+      t('越限时间如何影响联合验收？','How does the timing of violations affect joint acceptance?'),
+      t('无缺测时，三个单元各有 5 次越限，单独达标率均为 95%。从「首尾相接」切换到「间隔出现」，联合达标率仍为 85%，但最长连续越限从 15 个采样点缩短到 5 个。再模拟一次缺测，观察哪些指标会变化。','With complete data, each unit passes 95 of 100 checks. Switch from adjacent to spaced intervals. The joint pass rate stays at 85%, but the longest run out of range drops from 15 samples to five. Remove a reading to see which metrics change.')],
     systems:[mountRecordCheck,t('并发写入 · 算例','Concurrent updates · Example'),
       t('迟到的读数还能写入吗？','Can a delayed reading still be recorded?'),
       t('读取设备时，批记录中的字段 A 为空。改变等待期间的人工操作，比较同一个读数返回后，系统如何处理空值、人工录入和已签字的记录。','Field A is blank when a batch record requests a reading. Change what the operator does while the request is pending to see which value the system keeps when the same reading arrives.')]
