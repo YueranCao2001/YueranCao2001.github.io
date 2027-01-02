@@ -21,43 +21,36 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=evren-water-1">
 <script>try{const p=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=p&&p!=='system'?p:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
 <link rel="preload" href="/assets/portfolio/fonts/italianno-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-107">
+<link rel="modulepreload" href="/assets/portfolio/control-icons.js?v=prism-99">
+<link rel="modulepreload" href="/assets/portfolio/views.js?v=prism-110">
+<link rel="modulepreload" href="/assets/portfolio/gallery.js?v=prism-108">
+<link rel="modulepreload" href="/assets/portfolio/atlas.js?v=prism-110">
+<link rel="modulepreload" href="/assets/portfolio/content.js?v=prism-110">
+<link rel="modulepreload" href="/assets/portfolio/stack.js?v=prism-110">
+<link rel="modulepreload" href="/assets/portfolio/particles.js?v=prism-100">
+<link rel="modulepreload" href="/assets/portfolio/workshop.js?v=prism-100">
+<link rel="modulepreload" href="/assets/portfolio/fleet.js?v=prism-87">
 <script>
-if (/^#(?:experience|education)/.test(location.hash)) {
-  for(const file of ['jincheng-technology','sjtu','aims-lab']){
+// Preload the active route before CSS can hold up module discovery.
+{
+  const route=location.hash.slice(1).split('/')[0];
+  const projects=route==='projects'||route==='work';
+  const files=[];
+  if(projects||route==='learning')files.push('geometry.js?v=prism-39','ink.js?v=prism-91','archive.js?v=prism-110','notes.js?v=prism-99');
+  if(projects)files.push('diagrams.js?v=prism-110','checks.js?v=prism-110','cad-check.js?v=prism-110','cad-cloud.js?v=prism-107',
+                         'cad-sheet.js?v=prism-107','joint-check.js?v=prism-101','record-check.js?v=prism-99');
+  if(route==='experience'||route==='education')files.push('career.js?v=prism-100','jincheng-technology.png','sjtu.png','aims-lab.png');
+  if(['home','showcase','skills','universe','main','about','top'].includes(route)||(!route&&!location.pathname.includes('/surgclip/')))files.push('avatar.jpg');
+  for(const file of files){
     const hint=document.createElement('link');
-    hint.rel='preload';hint.as='image';hint.href='/assets/portfolio/'+file+'.png';
+    if(file.includes('.js?'))hint.rel='modulepreload';
+    else{hint.rel='preload';hint.as='image'}
+    hint.href='/assets/portfolio/'+file;
     document.head.append(hint);
   }
 }
 </script>
-<link rel="preload" as="image" href="/assets/portfolio/avatar.jpg">
-<link rel="modulepreload" href="/assets/portfolio/control-icons.js?v=prism-99">
-<link rel="modulepreload" href="/assets/portfolio/views.js?v=prism-100">
-<link rel="modulepreload" href="/assets/portfolio/gallery.js?v=prism-108">
-<link rel="modulepreload" href="/assets/portfolio/atlas.js?v=prism-108">
-<link rel="modulepreload" href="/assets/portfolio/content.js?v=prism-108">
-<link rel="modulepreload" href="/assets/portfolio/stack.js?v=prism-108">
-<link rel="modulepreload" href="/assets/portfolio/particles.js?v=prism-100">
-<link rel="modulepreload" href="/assets/portfolio/workshop.js?v=prism-100">
-<link rel="modulepreload" href="/assets/portfolio/fleet.js?v=prism-87">
-<link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/geometry.js?v=prism-39">
-<link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/ink.js?v=prism-91">
-<link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/archive.js?v=prism-108">
-<link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/diagrams.js?v=prism-108">
-<link rel="modulepreload" fetchpriority="low" href="/assets/portfolio/notes.js?v=prism-99">
-<script>
-// Direct links can open a workspace before the gallery has warmed its imports.
-if (/^#projects(?:\/|$)/.test(location.hash)) {
-  for (const file of ['checks.js?v=prism-108','cad-check.js?v=prism-107','cad-cloud.js?v=prism-107',
-                      'cad-sheet.js?v=prism-107','joint-check.js?v=prism-101','record-check.js?v=prism-99']) {
-    const link=document.createElement('link');
-    link.rel='modulepreload';
-    link.href='/assets/portfolio/'+file;
-    document.head.append(link);
-  }
-}
-</script>
+<link rel="stylesheet" href="/assets/portfolio/site.css?v=prism-110">
 </head>
 <body data-initial-view="home">
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -75,7 +68,7 @@ if (/^#projects(?:\/|$)/.test(location.hash)) {
       })();
     </script>
     <h1>前沿部署工程师（FDE）</h1>
-    <p>作为前沿部署工程师，我负责整个生产车间的 AI 与自动化改造，覆盖十余套装置。从现场调研、过程建模到控制软件开发和多回路联调，工作中最关键的判断是哪些决策可以交给系统，哪些必须留给现场人员。我还为工程设计团队开发了大模型工作台，让工程师能从一句变更要求出发，比较可行方案，并在原生 CAD 模型上验证计算结果。</p>
+    <p>作为前沿部署工程师，我负责一个生产车间十余套装置的 AI 与自动化改造。从现场调研、过程建模到控制软件开发和联调，我与现场工程师逐项确定哪些操作可以自动执行，哪些必须由人确认。面向工程设计团队，我还搭建了大模型工作台，让工程师能从一条变更要求出发，比较可行方案，并在原生 CAD 模型上核验计算结果。</p>
     <p>车间里，各套装置的控制程序和采样周期不同。我按信号来源和设备依赖设计中控平台。一套装置失联时，只有依赖其反馈的调节会暂停。多个回路共用执行器时，控制器根据偏差大小和变化趋势确定优先级，通过互锁避免指令冲突。</p>
     <p>预测模型既要算得准，也要给操作人员留出调整时间。回测只使用决策当时可获得的数据，按工况比较误差与预警提前量。现场联调从只读对照开始，逐个回路验证自动控制和人工接管。为三个耦合单元设计联调方案时，我还把同时达标率、连续越限时长和扰动恢复时间纳入验收标准。</p>
     <p>工程师用自然语言提出变更，工作台从对话和技术文件中提取约束。工程师确认后，求解器在同一工况下比较用料、净空和刚度，标出需要复核的零件和图纸。简化模型可能低估自重。试制时，系统重新打开原生 CAD 装配，计入内部构件，用完整质量复算载荷并核对图纸标注。</p>
@@ -89,6 +82,6 @@ if (/^#projects(?:\/|$)/.test(location.hash)) {
 <footer class="site-footer" id="site-footer"></footer>
 <div class="reading-progress" id="reading-progress" aria-hidden="true" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/assets/portfolio/app.js?v=prism-108"></script>
+<script type="module" src="/assets/portfolio/app.js?v=prism-110"></script>
 </body>
 </html>

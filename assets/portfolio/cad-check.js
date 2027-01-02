@@ -181,14 +181,25 @@ export function mountCadCheck(root,t){
   }
   function tour(index){
     if(index<0)return;
+    const editing=step===3&&index===0;
     if(index<2){
       slider.value=index===1?100:0;track(slider);
     }
     changeMode(Math.max(0,index-1));
-    const y=root.getBoundingClientRect().top;
-    if(y<68&&window.innerHeight>540){
-      root.scrollIntoView({behavior:reduce.matches?'instant':'smooth',block:'center'});
-    }
+    // Follow the result, not the top of the card. On small screens the
+    // inputs sit below the model and may be entirely outside the viewport.
+    if(editing)controls[0].focus({preventScroll:true});
+    else if(!index)next.focus({preventScroll:true});
+    const edge=Math.max(0,document.querySelector('.site-header')?.getBoundingClientRect().bottom||0)+10;
+    const end=innerHeight-10;
+    const target=(editing?config:get('.cad-stage')).getBoundingClientRect();
+    const nav=guide.getBoundingClientRect();
+    let top=Math.min(target.top,nav.top),bottom=Math.max(target.bottom,nav.bottom);
+    const cardTop=root.getBoundingClientRect().top;
+    if(!editing&&bottom-cardTop<=end-edge)top=Math.min(top,cardTop);
+    if(bottom-top>end-edge){top=target.top;bottom=target.bottom}
+    const delta=top<edge?top-edge:bottom>end?Math.min(bottom-end,top-edge):0;
+    if(Math.abs(delta)>1)scrollBy({top:delta,behavior:reduce.matches?'instant':'smooth'});
   }
   prev.onclick=()=>tour(step-1);
   next.onclick=()=>tour((step+1)%4);

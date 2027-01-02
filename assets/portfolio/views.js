@@ -429,7 +429,7 @@ function results(main,t){
   main.querySelectorAll('#results .metrics .metric').forEach((el,i)=>{
     if(!values[i])return;
     const fig=document.createElement('figure');fig.className='size-chart';
-    fig.setAttribute('aria-label',t('文件大小对比，单位 MiB','Size comparison in MiB'));
+    fig.setAttribute('aria-label',i?t('估算向量存储量，单位 MiB','Estimated vector storage in MiB'):t('适配器文件大小，单位 MiB','Adapter file size in MiB'));
     const [a,b]=values[i];
     fig.innerHTML=values[i].map((n,j)=>'<div><span>'+(i?(j?'PQ':t('原始','Raw')):(j?'INT8':'FP32'))+'</span><i style="--bar:'+(100*n/a)+'%"></i><b>'+n.toFixed(3)+' MiB</b></div>').join('');
     el.querySelector('h3').after(fig);
@@ -455,8 +455,8 @@ function correspondence(main,t){
   const board=figure.querySelector('.artboard'),button=figure.querySelector('.work-motion'),replay=figure.querySelector('.reform');
   const field=cloudViewer(board,()=>{button.hidden=true},['contact']);
   const clocks=Array.from(figure.querySelectorAll('time'));
-  const formatters=['Asia/Shanghai','America/New_York'].map(timeZone=>new Intl.DateTimeFormat('en-GB',{timeZone,hourCycle:'h23',hour:'2-digit',minute:'2-digit'}));
-  function update(){const now=new Date();clocks.forEach((el,i)=>el.textContent=formatters[i].format(now))}
+  const formatters=['Asia/Shanghai','America/New_York'].map(timeZone=>new Intl.DateTimeFormat(t('zh-CN','en-GB'),{timeZone,weekday:'short',hourCycle:'h23',hour:'2-digit',minute:'2-digit'}));
+  function update(){const now=new Date();clocks.forEach((el,i)=>el.textContent=formatters[i].format(now).replace(/(周.)\s*/, '$1 '))}
   update();const timer=setInterval(update,15000);
   let paused=reduce.matches;
   function set(v){

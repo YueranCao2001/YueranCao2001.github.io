@@ -1,5 +1,5 @@
-import {mountChecks} from './checks.js?v=prism-108';
-import {relatedStudy} from './archive.js?v=prism-108';
+import {mountChecks} from './checks.js?v=prism-110';
+import {relatedStudy} from './archive.js?v=prism-110';
 import {controlIcon} from './control-icons.js?v=prism-99';
 import {plot,replay,dispose} from './ink.js?v=prism-91';
 // Accuracy loss in basis points, computed before rounding displayed rates.
@@ -1661,11 +1661,11 @@ const implications={
   "efficiency": [
     [
       "单独估算向量索引的存储成本",
-      "适配器与向量索引占用的空间需要分开核算。另一次乘积量化实验将 92,289 个 512 维向量各拆成 8 段。计入共享码本后，索引的估算存储量从 180.252 MiB 降至 1.204 MiB。近似编码对排序质量的影响仍需独立验证。"
+      "适配器与向量索引占用的空间需要分开核算。另一次乘积量化实验选取索引中的一半向量（92,289 个），将每个 512 维向量拆成 8 段。计入共享码本后，索引的估算存储量从 180.252 MiB 降至 1.204 MiB。近似编码对排序质量的影响仍需独立验证。"
     ],
     [
       "Account for index storage separately",
-      "The adapter and the index have separate storage costs. In a product quantization study, I split each 512-dimensional vector into eight blocks. For 92,289 vectors and the shared codebooks, estimated storage fell from 180.252 MiB to 1.204 MiB. Ranking quality requires a separate retrieval test."
+      "The adapter and the index have separate storage costs. In a product quantization study, I split each 512-dimensional vector into eight blocks. For half the index (92,289 vectors), estimated storage fell from 180.252 MiB to 1.204 MiB including the shared codebooks. Ranking quality requires a separate retrieval test."
     ]
   ],
   "alignment": [
@@ -2155,6 +2155,9 @@ export function mountDiagrams(root,t,stories){
       id==='vision'?t('检索示意 · 非真实手术画面','Retrieval example · Illustrated frame'):t('示意数据','Illustrative example');
     $('.flow-note').textContent=note;
   }
+  function resetScenarios(){
+    steps.forEach((_,i)=>scenarios.delete(id+'-'+i));
+  }
   const set=(i,state=false)=>{
     if(i===stage&&state===alt)return;
     // Retain the actual release height for the illustrated outcome and its comparison.
@@ -2172,7 +2175,7 @@ export function mountDiagrams(root,t,stories){
       $('[data-advance]').focus({preventScroll:true});
       return;
     }
-    if(i===0){scenarios.delete(id+'-2');scenarios.delete(id+'-3')}
+    if(i===0)resetScenarios();
     stage=i;alt=state;update(saved);
     const prefix='#projects/'+id+'/flow';
     if(location.hash===prefix||location.hash.startsWith(prefix+'/')){
@@ -2224,7 +2227,7 @@ export function mountDiagrams(root,t,stories){
     id=entry[0];
     if(start&&id===start.path){
       progress.set(id,[start.step,false]);
-      scenarios.delete(id+'-2');scenarios.delete(id+'-3');
+      resetScenarios();
     }
     opts.value=String(index);root.dataset.project=id;
     checks.show(id);

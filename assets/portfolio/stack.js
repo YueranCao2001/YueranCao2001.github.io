@@ -4,8 +4,8 @@ const areas=[
     "Controls",
     "SCADA · I/O",
     "SCADA · System identification · PI control · Interlocks · Simulation",
-    "按设备依赖划分故障影响范围。多回路共用执行器时，用优先级和互锁处理冲突。联调分别核对指令应答、执行器输出与过程响应，验收方案同时考察联合达标率和最长连续越限时长。",
-    "I isolate faults by equipment dependency and use priorities and interlocks for shared actuators. Commissioning checks distinguish command acknowledgments, actuator outputs and process responses. The acceptance plan measures joint compliance and the longest run of violations.",
+    "一套装置失联时，只暂停依赖其反馈的调节，其他回路继续运行。多回路共用执行器时，用优先级和互锁处理冲突。联调分别核对指令应答、执行器输出与过程响应，验收方案同时考察联合达标率和最长连续越限时长。",
+    "When a unit stops reporting, only the adjustments that depend on its readings pause. I use priorities and interlocks when several loops share an actuator. Commissioning checks distinguish command acknowledgments, actuator outputs and process responses. The acceptance plan measures joint compliance and the longest run of violations.",
     "integration/check",
     "多单元联合验收",
     "Joint acceptance"

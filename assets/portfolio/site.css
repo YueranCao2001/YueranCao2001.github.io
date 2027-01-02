@@ -3042,8 +3042,13 @@ html:has(.hall-view[open]){overflow:hidden}
  .cad-field output{grid-column:3;text-align:right}
  .cad-check .cad-stage{max-width:500px}
 }
-@media(max-height:500px) and (min-width:640px) and (max-width:850px){
- .engineering-check.design-lab:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);grid-template-areas:"intro model" "inputs model" "tour model";grid-template-rows:repeat(3,auto);gap:10px 15px}
+@media(max-height:540px) and (min-width:640px){
+ .engineering-check.design-lab:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);grid-template-areas:"intro intro" "inputs model" "tour model";grid-template-rows:auto auto 1fr;align-items:start;gap:6px 15px}
+ .design-lab .cad-check{align-self:start}
+ .design-lab .cad-check .cad-stage{max-width:min(94vh,440px);margin-block:3px}
+ .design-lab .cad-guide{align-self:start;padding-block:0;border:0}
+ .design-lab .cad-field{min-height:38px;padding-block:0}
+ .design-lab .cad-params p{margin-top:2px}
  .cad-field{display:grid;grid-template-columns:auto 1fr 40px;font-size:12px}
  .cad-goals button{font-size:12px}
 }

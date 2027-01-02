@@ -1,8 +1,8 @@
 import {controlIcon} from '/assets/portfolio/control-icons.js?v=prism-99';
-import {mountViews} from '/assets/portfolio/views.js?v=prism-100';
+import {mountViews} from '/assets/portfolio/views.js?v=prism-110';
 import {stories,gallery,mountGallery,checkLabels} from '/assets/portfolio/gallery.js?v=prism-108';
-import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-108';
-import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-108';
+import {atlas,mountAtlas} from '/assets/portfolio/atlas.js?v=prism-110';
+import { fragments, words, bio } from '/assets/portfolio/content.js?v=prism-110';
 
 // Load the technical reader and case diagrams only when they are needed.
 let archive, mountArchive, resultTrace, diagrams, mountDiagrams;
@@ -11,10 +11,10 @@ async function loadNotes(){
   if(!mountNotes)({mountNotes,getLatestNotes,projectIndex,topics,noteLabel,subscribeNotes}=await import('/assets/portfolio/notes.js?v=prism-99'));
 }
 async function loadCases(){
-  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-108'));
+  if(!archive)({archive,mountArchive,resultTrace}=await import('/assets/portfolio/archive.js?v=prism-110'));
 }
 async function loadDiagrams(){
-  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-108'));
+  if(!diagrams)({diagrams,mountDiagrams}=await import('/assets/portfolio/diagrams.js?v=prism-110'));
 }
 // Start decoding the three original color marks before an experience navigation.
 let markLoad;
@@ -34,8 +34,7 @@ function modulesFor(view){
 function warmRoutes(){
   if(navigator.connection?.saveData)return;
   modulesFor('projects')?.catch(()=>{});
-  if('requestIdleCallback' in window)requestIdleCallback(prepareMarks,{timeout:1700});
-  else setTimeout(prepareMarks,600);
+  // The logo tray is prepared on hover, focus or entry to Experience.
 }
 function preloadRoute(event){
   const link=event.target.closest?.('a[href^="#"]');
@@ -678,7 +677,12 @@ addEventListener('popstate',event=>{
 });
 addEventListener('hashchange',()=>{if(location.href!==renderedURL)render({focus:true,scroll:0});});try{history.scrollRestoration='manual'}catch{}
 applyTheme();render({animate:false});
-requestAnimationFrame(()=>setTimeout(warmRoutes,0));
+function afterFirstPaint(){
+  if('requestIdleCallback' in window)requestIdleCallback(warmRoutes,{timeout:1600});
+  else setTimeout(warmRoutes,450);
+}
+if(document.readyState==='complete')afterFirstPaint();
+else window.addEventListener('load',afterFirstPaint,{once:true});
 
 function visibleHeaderBottom(){return Math.max(0,header.getBoundingClientRect().bottom)}
 // Keep a reading landmark across column changes. Never fight height-only

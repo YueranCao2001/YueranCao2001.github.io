@@ -335,6 +335,8 @@ const traces={
 // Every interactive comparison either transforms the published observations or
 // changes an explicitly illustrative input. No new measured scores are inferred.
 const trialValues=new Map();
+// The CNN pruning slider and quantization comparison are independent experiments.
+const trialKey=(scope,repo,s)=>scope+'/'+repo+(repo==='cnn-approx-compression'&&s===2?'/int8':'');
 function challenge(repo,s,t){
   const range=(label,min,max,initial,suffix='',step=1)=>({label,min,max,initial,suffix,step});
   const choose=(label,options,initial=0)=>({label,options,initial});
@@ -354,7 +356,9 @@ function challenge(repo,s,t){
     case 'election-integrity-analytics':return s===1&&range(t('水平轴切分位置','Split position'),20,90,58,'%',1);
     case 'DP_Final_Project':return s===0&&choose(t('统计对象','Count'),['A','B','C']);
     case 'COSC-5455-Group-Project-Team7':return s===2&&choose(t('构图对照','Composition'),t(['位置与背景','仅换背景'],['Move subject','Keep position']));
-    case 'cnn-approx-compression':return s===1&&range(t('移除连接数','Links removed'),0,30,14,t(' 条',''));
+    case 'cnn-approx-compression':return s===2
+      ?choose(t('全连接层量化','Final layer quantization'),t(['剪枝基线','动态 INT8'],['Pruned baseline','Dynamic INT8']),1)
+      :s===1&&range(t('移除连接数','Links removed'),0,30,14,t(' 条',''));
     case 'cnn-model-design-tradeoffs':return s===2&&range(t('参数预算','Parameter budget'),15,145,135,'M',5);
     case 'hybrid-3d-human-reconstruction':return s===1&&choose(t('中间帧','Middle frame'),t(['关节遮挡','直接可见'],['Occluded','Visible']));
     case 'ENLP_Project_Group3':return s===0&&choose(t('实体边界','Entity span'),t(['正确','多含 v.'],['Exact','Include v.']));
@@ -389,7 +393,7 @@ function studyTrial(host,repo,s,t,scope){
   old?.remove();
   const base=t(traces[repo][2],traces[repo][3])[s];
   if(!cfg)return {text:base};
-  const key=scope+'/'+repo;
+  const key=trialKey(scope,repo,s);
   let v=trialValues.get(key)??cfg.initial;
   const wrap=document.createElement('div');
   wrap.className='trace-trial';
@@ -433,6 +437,7 @@ const sampleDraws=['ABACABACC','BCBABBCAC','AACBABACA'];
 const candidates=Array.from({length:31},(_,i)=>90+Math.cos(i*2.4)*(12+i*1.8));
 function splitAt(v){return 12+276*v/100}
 function trialCaption(repo,s,v,t,initial){
+  if(repo==='cnn-approx-compression'&&s===2)return v?undefined:t('剪枝后的 ResNet-18 准确率为 81.6%。以该模型在测试 CPU 上的单次推理时间为基准，切换到动态 INT8，比较量化全连接层带来的变化。','The pruned ResNet-18 reached 81.6% accuracy. Its latency on the test CPU is the reference. Select Dynamic INT8 to see how quantizing the final layer affected inference.');
   if(repo==='intent-routing'){
     const base=6+2*v,tuned=1+4*v;
     return t('按图中的错误数估算损失。设每次误拒损失 1，每次误接损失 '+v+'。基线总损失为 '+base+'，微调后为 '+tuned+'。'+(base>tuned?'减少误拒的收益更大。':'多误接两次的代价超过了少误拒五次的收益。')+'实际决策还需考虑各类请求占比。','Using these test counts, assign cost 1 to a false rejection and '+v+' to a false acceptance. Total cost is '+base+' for the baseline and '+tuned+' for QLoRA. '+(base>tuned?'Fewer false rejections outweigh two extra false accepts.':'Two extra false accepts outweigh five fewer false rejections.')+' The live traffic mix may change this result.');
@@ -820,9 +825,13 @@ function plate(repo,s,t,scope="study",v) {
       const term='ABC'[v];
       if(s===0)g=left(8,17,t('重复抽样示意','Example samples'))+right(292,17,t(term+' 的频数','Count of '+term),muted,12)+
         loop(3,i=>{
-          const draw=sampleDraws[i];
-          return left(8,42+i*31,'#'+(i+1),muted,12)+loop(9,j=>txt(44+j*21,42+i*31,draw[j],draw[j]===term?accent:muted,13,'middle',draw[j]===term?670:420))+
-            arrow(222,37+i*31,16)+right(292,42+i*31,(draw.split(term).length-1)+' / 9',accent);
+          const draw=sampleDraws[i],count=draw.split(term).length-1,y=41+i*31;
+          return left(8,y,'#'+(i+1),muted,12)+loop(9,j=>{
+            const x=44+j*21,hit=draw[j]===term;
+            return (hit?rect(x-8,y-13,16,18,'none',accent,4):'')+
+              txt(x,y,draw[j],hit?accent:muted,13,'middle',hit?670:420);
+          })+arrow(226,y-4,13)+right(292,y,count+' / 9',accent)+
+            loop(9,j=>dot(250+j*5,y+6,1.7,j<count?accent:line));
         });
       if(s===1)g=loop(6,j=>txt(100+j*34,16,'ABCDEF'[j],j===3?warn:muted,13))+
         loop(2,i=>left(10,41+i*35,i?'TrieHH':'SFP')+
@@ -869,11 +878,16 @@ function plate(repo,s,t,scope="study",v) {
           arrow(136,67,23)+loop(3,i=>left(182,42+i*28,[t('准确率','Accuracy'),t('模型大小','Model size'),t('推理延迟','Latency')][i],ink))+
           p('M176 31H168V100H176',accent);
       }else{
-        g=left(7,17,t('剪枝后 ResNet-18','Pruned ResNet-18'))+right(293,17,'FC · INT8',accent)+
-          rule(150,31,150,106)+
-          txt(76,50,t('分类准确率','Accuracy'),muted)+txt(225,50,t('推理时间变化','Latency change'),muted)+
-          txt(76,79,'81.6%',sea,22,'middle',650)+txt(225,79,'+0.167 ms',warn,20,'middle',650)+
-          txt(76,103,t('保持不变','Unchanged'),sea,12)+txt(225,103,t('单次 CPU 推理','Per CPU call'),warn,12);
+        const cost=v?warn:muted;
+        g=left(7,17,t('剪枝后 ResNet-18','Pruned ResNet-18'))+right(293,17,v?'FC · INT8':t('量化前','Baseline'),accent)+
+          rule(150,29,150,109)+
+          txt(76,39,t('分类准确率','Accuracy'),muted)+txt(225,39,t('推理时间变化','Latency change'),muted)+
+          txt(76,64,'81.6%',sea,21,'middle',650)+txt(225,64,v?'+0.167 ms':'0 ms',cost,20,'middle',650)+
+          rule(37,82,115,82,sea,2)+mark(37,82,sea)+mark(115,82,sea)+
+          (v?rule(212,88,264,88,muted,1,'3 4')+mark(186,88,cost)+p('M186 88H212L236 74H264l-6 -5m6 5-6 5',cost,2)
+            :rule(186,82,264,82,cost,2)+mark(186,82,cost)+mark(264,82,cost))+
+          txt(76,109,v?t('保持不变','Unchanged'):t('基线准确率','Baseline'),sea,12)+
+          txt(225,109,v?t('单次 CPU 推理','Per CPU call'):t('相对基线','vs. baseline'),cost,12);
       }
       break;
     case 'cnn-model-design-tradeoffs':
@@ -1175,7 +1189,7 @@ export function mountArchive(root,t){
   function paint(host){
     waiting.unobserve(host);
     const {repo}=host.closest('.index-work').dataset,n=Number(host.dataset.step);
-    plot(host,plate(repo,n,t,'study',trialValues.get(scopeName+'/'+repo)??challenge(repo,n,t)?.initial),repo,n);
+    plot(host,plate(repo,n,t,'study',trialValues.get(trialKey(scopeName,repo,n))??challenge(repo,n,t)?.initial),repo,n);
   }
   function step(item,n,now=false){
     const {repo}=item.dataset,[zh,en]=traces[repo];
