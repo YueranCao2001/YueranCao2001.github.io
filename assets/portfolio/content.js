@@ -380,7 +380,7 @@ export const words = {
   "超时指令复盘": "Reconciling a timed-out command",
   "一次控制请求在客户端超时。我按请求标识关联服务端执行记录与执行器回读值，用指令发出前的控制器状态和当时的测量值复算，确认调节已经执行，避免重复下发。": "When a control request timed out, I traced its ID through the execution log and checked the actuator readback. I recomputed the command from the recorded measurements and prior controller state. The adjustment had already taken effect, so there was no need to send it again.",
   "回放与跨端复算": "Replay and cross-platform checks",
-  "让离线分析程序和浏览器工作台读取相同的输入，逐项对照中间计算、约束判定和最终结果。对出现差异的工况，固定数据与配置后重复回放，定位从哪一步开始偏离。": "I ran the same inputs through the offline analysis code and the browser application, comparing intermediate values, constraint decisions and final results. For discrepancies, I fixed the data and configuration and replayed the case to isolate the first divergent step."
+  "让离线分析程序和浏览器工作台读取相同的输入，逐项对照中间计算、约束判定和最终结果。对出现差异的工况，固定数据与配置后重复回放，定位从哪一步开始偏离。": "I ran the same inputs through the offline analysis code and the browser application, comparing intermediate values, constraint decisions and final results. When results differed, I held the data and configuration constant and replayed the case to find the first step where the two implementations diverged."
 };
 
 export const bio = {

@@ -157,6 +157,8 @@ function engineeringArt(id,n,alt,t,value){
 
   if(id==='assembly'){
     // All projections use the same datum. The sleeve is sectioned through clear material between the bolts.
+    // Shared radii for the comparison, tolerance detail and A–A projection.
+    const nominalBore=52,nominalShaft=48;
     const offset=n===2?[0,-1,1][value||0]:0;
     const c=alt?hot:sea,subscript=offset<0?['min','max']:offset>0?['max','min']:['',''];
     const bore='D'+subscript[0],shaftDia='d'+subscript[1];
@@ -167,10 +169,10 @@ function engineeringArt(id,n,alt,t,value){
     if(n===1){
       // Both faces share their scale and center datum. Only the inner sleeve radius changes.
       const faceAt=(X,isNew)=>{
-        const hole=isNew?52:48,C=isNew?sea:blue;
+        const hole=isNew?nominalBore:nominalShaft,C=isNew?sea:blue;
         return ring(X,141,88,88,'none',slate,1.9)+bolts(X,141,74,1,5)+
           ring(X,141,59,59,'none',slate,1.3)+
-          dot(X,141,48,blue,blue,1.3)+
+          dot(X,141,nominalShaft,blue,blue,1.3)+
           ring(X,141,hole,hole,'none',C,2.4)+
           path('M'+(X-99)+' 141h198M'+X+' 44v194',sub,1,'none',axis)+
           label(X,31,t('孔径','Bore')+(isNew?'  d + 2c':'  d'),C)+
@@ -199,7 +201,7 @@ function engineeringArt(id,n,alt,t,value){
         leader('M303 190L361 238H479',303,190,sea)+
         label(481,261,t('孔','Bore')+'  d',sea,'end',17));
     }
-    const x=125,y=149,R=94,s=48-offset,h=alt?40:56+offset;
+    const x=125,y=149,R=94,s=nominalShaft-.2*offset,h=alt?44:nominalBore+.4*offset;
     const flange=dot(x,y,R,'none',slate,1.7)+bolts(x,y,78,1,5.5)+
       dot(x,y,63,'none',slate,1.6)+
       dot(x,y,Math.max(h,s),'none',c,2.1)+
@@ -228,7 +230,8 @@ function engineeringArt(id,n,alt,t,value){
         leader('M383 193L403 235V254',383,193,blue)+label(402,277,t('轴','Shaft')+'  d',blue));
     }
     // Local radial detail, with a physical overlap replacing the air gap on interference.
-    const boreY=alt?170:124-4.6*offset,shaftY=alt?124:170+2.3*offset;
+    const datum=alt?46:50;
+    const boreY=147-(h-datum)*11.5,shaftY=147-(s-datum)*11.5;
     const top=Math.min(boreY,shaftY),bottom=Math.max(boreY,shaftY);
     return finish(flange+
       ring(125,alt?103:99,16,16,'none',c,2)+path('M136 '+(alt?91:87)+'L276 52M141 '+(alt?106:102)+'L276 237',c,1,'none',dash)+

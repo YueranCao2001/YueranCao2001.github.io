@@ -1320,9 +1320,9 @@ function normalizedSearch(value){return value.normalize('NFKC').toLocaleLowerCas
 const translatedSeed = [
   "Holdout evaluation and release criteria for an industrial data assistant",
   "Tool calls and read-only queries for industrial data analysis",
-  "Text-to-SQL Dev-Set Baseline for an Industrial Data Analyst",
+  "Evaluating the industrial data assistant’s text-to-SQL baseline on the development set",
   "Testing a chart LoRA by moving one data point",
-  "Repairing missing fields in Chinese notices with LoRA",
+  "Handling missing fields in Chinese notice extraction with LoRA and testing on held-out data",
   "Offline RAG with dated sources, citations and abstention",
   "Reading dense axes and small differences with joint training",
   "Chart LoRA on unlabeled values and color changes",
