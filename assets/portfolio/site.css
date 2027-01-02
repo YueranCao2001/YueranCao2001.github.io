@@ -2971,68 +2971,106 @@ html:has(.hall-view[open]){overflow:hidden}
 .check-link:hover{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:850px){.engineering-check:not([hidden]){grid-template-columns:minmax(0,1fr);gap:16px}.check-demo .trace-options button{overflow-wrap:anywhere}}
 @media(max-width:560px){.current li[data-check] .check-link{min-height:44px}.case-current .case-jump{column-gap:14px}}
-.engineering-check.section-review:not([hidden]){
- grid-template-areas:"intro model" "text model";grid-template-rows:minmax(auto,1fr) minmax(auto,1.65fr);
- row-gap:0;align-items:start
+.engineering-check.design-lab:not([hidden]){
+ grid-template-areas:"intro model" "inputs model" "tour model";grid-template-columns:minmax(0,.82fr) minmax(0,1.25fr);
+ grid-template-rows:auto auto auto;align-items:center;row-gap:12px
 }
-.section-review .check-intro{grid-area:intro;align-self:end}
-.section-review .check-intro h3{margin-bottom:18px}
-.section-review .cad-result{grid-area:text;color:var(--muted);font:400 var(--reading-size)/var(--reading-leading) var(--sans);text-wrap:pretty}
-.section-review .cad-result strong{display:block;margin:0 0 6px;color:var(--accent);font:590 1.04em/1.4 var(--sans)}
-.cad-check{grid-area:model;align-self:center;min-width:0;width:100%;text-align:center;container-type:inline-size}
-.cad-check canvas{display:block;width:100%;max-width:490px;aspect-ratio:2.36;margin:6px auto 0}
-.cad-state,.cad-actions,.cad-options,.cad-next{display:flex;align-items:center}
-.cad-state,.cad-actions{max-width:490px;margin:auto;font:550 clamp(12px,3.2cqw,15px)/1.4 var(--sans);font-variant-numeric:tabular-nums}
-.cad-nav{width:100%;display:flex;gap:6px;align-items:center;padding-top:9px;border-top:1px solid var(--line)}
-.cad-state{gap:.7em;color:var(--text);margin:0 auto 0 0}
-.cad-state span+span{border-left:1px solid var(--line);padding-left:.7em}
-.cad-actions .cad-prev{width:42px;padding:0;border-radius:50%;border-color:var(--line);flex:none}
-.cad-actions .cad-prev[hidden]{display:none}
-.cad-check:is([data-phase="0"],[data-phase="1"]) canvas{cursor:pointer}
-.cad-state[data-tone="warn"] span+span{color:var(--trace-amber)}
-.cad-state[data-tone="ok"] span+span{color:var(--trace-teal)}
-.cad-actions{flex-direction:column;gap:10px}
-.cad-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:5px}
-.cad-actions .cad-options button{display:flex;flex-direction:column;line-height:1.3;gap:3px;padding:7px 2px}
-.cad-options b{font-weight:620;margin-bottom:2px}
-.cad-options span{font-size:.95em;font-weight:430;color:var(--muted)}
-.cad-options strong{font-weight:610;color:var(--text)}
-.cad-options .meets strong{color:var(--trace-teal)}
-.cad-options .exceeds strong{color:var(--trace-amber)}
-.cad-options button.preview{background:color-mix(in srgb,var(--surface) 55%,transparent);border-color:var(--line)}
-.cad-actions .cad-next{background:var(--text);color:var(--surface);padding-inline:1em;min-width:32%;border-radius:22px}
-.cad-actions .cad-next:hover{background:var(--accent);color:var(--surface)}
-.section-review .check-intro h3{outline-offset:4px}
-@media(max-height:480px) and (min-width:650px) and (max-width:850px){
- .section-review .check-demo{max-width:440px}
- .cad-check canvas{max-width:330px}
- .cad-actions{max-width:330px}
-}
-.cad-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;background:none;color:var(--accent);font:inherit;border:1px solid transparent;padding:0 clamp(6px,2.4cqw,14px);border-radius:7px;cursor:pointer}
-.cad-next{gap:6px}
-.cad-actions .cad-next{font-weight:620}
-.cad-actions button:hover,.cad-actions button[aria-pressed=true]{background:var(--surface);border-color:var(--line)}
-.cad-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.cad-actions button[aria-pressed=false]{color:var(--muted)}
+.design-lab .check-intro{grid-area:intro}
+.design-lab .check-intro h3{margin:5px 0 7px;outline-offset:4px}
+.design-lab .check-intro h3:focus{outline:none}
+.design-lab .check-intro h3:focus-visible{outline:1px dotted var(--line);width:fit-content}
+.design-lab .cad-guide{grid-area:tour;display:flex;gap:7px;align-items:center;justify-self:stretch;border-top:1px solid var(--line);padding-top:12px;font:580 14px/1.35 var(--sans)}
+.cad-guide span{margin-right:auto}
+.cad-guide small{display:inline-block;font:500 11px/1.45 var(--mono);color:var(--muted);margin-right:10px}
+.design-lab .cad-guide button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:30px;font:580 14px/1.3 var(--sans)}
+.design-lab button.cad-next{background:var(--text);color:var(--surface);padding:0 16px}
+.design-lab button.cad-prev{width:42px;flex:none;border:1px solid var(--line)}
+.design-lab .cad-guide button:hover{background:var(--accent);color:var(--surface)}
+.design-lab .check-intro p{font-size:15px;line-height:1.72}
+.cad-params{grid-area:inputs;min-width:0;align-self:start}
+.cad-check{grid-area:model;align-self:center;min-width:0;width:100%;container-type:inline-size}
+.design-lab :is(.cad-params,.cad-check){font:500 14px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+.design-lab [hidden]{display:none!important}
+.design-lab button{font:inherit;background:transparent;border:0;color:var(--accent);cursor:pointer;min-height:42px;padding:0}
+.design-lab button:disabled{color:var(--muted);opacity:.65;cursor:not-allowed}
+.design-lab :is(button,input,canvas):focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.cad-label,.cad-field,.cad-tools,.cad-camera,.cad-modal button,.cad-reset,.cad-download,.cad-split{display:flex;gap:6px;align-items:center}
+.cad-label{justify-content:space-between;border-top:1px solid var(--line);padding-top:2px}
+.cad-label .cad-reset{font-size:13px}
+.cad-goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:color-mix(in srgb,var(--muted) 6%,transparent);border-radius:9px;gap:3px;padding:3px;margin:0 0 10px}
+.cad-goals button{color:var(--muted);font-size:13px;border-radius:6px;line-height:1.2}
+.cad-goals button[aria-pressed=true]{color:var(--accent);background:var(--surface);box-shadow:0 0 0 1px var(--line);font-weight:620}
+.cad-field{display:grid;grid-template-columns:1fr auto;gap:0;cursor:pointer;padding:8px 0 5px}
+.cad-field output{font:560 14px/1.4 var(--mono);color:var(--accent)}
+.design-lab input[type=range]{--rail:linear-gradient(to right,var(--accent) 0 var(--fill,0%),var(--line) var(--fill,0%) 100%);display:block;appearance:none;background:transparent;cursor:pointer;margin:0;height:30px;min-width:0;width:100%;grid-column:1/-1;padding:0;accent-color:var(--accent);touch-action:pan-y}
+.design-lab input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--rail);border-radius:4px}
+.design-lab input[type=range]::-moz-range-track{height:4px;background:var(--rail);border-radius:4px}
+.design-lab input[type=range]::-webkit-slider-thumb{appearance:none;border:2px solid var(--accent);background:var(--surface);width:17px;height:17px;border-radius:50%;margin-top:-6.5px;box-shadow:0 1px 5px #10285420}
+.design-lab input[type=range]::-moz-range-thumb{background:var(--surface);border:2px solid var(--accent);width:14px;height:14px;border-radius:50%}
+.cad-params p{margin:6px 0 0;color:var(--muted);font:450 12px/1.55 var(--sans)}
+.cad-check .cad-stage{position:relative;max-width:590px;aspect-ratio:540/306;margin:8px auto}
+.cad-check canvas{display:block;outline-offset:-3px;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.cad-check canvas:active{cursor:grabbing}
+.cad-check .cad-camera{position:absolute;right:0;top:0;justify-content:center;width:42px;border-radius:50%}
+.cad-tools{border-bottom:1px solid var(--line);justify-content:space-between;font-size:13px;line-height:1.3;min-height:48px;padding:0 2px}
+.cad-split{white-space:nowrap;gap:12px}
+.cad-split input[type=range]{width:clamp(74px,24cqw,142px)}
+.cad-note{color:var(--muted);font-size:12px}
+.cad-check[data-view="1"] .cad-tools{justify-content:center}
+.cad-expand,.cad-download,.cad-reset{font-weight:560}
+.cad-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0 7px}
+.cad-metrics>div{text-align:center;border-left:1px solid var(--line)}
+.cad-metrics>div:first-child{border:0}
+.cad-metrics span{display:block;font-size:clamp(11px,2.6cqw,13px);color:var(--muted);line-height:1.5}
+.cad-metrics strong{font-size:clamp(14px,3.4cqw,20px);color:var(--text);white-space:nowrap}
+.cad-check .cad-feedback{font:460 13px/1.5 var(--sans);margin:12px 0 2px;text-align:center;color:var(--trace-teal)}
+.cad-check .failed{color:var(--trace-amber)}
+.cad-modal{width:min(1120px,95vw);max-width:none;color:var(--text);padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.cad-modal::backdrop{background:#050e1bc9}
+.cad-modal button{margin-left:auto;padding:0 10px}
+.cad-modal>div{overflow:auto;max-height:78dvh}
+.cad-modal>div svg{min-width:720px}
 @media(max-width:850px){
- .engineering-check.section-review:not([hidden]){grid-template-areas:"intro" "model" "text";grid-template-rows:auto auto auto;row-gap:12px}
- .section-review .check-intro,.section-review .cad-result{width:100%;max-width:620px;justify-self:center}
- .section-review .check-intro h3{margin:4px 0 0}
- .section-review .cad-result{min-height:9em;font-size:15px;line-height:1.65}
+ .engineering-check.design-lab:not([hidden]){grid-template-areas:"intro" "model" "tour" "inputs";grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,auto);row-gap:8px}
+ .design-lab .cad-guide{max-width:620px;width:100%;justify-self:center;padding:0 0 8px;border-top:none;border-bottom:1px solid var(--line)}
+ .design-lab :is(.check-intro,.cad-params){width:100%;max-width:620px;justify-self:center}
+ .design-lab .check-intro p{font-size:14px}
+ .cad-label{border:0}
+ .cad-field{grid-template-columns:clamp(80px,20vw,110px) 1fr 44px;gap:10px;padding:0;min-height:42px}
+ :lang(zh) .cad-field{grid-template-columns:60px 1fr 44px}
+ .cad-field input[type=range]{grid-column:2;grid-row:1}
+ .cad-field output{grid-column:3;text-align:right}
+ .cad-check .cad-stage{max-width:500px}
 }
-@container(max-width:370px){
- .cad-check canvas{aspect-ratio:2.15}
- .cad-actions button{padding:0 4px}
- .cad-next{gap:3px}
- .cad-actions .cad-next{padding-inline:8px}
- .cad-actions .cad-prev{width:39px}
- .cad-nav{gap:4px}
- .cad-state{flex-direction:column;align-items:flex-start;margin-right:auto;gap:0;font-size:11.5px}
- .cad-state span+span{padding:0;border:none}
- .cad-actions .cad-options button{font-size:11.5px}
+@media(max-height:500px) and (min-width:640px) and (max-width:850px){
+ .engineering-check.design-lab:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);grid-template-areas:"intro model" "inputs model" "tour model";grid-template-rows:repeat(3,auto);gap:10px 15px}
+ .cad-field{display:grid;grid-template-columns:auto 1fr 40px;font-size:12px}
+ .cad-goals button{font-size:12px}
 }
-@media(pointer:coarse){.cad-actions button{min-height:44px}}
-.cad-check .cad-views,.joint-check .jc-offsets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;max-width:490px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
+@media(max-width:420px),(min-width:640px) and (max-width:850px) and (max-height:500px){
+ .cad-guide small{display:block}
+ .design-lab .cad-guide button{font-size:13px}
+ .design-lab button.cad-next{padding:0 12px}
+ .design-lab .cad-guide{gap:5px}
+}
+@container(max-width:445px){
+ .cad-check .cad-tools{font-size:12px;gap:5px}
+ .cad-split{gap:6px}
+ .cad-note{font-size:11px;text-align:right;max-width:49%}
+ .cad-check .cad-metrics{margin:10px 0 6px}
+ .cad-metrics span{font-size:11px}
+ .cad-check .cad-feedback{font-size:12px}
+ .cad-check .cad-stage{margin:2px auto}
+ .cad-check .cad-camera{min-height:35px;width:35px}
+}
+@container(max-width:335px){
+ .cad-check .cad-metrics{grid-template-columns:1fr 1fr;gap:7px 0}
+ .cad-metrics>div:nth-child(3){border:0}
+ .cad-metrics span{display:inline-block;margin-right:5px}
+ .cad-metrics strong{font-size:13px}
+ .cad-split input[type=range]{width:60px}
+}
+.cad-check .cad-views,.joint-check .jc-offsets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;max-width:490px;margin:0 auto;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
 .cad-check .cad-views button,.joint-check .jc-offsets button{min-height:40px;padding:5px 1px;border-radius:7px;border:1px solid transparent;cursor:pointer;background:none;color:var(--muted);font:500 clamp(12px,1.12vw,14px)/1.35 var(--sans)}
 .cad-check .cad-views button[aria-pressed=true],.joint-check .jc-offsets button[aria-pressed=true]{border-color:var(--line);background:var(--surface);color:var(--accent);font-weight:600}
 .cad-check .cad-views button:hover,.joint-check .jc-offsets button:hover{color:var(--accent)}

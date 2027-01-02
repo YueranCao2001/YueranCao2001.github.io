@@ -1,4 +1,4 @@
-import {mountChecks} from './checks.js?v=prism-106';
+import {mountChecks} from './checks.js?v=prism-107';
 import {relatedStudy} from './archive.js?v=prism-100';
 import {controlIcon} from './control-icons.js?v=prism-99';
 import {plot,replay,dispose} from './ink.js?v=prism-91';

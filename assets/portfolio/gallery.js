@@ -1,7 +1,7 @@
 import {cloudViewer} from './particles.js?v=prism-100';
 import {controlIcon} from './control-icons.js?v=prism-99';
 export const checkLabels={
-  assembly:['比较结构方案','Compare design options'],
+  assembly:['打开设计工作台','Open design workspace'],
   integration:['比较联合达标率','Compare joint pass rates'],
   retrieval:['查看文档审读耗时','Review processing times'],
   systems:['测试并发写入','Test concurrent writes']
